@@ -58,7 +58,7 @@ export interface SidebarAgentStatusInput {
 
 export interface SidebarAgentStatusProjection {
   readonly marker: SidebarAgentStatusMarker;
-  readonly markerLabel: "Confirmation requise" | "Non lu" | undefined;
+  readonly markerLabel: "Confirmation required" | "Unread" | undefined;
   readonly isWorking: boolean;
   readonly corner: SidebarAgentStatusCorner;
   readonly trailing: "marker" | null;
@@ -87,7 +87,7 @@ export function projectSidebarAgentStatus({ layout = "expanded", waitingReason, 
   const marker: SidebarAgentStatusMarker = waitingReason != null ? "blocked" : hasUnread ? "unread" : null;
   const isWorking = waitingReason == null && isRunning;
   const runningState: Exclude<SidebarAgentStatusCorner, "marker" | null> | null = isWorking ? (isActivityNamed ? "ring" : "running") : null;
-  const markerLabel = marker === "blocked" ? "Confirmation requise" : marker === "unread" ? "Non lu" : undefined;
+  const markerLabel = marker === "blocked" ? "Confirmation required" : marker === "unread" ? "Unread" : undefined;
 
   const markerCorner: SidebarAgentStatusCorner = marker == null ? null : "marker";
   return {

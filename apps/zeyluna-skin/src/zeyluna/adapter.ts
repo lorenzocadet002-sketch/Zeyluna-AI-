@@ -1,11 +1,11 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-// Adaptateur Zeyluna AI : conception visuelle de l'ami, fonctionnalités
-// Rakazo 0.30.0. Le renderer garde sa façade desktop/coordinateur ; derrière,
-// les agents, conversations, envois et approbations passent par le RPC
-// Rakazo même origine (/rpc, cookies de session, en-tête Space historique).
-// Sans session ni serveur joignable (aperçu/captures), un mode démo local
-// clairement signalé (window.__zeyluna.mode === "demo") affiche l'interface
-// avec des données d'exemple : aucun faux succès n'est présenté comme réel.
+// Zeyluna AI adapter: visual design from the friend, Rakazo 0.30.0
+// features. The renderer keeps its desktop/coordinator facade; behind it,
+// agents, conversations, sends and approvals go through the same-origin
+// Rakazo RPC (/rpc, session cookies, legacy Space header).
+// With no session and no reachable server (preview/screenshots), a clearly
+// flagged local demo mode (window.__zeyluna.mode === "demo") shows the interface
+// with sample data: no fake success is presented as real.
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 
@@ -21,7 +21,7 @@ const link = new RPCLink({
     try {
       const spaceId = window.localStorage.getItem("rakazo:space-id");
       if (spaceId) headers.set("x-rakazo-space-id", spaceId);
-    } catch { /* stockage refusé */ }
+    } catch { /* storage denied */ }
     return fetch(input, { ...init, headers, credentials: "include" });
   },
 });
@@ -71,7 +71,7 @@ function mapMessage(message: AnyRecord, agentName: string): Entry {
     id: String(message.id),
     kind: "message",
     role: message.role === "user" ? "user" : "assistant",
-    author: message.role === "user" ? (message.author?.name ?? "Vous") : agentName,
+    author: message.role === "user" ? (message.author?.name ?? "You") : agentName,
     text,
     timestampMs: message.createdAt ? Date.parse(message.createdAt) || now() : now(),
     delivery: "sent",
@@ -90,8 +90,8 @@ function mapMessage(message: AnyRecord, agentName: string): Entry {
           requestId: String(message.id),
           runId: message.runId,
           status: "pending",
-          action: "Action à confirmer",
-          target: String(ask.detail ?? ask.text ?? "Détail indisponible"),
+          action: "Action to confirm",
+          target: String(ask.detail ?? ask.text ?? "Details unavailable"),
         },
       },
     };
@@ -113,8 +113,8 @@ class ZeylunaCoordinator {
     return {
       id: DEMO_AGENT_ID,
       name: "Zeyluna AI",
-      description: "Votre infrastructure. Vos modèles. Votre intelligence.",
-      title: "Assistant local",
+      description: "Your infrastructure. Your models. Your intelligence.",
+      title: "Local assistant",
       avatarShape: "blob",
       avatarColor: "black",
       updatedAt: now(),
@@ -125,8 +125,8 @@ class ZeylunaCoordinator {
       memberIds: [],
       conversationPartnerIds: [],
       awaitingUserResponse: null,
-      lastEntry: { kind: "text", text: "Mode démo local : connectez votre compte pour vos agents réels." },
-      lastMessagePreview: "Mode démo local",
+      lastEntry: { kind: "text", text: "Local demo mode: connect your account for your real agents." },
+      lastMessagePreview: "Local demo mode",
     };
   }
 
@@ -135,17 +135,17 @@ class ZeylunaCoordinator {
     return [
       {
         id: "demo-1", kind: "message", role: "assistant", author: "Zeyluna AI",
-        text: "Bonjour, je suis Zeyluna AI. Votre infrastructure. Vos modèles. Votre intelligence.",
+        text: "Hello, I am Zeyluna AI. Your infrastructure. Your models. Your intelligence.",
         timestampMs: t - 120000, delivery: "sent",
       },
       {
-        id: "demo-2", kind: "message", role: "user", author: "Vous",
-        text: "Range mes courriels importants et prépare un rapport de mon projet récent.",
+        id: "demo-2", kind: "message", role: "user", author: "You",
+        text: "Sort my important emails and prepare a report on my recent project.",
         timestampMs: t - 60000, delivery: "sent",
       },
       {
         id: "demo-3", kind: "message", role: "assistant", author: "Zeyluna AI",
-        text: "Je m'en occupe sur votre ordinateur visible. Vous pourrez ouvrir le rapport, vérifier chaque action et reprendre la main à tout moment.",
+        text: "I'll take care of it on your visible computer. You can open the report, check every action and take back control at any time.",
         timestampMs: t - 30000, delivery: "sent",
       },
     ];
@@ -242,7 +242,7 @@ class ZeylunaCoordinator {
       case "createAgent": {
         if (demo) return this.demoAgent();
         const bot = await rpc.bots.create({
-          name: String(args.name ?? "Nouvel agent"),
+          name: String(args.name ?? "New agent"),
           description: String(args.description ?? ""),
           instructions: String(args.instructions ?? ""),
         });
@@ -332,11 +332,11 @@ class ZeylunaCoordinator {
         return {
           manifests: [{
             platform: "local",
-            displayName: "Discussion locale",
-            blurb: "Les canaux se connectent depuis les réglages Zeyluna AI, après activation explicite.",
-            credentialLabel: "Aucun identifiant requis",
+            displayName: "Local chat",
+            blurb: "Channels are connected from Zeyluna AI settings, after explicit activation.",
+            credentialLabel: "No credentials required",
             availability: "coming-soon",
-            connectGuide: "Ouvrez les réglages pour connecter un canal.",
+            connectGuide: "Open settings to connect a channel.",
           }],
           connections: [],
         };
@@ -357,18 +357,18 @@ class ZeylunaCoordinator {
 
   private async sendPrompt(args: AnyRecord) {
     const prompt = String(args.prompt ?? args.text ?? "").trim();
-    if (!prompt) throw new Error("Saisissez un message.");
+    if (!prompt) throw new Error("Enter a message.");
     const agentId = String(args.agentId ?? args.id ?? this.activeAgentId ?? this.agents[0]?.id ?? "");
     this.append(agentId, {
       id: `user-${++this.seq}`,
-      kind: "message", role: "user", author: "Vous", text: prompt,
+      kind: "message", role: "user", author: "You", text: prompt,
       timestampMs: now(), clientNonce: args.clientNonce, delivery: "sent",
     });
     if (this.mode === "demo") {
       this.append(agentId, {
         id: `zeyluna-${++this.seq}`,
         kind: "message", role: "assistant", author: "Zeyluna AI",
-        text: "Mode démo local : ce message n'a été envoyé à aucun modèle. Connectez votre compte et vos clés API pour la conversation réelle.",
+        text: "Local demo mode: this message was not sent to any model. Connect your account and your API keys for the real conversation.",
         timestampMs: now(), delivery: "sent",
       });
       return { accepted: true, demo: true };
@@ -378,8 +378,8 @@ class ZeylunaCoordinator {
       text: prompt,
       clientNonce: typeof args.clientNonce === "string" ? args.clientNonce : undefined,
     });
-    // Le flux threads.subscribe rafraîchit la transcription ; relecture
-    // immédiate en secours si le flux n'est pas encore ouvert.
+    // The threads.subscribe stream refreshes the transcript; immediate
+    // reread as a fallback if the stream is not open yet.
     setTimeout(() => { void this.loadTranscript(agentId).then(() => this.snapshot(agentId)).catch(() => {}); }, 1200);
     return { accepted: true, runId: result?.runId, taskId: result?.taskId };
   }
@@ -392,7 +392,7 @@ class ZeylunaCoordinator {
     const entries = this.entriesByAgent.get(agentId) ?? [];
     const entry = entries.find((e) => e.id === messageId);
     const runId = entry?.message?.ask?.runId ?? entry?.runId;
-    if (!runId) throw new Error("Approbation introuvable : rechargez la conversation.");
+    if (!runId) throw new Error("Approval not found: reload the conversation.");
     await rpc.threads.answer({
       botId: agentId,
       runId: String(runId),
@@ -457,7 +457,7 @@ export function installZeylunaBridge() {
     kind: "logged-in" as const,
     authId: "zeyluna-local",
     displayName: "Zeyluna AI",
-    email: "Compte local",
+    email: "Local account",
   };
   const persistenceData = new Map<string, unknown>();
   const clientPersistence = new Proxy({}, {
@@ -659,8 +659,8 @@ export function installZeylunaBridge() {
   return coordinator;
 }
 
-// État d'animation sûr partagé par les avatars visibles. Aucun accès
-// direct au modèle : seules les sources d'interface publient un état.
+// Safe animation state shared by the visible avatars. No direct
+// access to the model: only interface sources publish a state.
 export type ZeylunaAnimationState =
   | "idle" | "listening" | "thinking" | "searching" | "working"
   | "streaming" | "approval" | "finished" | "failed" | "waking"

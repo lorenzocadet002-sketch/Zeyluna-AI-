@@ -2,14 +2,14 @@
 export function ZeylunaLocalPanel() {
   return (
     <section style={{ padding: 20, lineHeight: 1.55 }}>
-      <h2 style={{ marginTop: 0 }}>Zeyluna AI local</h2>
-      <p>Votre infrastructure. Vos modèles. Votre intelligence.</p>
+      <h2 style={{ marginTop: 0 }}>Zeyluna AI Local</h2>
+      <p>Your infrastructure. Your models. Your intelligence.</p>
       <p>
-        Exécution locale, sans cloud ni VPS imposés. Connectez vos propres
-        clés API de fournisseurs ou vos modèles locaux ; les crédits et
-        limites restent gérés côté fournisseur.
+        Local execution, with no forced cloud or VPS. Connect your own
+        provider API keys or your local models; credits and
+        limits remain managed on the provider side.
       </p>
-      <p>Les connecteurs et l'ordinateur de l'agent restent sous votre contrôle, avec approbation pour les actions sensibles.</p>
+      <p>The connectors and the agent's computer remain under your control, with approval for sensitive actions.</p>
     </section>
   );
 }

@@ -3,7 +3,7 @@
   "version": "0.30.0",
   "private": true,
   "type": "module",
-  "description": "Interface principale Zeyluna AI : conception visuelle branchée sur les fonctionnalités Rakazo 0.30.0.",
+  "description": "Zeyluna AI main interface: visual design connected to the Rakazo 0.30.0 features.",
   "scripts": {
     "dev": "vite --config vite.config.ts",
     "build": "vite build --config vite.config.ts",

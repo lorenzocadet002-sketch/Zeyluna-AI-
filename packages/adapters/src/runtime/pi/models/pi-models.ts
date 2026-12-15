@@ -258,15 +258,15 @@ function buildPiCatalog(): PiCatalogEntry[] {
   );
   const entries: PiCatalogEntry[] = [];
   for (const provider of models.getProviders()) {
-    // Politique Zeyluna : aucun abonnement OAuth/CLI. Les fournisseurs
-    // abonnement-seul disparaissent du catalogue ; les autres ne gardent
-    // que leur voie clé API (voir zeyluna-provider-policy.ts).
+    // Zeyluna policy: no OAuth/CLI subscription. Subscription-only
+    // providers disappear from the catalog; the others keep only their
+    // API-key path (see zeyluna-provider-policy.ts).
     if (zeylunaProviderBlocked(provider.id)) continue;
     const definition = modelProviderDefinition(provider.id);
     const providerName = definition?.displayName ?? provider.name;
     const apiKey = Boolean(provider.auth.apiKey);
-    // OAuth d'abonnement verrouillé : jamais proposé, même si le registre
-    // amont le connaît. Seule la clé API (ou le local) connecte.
+    // Subscription OAuth locked: never offered, even if the upstream
+    // registry knows it. Only the API key (or local) connects.
     const oauth = false;
     const auth: PiCatalogAuth = "api-key";
     const signInMeta = undefined;

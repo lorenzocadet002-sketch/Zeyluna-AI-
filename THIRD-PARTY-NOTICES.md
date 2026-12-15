@@ -8,9 +8,9 @@ Copyright notices for original components are retained. Files modified for Zeylu
 
 Zeyluna AI
 
-Certains composants proviennent du projet Rakazo, https://github.com/elie222/rakazo, distribué sous licence Apache 2.0. Modifications Zeyluna : identité, expérience utilisateur, politique locale sans cloud imposé, fournisseurs par clés API et documentation.
+Some components come from the Rakazo project, https://github.com/elie222/rakazo, distributed under the Apache 2.0 licence. Zeyluna modifications: identity, user experience, local policy with no imposed cloud, providers via API keys, and documentation.
 
-Interface et animation intégrées avec permission. Attribution générique.
+Interface and animation integrated with permission. Generic attribution.
 
 Rakazo includes third-party code under the notices below.
 
@@ -961,7 +961,7 @@ The following files were added, extended, adapted or otherwise modified for Zeyl
 - `docs/voice-and-calls.md`
 - `docs/wuying-computers.md`
 - `docs/wuying-computers.zh-CN.md`
-- `docs/zeyluna-politique-locale.md`
+- `docs/zeyluna-local-policy.md`
 - `docs/zh-CN/self-host-accounts.md`
 - `docs/zh-CN/self-host-backups.md`
 - `docs/zh-CN/self-host-configuration.md`

@@ -1,11 +1,11 @@
-// Attribution logique des animations fournies au même bot Zeyluna AI.
+// Logical assignment of the supplied animations to the same Zeyluna AI bot.
 //
-// Source des trajectoires : assignments.json, extrait exact des clips
-// attribués de recipes.json (durées et pistes inchangées, vérifié par
-// les tests). Le corps exact haute qualité est déplacé entier par la
-// trajectoire du clip ; aucune retouche des yeux ni du contour, aucun
-// rendu procédural. Les expressions fournies sont exposées en attribut
-// d'état : l'asset exact n'est jamais redessiné pour les simuler.
+// Trajectory source: assignments.json, exact extract of the clips
+// assigned from recipes.json (durations and tracks unchanged, verified by
+// the tests). The exact high-quality body is moved as a whole by the
+// clip trajectory; no retouching of the eyes or outline, no
+// procedural rendering. The supplied expressions are exposed as a state
+// attribute: the exact asset is never redrawn to simulate them.
 import assignmentsData from "./assignments.json";
 import type { ZeylunaAnimationState } from "../adapter";
 
@@ -18,28 +18,28 @@ export interface AnimationAssignment {
 }
 
 export const ANIMATION_ASSIGNMENTS: Record<ZeylunaAnimationState, AnimationAssignment> = {
-  // Installation : le petit avatar raconte l'étape réelle, du
-  // diagnostic à la réussite ou à l'échec, puis s'arrête.
-  diagnostic: { clips: ["Idle_B"], morph: "radar", face: "inspecting", utility: "diagnostic local en cours" },
-  waiting: { clips: ["Idle_B"], morph: "orbit", utility: "attente de confirmation" },
-  downloading: { clips: ["Idle_B"], morph: "progress", utility: "téléchargement et réception des composants" },
-  installing: { clips: ["Working_A", "Working_B", "Working_C", "Working_D", "Working_E", "Working_F"], utility: "installation et démarrage" },
-  "install-success": { clips: ["Done_B", "Done_A"], face: "happy", utility: "installation réussie" },
-  "install-failed": { clips: ["Blocked_B"], face: "sad", utility: "installation échouée, reprise possible" },
-  blocked: { clips: ["Blocked_A"], face: "confused", utility: "bloqué avant téléchargement" },
-  "powering-down": { clips: ["Idle_B"], morph: "powering-down", utility: "arrêt de l'installation ou de l'application" },
-  // Application : même bot, même état sûr synchronisé partout.
-  idle: { clips: ["Idle_B", "Idle_D", "Idle_B", "Idle_A"], compactClips: ["Idle_B"], utility: "repos, animation simple et classique" },
-  listening: { clips: ["Idle_D"], face: "calm", utility: "écoute" },
-  thinking: { clips: ["Idle_B"], morph: "thinking", utility: "réflexion" },
-  searching: { clips: ["Idle_B"], morph: "radar", utility: "recherche" },
-  working: { clips: ["Working_A", "Working_B", "Working_C", "Working_D", "Working_E", "Working_F"], utility: "travail et ordinateur" },
-  streaming: { clips: ["Streaming_A", "Streaming_B", "Streaming_C"], utility: "réponse en cours" },
-  approval: { clips: ["Rotation_C"], utility: "approbation demandée" },
-  finished: { clips: ["Done_B", "Done_A"], face: "happy", utility: "terminé" },
-  failed: { clips: ["Blocked_B"], face: "sad", utility: "échec" },
-  waking: { clips: ["Idle_B"], face: "surprised", utility: "réveil" },
-  sleeping: { clips: ["Idle_B"], face: "sleepy", utility: "sommeil après inactivité" }
+  // Installation: the small avatar tells the real step, from
+  // diagnostics to success or failure, then stops.
+  diagnostic: { clips: ["Idle_B"], morph: "radar", face: "inspecting", utility: "local diagnostics in progress" },
+  waiting: { clips: ["Idle_B"], morph: "orbit", utility: "waiting for confirmation" },
+  downloading: { clips: ["Idle_B"], morph: "progress", utility: "downloading and receiving components" },
+  installing: { clips: ["Working_A", "Working_B", "Working_C", "Working_D", "Working_E", "Working_F"], utility: "installation and startup" },
+  "install-success": { clips: ["Done_B", "Done_A"], face: "happy", utility: "installation successful" },
+  "install-failed": { clips: ["Blocked_B"], face: "sad", utility: "installation failed, retry possible" },
+  blocked: { clips: ["Blocked_A"], face: "confused", utility: "blocked before download" },
+  "powering-down": { clips: ["Idle_B"], morph: "powering-down", utility: "stopping the installation or the application" },
+  // Application: same bot, same safe state synchronized everywhere.
+  idle: { clips: ["Idle_B", "Idle_D", "Idle_B", "Idle_A"], compactClips: ["Idle_B"], utility: "idle, simple classic animation" },
+  listening: { clips: ["Idle_D"], face: "calm", utility: "listening" },
+  thinking: { clips: ["Idle_B"], morph: "thinking", utility: "thinking" },
+  searching: { clips: ["Idle_B"], morph: "radar", utility: "searching" },
+  working: { clips: ["Working_A", "Working_B", "Working_C", "Working_D", "Working_E", "Working_F"], utility: "working and computer" },
+  streaming: { clips: ["Streaming_A", "Streaming_B", "Streaming_C"], utility: "response in progress" },
+  approval: { clips: ["Rotation_C"], utility: "approval requested" },
+  finished: { clips: ["Done_B", "Done_A"], face: "happy", utility: "finished" },
+  failed: { clips: ["Blocked_B"], face: "sad", utility: "failed" },
+  waking: { clips: ["Idle_B"], face: "surprised", utility: "waking" },
+  sleeping: { clips: ["Idle_B"], face: "sleepy", utility: "sleep after inactivity" }
 };
 
 interface Keyframe { t: number; v: number[] | string; ease?: number[] }
@@ -58,8 +58,8 @@ function sampleTrack(track: Keyframe[] | undefined, time: number): number[] | nu
     if (time > next.t) continue;
     const span = Math.max(0.0001, next.t - previous.t);
     const ratio = Math.min(1, Math.max(0, (time - previous.t) / span));
-    // Adoucissement symétrique : la trajectoire fournie reste la
-    // référence, sans inventer de nouvelle chorégraphie.
+    // Symmetric easing: the supplied trajectory remains the
+    // reference, without inventing new choreography.
     const eased = ratio * ratio * (3 - 2 * ratio);
     return previous.v.map((value, axis) => value + ((next.v[axis] ?? value) - value) * eased);
   }
@@ -85,8 +85,8 @@ export interface AnimationFrame {
   opacity: number;
 }
 
-/** Image d'animation à un instant donné depuis le début de l'état.
- * Toutes les surfaces partagent le même `since`, donc la même phase. */
+/** Animation frame at a given instant since the state began.
+ * All surfaces share the same `since`, hence the same phase. */
 export function animationFrame(
   state: ZeylunaAnimationState,
   elapsedSeconds: number,
@@ -112,9 +112,9 @@ export function animationFrame(
   const baseScale = scaleTrack ? clamp(scaleTrack[0] / 0.6, 0.82, 1.08) : 1;
   const scaleX = baseScale * clamp(squash[0] ?? 1, 0.88, 1.12);
   const scaleY = baseScale * clamp(squash[1] ?? 1, 0.88, 1.12);
-  // Coordonnées du clip : y vers le haut, rotation z en degrés. Les
-  // rotations x/y du corps sphérique deviennent un léger déplacement
-  // du corps entier, sans déformer l'asset exact en perspective.
+  // Clip coordinates: y up, z rotation in degrees. The
+  // x/y rotations of the spherical body become a slight movement
+  // of the whole body, without distorting the exact asset in perspective.
   const translateX = clamp((position[0] ?? 0) * sizePx * 0.42 + (rotation[1] ?? 0) * sizePx * 0.0015, -sizePx * 0.16, sizePx * 0.16);
   const translateY = clamp(-(position[1] ?? 0) * sizePx * 0.42 + (rotation[0] ?? 0) * sizePx * 0.0012, -sizePx * 0.18, sizePx * 0.18);
   const rotate = clamp(rotation[2] ?? 0, -28, 28);

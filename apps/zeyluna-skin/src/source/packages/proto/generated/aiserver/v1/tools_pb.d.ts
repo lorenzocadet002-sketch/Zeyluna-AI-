@@ -1,5 +1,5 @@
-// Types minimaux Zeyluna AI : le proto upstream complet n'est pas
-// redistribué. Champs lus par l'adaptateur de cartes, en any contrôlé.
+// Minimal Zeyluna AI types: the full upstream proto is not
+// redistributed. Fields read by the card adapter, as controlled any.
 export type ClientSideToolV2 = number;
 export interface ToolResultError { clientVisibleErrorMessage: string }
 export type ClientSideToolV2Call = any;

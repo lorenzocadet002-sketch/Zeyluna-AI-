@@ -98,16 +98,16 @@ export interface SidebarSelectionActionsProps {
 
 function relativeTime(updatedAt: number, now: number): string {
   const seconds = Math.max(0, Math.round((now - updatedAt) / 1000));
-  if (seconds < 60) return "à l’instant";
+  if (seconds < 60) return "just now";
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) return `${minutes}m`;
   const hours = Math.round(minutes / 60);
   return hours < 24 ? `${hours}h` : `${Math.round(hours / 24)}d`;
 }
 
-function activityLabel(agent: SidebarAgent): "Confirmation requise" | "Non lu" | "En cours" | null {
+function activityLabel(agent: SidebarAgent): "Confirmation required" | "Unread" | "In progress" | null {
   const status = projectSidebarAgentStatus(agent);
-  return status.markerLabel ?? (status.isWorking ? "En cours" : null);
+  return status.markerLabel ?? (status.isWorking ? "In progress" : null);
 }
 
 function renderPreviewAvatar(agent: SidebarAgent, avatar: AgentPreviewAvatarProjection): ReactNode {
@@ -136,7 +136,7 @@ export function AgentSidebarHeader({ onBroadcast, onNewChat, onOpenNetwork, onOp
         </div>
       </header>
       {/* @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=2605212 (a0n search control; sibling of the header) */}
-      {!isCollapsed && onOpenSearch != null ? <SandButton aria-label="Rechercher" className="sand-agents-sidebar__search" onClick={onOpenSearch.onClick} onKeyDown={onOpenSearch.onKeyDown} size="md" variant="secondary"><SandIcon name="search" size="md" />Rechercher</SandButton> : null}
+      {!isCollapsed && onOpenSearch != null ? <SandButton aria-label="Search" className="sand-agents-sidebar__search" onClick={onOpenSearch.onClick} onKeyDown={onOpenSearch.onKeyDown} size="md" variant="secondary"><SandIcon name="search" size="md" />Search</SandButton> : null}
     </>
   );
 }
@@ -164,11 +164,11 @@ export function SidebarSelectionActions({ selectedAgentIds, selectedSectionableC
       <SandMenuTrigger><SandButton aria-label={moveLabel} size="sm" variant="secondary">Move</SandButton></SandMenuTrigger>
       <SandMenuContent ariaLabel="Move to section">
         {canMoveToExisting ? sections?.map((section, index) => <SandMenuItem index={index} key={section.id} onSelect={() => { onMoveSelectedAgentsToSection?.(selectedAgentIds, section.id); closeMoveMenu(); }}>{section.name}</SandMenuItem>) : null}
-        {onMoveSelectedAgentsToNewSection == null ? null : <SandMenuItem index={sections?.length ?? 0} onSelect={moveToNewSection}>Nouvelle section</SandMenuItem>}
+        {onMoveSelectedAgentsToNewSection == null ? null : <SandMenuItem index={sections?.length ?? 0} onSelect={moveToNewSection}>New section</SandMenuItem>}
       </SandMenuContent>
     </SandMenuRoot> : null}
-    {onDeleteSelectedAgents == null ? null : <SandButton aria-label={deleteLabel} onClick={onDeleteSelectedAgents} sentiment="danger" size="sm">Supprimer</SandButton>}
-    {onClearAgentSelection == null ? null : <SandButton aria-label="Effacer la sélection" onClick={onClearAgentSelection} size="sm" variant="secondary">Effacer</SandButton>}
+    {onDeleteSelectedAgents == null ? null : <SandButton aria-label={deleteLabel} onClick={onDeleteSelectedAgents} sentiment="danger" size="sm">Delete</SandButton>}
+    {onClearAgentSelection == null ? null : <SandButton aria-label="Clear selection" onClick={onClearAgentSelection} size="sm" variant="secondary">Clear</SandButton>}
   </header>;
 }
 
@@ -272,7 +272,7 @@ export function AgentSidebarItem({ agent, active, now, isCollapsed = false, isSe
     {isCollapsed ? null : <>
       <span className="sand-agent-item__body">
         <strong className="sand-agent-item__name">{isRenaming ? <AgentNameEditor initialValue={agent.name} onCommit={(name) => onRename?.(agent.id, name)} onExit={() => setIsRenaming(false)} /> : agent.name}</strong>
-        {status.isWorking || activity === "En cours"
+        {status.isWorking || activity === "In progress"
           ? <SidebarAgentActivity preview={agent.lastMessage ?? null} previewTitle={agent.lastMessage ?? undefined} />
           : detail == null ? null : <small className="sand-agent-item__preview">{detail}</small>}
       </span>
@@ -497,7 +497,7 @@ export function ConversationSidebar({ agents, sections, pinnedAgentIds = [], act
               />
             </SidebarSectionActions>
               <div className="sand-agents-section__rows">
-              {section.isCollapsed ? null : section.agents.length === 0 ? <span className="sand-agents-section__empty">Déposez les discussions ici</span> : section.agents.map((agent) => renderAgent(agent, section.id))}
+              {section.isCollapsed ? null : section.agents.length === 0 ? <span className="sand-agents-section__empty">Drop chats here</span> : section.agents.map((agent) => renderAgent(agent, section.id))}
             </div>
           </div>)}
         </>}

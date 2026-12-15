@@ -6,8 +6,8 @@ export type UpdateTone = "default" | "error" | "ready";
 
 export const UPDATE_TRACK_LABELS: Readonly<Record<UpdateTrack, string>> = {
   stable: "Stable",
-  nightly: "Préversion",
-  dogfood: "Interne"
+  nightly: "Preview",
+  dogfood: "Internal"
 };
 
 /** Preserved verbatim as configuration evidence from the public 0.18 renderer. */
@@ -55,13 +55,13 @@ export function disabledUpdateMessage(status: UpdateStatus): string {
   if (status.state.type !== "disabled") return "";
   switch (status.state.reason) {
     case "not-packaged":
-      return "Mises à jour désactivées dans cette version de développement.";
+      return "Updates are disabled in this development build.";
     case "lab-build":
-      return "Mises à jour automatiques désactivées pour cette version.";
+      return "Automatic updates are disabled for this build.";
     case "unsupported-platform":
-      return "Mises à jour non disponibles sur cette plateforme.";
+      return "Updates are not available on this platform.";
     case "disabled-by-env":
-      return "Mises à jour désactivées par la configuration.";
+      return "Updates are disabled by configuration.";
   }
 }
 
@@ -71,25 +71,25 @@ export function updateStatusMessage(status: UpdateStatus): UpdateStatusMessage {
     case "disabled":
       return { text: disabledUpdateMessage(status), tone: "default" };
     case "checking":
-      return { text: "Vérification des mises à jour…", tone: "default" };
+      return { text: "Checking for updates…", tone: "default" };
     case "available":
-      return { text: `Zeyluna AI ${state.version} est disponible.`, tone: "default" };
+      return { text: `Zeyluna AI ${state.version} is available.`, tone: "default" };
     case "downloading": {
       const progress = state.progress != null ? ` (${Math.round(state.progress * 100)}%)` : "";
-      return { text: `Téléchargement de Zeyluna AI ${state.version}…${progress}`, tone: "default" };
+      return { text: `Downloading Zeyluna AI ${state.version}…${progress}`, tone: "default" };
     }
     case "staging":
-      return { text: `Préparation de Zeyluna AI ${state.version}…`, tone: "default" };
+      return { text: `Preparing Zeyluna AI ${state.version}…`, tone: "default" };
     case "ready":
       return state.lastCheck?.result === "error"
-        ? { text: `Échec de la vérification : ${state.lastCheck.errorMessage ?? "erreur inconnue"}. Zeyluna AI ${state.version} est prêt à être installé.`, tone: "error" }
-        : { text: `Zeyluna AI ${state.version} est prêt. Redémarrez pour l’installer.`, tone: "ready" };
+        ? { text: `Update check failed: ${state.lastCheck.errorMessage ?? "unknown error"}. Zeyluna AI ${state.version} is ready to install.`, tone: "error" }
+        : { text: `Zeyluna AI ${state.version} is ready. Restart to install it.`, tone: "ready" };
     case "idle":
       return state.lastCheck == null
         ? { text: "", tone: "default" }
         : state.lastCheck.result === "up-to-date"
-          ? { text: "Application à jour.", tone: "default" }
-          : { text: `Échec de la vérification : ${state.lastCheck.errorMessage ?? "erreur inconnue"}`, tone: "error" };
+          ? { text: "App is up to date.", tone: "default" }
+          : { text: `Update check failed: ${state.lastCheck.errorMessage ?? "unknown error"}`, tone: "error" };
   }
 }
 
@@ -102,11 +102,11 @@ export function egressTunnelStatusDescription(status: EgressTunnelStatus): strin
   switch (status.state) {
     case "connected":
       return status.activeStreams > 0
-        ? `Connecté. Connexions actives : ${status.activeStreams}.`
-        : "Connecté.";
+        ? `Connected. Active connections: ${status.activeStreams}.`
+        : "Connected.";
     case "connecting":
-      return "Connexion en cours…";
+      return "Connecting…";
     case "off":
-      return "Activé. En attente de connexion.";
+      return "Enabled. Waiting for connection.";
   }
 }

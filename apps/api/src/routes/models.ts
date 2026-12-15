@@ -463,7 +463,7 @@ export function modelsRoutes(ctx: RouterContext) {
         }
       }),
       beginOAuth: authed.models.beginOAuth.handler(async ({ context, input }) => {
-        // Zeyluna : abonnements OAuth verrouillés côté serveur.
+        // Zeyluna: OAuth subscriptions locked on the server side.
         assertZeylunaApiKeyOnly(input.provider);
         assertModelProviderAllowed(input.provider);
         // An older app's sign-in renews the provider's newest connection, bound now so a

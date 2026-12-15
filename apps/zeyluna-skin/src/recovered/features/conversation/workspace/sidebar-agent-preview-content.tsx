@@ -89,7 +89,7 @@ function waitingReason(agent: { readonly awaitingUserResponse?: unknown | null; 
 /** Unmounted content projection; unavailable private avatar/status primitives remain absent. */
 function previewTime(updatedAt: number, now: number): string {
   const seconds = Math.max(0, Math.floor((now - updatedAt) / 1000));
-  if (seconds < 60) return "à l’instant";
+  if (seconds < 60) return "just now";
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.floor(minutes / 60);

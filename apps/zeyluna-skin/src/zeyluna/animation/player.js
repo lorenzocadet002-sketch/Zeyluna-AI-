@@ -1609,9 +1609,9 @@ function createRenderer(doc, uid, S, G) {
   const maskEyes = mk("path", { fill: "#000" }, mask);
   const clip = mk("clipPath", { id: `${uid}-body` }, defs);
   const clipBody = mk("path", {}, clip);
-  // Couches réalistes 0.11.6 référence exacte : sphère noire mate 3D, texture grain,
-  // reflet spéculaire doux, ombre de terminateur, rim light, rebond
-  // bas, yeux glossy. Aucun contour plat, aucun motif lune.
+  // Realistic 0.11.6 layers, exact reference: matte black 3D sphere, grain texture,
+  // soft specular highlight, terminator shadow, rim light, low
+  // bounce, glossy eyes. No flat outline, no moon motif.
   const mkGrad = (tag, id, attrs, stops) => {
     const g = mk(tag, { id: `${uid}-${id}`, ...attrs }, defs);
     for (const [offset, color, opacity] of stops)
@@ -1619,7 +1619,7 @@ function createRenderer(doc, uid, S, G) {
     return g;
   };
   mkGrad("radialGradient", "shade", { cx: .30, cy: .22, r: 1.05 }, [
-    [0, "#ffffff", .05], [.40, "#ffffff", 0], [.72, "#000000", .20], [1, "#000000", .55]  // AVATAR_REFERENCE shadeEdgeOpacity verrouillé
+    [0, "#ffffff", .05], [.40, "#ffffff", 0], [.72, "#000000", .20], [1, "#000000", .55]  // AVATAR_REFERENCE shadeEdgeOpacity locked
   ]);
   mkGrad("radialGradient", "spec", { cx: .5, cy: .5, r: .5 }, [
     [0, "#ffffff", .18], [.45, "#e8eef7", .05], [1, "#e8eef7", 0],
@@ -1663,7 +1663,7 @@ function createRenderer(doc, uid, S, G) {
   const bounceE = mk("ellipse", { fill: "#5a6678", opacity: .05, filter: `url(#${uid}-softer)` }, overlayG);
   const aoE = mk("ellipse", { fill: "#000000", opacity: .52, filter: `url(#${uid}-softer)` }, overlayG);
   const grainP = mk("path", { "fill-rule": "evenodd", fill: "#ffffff", opacity: .035, filter: `url(#${uid}-grain)` }, overlayG);
-  const specBigE = mk("ellipse", { fill: `url(#${uid}-spec)`, opacity: .12, filter: `url(#${uid}-softer)` }, overlayG);  // AVATAR_REFERENCE specularOpacity verrouillé, aucun contour
+  const specBigE = mk("ellipse", { fill: `url(#${uid}-spec)`, opacity: .12, filter: `url(#${uid}-softer)` }, overlayG);  // AVATAR_REFERENCE specularOpacity locked, no outline
   const eyeShadowP = mk("path", { fill: "#000000", opacity: .18, filter: `url(#${uid}-soft)`, "pointer-events": "none" }, headG);
   const eyesP = mk("path", {}, headG);
   const renderRealism = (bodyD, eyesD, center, radius) => {

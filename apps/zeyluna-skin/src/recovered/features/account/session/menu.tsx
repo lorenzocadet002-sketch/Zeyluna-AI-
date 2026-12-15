@@ -171,11 +171,11 @@ function AccountNameEditor({ bridge, onError, onStatus }: AccountNameEditorProps
   }, []);
 
   if (mode === "viewing") {
-    return <button aria-label="Saisir votre nom" className="sand-agents-sidebar__account-name" onClick={() => setMode("editing")} type="button">Saisir votre nom</button>;
+    return <button aria-label="Enter your name" className="sand-agents-sidebar__account-name" onClick={() => setMode("editing")} type="button">Enter your name</button>;
   }
 
   return <input
-    aria-label="Votre nom"
+    aria-label="Your name"
     autoComplete="off"
     className="sand-agents-sidebar__account-name-input"
     data-initial=""

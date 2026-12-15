@@ -51,11 +51,11 @@ function shippedShapeHash(value: string): number {
   return (hash ^ hash >>> 16) >>> 0;
 }
 export function resolvePersonaColor(_agentId: string, _color?: string | null): string {
-  // Zeyluna AI : une seule boule noire mate, aucun ancien avatar coloré.
+  // Zeyluna AI: a single matte black ball, no old colored avatar.
   return "black";
 }
 export function resolvePersonaShape(_agentId: string, _shape?: string | null): string {
-  // Forme originale sphérique du code, changée pour Zeyluna AI.
+  // Original spherical shape from the code, changed for Zeyluna AI.
   return "blob";
 }
 
@@ -265,8 +265,8 @@ export const OnboardingCharacter = forwardRef<OnboardingCharacterHandle, Onboard
   useEffect(() => {
     if (spinSignal > 0) actionRef.current = "spin";
   }, [spinSignal]);
-  // Même bot et même attribution d'animations que toutes les autres
-  // surfaces ; l'état local d'accueil est traduit, jamais redessiné.
+  // Same bot and same animation assignment as every other
+  // surface; the local welcome state is translated, never redrawn.
   return <span
     aria-hidden="true"
     className={className}
@@ -280,7 +280,7 @@ export const OnboardingCharacter = forwardRef<OnboardingCharacterHandle, Onboard
       forceState={CHARACTER_STATE_TO_ANIMATION[state] ?? "idle"}
       paused={paused}
       size={sizePx}
-      surface="accueil-personnage"
+      surface="welcome-character"
     />
   </span>;
 });

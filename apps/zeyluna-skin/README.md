@@ -1,22 +1,22 @@
 <!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
-# Interface principale Zeyluna AI
+# Zeyluna AI main interface
 
-Conception visuelle de l'ami, branchée sur les fonctionnalités Rakazo
-0.30.0. Le renderer (`src/production`, `src/recovered`) ne remplace que
-ce que l'utilisateur voit ; agents, conversations, envois, approbations,
-options et ordinateur restent ceux de Rakazo, via l'adaptateur
-`src/zeyluna/adapter.ts` :
+The companion's visual design, connected to the Rakazo
+0.30.0 features. The renderer (`src/production`, `src/recovered`) only replaces
+what the user sees; agents, conversations, sending, approvals,
+options and computer remain Rakazo's, via the
+`src/zeyluna/adapter.ts` adapter:
 
-- session valide : RPC même origine `/rpc` (cookies, en-tête Space),
+- valid session: same-origin RPC `/rpc` (cookies, Space header),
   `bootstrap`, `bots.list/create/duplicate/update/remove`,
-  `threads.get/send/subscribe/answer` ;
-- sans session ni serveur joignable : mode démo local clairement signalé
-  (`window.__zeyluna.mode === "demo"`), données d'exemple, aucun faux
-  succès présenté comme réel.
+  `threads.get/send/subscribe/answer`;
+- no session and no reachable server: clearly labelled local demo mode
+  (`window.__zeyluna.mode === "demo"`), example data, no fake
+  success presented as real.
 
-Aucun overlay de l'ancienne version Accessible n'est monté. Les captures
-du README racine viennent de cette interface rendue localement en mode
-démo. Branchement RPC réel, modèle, conteneur et installeurs :
-NON TESTÉS dans l'environnement de construction.
+No overlay from the former Accessible version is mounted. The screenshots
+in the root README come from this interface rendered locally in demo
+mode. Real RPC connection, model, container and installers:
+NOT TESTED in the build environment.
 
-Build : `pnpm --filter @zeyluna/skin build` (sortie `dist/`).
+Build: `pnpm --filter @zeyluna/skin build` (output `dist/`).

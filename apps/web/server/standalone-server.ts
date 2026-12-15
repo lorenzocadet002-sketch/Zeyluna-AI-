@@ -171,8 +171,8 @@ export function createWebServer(root: string, env: NodeJS.ProcessEnv): http.Serv
     (name) => env[name],
     createServiceLogger({ service: "rakazo-web" }),
   );
-  // Interface principale Zeyluna AI : la conception visuelle branchée
-  // Rakazo (apps/zeyluna-skin) prime sur l'ancienne interface web.
+  // Main Zeyluna AI interface: the visual design wired into Rakazo
+  // (apps/zeyluna-skin) takes precedence over the old web interface.
   const skinDist = env.ZEYLUNA_SKIN_DIST
     ? path.resolve(env.ZEYLUNA_SKIN_DIST)
     : path.join(root, "..", "zeyluna-skin", "dist");

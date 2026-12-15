@@ -38,9 +38,9 @@ function CloudAgentStatusBadge({ status }: { status: CloudAgentStatus }) {
 function CloudAgentBody({ info, onOpen, onOpenPr, disabled }: { info: CloudAgentInfo | null; onOpen: () => void; onOpenPr?: (url: string) => void; disabled: boolean }) {
   const titleId = useId();
   if (info == null) {
-    return <article aria-label="Agent local" className="sand-cursor-agent-card" aria-busy="true"><div className="sand-cursor-agent-card__content sand-78zum5 sand-dt5ytf sand-1jnr06f sand-h8yej3 sand-euugli"><span aria-hidden="true" className="sand-cursor-agent-card__content" /><span aria-hidden="true" className="sand-cursor-agent-card__content" /><span aria-hidden="true" className="sand-cursor-agent-card__content" /></div></article>;
+    return <article aria-label="Local agent" className="sand-cursor-agent-card" aria-busy="true"><div className="sand-cursor-agent-card__content sand-78zum5 sand-dt5ytf sand-1jnr06f sand-h8yej3 sand-euugli"><span aria-hidden="true" className="sand-cursor-agent-card__content" /><span aria-hidden="true" className="sand-cursor-agent-card__content" /><span aria-hidden="true" className="sand-cursor-agent-card__content" /></div></article>;
   }
-  const title = info.name?.trim() || "Agent local";
+  const title = info.name?.trim() || "Local agent";
   const hasPr = info.prUrl != null && info.prUrl.length > 0;
   return <article aria-labelledby={titleId} className="sand-cursor-agent-card">
     <div className="sand-cursor-agent-card__content sand-78zum5 sand-dt5ytf sand-1jnr06f sand-h8yej3 sand-euugli">
@@ -53,7 +53,7 @@ function CloudAgentBody({ info, onOpen, onOpenPr, disabled }: { info: CloudAgent
       {info.prompt?.trim().length ? <p className="sand-cursor-agent-card__prompt">{info.prompt}</p> : null}
       {info.branchName?.trim().length ? (() => { const icon = pullRequestIcon(info.prState ?? (hasPr ? "unknown" : "none")); return <span className="sand-cursor-agent-card__branch"><span aria-hidden="true" data-color={icon.color} data-icon-name={icon.name} data-size="sm" /> <span className="sand-cursor-agent-card__branch-name">{info.branchName}</span>{info.prNumber == null ? null : <span className="sand-cursor-agent-card__pr-number">PR #{info.prNumber}</span>}</span>; })() : info.prNumber == null ? null : <span className="sand-cursor-agent-card__pr-number">PR #{info.prNumber}</span>}
       {(info.filesChanged ?? 0) > 0 ? <div className="sand-cursor-agent-card__stats"><span className="sand-cursor-agent-card__stats-files"><span aria-hidden="true" data-icon-name="plus-minus" />{filesChangedLabel(info.filesChanged ?? 0)}</span><span className="sand-cursor-agent-card__stat-numbers">{(info.linesAdded ?? 0) > 0 ? <span className="sand-1w5rjie">+{info.linesAdded}</span> : null}{(info.linesRemoved ?? 0) > 0 ? <span className="sand-1jh5svw">-{info.linesRemoved}</span> : null}</span></div> : null}
-      <div className="sand-cursor-agent-card__footer"><>{hasPr && onOpenPr != null ? <button className="sand-cursor-agent-card__view-pr" disabled={disabled} onClick={() => onOpenPr(info.prUrl as string)} title="Open the pull request" type="button">View PR <span aria-hidden="true" data-icon-name="arrow-right-up" /></button> : null}</><button className="sand-cursor-agent-card__open" disabled={disabled} onClick={onOpen} title="Ouvrir cet agent local" type="button"><span aria-hidden="true" data-icon-name="chat-bubbles" />Ouvrir</button></div>
+      <div className="sand-cursor-agent-card__footer"><>{hasPr && onOpenPr != null ? <button className="sand-cursor-agent-card__view-pr" disabled={disabled} onClick={() => onOpenPr(info.prUrl as string)} title="Open the pull request" type="button">View PR <span aria-hidden="true" data-icon-name="arrow-right-up" /></button> : null}</><button className="sand-cursor-agent-card__open" disabled={disabled} onClick={onOpen} title="Open this local agent" type="button"><span aria-hidden="true" data-icon-name="chat-bubbles" />Open</button></div>
     </div>
   </article>;
 }

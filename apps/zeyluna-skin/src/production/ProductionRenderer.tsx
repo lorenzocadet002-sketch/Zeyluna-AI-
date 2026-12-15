@@ -196,8 +196,8 @@ class SettingsOverlayErrorBoundary extends Component<SettingsOverlayErrorBoundar
         <p>{this.state.error.message}</p>
       </div>
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 16 }}>
-        <SandButton onClick={this.retry} size="sm" variant="secondary">Réessayer</SandButton>
-        <SandButton onClick={this.props.onClose} size="sm">Fermer</SandButton>
+        <SandButton onClick={this.retry} size="sm" variant="secondary">Try again</SandButton>
+        <SandButton onClick={this.props.onClose} size="sm">Close</SandButton>
       </div>
     </OverlayDialog>;
   }
@@ -387,14 +387,14 @@ const UPDATE_PILL_LABELS = {
   update: "Update"
 } as const;
 const SETTINGS_COMMANDS: readonly { id: SettingsSectionId; label: string; keywords: readonly string[] }[] = [
-  { id: "general", label: "Général", keywords: ["account", "notifications", "preferences", "appearance", "theme", "mode", "security", "yubikey", "webauthn"] },
-  { id: "local", label: "Local", keywords: ["files", "fichiers", "mcp", "voice", "voix", "memory", "mémoire", "modules"] },
-  { id: "beta", label: "Mises à jour", keywords: ["beta", "updates", "release", "track", "danger"] }
+  { id: "general", label: "General", keywords: ["account", "notifications", "preferences", "appearance", "theme", "mode", "security", "yubikey", "webauthn"] },
+  { id: "local", label: "Local", keywords: ["files", "mcp", "voice", "memory", "modules"] },
+  { id: "beta", label: "Updates", keywords: ["beta", "updates", "release", "track", "danger"] }
 ];
 const THEME_COMMANDS: readonly { preference: ThemePreference; label: string; keywords: readonly string[] }[] = [
-  { preference: "system", label: "Thème : Système", keywords: ["appearance", "os", "auto", "follow"] },
-  { preference: "light", label: "Thème : Clair", keywords: ["appearance", "day", "bright"] },
-  { preference: "dark", label: "Thème : Sombre", keywords: ["appearance", "night", "mode"] }
+  { preference: "system", label: "Theme: System", keywords: ["appearance", "os", "auto", "follow"] },
+  { preference: "light", label: "Theme: Light", keywords: ["appearance", "day", "bright"] },
+  { preference: "dark", label: "Theme: Dark", keywords: ["appearance", "night", "mode"] }
 ];
 const EMPTY_ACCESS_ROSTER_SNAPSHOT = {
   agents: [],
@@ -3314,17 +3314,17 @@ export function ProductionRenderer({ bridge, coordinatorPort }: ProductionRender
       openComputerUpdateConfirm
     });
     if (orgChartIsAvailable) commands.push({
-      id: "view:org-chart", label: "Organigramme", keywords: ["open", "organization", "network", "graph"], detail: "Affichage",
+      id: "view:org-chart", label: "Org chart", keywords: ["open", "organization", "network", "graph"], detail: "View",
       run: () => { setOverlay(null); setWorkspaceRoute("org-chart"); }
     });
     if (hiddenAgents.length > 0) commands.push({
-      id: "open-hidden-chats", label: "Afficher les discussions masquées", keywords: ["hidden", "unhide", "hide", "sidebar", "bots"], detail: "Volet latéral",
+      id: "open-hidden-chats", label: "Show hidden chats", keywords: ["hidden", "unhide", "hide", "sidebar", "bots"], detail: "Sidebar",
       run: () => setOverlay("hidden-chats")
     });
     commands.push(...rootCommands.filter((command) => command.id !== "update:computer"));
     if (bridge != null) {
       for (const section of SETTINGS_COMMANDS) commands.push({
-        id: `settings:${section.id}`, label: `Réglages : ${section.label}`, keywords: section.keywords, detail: "Réglages",
+        id: `settings:${section.id}`, label: `Settings: ${section.label}`, keywords: section.keywords, detail: "Settings",
         run: () => { setSettingsSection(section.id); setManageSharedRoomId(null); setOverlay("settings"); }
       });
       commands.push({
@@ -3332,7 +3332,7 @@ export function ProductionRenderer({ bridge, coordinatorPort }: ProductionRender
         run: () => { setPluginQuery(""); setOverlay("plugins"); }
       });
       for (const theme of THEME_COMMANDS) commands.push({
-        id: `theme:${theme.preference}`, label: theme.label, keywords: theme.keywords, detail: "Réglages · Apparence", isActive: themePreference === theme.preference,
+        id: `theme:${theme.preference}`, label: theme.label, keywords: theme.keywords, detail: "Settings · Appearance", isActive: themePreference === theme.preference,
         run: () => { void bridge.theme.set(theme.preference).then((state) => {
           setThemePreference(state.preference);
           setResolvedTheme(state.resolved);
@@ -3457,7 +3457,7 @@ export function ProductionRenderer({ bridge, coordinatorPort }: ProductionRender
             displayName={accountName(account)}
             experimentsSnapshot={bridge.experiments.initialSnapshot}
             isOpen={accountMenuOpen}
-            labels={{ about: UI_TEXT.about, helpCenter: UI_TEXT.helpCenter, ios: "Zeyluna AI pour iOS", logOut: UI_TEXT.logOut, sendFeedback: UI_TEXT.sendFeedback, settings: UI_TEXT.settings, signIn: UI_TEXT.signIn }}
+            labels={{ about: UI_TEXT.about, helpCenter: UI_TEXT.helpCenter, ios: "Zeyluna AI for iOS", logOut: UI_TEXT.logOut, sendFeedback: UI_TEXT.sendFeedback, settings: UI_TEXT.settings, signIn: UI_TEXT.signIn }}
             onError={setNotice}
             onOpenAbout={() => setOverlay("about")}
             onOpenChange={setAccountMenuOpen}
@@ -3487,7 +3487,7 @@ export function ProductionRenderer({ bridge, coordinatorPort }: ProductionRender
             onToggleSettings={activeAgent.isGroup
               ? groupInfoPaneRoute == null ? undefined : () => { setAgentSettingsOpen(false); setRoutinesInfoPaneOpen(false); setChannelsInfoPaneOpen(false); setComputerInfoOpen(false); setManageSharedRoomId(null); setGroupInfoPaneOpen((open) => !open); }
               : bridge == null ? undefined : () => { setGroupInfoPaneOpen(false); setRoutinesInfoPaneOpen(false); setChannelsInfoPaneOpen(false); setComputerInfoOpen(false); setManageSharedRoomId(null); setAgentSettingsOpen(true); }}
-            trailing={activeAgent.isGroup || bridge == null || agentChannelsController == null ? null : <SandButton aria-controls="sand-conversation-details" aria-expanded={channelsInfoPaneOpen} aria-label="Canaux" data-info-row="channels" onClick={() => { setGroupInfoPaneOpen(false); setAgentSettingsOpen(false); setRoutinesInfoPaneOpen(false); setComputerInfoOpen(false); setManageSharedRoomId(null); setChannelsInfoPaneOpen((open) => !open); }} size="sm" variant="secondary">Canaux</SandButton>}
+            trailing={activeAgent.isGroup || bridge == null || agentChannelsController == null ? null : <SandButton aria-controls="sand-conversation-details" aria-expanded={channelsInfoPaneOpen} aria-label="Channels" data-info-row="channels" onClick={() => { setGroupInfoPaneOpen(false); setAgentSettingsOpen(false); setRoutinesInfoPaneOpen(false); setComputerInfoOpen(false); setManageSharedRoomId(null); setChannelsInfoPaneOpen((open) => !open); }} size="sm" variant="secondary">Channels</SandButton>}
           />
           {findInChatOpen ? <FindInChatBar controller={findInChatController} focusNonce={findInChatFocusNonce} onClose={closeFindInChat} transcriptContainer={findTranscriptContainer} transcriptHandleRef={transcriptHandleRef} /> : null}
           {showTranscriptLoadError
@@ -3560,7 +3560,7 @@ export function ProductionRenderer({ bridge, coordinatorPort }: ProductionRender
           ref={avatarEditorTriggerRef}
           size="sm"
           variant="secondary"
-        >Modifier l’avatar</SandButton> : null}
+        >Edit avatar</SandButton> : null}
         {avatarEditorOpen && avatarEditorSnapshot.status === "ready" && avatarEditorSnapshot.controller != null ? <AvatarEditorView
           agentIsGroup={activeAgent.isGroup}
           controller={avatarEditorSnapshot.controller}
@@ -3605,7 +3605,7 @@ export function ProductionRenderer({ bridge, coordinatorPort }: ProductionRender
         data-open="true"
         id="sand-conversation-details"
       >
-        <RootInfoPaneHeader onClose={() => setChannelsInfoPaneOpen(false)}><h2>Canaux</h2></RootInfoPaneHeader>
+        <RootInfoPaneHeader onClose={() => setChannelsInfoPaneOpen(false)}><h2>Channels</h2></RootInfoPaneHeader>
         {mountAgentInfoChannels({ agentId: activeAgent.id, labelledBy: "sand-conversation-heading", controller: agentChannelsController })}
       </aside>}
       {sharedRoomDialogOpen && sharedRoomProvider != null && sharedRoomContext != null ? <SharedRoomDialog

@@ -133,7 +133,7 @@ export function agentInfoChannelStatusLabel(status: AgentInfoChannelRowStatus): 
   switch (status.kind) {
     case "coming-soon": return "Soon";
     case "connected": return "Connected";
-    case "error": return "Confirmation requise";
+    case "error": return "Confirmation required";
     case "connecting": return "Connecting";
     case "available": return null;
   }

@@ -4,9 +4,9 @@ import { acquireProductionRendererRuntime, mountProductionRenderer, requireProdu
 import { RootShellErrorBoundary } from "./recovered/features/window-chrome/root-shell-state";
 import { installZeylunaBridge } from "./zeyluna/adapter";
 
-// Interface principale Zeyluna AI : conception visuelle de l'ami,
-// fonctionnalités Rakazo 0.30.0 derrière l'adaptateur /rpc.
-// Aucun overlay de l'ancienne version Accessible n'est monté ici.
+// Main Zeyluna AI interface: visual design from the friend,
+// Rakazo 0.30.0 features behind the /rpc adapter.
+// No overlay from the old Accessible version is mounted here.
 installZeylunaBridge();
 
 const mount = requireProductionRendererMount(document.getElementById("root"));

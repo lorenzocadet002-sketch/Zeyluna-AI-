@@ -33,9 +33,9 @@ function CharacterChooser({ snapshot }: { readonly snapshot: AvatarEditorSnapsho
       <AnimatedReferenceBall size={72} surface="editeur-avatar" />
     </div>
     <p style={{ margin: 0, textAlign: "center" }}>
-      <strong>Boule Zeyluna AI</strong><br />
+      <strong>Zeyluna AI ball</strong><br />
       <span style={{ color: "var(--cursor-text-secondary, #aaa)", fontSize: 11 }}>
-        Sphère noire mate animée. Aucun ancien avatar coloré.
+        Animated matte black sphere. No old colored avatar.
       </span>
     </p>
   </div>;

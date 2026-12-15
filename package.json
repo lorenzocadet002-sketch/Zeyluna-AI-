@@ -65,5 +65,5 @@
     "typescript": "7.0.2",
     "vitest": "5.1.0"
   },
-  "description": "Votre infrastructure. Vos modèles. Votre intelligence. Application locale open source d’agents IA."
+  "description": "Your infrastructure. Your models. Your intelligence. Local open-source AI agent application."
 }

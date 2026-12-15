@@ -253,7 +253,7 @@ function StagePlaceholder({ copy, tone, onRetry }: { copy: ComputerStageCopy; to
       </span>
       {copy.progressPercent == null ? null : <span className="sand-4z9k3i sand-d4r4e8 sand-12oo3zp">{Math.round(copy.progressPercent)}%</span>}
     </span> : null}
-    {copy.hasRetry ? <button className={`${RETRY_BUTTON}${cover ? " sand-6r4lm7 sand-y5l4bz sand-j04kma sand-5a26a2" : ""}`} data-sentiment="neutral" data-shape="pill" data-size="sm" data-variant="secondary" onClick={onRetry} type="button"><span className="sand-euugli sand-b3r6kr sand-lyipyv">Réessayer</span></button> : null}
+    {copy.hasRetry ? <button className={`${RETRY_BUTTON}${cover ? " sand-6r4lm7 sand-y5l4bz sand-j04kma sand-5a26a2" : ""}`} data-sentiment="neutral" data-shape="pill" data-size="sm" data-variant="secondary" onClick={onRetry} type="button"><span className="sand-euugli sand-b3r6kr sand-lyipyv">Try again</span></button> : null}
   </div>;
 }
 
@@ -345,19 +345,19 @@ function MonitorStrip({ bridge, monitors, onFocus }: { bridge: DesktopBridge; mo
       <button
         aria-expanded={moreOpen}
         aria-haspopup="menu"
-        aria-label={`Afficher ${overflow.length} écrans supplémentaires`}
+        aria-label={`Show ${overflow.length} more screens`}
         className="sand-computer-monitor-strip__more sand-78zum5 sand-dt5ytf sand-17d4w8g sand-ykynuu sand-s83m0k sand-euugli sand-18qnofl sand-1717udv sand-1ghz6dp sand-ng3xce sand-jbqb8w sand-jyslct sand-1lugfcp sand-jb2p0i sand-1ypdohk sand-1t137rt sand-9v5kkp sand-1k57tk5 sand-784prv sand-1uczgqu sand-1725o6r sand-1wfwxd8 sand-7s97pk"
         onClick={() => setMoreOpen((open) => !open)}
         onKeyDown={(event) => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setMoreOpen(true); } }}
         ref={trigger}
-        title={`${overflow.length} écrans supplémentaires`}
+        title={`${overflow.length} more screens`}
         type="button"
       >
         <span className="sand-1n2onr6 sand-h8yej3 sand-ur7f20 sand-b3r6kr sand-78zum5 sand-6s0dn4 sand-l56j7k sand-j04kma sand-6r4lm7 sand-p7q3dj"><DeviceDesktopIcon size="xl" /></span>
         <span className="sand-78zum5 sand-6s0dn4 sand-l56j7k sand-1jnr06f sand-h8yej3 sand-euugli">{overflow.some((monitor) => monitor.handoff != null) ? <span aria-hidden="true" className="sand-2lah0s sand-1v4s8kt sand-ols6we sand-149ho13 sand-10j2od" /> : null}<span className="sand-fifm61 sand-1d3mw78 sand-12oo3zp sand-euugli sand-b3r6kr sand-lyipyv sand-uxw1ft sand-2b8uid sand-102cea3">and {overflow.length} more</span></span>
       </button>
       {/* @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=4816770 (shipped popup bounds) */}
-      {moreOpen ? <div aria-label="Écrans supplémentaires" className="sand-9f619 sand-78zum5 sand-dt5ytf sand-1cvmir6 sand-1usz39j sand-vvtkfd sand-4hv7ue sand-1y0btm7 sand-fnq37j sand-4pepcl sand-yb0u61 sand-b3r6kr" onKeyDown={onMenuKeyDown} role="menu" style={{ maxHeight: 320, minWidth: 240 }}>
+      {moreOpen ? <div aria-label="More screens" className="sand-9f619 sand-78zum5 sand-dt5ytf sand-1cvmir6 sand-1usz39j sand-vvtkfd sand-4hv7ue sand-1y0btm7 sand-fnq37j sand-4pepcl sand-yb0u61 sand-b3r6kr" onKeyDown={onMenuKeyDown} role="menu" style={{ maxHeight: 320, minWidth: 240 }}>
         {overflow.map((monitor, index) => <button className="sand-mention-menu-item sand-9f619 sand-78zum5 sand-6s0dn4 sand-17d4w8g sand-h8yej3 sand-1fgtraw sand-1yrsyyn sand-y13l1i sand-10b6aqq sand-163pfp sand-ng3xce sand-1kogg8i sand-jbqb8w sand-tyxrsu sand-jb2p0i sand-dpxx8g sand-1ypdohk sand-euugli sand-1t137rt" key={monitor.subagentId} onClick={() => { onFocus(monitor.subagentId); setMoreOpen(false); }} ref={(element) => { itemRefs.current[index] = element; }} role="menuitem" type="button">{monitor.title}{monitor.handoff == null ? null : <span aria-hidden="true" className="sand-3nfvp2 sand-6s0dn4 sand-2lah0s sand-1v4s8kt sand-ols6we sand-149ho13 sand-10j2od" />}</button>)}
       </div> : null}
     </span>}
@@ -469,7 +469,7 @@ export function ComputerFullscreen({ bridge, experience, subjectLabel, onRequest
     void experience.handBack(id, trigger);
     close();
   };
-  return <div aria-label={`Écran de ${subjectLabel}`} className={isOpen
+  return <div aria-label={`Screen of ${subjectLabel}`} className={isOpen
     ? "sand-computer-fullscreen sand-ixxii4 sand-10a8y8t sand-f5e64p sand-78zum5 sand-dt5ytf sand-14gmceu sand-1t137rt"
     : "sand-computer-fullscreen sand-ixxii4 sand-10a8y8t sand-f5e64p sand-78zum5 sand-dt5ytf sand-14gmceu sand-1t137rt sand-lshs6z sand-47corl"} ref={regionRef} role="region" tabIndex={-1}>
     {teachRecording == null ? <div className="sand-computer-top-bar sand-1n2onr6 sand-9f619 sand-78zum5 sand-6s0dn4 sand-167g77z sand-2lah0s sand-h8yej3 sand-n3w4p2 sand-163pfp sand-lkep63 sand-8qq8ib">
@@ -518,7 +518,7 @@ export function ComputerPreview({ bridge, experience, subjectLabel, teachRecordi
         {teachRecording == null ? null : <TeachRecordingPreviewFrame actions={teachRecording.actions} projection={teachRecording.projection} />}
       </div>
       {teachRecording == null ? null : <TeachRecordingPreviewPeerRow actions={teachRecording.actions} projection={teachRecording.projection} />}
-      <span className="sand-1lliihq sand-2b8uid"><UiText color="tertiary" size="sm">Écran de {subjectLabel}</UiText></span>
+      <span className="sand-1lliihq sand-2b8uid"><UiText color="tertiary" size="sm">Screen of {subjectLabel}</UiText></span>
     </div>
   </div>;
 }

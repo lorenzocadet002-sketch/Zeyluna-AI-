@@ -22,10 +22,10 @@ export interface SidebarSearchKeyEvent {
 }
 
 export const SIDEBAR_SEARCH_TRIGGER = {
-  ariaLabel: "Rechercher",
+  ariaLabel: "Search",
   className: "sand-agents-sidebar__search",
   icon: "search",
-  label: "Rechercher",
+  label: "Search",
 } as const;
 
 export interface SidebarSearchTrigger {

@@ -2,30 +2,29 @@
 import { ClientError } from "@rakazo/core";
 
 /**
- * Politique fournisseurs Zeyluna AI (décision Lorenzo, 2026-12-15).
+ * Zeyluna AI provider policy (Lorenzo's decision, 2026-12-15).
  *
- * Principe simple : Zeyluna ne branche jamais un abonnement IA personnel
- * (ChatGPT Plus/Pro, Claude Pro/Max, Copilot, SuperGrok, CLI locale déjà
- * connectée…). L'utilisateur connecte uniquement :
- *   1. une clé API d'un fournisseur tiers, open source ou payant ; ou
- *   2. un modèle local / compatible OpenAI qu'il héberge lui-même.
+ * Simple principle: Zeyluna never connects a personal AI subscription
+ * (ChatGPT Plus/Pro, Claude Pro/Max, Copilot, SuperGrok, an already
+ * signed-in local CLI…). The user only connects:
+ *   1. an API key from a third-party, open-source, or paid provider; or
+ *   2. a local / OpenAI-compatible model they host themselves.
  *
- * Pourquoi : les abonnements grand public ne sont pas faits pour être
- * revendus ou pilotés par une application tierce, leurs limites sont
- * opaques, et le compte peut être bloqué. Avec une clé API, le contrat est
- * clair : crédits, solde, facturation et limites restent côté fournisseur.
- * Zeyluna ne détient aucun crédit, ne revend rien et n'invente aucune
- * limite inconnue : il affiche seulement ce qui est déclaré par
- * l'utilisateur ou observé dans les en-têtes du fournisseur.
+ * Why: consumer subscriptions are not meant to be resold or driven by a
+ * third-party application, their limits are opaque, and the account can
+ * be blocked. With an API key, the contract is clear: credits, balance,
+ * billing, and limits stay on the provider side. Zeyluna holds no
+ * credits, resells nothing, and invents no unknown limit: it only shows
+ * what the user declared or what is observed in the provider's headers.
  */
 
-/** Fournisseurs dont l'unique voie Zeyluna AI était l'abonnement OAuth. */
+/** Providers whose only Zeyluna AI path was the OAuth subscription. */
 export const ZEYLUNA_SUBSCRIPTION_ONLY_PROVIDERS = new Set([
   "openai-codex", // ChatGPT Plus/Pro via device-code
   "github-copilot", // Copilot via device-code
 ]);
 
-/** CLI personnelles : la session déjà connectée sur la machine de l'hôte. */
+/** Personal CLIs: the session already signed in on the host machine. */
 export const ZEYLUNA_PERSONAL_CLI_PROVIDERS = new Set([
   "claude-code",
   "opencode-cli",
@@ -34,11 +33,11 @@ export const ZEYLUNA_PERSONAL_CLI_PROVIDERS = new Set([
 ]);
 
 export const ZEYLUNA_API_KEY_ONLY_MESSAGE =
-  "Zeyluna AI connecte uniquement des clés API de fournisseurs (tiers, open source ou payants) " +
-  "ou des modèles locaux compatibles. Les abonnements IA personnels (OAuth ou CLI déjà connectée) " +
-  "ne sont pas acceptés : les crédits, le solde et les limites restent gérés côté fournisseur.";
+  "Zeyluna AI only connects provider API keys (third-party, open-source, or paid) " +
+  "or compatible local models. Personal AI subscriptions (OAuth or an already signed-in CLI) " +
+  "are not accepted: credits, balance, and limits stay managed on the provider side.";
 
-/** Vrai si ce fournisseur ne doit plus apparaître ni se connecter. */
+/** True if this provider must no longer appear or connect. */
 export function zeylunaProviderBlocked(provider: string): boolean {
   return (
     ZEYLUNA_SUBSCRIPTION_ONLY_PROVIDERS.has(provider) ||
@@ -47,38 +46,38 @@ export function zeylunaProviderBlocked(provider: string): boolean {
 }
 
 /**
- * Verrou serveur : toute tentative OAuth/CLI, même depuis une ancienne
- * interface, est refusée ici. Cacher un bouton ne suffit jamais ; la règle
- * doit tenir côté API.
+ * Server lock: any OAuth/CLI attempt, even from an older interface, is
+ * refused here. Hiding a button is never enough; the rule must hold on
+ * the API side.
  */
 export function assertZeylunaApiKeyOnly(provider?: string): never {
   throw new ClientError(
     "FORBIDDEN",
-    provider ? `${ZEYLUNA_API_KEY_ONLY_MESSAGE} (fournisseur refusé : ${provider})` : ZEYLUNA_API_KEY_ONLY_MESSAGE,
+    provider ? `${ZEYLUNA_API_KEY_ONLY_MESSAGE} (rejected provider: ${provider})` : ZEYLUNA_API_KEY_ONLY_MESSAGE,
     "zeyluna_api_key_only",
   );
 }
 
 /**
- * Limites d'usage d'une clé API, telles qu'affichées dans Usage.
- * Tous les champs sont optionnels : inconnu = absent, jamais inventé.
- * Exemple NVIDIA NIM : requêtes par minute généreuses déclarées par
- * l'utilisateur, tokens par minute et concurrence selon son compte.
+ * Usage limits for an API key, as shown in Usage.
+ * All fields are optional: unknown = absent, never invented.
+ * NVIDIA NIM example: generous requests per minute declared by the user,
+ * tokens per minute and concurrency depending on their account.
  */
 export interface ZeylunaUsageLimits {
-  /** Requêtes par minute (RPM). */
+  /** Requests per minute (RPM). */
   requestsPerMinute?: number;
-  /** Requêtes par jour (RPD). */
+  /** Requests per day (RPD). */
   requestsPerDay?: number;
-  /** Tokens par minute (TPM). */
+  /** Tokens per minute (TPM). */
   tokensPerMinute?: number;
-  /** Tokens par jour. */
+  /** Tokens per day. */
   tokensPerDay?: number;
-  /** Appels simultanés maximum. */
+  /** Maximum concurrent calls. */
   concurrency?: number;
-  /** Solde/crédits restants rapportés par le fournisseur, si connus. */
+  /** Remaining balance/credits reported by the provider, if known. */
   providerBalance?: string;
-  /** Provenance honnête : déclarée, observée dans les en-têtes, ou inconnue. */
+  /** Honest provenance: declared, observed in headers, or unknown. */
   source: "declared" | "observed" | "unknown";
 }
 
@@ -88,9 +87,9 @@ const positive = (value: unknown): number | undefined => {
 };
 
 /**
- * Lit les limites déclarées dans les réglages partagés de la connexion
- * (jamais une variable d'environnement propre à un fournisseur).
- * Aucune valeur par défaut : sans déclaration, la limite reste inconnue.
+ * Reads the limits declared in the connection's shared settings
+ * (never a provider-specific environment variable).
+ * No default value: without a declaration, the limit stays unknown.
  */
 export function declaredUsageLimits(settings: {
   requestsPerMinute?: unknown;
@@ -115,9 +114,9 @@ export function declaredUsageLimits(settings: {
 }
 
 /**
- * Lit les limites observées dans les en-têtes de réponse fournisseur
- * (x-ratelimit-*, retry-after). Ce sont des faits observés, pas des
- * promesses : Usage les affiche comme « observées ».
+ * Reads the limits observed in the provider's response headers
+ * (x-ratelimit-*, retry-after). These are observed facts, not promises:
+ * Usage shows them as "observed".
  */
 export function observedUsageLimits(headers: Headers): ZeylunaUsageLimits {
   const get = (name: string) => positive(headers.get(name) ?? undefined);
@@ -132,15 +131,15 @@ export function observedUsageLimits(headers: Headers): ZeylunaUsageLimits {
   return limits;
 }
 
-/** Résumé lisible pour Usage ; « inconnu » plutôt qu'un chiffre inventé. */
+/** Readable summary for Usage; "unknown" rather than an invented number. */
 export function usageLimitsSummary(limits: ZeylunaUsageLimits): string {
   const parts: string[] = [];
   if (limits.requestsPerMinute) parts.push(`${limits.requestsPerMinute} req/min`);
-  if (limits.requestsPerDay) parts.push(`${limits.requestsPerDay} req/jour`);
+  if (limits.requestsPerDay) parts.push(`${limits.requestsPerDay} req/day`);
   if (limits.tokensPerMinute) parts.push(`${limits.tokensPerMinute} tokens/min`);
-  if (limits.tokensPerDay) parts.push(`${limits.tokensPerDay} tokens/jour`);
-  if (limits.concurrency) parts.push(`${limits.concurrency} appels simultanés`);
-  if (limits.providerBalance) parts.push(`solde fournisseur : ${limits.providerBalance}`);
-  if (!parts.length) return "Limites gérées côté fournisseur (non déclarées).";
-  return `${parts.join(" · ")} (${limits.source === "declared" ? "déclarées" : "observées"})`;
+  if (limits.tokensPerDay) parts.push(`${limits.tokensPerDay} tokens/day`);
+  if (limits.concurrency) parts.push(`${limits.concurrency} concurrent calls`);
+  if (limits.providerBalance) parts.push(`provider balance: ${limits.providerBalance}`);
+  if (!parts.length) return "Limits managed on the provider side (not declared).";
+  return `${parts.join(" · ")} (${limits.source === "declared" ? "declared" : "observed"})`;
 }

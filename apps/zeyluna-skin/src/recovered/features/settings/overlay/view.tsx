@@ -17,9 +17,9 @@ export interface SettingsSection {
 
 /** Exact registry recovered from main renderer binding wDn. */
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
-  { id: "general", label: "Général", icon: "settings-gear" },
+  { id: "general", label: "General", icon: "settings-gear" },
   { id: "local", label: "Local", icon: "git-branch" },
-  { id: "beta", label: "Mises à jour", icon: "cloud-download" }
+  { id: "beta", label: "Updates", icon: "cloud-download" }
 ];
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5468252
@@ -27,7 +27,7 @@ export function settingsSectionsForUsage(
   sections: readonly SettingsSection[],
   showUsage: boolean
 ): readonly SettingsSection[] {
-  void showUsage; // 0.11.7 : aucune section Usage, open source local.
+  void showUsage; // 0.11.7: no Usage section, local open source.
   return sections;
 }
 
@@ -37,7 +37,7 @@ export interface SettingsModalShellProps {
   onClose(): void;
   renderSection(section: SettingsSectionId): ReactNode;
   sections?: readonly SettingsSection[];
-  /** Conservé pour compatibilité ; aucune section Usage. */
+  /** Kept for compatibility; no Usage section. */
   showUsage?: boolean;
   /** Suspend the parent overlay while a nested Settings dialog owns focus and dismissal. */
   closeOnBackdrop?: boolean;
@@ -83,13 +83,13 @@ export function SettingsModalShell({
       className="sand-settings-dialog"
       closeOnBackdrop={closeOnBackdrop}
       closeOnEscape={closeOnEscape}
-      label="Réglages Zeyluna AI"
+      label="Zeyluna AI settings"
       onClose={onClose}
       open={isOpen}
       trapFocus={trapFocus}
     >
       <div className="sand-settings-layout">
-        <nav aria-label="Sections des réglages" className="sand-settings-nav">
+        <nav aria-label="Settings sections" className="sand-settings-nav">
           {visibleSections.map((section) => {
             const selected = section.id === active.id;
             return (
@@ -110,7 +110,7 @@ export function SettingsModalShell({
         </nav>
 
         <section aria-labelledby={headingId} className="sand-settings-panel" id={panelId}>
-          <SandIconButton aria-label="Fermer" className="sand-settings-panel__close" icon="close" label="Fermer" onClick={onClose} size="sm" />
+          <SandIconButton aria-label="Close" className="sand-settings-panel__close" icon="close" label="Close" onClick={onClose} size="sm" />
           <h2 id={headingId}>{active.label}</h2>
           <div className="sand-settings-panel__body">{renderSection(active.id)}</div>
         </section>

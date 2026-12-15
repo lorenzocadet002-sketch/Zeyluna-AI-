@@ -156,8 +156,8 @@ export function computerStageCopy(input: {
   isEmptyLoading: boolean;
   pullPercent: number | null;
 }): ComputerStageCopy {
-  if (input.isScreenLoading) return { message: `Affichage de l’écran de ${input.subjectLabel}…`, progressPercent: null, isBusy: true, hasRetry: false };
-  if (input.isScreenUnavailable) return { message: `Écran de ${input.subjectLabel} inaccessible`, progressPercent: null, isBusy: false, hasRetry: true };
+  if (input.isScreenLoading) return { message: `Showing the screen of ${input.subjectLabel}…`, progressPercent: null, isBusy: true, hasRetry: false };
+  if (input.isScreenUnavailable) return { message: `Screen of ${input.subjectLabel} unavailable`, progressPercent: null, isBusy: false, hasRetry: true };
   if (input.pullPercent != null) return { message: "Setting up the computer", progressPercent: input.pullPercent, isBusy: true, hasRetry: false };
   return { message: input.emptyMessage ?? "Booting up the computer", progressPercent: null, isBusy: input.isEmptyLoading, hasRetry: false };
 }

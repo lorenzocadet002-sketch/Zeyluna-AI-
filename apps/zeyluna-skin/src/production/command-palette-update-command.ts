@@ -32,13 +32,13 @@ export function commandPaletteUpdateCommand({ status, isStatusLoading, actions }
   const base = {
     id: "update:app",
     keywords: UPDATE_COMMAND_KEYWORDS,
-    detail: "Mises à jour"
+    detail: "Updates"
   } as const;
 
   if (status == null || status.state.type === "idle") {
     return {
       ...base,
-      label: "Vérifier les mises à jour",
+      label: "Check for updates",
       run: () => {
         void actions.check();
         actions.openSettings();
@@ -48,13 +48,13 @@ export function commandPaletteUpdateCommand({ status, isStatusLoading, actions }
 
   switch (status.state.type) {
     case "checking":
-      return { ...base, label: "Vérification des mises à jour…", run: actions.openSettings };
+      return { ...base, label: "Checking for updates…", run: actions.openSettings };
     case "available":
     case "downloading":
-      return { ...base, label: "Téléchargement de la mise à jour…", run: actions.openSettings };
+      return { ...base, label: "Downloading the update…", run: actions.openSettings };
     case "staging":
-      return { ...base, label: "Préparation de la mise à jour…", run: actions.openSettings };
+      return { ...base, label: "Preparing the update…", run: actions.openSettings };
     case "ready":
-      return { ...base, label: "Redémarrer pour mettre à jour", run: actions.openRestartConfirm };
+      return { ...base, label: "Restart to update", run: actions.openRestartConfirm };
   }
 }

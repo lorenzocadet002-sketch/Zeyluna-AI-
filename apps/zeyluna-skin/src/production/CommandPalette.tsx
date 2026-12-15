@@ -49,10 +49,10 @@ export interface CommandPaletteProps {
 }
 
 const TABS: readonly { id: CommandPaletteTab; label: string }[] = [
-  { id: "all", label: "Tous" },
+  { id: "all", label: "All" },
   { id: "messages", label: "Messages" },
   { id: "agents", label: "Agents" },
-  { id: "groups", label: "Groupes" },
+  { id: "groups", label: "Groups" },
   { id: "files", label: "Files" },
   { id: "links", label: "Links" },
   { id: "routines", label: "Routines" },
@@ -85,7 +85,7 @@ const PALETTE_NESTED_INPUT_STYLE = { paddingLeft: 52 } as const;
 
 function emptyLabel(tab: CommandPaletteTab, hasQuery: boolean): string {
   if (hasQuery) return "No results";
-  if (tab === "messages") return "Rechercher dans les messages";
+  if (tab === "messages") return "Search messages";
   if (tab === "groups") return "No group chats yet";
   if (tab === "files") return "No files yet";
   if (tab === "links") return "No links in this chat yet";
@@ -101,7 +101,7 @@ function emptyHint(tab: CommandPaletteTab, hasQuery: boolean): string | null {
 function relativePaletteTime(timestampMs: number, nowMs = Date.now()): string {
   if (!Number.isFinite(timestampMs) || timestampMs <= 0) return "";
   const seconds = Math.max(0, Math.floor((nowMs - timestampMs) / 1000));
-  if (seconds < 60) return "à l’instant";
+  if (seconds < 60) return "just now";
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
   if (seconds < 30 * 86400) return `${Math.floor(seconds / 86400)}d ago`;
@@ -276,7 +276,7 @@ export function CommandPalette({ agents, commands, routines, routineStatus, mess
 
   return <>
     <div aria-hidden="true" onMouseDown={(event) => { if (!event.ctrlKey) onClose(); }} style={PALETTE_BACKDROP_STYLE} />
-    <section aria-label="Rechercher" aria-modal="true" className="sand-command-palette" onKeyDown={handlePaletteKeyDown} ref={paletteRef} role="dialog">
+    <section aria-label="Search" aria-modal="true" className="sand-command-palette" onKeyDown={handlePaletteKeyDown} ref={paletteRef} role="dialog">
       {isNested ? <button
         aria-label="Back"
         onClick={goBack}
@@ -289,7 +289,7 @@ export function CommandPalette({ agents, commands, routines, routineStatus, mess
         aria-autocomplete="list"
         aria-controls={entries.length === 0 ? undefined : listboxId}
         aria-expanded={entries.length > 0}
-        aria-label="Rechercher"
+        aria-label="Search"
         onChange={(event) => { setQuery(event.currentTarget.value); onSearchQueryChange?.(event.currentTarget.value); setHighlight(0); }}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
@@ -334,14 +334,14 @@ export function CommandPalette({ agents, commands, routines, routineStatus, mess
         onKeyUp={(event) => {
           if (event.key === "Meta" || event.key === "Control") setModifierHeld(false);
         }}
-        placeholder="Rechercher"
+        placeholder="Search"
         ref={inputRef}
         role="combobox"
         style={isNested ? PALETTE_NESTED_INPUT_STYLE : undefined}
         type="text"
         value={query}
       />
-      {(routineSearchUnavailable || fileSearchUnavailable || messageSearchUnavailable) && entries.length > 0 ? <span aria-live="polite" role="status">Recherche indisponible</span> : null}
+      {(routineSearchUnavailable || fileSearchUnavailable || messageSearchUnavailable) && entries.length > 0 ? <span aria-live="polite" role="status">Search unavailable</span> : null}
       {!isNested ? <div aria-label="Filter results" role="tablist">
         {tabs.map((candidate) => <button
           aria-selected={tab === candidate.id}
@@ -353,7 +353,7 @@ export function CommandPalette({ agents, commands, routines, routineStatus, mess
           type="button"
         >{candidate.label}</button>)}
       </div> : null}
-      {entries.length === 0 ? routineSearchPending || fileSearchPending || messageSearchPending ? <div aria-busy="true" aria-label="Résultats" id={listboxId} ref={listboxRef} role="listbox" /> : routineSearchUnavailable || fileSearchUnavailable || messageSearchUnavailable ? <p aria-live="polite" role="status"><span>Recherche indisponible</span><small>Réessayez dans un instant.</small></p> : <p>{emptyLabel(tab, query.trim().length > 0)}{emptyHint(tab, query.trim().length > 0) == null ? null : <small>{emptyHint(tab, query.trim().length > 0)}</small>}</p> : <div aria-busy={routineSearchPending || fileSearchPending || messageSearchPending || linkMetadataPending ? "true" : undefined} aria-label="Résultats" id={listboxId} ref={listboxRef} role="listbox">
+      {entries.length === 0 ? routineSearchPending || fileSearchPending || messageSearchPending ? <div aria-busy="true" aria-label="Results" id={listboxId} ref={listboxRef} role="listbox" /> : routineSearchUnavailable || fileSearchUnavailable || messageSearchUnavailable ? <p aria-live="polite" role="status"><span>Search unavailable</span><small>Try again in a moment.</small></p> : <p>{emptyLabel(tab, query.trim().length > 0)}{emptyHint(tab, query.trim().length > 0) == null ? null : <small>{emptyHint(tab, query.trim().length > 0)}</small>}</p> : <div aria-busy={routineSearchPending || fileSearchPending || messageSearchPending || linkMetadataPending ? "true" : undefined} aria-label="Results" id={listboxId} ref={listboxRef} role="listbox">
         {listWindow.start > 0 ? <div aria-hidden="true" style={{ height: Math.max(0, listWindow.start * PALETTE_ROW_PITCH_PX - PALETTE_ROW_GAP_PX) }} /> : null}
         {entries.slice(listWindow.start, listWindow.end).map((entry, offset) => {
           const index = listWindow.start + offset;
@@ -363,7 +363,7 @@ export function CommandPalette({ agents, commands, routines, routineStatus, mess
           const linkData = entry.kind === "link" ? linkMetadata[entry.link.url] : undefined;
           const linkTitle = entry.kind === "link" ? (linkData?.title?.trim() ?? "") : "";
           const fileDimensions = entry.kind === "file" && entry.file.width != null && entry.file.height != null ? `${entry.file.width}×${entry.file.height}` : null;
-          const detail = entry.kind === "agent" ? (entry.agent.isGroup ? "Groupe" : "Assistant") : entry.kind === "command" ? entry.command.detail : entry.kind === "message" ? messagePaletteDetail(entry.message, messageAgent) : entry.kind === "link" ? (linkTitle.length > 0 ? commandPaletteLinkDisplayUrl(entry.link.url) : undefined) : entry.kind === "file" ? [fileAgent?.name, fileDimensions].filter((value): value is string => value != null && value.length > 0).join(" · ") || undefined : entry.routine.automation.triggerDescription;
+          const detail = entry.kind === "agent" ? (entry.agent.isGroup ? "Group" : "Assistant") : entry.kind === "command" ? entry.command.detail : entry.kind === "message" ? messagePaletteDetail(entry.message, messageAgent) : entry.kind === "link" ? (linkTitle.length > 0 ? commandPaletteLinkDisplayUrl(entry.link.url) : undefined) : entry.kind === "file" ? [fileAgent?.name, fileDimensions].filter((value): value is string => value != null && value.length > 0).join(" · ") || undefined : entry.routine.automation.triggerDescription;
           const shortcut = paletteShortcutNumber(index, isNested, isModifierHeld);
           return <button
             aria-selected={index === selected}

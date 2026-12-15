@@ -29,12 +29,12 @@ export const PRODUCTION_UI_EVIDENCE = {
   signOutConfirmation: {
     artifact: "index-UbX-y3il.js",
     location: "index-UbX-y3il.js:49084",
-    anchors: ["Sign out?", "You’ll need to sign in again to use votre compte local Zeyluna AI with Zeyluna AI.", "Sign out", "Cancel"]
+    anchors: ["Sign out?", "You’ll need to sign in again to use your local Zeyluna AI account with Zeyluna AI.", "Sign out", "Cancel"]
   },
   privacyBlockedDialog: {
     artifact: "index-UbX-y3il.js",
     location: "index-UbX-y3il.js:5335889-5337901@utf8:5335889,5335962,5337901",
-    anchors: ["Update Privacy Mode", "Switch to Privacy Mode", "This setting is partagé localement.", "Open Privacy Settings", "sand-privacy-blocked-dialog"]
+    anchors: ["Update Privacy Mode", "Switch to Privacy Mode", "This setting is shared locally.", "Open Privacy Settings", "sand-privacy-blocked-dialog"]
   },
   rosterReconnectNotice: {
     artifact: "index-UbX-y3il.js",
@@ -162,29 +162,29 @@ export const PRODUCTION_RENDERER_GAPS = {
 } as const;
 
 export const UI_TEXT = {
-  account: "Compte",
-  about: "À propos",
-  cancel: "Annuler",
-  close: "Fermer",
-  continueInBrowser: "Continuer dans le navigateur",
-  copied: "Copié",
-  copyVersionInfo: "Copier les informations de version",
+  account: "Account",
+  about: "About",
+  cancel: "Cancel",
+  close: "Close",
+  continueInBrowser: "Continue in your browser",
+  copied: "Copied",
+  copyVersionInfo: "Copy version info",
   copyright: "Copyright © 2026 Zeyluna AI",
-  feedbackIntroduction: "Décrivez le problème rencontré ou l’amélioration souhaitée.",
-  feedbackPlaceholder: "Votre message",
-  helpCenter: "Aide",
-  hiddenBots: "Discussions masquées",
-  includeConversationId: "Joindre l’identifiant de la discussion",
-  logOut: "Se déconnecter",
-  noChatsYet: "Aucune discussion",
+  feedbackIntroduction: "Describe the problem you ran into or the improvement you want.",
+  feedbackPlaceholder: "Your message",
+  helpCenter: "Help",
+  hiddenBots: "Hidden chats",
+  includeConversationId: "Include the chat identifier",
+  logOut: "Sign out",
+  noChatsYet: "No chats yet",
   plugins: "Extensions",
-  reopenLink: "Rouvrir le lien",
-  sendFeedback: "Envoyer un commentaire",
-  settings: "Réglages",
-  signIn: "Se connecter",
-  signInTagline: "Application de bureau à exécution locale.",
-  signOut: "Se déconnecter",
-  signOutDescription: "Une nouvelle connexion sera requise.",
-  signOutTitle: "Se déconnecter ?",
+  reopenLink: "Reopen link",
+  sendFeedback: "Send feedback",
+  settings: "Settings",
+  signIn: "Sign in",
+  signInTagline: "Desktop app with local execution.",
+  signOut: "Sign out",
+  signOutDescription: "You will need to sign in again.",
+  signOutTitle: "Sign out?",
   title: "Zeyluna AI"
 } as const;

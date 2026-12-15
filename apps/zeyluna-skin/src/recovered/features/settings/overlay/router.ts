@@ -16,9 +16,9 @@ export const ROUTER_PROVIDER_PERSISTENCE_KEY = "settings.router-provider.v1";
 export const ROUTER_PROVIDERS: readonly RouterProvider[] = [
   {
     id: "cursor",
-    label: "Zeyluna AI local",
-    description: "Modèle local sur votre machine, sans cloud ni compte externe.",
-    usageDescription: "Usage local uniquement : aucune facturation, aucun crédit cloud.",
+    label: "Zeyluna AI Local",
+    description: "Local model on your machine, with no cloud and no external account.",
+    usageDescription: "Local usage only: no billing, no cloud credits.",
     usageSource: "cursor"
   },
   {

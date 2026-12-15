@@ -63,10 +63,10 @@ function ceilingBlocksAlways(ceiling: LocalToolPermissionCeilingSnapshot): boole
 }
 
 function outcomeText(status: LocalToolPermissionAskStatus): string {
-  if (status === "always") return "Action confirmée.";
-  if (status === "never") return "Action refusée. Aucune modification n’a été effectuée.";
-  if (status === "denied" || status === "expired") return "Demande refusée ou expirée. Aucune modification n’a été effectuée.";
-  return "Action confirmée.";
+  if (status === "always") return "Action confirmed.";
+  if (status === "never") return "Action denied. No changes were made.";
+  if (status === "denied" || status === "expired") return "Request denied or expired. No changes were made.";
+  return "Action confirmed.";
 }
 
 function isFormTarget(target: EventTarget | null): boolean {
@@ -149,15 +149,15 @@ export function LocalToolPermissionPrompt({ entryId, ask, agentId, store, resolv
   const disabled = !canAct;
   const detail = typeof ask.target === "string" ? ask.target : JSON.stringify(ask.target);
   return (
-    <div aria-label="Confirmation requise" className="sand-78zum5 sand-167g77z sand-h8yej3 sand-euugli" data-state={actionState} ref={promptRef} style={{ display: "grid", width: "min(560px, 100%)", maxWidth: 560, boxSizing: "border-box", gap: 8, padding: "14px 16px", color: "var(--cursor-text-primary, #ececec)", background: "var(--cursor-bg-elevated, #202020)", border: "1px solid var(--cursor-border-secondary, #414141)", borderRadius: 10, boxShadow: "0 12px 28px rgba(0, 0, 0, .25)", font: "13px/1.4 Inter, ui-sans-serif, system-ui, sans-serif" }}>
-      <strong>Confirmation requise</strong>
-      <span>Vérifiez l’action avant de continuer :</span>
+    <div aria-label="Confirmation required" className="sand-78zum5 sand-167g77z sand-h8yej3 sand-euugli" data-state={actionState} ref={promptRef} style={{ display: "grid", width: "min(560px, 100%)", maxWidth: 560, boxSizing: "border-box", gap: 8, padding: "14px 16px", color: "var(--cursor-text-primary, #ececec)", background: "var(--cursor-bg-elevated, #202020)", border: "1px solid var(--cursor-border-secondary, #414141)", borderRadius: 10, boxShadow: "0 12px 28px rgba(0, 0, 0, .25)", font: "13px/1.4 Inter, ui-sans-serif, system-ui, sans-serif" }}>
+      <strong>Confirmation required</strong>
+      <span>Review the action before continuing:</span>
       <code style={{ display: "block", whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "10px 12px", background: "rgba(0,0,0,.28)", border: "1px solid #494949", borderRadius: 8 }}>{detail}</code>
-      <span>Cette confirmation ne vaut que pour cette action.</span>
-      {actionState === "failed" ? <span style={{ color: "#f87171" }}>Votre réponse n’est pas passée. Vérifiez la connexion locale puis réessayez.</span> : null}
+      <span>This confirmation applies only to this action.</span>
+      {actionState === "failed" ? <span style={{ color: "#f87171" }}>Your response did not go through. Check the local connection and try again.</span> : null}
       <div role="group" style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
-        <button disabled={disabled} onClick={() => submit("allow-once")} style={{ padding: "7px 12px", color: "#161616", background: "#c5f467", border: "1px solid #c5f467", borderRadius: 6, font: "inherit", fontWeight: 600, cursor: disabled ? "default" : "pointer", opacity: disabled ? .5 : 1 }} type="button">Confirmer</button>
-        <button aria-label="Refuser (Échap)" disabled={disabled} onClick={() => submit("deny")} style={{ padding: "7px 12px", color: "inherit", background: "#353535", border: "1px solid #494949", borderRadius: 6, font: "inherit", cursor: disabled ? "default" : "pointer", opacity: disabled ? .5 : 1 }} title="Refuser (Échap)" type="button">Refuser</button>
+        <button disabled={disabled} onClick={() => submit("allow-once")} style={{ padding: "7px 12px", color: "#161616", background: "#c5f467", border: "1px solid #c5f467", borderRadius: 6, font: "inherit", fontWeight: 600, cursor: disabled ? "default" : "pointer", opacity: disabled ? .5 : 1 }} type="button">Confirm</button>
+        <button aria-label="Deny (Esc)" disabled={disabled} onClick={() => submit("deny")} style={{ padding: "7px 12px", color: "inherit", background: "#353535", border: "1px solid #494949", borderRadius: 6, font: "inherit", cursor: disabled ? "default" : "pointer", opacity: disabled ? .5 : 1 }} title="Deny (Esc)" type="button">Deny</button>
       </div>
     </div>
   );

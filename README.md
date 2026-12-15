@@ -1,37 +1,37 @@
 <!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Zeyluna AI
 
-**Votre infrastructure. Vos modèles. Votre intelligence.**
+**Your infrastructure. Your models. Your intelligence.**
 
-Zeyluna AI est une application locale et open source d’agents IA. Elle s’exécute sur votre machine, sans site, cloud, VPS ni crédit prépayé imposés. Vous connectez vos propres clés API de fournisseurs, ou vos modèles locaux compatibles ; les crédits et limites restent gérés côté fournisseur.
+Zeyluna AI is a local, open-source AI agent application. It runs on your machine, with no imposed website, cloud, VPS or prepaid credits. You connect your own provider API keys, or your compatible local models; credits and limits remain managed on the provider side.
 
-## Interfaces
+## Interface
 
-![Conversation Zeyluna AI](./docs/screenshots/zeyluna/01-conversation.png)
+![Zeyluna AI conversation](./docs/screenshots/zeyluna/01-conversation.png)
 
-![Extensions Zeyluna AI](./docs/screenshots/zeyluna/02-extensions.png)
+![Zeyluna AI extensions](./docs/screenshots/zeyluna/02-extensions.png)
 
-![Réglages Zeyluna AI](./docs/screenshots/zeyluna/03-reglages.png)
+![Zeyluna AI settings](./docs/screenshots/zeyluna/03-settings.png)
 
-![Canaux Zeyluna AI](./docs/screenshots/zeyluna/04-canaux.png)
+![Zeyluna AI channels](./docs/screenshots/zeyluna/04-channels.png)
 
-Captures réelles de l’interface principale Zeyluna AI (`apps/zeyluna-skin`), rendue localement en mode démo signalé : agents et messages d’exemple, aucun modèle ni conteneur réels. Avec une session valide, la même interface se branche sur les fonctionnalités Rakazo 0.30.0 via `/rpc` (agents, conversations, envois, approbations).
+Real screenshots of the main Zeyluna AI interface (`apps/zeyluna-skin`), rendered locally in clearly labelled demo mode: example agents and messages, no real model or container. With a valid session, the same interface connects to the Rakazo 0.30.0 features via `/rpc` (agents, conversations, sending, approvals).
 
-## Principes
+## Principles
 
-- Exécution locale et données sous votre contrôle.
-- Aucun abonnement IA imposé ; clés API de fournisseurs tiers, open source ou payants, au choix de l’utilisateur.
-- Interface Usage : requêtes, limites RPM/RPD, tokens et concurrence lorsqu’ils sont déclarés ou observés ; aucune limite inconnue n’est inventée.
-- Ordinateur de l’agent visible, actions journalisées et contrôle humain prioritaire.
-- Connecteurs uniquement après activation explicite par l’utilisateur.
-- Aucune télémétrie ni collecte centralisée imposées.
+- Local execution and data under your control.
+- No imposed AI subscription; API keys from third-party providers, open source or paid, chosen by the user.
+- Usage interface: requests, RPM/RPD limits, tokens and concurrency when they are declared or observed; no unknown limit is invented.
+- Visible agent computer, logged actions and human control takes priority.
+- Connectors only after explicit activation by the user.
+- No imposed telemetry or centralised collection.
 
-## État
+## Status
 
-Version 0.30.0 publiée dans ce dépôt ; aucune release binaire publiée à ce stade. Installation complète, Docker/PostgreSQL, modèle réel et installeurs natifs : **NON TESTÉS** dans l’environnement de construction.
+Version 0.30.0 published in this repository; no binary release published at this stage. Full installation, Docker/PostgreSQL, real model and native installers: **NOT TESTED** in the build environment.
 
-## Origine et licence
+## Origin and licence
 
-Zeyluna AI repose sur une architecture locale optimisée, assemblée à partir de composants ouverts et de développements propres. Certains composants ouverts sont distribués sous licence Apache 2.0 ; les attributions figurent dans `NOTICE` et `THIRD-PARTY-NOTICES.md`. L’identité, l’expérience utilisateur et l’évolution du produit sont assurées par Zeyluna.
+Zeyluna AI is built on an optimised local architecture, assembled from open components and in-house developments. Some open components are distributed under the Apache 2.0 licence; attributions are given in `NOTICE` and `THIRD-PARTY-NOTICES.md`. Identity, user experience and product development are handled by Zeyluna.
 
-Licence Apache 2.0 : voir `LICENSE`, `NOTICE` et `THIRD-PARTY-NOTICES.md`.
+Apache 2.0 licence: see `LICENSE`, `NOTICE` and `THIRD-PARTY-NOTICES.md`.

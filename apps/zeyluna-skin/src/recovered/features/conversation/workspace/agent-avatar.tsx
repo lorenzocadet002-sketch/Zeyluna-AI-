@@ -82,8 +82,8 @@ function avatarStyle(sizePx: number): CSSProperties {
 
 function PersonaMark({ agentId, color, shape, size, sizePx, state, isStatic, paused, emphasis, avatarSurface }: { agentId: string; color: string; shape: string; state: PersonaState; size?: AgentAvatarSize } & Pick<AgentAvatarProps, "isStatic" | "paused" | "emphasis" | "avatarSurface"> & { sizePx: number }) {
   void agentId; void state;
-  // Même bot partout : l'état sûr partagé application/Gateway pilote
-  // le volet et les autres surfaces, pas une copie locale par avatar.
+  // Same bot everywhere: the shared safe application/Gateway state drives
+  // the pane and the other surfaces, not a local copy per avatar.
   return <span aria-hidden="true" className="sand-agent-avatar sand-zeyluna-ball-mark" data-avatar-color={color} data-avatar-shape={shape} data-size={typeof size === "string" ? size : undefined} data-emphasis={emphasis || undefined} style={{ ...avatarStyle(sizePx), display: "inline-block", overflow: "visible" }}>
     <AnimatedReferenceBall
       paused={paused === true || isStatic === true}

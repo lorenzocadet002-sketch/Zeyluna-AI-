@@ -56,9 +56,9 @@ export function personalCliHostRefusal(descriptor: Pick<AcpAgentDescriptor, "lab
 }
 
 /**
- * Catalogue CLI personnelle : toujours vide dans Zeyluna AI.
- * Une CLI déjà connectée à un abonnement personnel n'est jamais proposée ;
- * seules les clés API fournisseurs et les modèles locaux connectent.
+ * Personal CLI catalog: always empty in Zeyluna AI.
+ * A CLI already signed in to a personal subscription is never offered;
+ * only provider API keys and local models connect.
  */
 export async function personalCliCatalogEntries(_deps: {
   prisma: PrismaClient;
@@ -88,7 +88,7 @@ export async function assertPersonalCliAvailable(
     hostEligible?: PersonalCliHostCheck;
   },
 ): Promise<PersonalCliConnectionInfo> {
-  // Verrou serveur, pas seulement catalogue masqué.
+  // Server lock, not just a hidden catalog.
   assertZeylunaApiKeyOnly(provider);
   assertModelProviderAllowed(provider);
   const info = connectablePersonalCli(provider);

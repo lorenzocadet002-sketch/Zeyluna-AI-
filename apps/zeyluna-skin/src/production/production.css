@@ -331,12 +331,12 @@ button, textarea, input { font: inherit; }
   outline-offset: 1px;
 }
 
-/* Zeyluna AI 0.11.5 : aucune superposition bizarre, desktop et mobile. */
+/* Zeyluna AI 0.11.5: no odd overlap, desktop and mobile. */
 .sand-chat-header__identity { min-width: 0; flex: 1 1 auto; overflow: hidden; }
 .sand-chat-header__identity #sand-conversation-heading {
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-/* La boule animée occupe exactement cette case réservée. */
+/* The animated ball occupies exactly this reserved slot. */
 .sand-chat-header__avatar { flex: 0 0 34px; width: 34px; height: 34px; visibility: hidden; }
 .sand-chat-header__controls { flex: 0 0 auto; min-width: 0; }
 .sand-chat-header__controls [data-info-row="channels"] {

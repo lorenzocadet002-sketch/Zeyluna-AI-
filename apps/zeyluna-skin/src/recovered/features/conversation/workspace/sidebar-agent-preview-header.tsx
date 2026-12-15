@@ -27,7 +27,7 @@ export interface AgentPreviewStatusProjection {
   readonly isTyping: boolean;
   readonly role: "status" | undefined;
   readonly ariaHidden: boolean;
-  readonly ariaLabel: "En cours" | "Confirmation requise" | "Non lu" | undefined;
+  readonly ariaLabel: "In progress" | "Confirmation required" | "Unread" | undefined;
 }
 
 export interface AgentPreviewHeaderProjection {
@@ -66,7 +66,7 @@ export function projectAgentPreviewHeader(agent: AgentPreviewAgent, isHostReacha
   const isWorking = agent.awaitingUserResponse == null && (agent.isRunning === true || isTyping);
   const marker: AgentPreviewStatusMarker = agent.awaitingUserResponse != null ? "blocked" : agent.hasUnread === true ? "unread" : null;
   const presence = isHostReachable && isWorking ? "working" : null;
-  const statusLabel = presence != null ? "En cours" : marker === "blocked" ? "Confirmation requise" : marker === "unread" ? "Non lu" : undefined;
+  const statusLabel = presence != null ? "In progress" : marker === "blocked" ? "Confirmation required" : marker === "unread" ? "Unread" : undefined;
   const title = agent.isGroup === true || agent.title === undefined ? null : agent.title.trim() || null;
   const kind: AgentPreviewAvatarKind = isSharedRoomAgent(agent) ? "shared-room" : agent.isGroup === true ? "group" : "agent";
   return {

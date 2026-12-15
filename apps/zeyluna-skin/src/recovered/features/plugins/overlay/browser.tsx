@@ -207,7 +207,7 @@ export function PluginsBrowser({
         <h2 id="sand-plugins-modal-heading">Extensions</h2>
         <div aria-label="Extensions" role="tablist">
           <button aria-selected={tab === "marketplace"} onClick={() => setTab("marketplace")} role="tab" type="button">Local</button>
-          <button aria-selected={tab === "yours"} onClick={() => setTab("yours")} role="tab" type="button">Installées</button>
+          <button aria-selected={tab === "yours"} onClick={() => setTab("yours")} role="tab" type="button">Installed</button>
         </div>
       </header>
 
@@ -215,7 +215,7 @@ export function PluginsBrowser({
         <PluginFilterMenu filter={activeFilter} onChange={setActiveFilter} />
         <label className="sand-plugins__search">
           <span aria-hidden="true">⌕</span>
-          <input aria-label="Rechercher une extension" onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Rechercher" spellCheck={false} type="search" value={query} />
+          <input aria-label="Search extensions" onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Search" spellCheck={false} type="search" value={query} />
         </label>
       </div>
 
@@ -234,9 +234,9 @@ export function PluginsBrowser({
           </button>
         ))}
       </div>
-      {tab === "yours" && (!privateFilterActive || privateSkillsAgentId == null || visiblePrivateSkills.length > 0) ? <section aria-label="Privées">
-        <h3>Privées</h3>
-        {privateSkillsError != null ? <p role="alert">{privateSkillsError}</p> : privateSkillsAgentId == null ? <p>Ouvrez une discussion pour afficher ses extensions privées.</p> : privateSkillsLoading ? <p role="status" /> : visiblePrivateSkills.length === 0 ? <p>{query.trim().length > 0 ? `Aucun résultat pour « ${query.trim()} ».` : "Aucune extension privée."}</p> : <div>
+      {tab === "yours" && (!privateFilterActive || privateSkillsAgentId == null || visiblePrivateSkills.length > 0) ? <section aria-label="Private">
+        <h3>Private</h3>
+        {privateSkillsError != null ? <p role="alert">{privateSkillsError}</p> : privateSkillsAgentId == null ? <p>Open a chat to show its private extensions.</p> : privateSkillsLoading ? <p role="status" /> : visiblePrivateSkills.length === 0 ? <p>{query.trim().length > 0 ? `No results for "${query.trim()}".` : "No private extensions."}</p> : <div>
           {visiblePrivateSkills.map((skill) => <div className="sand-plugins-row" key={`private:${skill.id}`}>
             <span aria-hidden="true">▤</span>
             <button className="sand-plugins-row__open" onClick={() => setSelectedPrivateSkillId(skill.id)} type="button">
@@ -332,7 +332,7 @@ export function PluginSkillDetail({ skill, onBack, onDelete, onUpdate, onLoadPub
     if (onLoadPublishTargets == null || onPublish == null || publishPending) return;
     setPublishError(null);
     if (skill.description.trim().length === 0) {
-      setPublishError("Ajoutez une description.");
+      setPublishError("Add a description.");
       return;
     }
     setPublishTargets(null);
@@ -414,10 +414,10 @@ export function PluginSkillDetail({ skill, onBack, onDelete, onUpdate, onLoadPub
 }
 
 function pluginItemStatus(item: PluginBrowserItem): string {
-  if (item.kind === "plugin") return item.installed ? pluginTeamPolicyLabel(item.installMode ?? "user") ?? "Installée" : item.publisher ?? "";
+  if (item.kind === "plugin") return item.installed ? pluginTeamPolicyLabel(item.installMode ?? "user") ?? "Installed" : item.publisher ?? "";
   if (item.kind === "workflow") return item.enabled ? "Enabled" : "Disabled";
   // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L130049
-  if (item.status === "disabled-by-team-admin-policy") return "Désactivé par l’administrateur";
+  if (item.status === "disabled-by-team-admin-policy") return "Disabled by the administrator";
   // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L134674
   if (item.status === "authentication-required") return "Authentication required";
   // Immutable LBn status projection: connected/disconnected/error/initializing/needsAuth/disabledByTeamAdminPolicy.
@@ -425,14 +425,14 @@ function pluginItemStatus(item: PluginBrowserItem): string {
   if (item.status === "initializing") return "Starting";
   if (item.status === "disconnected") return "Disconnected";
   if (item.status === "failed") return "Error";
-  return pluginTeamPolicyLabel(item.policy ?? "user") ?? (item.status === "connected" ? item.accountLabel ?? "Connecté"  : "Action requise");
+  return pluginTeamPolicyLabel(item.policy ?? "user") ?? (item.status === "connected" ? item.accountLabel ?? "Connected"  : "Action required");
 }
 
 function emptyPluginsMessage(tab: PluginBrowserTab, query: string, isFilterActive: boolean): string {
   if (isFilterActive) return "No plugins match the current filters";
   const trimmed = query.trim();
-  if (tab === "marketplace") return trimmed.length > 0 ? `No plugins match "${trimmed}"` : "Aucun plugin cloud : MCP local éteint par défaut, activation explicite dans Paramètres > Local.";
-  return trimmed.length > 0 ? `Aucun résultat pour « ${trimmed} ».` : "Aucune extension installée.";
+  if (tab === "marketplace") return trimmed.length > 0 ? `No plugins match "${trimmed}"` : "No cloud plugins: local MCP is off by default, enable it explicitly in Settings > Local.";
+  return trimmed.length > 0 ? `No results for "${trimmed}".` : "No extensions installed.";
 }
 
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#L510
@@ -461,19 +461,19 @@ export function PluginFilterMenu({ filter, onChange }: { filter: PluginFilterSta
     options[next]?.focus();
   };
   return <div>
-    <button aria-expanded={open} aria-haspopup="menu" aria-label="Filtrer les extensions" aria-pressed={active} onClick={() => setOpen((value) => !value)} ref={triggerRef} type="button">Filtrer</button>
-    {open ? <div aria-label="Filtrer les extensions" onKeyDown={onMenuKeyDown} role="menu">
+    <button aria-expanded={open} aria-haspopup="menu" aria-label="Filter extensions" aria-pressed={active} onClick={() => setOpen((value) => !value)} ref={triggerRef} type="button">Filter</button>
+    {open ? <div aria-label="Filter extensions" onKeyDown={onMenuKeyDown} role="menu">
       <div role="group">
         <h3>Type</h3>
         {([[
-          "all", "Tous les types"
-        ], ["connectors", "Connecteurs"], ["skills", "Compétences"]] as const).map(([value, label]) => <button aria-checked={filter.type === value} onClick={() => select({ type: value })} role="menuitemradio" key={value} type="button">{filter.type === value ? "✓ " : ""}{label}</button>)}
+          "all", "All types"
+        ], ["connectors", "Connectors"], ["skills", "Skills"]] as const).map(([value, label]) => <button aria-checked={filter.type === value} onClick={() => select({ type: value })} role="menuitemradio" key={value} type="button">{filter.type === value ? "✓ " : ""}{label}</button>)}
       </div>
       <div role="group">
-        <h3>Origine</h3>
+        <h3>Ownership</h3>
         {([[
           "all", "All"
-        ], ["team", "Équipe"], ["public", "Public"]] as const).map(([value, label]) => <button aria-checked={filter.ownership === value} onClick={() => select({ ownership: value })} role="menuitemradio" key={value} type="button">{filter.ownership === value ? "✓ " : ""}{label}</button>)}
+        ], ["team", "Team"], ["public", "Public"]] as const).map(([value, label]) => <button aria-checked={filter.ownership === value} onClick={() => select({ ownership: value })} role="menuitemradio" key={value} type="button">{filter.ownership === value ? "✓ " : ""}{label}</button>)}
       </div>
     </div> : null}
   </div>;
@@ -519,7 +519,7 @@ function PluginDetail({
         else await onInstall?.(item.id, values);
         setSetupOpen(false);
       }}
-      submitLabel={item.installed ? "Enregistrer" : `Installer ${item.displayName}`}
+      submitLabel={item.installed ? "Save" : `Install ${item.displayName}`}
     />;
   }
   return (
@@ -530,11 +530,11 @@ function PluginDetail({
       </header>
       <p>{item.description}</p>
       <div>
-        {item.kind === "plugin" && !item.installed ? <button disabled={item.busy} onClick={() => fields.length > 0 && item.hasTeamConfiguredVariables !== true ? setSetupOpen(true) : onInstall?.(item.id, undefined, item.hasTeamConfiguredVariables)} type="button">Installer</button> : null}
+        {item.kind === "plugin" && !item.installed ? <button disabled={item.busy} onClick={() => fields.length > 0 && item.hasTeamConfiguredVariables !== true ? setSetupOpen(true) : onInstall?.(item.id, undefined, item.hasTeamConfiguredVariables)} type="button">Install</button> : null}
         {item.kind === "server" && item.status === "authentication-required" ? <button disabled={item.busy} onClick={() => onAuthenticate?.(item.id, item.accountSlots?.[0]?.accountKey ?? item.accountLabel)} type="button">Authenticate</button> : null}
         {item.kind === "workflow" && onToggleWorkflow != null ? <button disabled={item.busy} onClick={() => onToggleWorkflow(item.id, !item.enabled)} type="button">{item.enabled ? "Disable" : "Enable"}</button> : null}
-        {item.kind === "plugin" && item.installed && pluginTeamPolicyActions(item.installMode ?? "user").length > 0 ? <button disabled={item.busy} onClick={() => onRemove?.(item)} type="button">{item.installMode === "team-default" ? "Retirer" : "Désinstaller"}</button> : null}
-        {item.kind === "server" && item.status !== "disabled-by-team-admin-policy" && pluginTeamPolicyActions(item.policy ?? "user").length > 0 ? <button disabled={item.busy} onClick={() => onRemove?.(item)} type="button">Retirer</button> : null}
+        {item.kind === "plugin" && item.installed && pluginTeamPolicyActions(item.installMode ?? "user").length > 0 ? <button disabled={item.busy} onClick={() => onRemove?.(item)} type="button">{item.installMode === "team-default" ? "Remove" : "Uninstall"}</button> : null}
+        {item.kind === "server" && item.status !== "disabled-by-team-admin-policy" && pluginTeamPolicyActions(item.policy ?? "user").length > 0 ? <button disabled={item.busy} onClick={() => onRemove?.(item)} type="button">Remove</button> : null}
       </div>
       {item.kind === "plugin" && item.installed && fields.length > 0 ? <button disabled={item.busy} onClick={() => setSetupOpen(true)} type="button">Edit Values</button> : null}
       {item.kind === "server" ? <AccountManager item={item} disabled={item.busy === true} onAuthenticate={onAuthenticate} onAddAccount={onAddAccount} onRenameAccount={onRenameAccount} onRemoveAccount={onRemoveAccount} /> : null}
@@ -563,7 +563,7 @@ export function pluginAccountStatusLabel(status: McpServerSummary["status"]): st
     case "needsAuth": return "Authentication required";
     case "initializing": return "Starting";
     case "disconnected": return "Disconnected";
-    case "disabledByTeamAdminPolicy": return "Désactivé par l’administrateur";
+    case "disabledByTeamAdminPolicy": return "Disabled by the administrator";
     case "error": return "Error";
   }
 }
@@ -697,10 +697,10 @@ function AccountManager({
           <PluginAccountStatus account={account} />
           {account.status === "error" && account.statusDetail != null ? <span role="alert">{account.statusDetail}</span> : null}
           {account.status === "needsAuth" ? <button disabled={disabled} onClick={() => onAuthenticate?.(account.id, account.accountKey)} type="button">Authenticate</button> : null}
-          {canRename && account.accountKey !== "default" ? editing?.accountKey === account.accountKey && editing.confirming ? <button disabled={disabled} onClick={() => { setEditing(null); onRemoveAccount?.({ serverId: account.id, accountKey: account.accountKey }); }} type="button">Confirm Remove</button> : <button disabled={disabled} onClick={() => setEditing({ accountKey: account.accountKey, draft: account.accountKey, confirming: true })} type="button">Retirer</button> : null}
+          {canRename && account.accountKey !== "default" ? editing?.accountKey === account.accountKey && editing.confirming ? <button disabled={disabled} onClick={() => { setEditing(null); onRemoveAccount?.({ serverId: account.id, accountKey: account.accountKey }); }} type="button">Confirm Remove</button> : <button disabled={disabled} onClick={() => setEditing({ accountKey: account.accountKey, draft: account.accountKey, confirming: true })} type="button">Remove</button> : null}
         </div>;
       })}
-      {item.url == null ? null : newLabel == null ? <button disabled={disabled} onClick={() => setNewLabel("")} type="button">Ajouter un compte</button> : <div><input aria-label="Nom du compte" autoFocus onChange={(event) => setNewLabel(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter") submitAdd(); if (event.key === "Escape") setNewLabel(null); }} placeholder="Nom du compte" type="text" value={newLabel} /><button disabled={disabled} onClick={submitAdd} type="button">Autoriser</button><button onClick={() => setNewLabel(null)} type="button">Annuler</button></div>}
+      {item.url == null ? null : newLabel == null ? <button disabled={disabled} onClick={() => setNewLabel("")} type="button">Add an account</button> : <div><input aria-label="Account name" autoFocus onChange={(event) => setNewLabel(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter") submitAdd(); if (event.key === "Escape") setNewLabel(null); }} placeholder="Account name" type="text" value={newLabel} /><button disabled={disabled} onClick={submitAdd} type="button">Allow</button><button onClick={() => setNewLabel(null)} type="button">Cancel</button></div>}
     </section>
   );
 }

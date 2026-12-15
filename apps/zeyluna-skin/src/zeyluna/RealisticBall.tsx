@@ -8,13 +8,13 @@ import {
 import { ANIMATION_ASSIGNMENTS, animationFrame } from "./animation/assignments";
 import { AVATAR_REFERENCE_IMAGE } from "./avatarReference";
 
-// Boule compagnon Zeyluna AI 0.13.1 : avatar exact haute qualité,
-// source nette 1600x1600, fond extérieur transparent. Aucun
-// rendu procédural, aucune retouche, aucun motif lune ni étoile.
-// Source unique AVATAR_REFERENCE_IMAGE pour toutes les surfaces :
-// sidebar, en-tête, Channels, réglages, corps/outils, éditeur
-// d'avatar et premier lancement. Les animations déplacent le
-// corps entier sans le modifier.
+// Zeyluna AI 0.13.1 companion ball: exact high-quality avatar,
+// sharp 1600x1600 source, transparent outer background. No
+// procedural rendering, no retouching, no moon or star motif.
+// Single AVATAR_REFERENCE_IMAGE source for every surface:
+// sidebar, header, Channels, settings, body/tools, avatar editor
+// and first launch. The animations move the
+// whole body without modifying it.
 
 interface ReferenceBallProps {
   size: number;
@@ -69,13 +69,13 @@ interface AnimatedReferenceBallProps {
   style?: CSSProperties;
 }
 
-/** Même bot, même asset exact, sur chaque interface visible.
- * L'état vient uniquement du store sûr application/Gateway ; le
- * modèle n'est jamais connecté directement à l'avatar. Toutes les
- * surfaces partagent le même instant de début d'état, donc la même
- * phase d'animation. Utilité par surface : installation = étape
- * réelle, volet/en-tête = présence et activité, accueil = disponi-
- * bilité, éditeur = aperçu vivant du même compagnon. */
+/** Same bot, same exact asset, on every visible interface.
+ * The state comes only from the safe application/Gateway store; the
+ * model is never connected directly to the avatar. All
+ * surfaces share the same state start instant, hence the same
+ * animation phase. Purpose per surface: installation = real
+ * step, pane/header = presence and activity, welcome = availa-
+ * bility, editor = live preview of the same companion. */
 export function AnimatedReferenceBall({
   size, surface, forceState, paused = false, className, style
 }: AnimatedReferenceBallProps) {

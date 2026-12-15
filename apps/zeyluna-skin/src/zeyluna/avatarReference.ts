@@ -1,13 +1,13 @@
 import avatarReferenceImage from "./avatar-reference.png";
 
-// Avatar exact haute qualité 0.13.1 : source nette 1600x1600 de
-// l'avatar Muse actuel (boule noire mate, yeux blancs verticaux),
-// jamais la capture floue basse qualité utilisée en 0.12.2.
-// Seul le fond blanc extérieur a été rendu transparent ; les pixels
-// opaques de la boule sont inchangés, aucun contour inventé, aucun
-// motif lune ni étoile. Recadrage carré x=287, y=350, 938x938.
-// Source unique pour toutes les surfaces ; empreinte verrouillée
-// par test (tests/test_interface.py).
+// Exact high-quality 0.13.1 avatar: sharp 1600x1600 source from
+// the current Muse avatar (matte black ball, vertical white eyes),
+// never the blurry low-quality capture used in 0.12.2.
+// Only the outer white background was made transparent; the opaque
+// pixels of the ball are unchanged, no invented outline, no
+// moon or star motif. Square crop x=287, y=350, 938x938.
+// Single source for every surface; fingerprint locked
+// by test (tests/test_interface.py).
 export const AVATAR_REFERENCE_IMAGE: string = avatarReferenceImage;
 
 export const AVATAR_REFERENCE = {
