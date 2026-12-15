@@ -1,0 +1,11 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Zeyluna AI, bir bota gönderilen mesaja fotoğraf ekleyebilmeniz için kamerayı kullanır.",
+    "NSPhotoLibraryUsageDescription": "Zeyluna AI, bir bota gönderilen mesaja görsel ekleyebilmeniz için fotoğraf arşivinizi kullanır.",
+    "NSPhotoLibraryAddUsageDescription": "Zeyluna AI, Çıktılar'dan indirdiğiniz fotoğrafları ve videoları fotoğraf arşivinize kaydeder.",
+    "NSLocalNetworkUsageDescription": "Zeyluna AI, yerel ağınızdaki kendi barındırdığınız Zeyluna AI sunucusuna bağlanır.",
+    "NSMicrophoneUsageDescription": "Zeyluna AI, botlarınızla sesli görüşmeler için mikrofonu kullanır.",
+    "NSSpeechRecognitionUsageDescription": "Zeyluna AI, sesli görüşmeler sırasında konuşmanızı mesajlara dönüştürür.",
+    "NSFaceIDUsageDescription": "Zeyluna AI'nun Face ID kullanmasına izin verin."
+  }
+}

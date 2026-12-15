@@ -1,0 +1,11 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Zeyluna AI використовує камеру, щоб ви могли додавати фото до повідомлень ботові.",
+    "NSPhotoLibraryUsageDescription": "Zeyluna AI використовує бібліотеку фото, щоб ви могли додавати фото до повідомлень ботові.",
+    "NSPhotoLibraryAddUsageDescription": "Zeyluna AI зберігає фото й відео, які ви завантажуєте з артефактів, у вашу бібліотеку фото.",
+    "NSLocalNetworkUsageDescription": "Zeyluna AI з'єднується з вашим власним сервером Zeyluna AI у локальній мережі.",
+    "NSMicrophoneUsageDescription": "Zeyluna AI використовує мікрофон, коли ви говорите з ботом голосом.",
+    "NSSpeechRecognitionUsageDescription": "Zeyluna AI перетворює вашу мову на текст, коли ви говорите з ботом голосом.",
+    "NSFaceIDUsageDescription": "Дозвольте Zeyluna AI використовувати Face ID"
+  }
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Zeyluna AI Browser
+Comment=Chromium with Zeyluna AI container flags and profile isolation
+Exec=/usr/local/bin/rakazo-browser %U
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=x-scheme-handler/http;x-scheme-handler/https;text/html;
+StartupNotify=false

@@ -1,0 +1,865 @@
+/* Zeyluna Computer 0.14.12 — identité visuelle originale.
+   Fond vert ondulé (formes verticales douces translucides) comme
+   référence d'identité ; Dock vert très translucide, barre supérieure
+   presque transparente, fenêtres blanches givrées semi-translucides,
+   bordures lumineuses, ombres douces. Aucun asset externe : CSS et
+   SVG inline uniquement. Un seul flou (<= 32px) par surface. */
+
+.zc-root {
+  --zc-t-fast: 120ms;
+  --zc-t-med: 220ms;
+  --zc-t-slow: 280ms;
+  --zc-blur: 22px;
+  --zc-dock-alpha: 0.32;
+  --zc-menu-alpha: 0.2;
+  --zc-ink: #10301f;
+  --zc-ink-soft: rgba(16, 48, 31, 0.72);
+  --zc-green: #12784a;
+  --zc-green-deep: #0b4d2e;
+  --zc-danger: #b3261e;
+  --zc-warn: #8a5a00;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--zc-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.zc-root *, .zc-root *::before, .zc-root *::after { box-sizing: border-box; }
+.zc-root button { font: inherit; cursor: pointer; }
+.zc-root button:disabled { cursor: default; opacity: 0.55; }
+.zc-root :focus-visible { outline: 2px solid #0b6b3a; outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- Disposition imposée (0.14.12) ----------
+   Proportions équilibrées : volet latéral gauche étroit, chat au
+   centre étiré jusqu'à la limite droite sans toucher l'ordinateur
+   (environ 40 % à 1920 px, interface poussée par le panneau,
+   jamais superposée), zone droite environ 45 % de la largeur
+   bureau en fond noir d'application. Le rectangle vert, c'est
+   seulement l'ordinateur : il est nettement inset dans la zone
+   noire, contour noir de l'application juste derrière lui,
+   visible tout autour. Rectangle paysage légèrement plus petit,
+   en haut en hauteur dans la zone noire, distance agréable du milieu, contour noir
+   tout autour. « Prendre le relais » caché au repos : la barre
+   de contrôle n'apparaît que pendant l'activité IA réelle ou le
+   contrôle humain. Rectangle
+   cliquable : accès plein à l'espace, plein écran bordé par
+   l'application, retour à la colonne. Le chat n'est pas écrasé :
+   en-tête non tronqué, composeur horizontal. */
+.zc-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100dvh;
+  width: clamp(560px, 45vw, 1100px);
+  /* Au-dessus des contrôles fenêtre de l'interface (z-index 5000),
+     sinon leurs icônes se superposent aux boutons de l'ordinateur. */
+  z-index: 6000;
+  background: #060809;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: -18px 0 48px rgba(0, 0, 0, 0.45);
+  transition: transform var(--zc-t-slow) ease, opacity var(--zc-t-med) ease, width var(--zc-t-slow) ease;
+}
+.zc-panel--fullscreen {
+  width: 100vw;
+  border-left: 0;
+  box-shadow: none;
+}
+.zc-column {
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* Bordures noires de l'application autour du rectangle
+     ordinateur : fond noir visible sur les quatre côtés. */
+  padding: 18px 26px;
+  background: #060809;
+}
+.zc-panel--fullscreen .zc-column { padding: 22px 30px; }
+/* Haut entre chat et ordinateur : une seule ligne propre, hauteur
+   alignée sur l'en-tête du chat, boutons jamais superposés. */
+.zc-column__head {
+  flex: none;
+  min-height: 44px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  color: #f4f6f5;
+}
+.zc-column__titles {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.zc-column__title {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zc-column__status {
+  font-size: 12px;
+  color: #9fb0a6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zc-headbtn {
+  flex: none;
+  flex-shrink: 0;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #171b1d;
+  color: #f4f6f5;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background var(--zc-t-fast) ease;
+}
+.zc-headbtn:hover { background: #22282b; }
+.zc-headbtn svg { width: 16px; height: 16px; flex: none; }
+/* Barre de contrôle sous le rectangle : qui dirige, Rendre la main. */
+.zc-controlbar {
+  flex: none;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  overflow: hidden;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 10px 10px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: #111517;
+  color: #f4f6f5;
+}
+.zc-panel--fullscreen .zc-controlbar { border-radius: 999px; }
+.zc-controlbar__who { flex: none; color: #7ee2ae; font-size: 15px; }
+.zc-controlbar__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.zc-controlbar__text strong {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zc-controlbar__text small {
+  font-size: 11.5px;
+  color: #9fb0a6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zc-handbtn {
+  flex: none;
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: filter var(--zc-t-fast) ease;
+}
+.zc-handbtn:hover:not(:disabled) { filter: brightness(1.08); }
+.zc-handbtn--give { background: #0a84ff; color: #ffffff; }
+.zc-handbtn--take { background: #e9f7ee; color: #0b4d2e; }
+.zc-panel--collapsed {
+  transform: translateX(calc(100% + 24px));
+  opacity: 0;
+  pointer-events: none;
+}
+/* Desktop uniquement (0.14.12) : mobile abandonné, aucun panneau
+   ni bouton flottant sous le point de rupture bureau. */
+@media (max-width: 1179px) {
+  .zc-panel, .zc-fab { display: none !important; }
+}
+
+/* Bouton de réouverture bureau (colonne repliée uniquement) */
+.zc-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 6001;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(18, 120, 74, 0.42);
+  backdrop-filter: blur(var(--zc-blur)) saturate(1.5);
+  -webkit-backdrop-filter: blur(var(--zc-blur)) saturate(1.5);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(4, 40, 20, 0.55);
+  box-shadow: 0 10px 28px rgba(6, 46, 26, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform var(--zc-t-fast) ease, opacity var(--zc-t-med) ease;
+}
+.zc-fab:hover { transform: translateY(-1px); }
+.zc-fab svg { width: 20px; height: 20px; flex: none; }
+
+/* ---------- Rectangle ordinateur : bureau vert ondulé ---------- */
+.zc-desktop {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  /* Rectangle inset : marge noire supplémentaire entre le
+     rectangle ordinateur et l'en-tête / la barre de contrôle,
+     pour que les bordures noires se lisent tout autour. */
+  margin: 10px 6px;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background:
+    radial-gradient(ellipse 34% 88% at 8% 30%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 26% 96% at 30% 60%, rgba(11, 92, 52, 0.34), rgba(11, 92, 52, 0) 72%),
+    radial-gradient(ellipse 30% 90% at 52% 24%, rgba(190, 242, 205, 0.55), rgba(190, 242, 205, 0) 70%),
+    radial-gradient(ellipse 24% 100% at 72% 66%, rgba(8, 74, 42, 0.36), rgba(8, 74, 42, 0) 74%),
+    radial-gradient(ellipse 36% 86% at 94% 30%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(158deg, #e9f9e4 0%, #a9e2b4 26%, #5cb87e 55%, #2c8a58 80%, #176b40 100%);
+}
+.zc-desktop--deep {
+  background:
+    radial-gradient(ellipse 34% 88% at 8% 30%, rgba(220, 255, 230, 0.34), rgba(220, 255, 230, 0) 70%),
+    radial-gradient(ellipse 26% 96% at 30% 60%, rgba(3, 46, 26, 0.5), rgba(3, 46, 26, 0) 72%),
+    radial-gradient(ellipse 30% 90% at 52% 24%, rgba(120, 220, 160, 0.4), rgba(120, 220, 160, 0) 70%),
+    radial-gradient(ellipse 24% 100% at 72% 66%, rgba(2, 38, 21, 0.52), rgba(2, 38, 21, 0) 74%),
+    radial-gradient(ellipse 36% 86% at 94% 30%, rgba(210, 250, 222, 0.3), rgba(210, 250, 222, 0) 70%),
+    linear-gradient(158deg, #b7e6c2 0%, #5db57f 30%, #2c8a58 58%, #145c36 82%, #0a3d23 100%);
+}
+.zc-desktop--light {
+  background:
+    radial-gradient(ellipse 34% 88% at 8% 30%, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 26% 96% at 30% 60%, rgba(70, 170, 110, 0.3), rgba(70, 170, 110, 0) 72%),
+    radial-gradient(ellipse 30% 90% at 52% 24%, rgba(225, 252, 232, 0.7), rgba(225, 252, 232, 0) 70%),
+    radial-gradient(ellipse 24% 100% at 72% 66%, rgba(46, 140, 88, 0.32), rgba(46, 140, 88, 0) 74%),
+    radial-gradient(ellipse 36% 86% at 94% 30%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(158deg, #f4fdf0 0%, #d3f2d8 30%, #a5dfb2 58%, #74c48d 82%, #4da56d 100%);
+}
+.zc-waves {
+  position: absolute;
+  inset: -4% -2%;
+  width: 104%;
+  height: 108%;
+  filter: blur(14px);
+  pointer-events: none;
+}
+.zc-desktop-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 22%, rgba(4, 52, 28, 0) 74%, rgba(4, 52, 28, 0.22));
+  pointer-events: none;
+}
+
+/* ---------- Barre supérieure presque transparente ---------- */
+.zc-desktop--rectangle {
+  cursor: zoom-in;
+  /* Placement confirmé : bureau en haut en hauteur, bord droit
+     inchangé jusqu'au bout de la zone noire. Marge gauche 20 %
+     (au lieu de 32 %) : le rectangle se rallonge légèrement vers
+     la gauche pour combler une partie de l'espace noir non
+     rempli, pas tout le côté ; distance agréable du milieu/chat
+     conservée, contour noir visible tout autour. La marge basse
+     automatique garde le rectangle en haut même quand la barre
+     de relais apparaît en bas de la colonne. */
+  flex: none;
+  height: min(42dvh, 500px);
+  margin: 18px 0 auto 20%;
+}
+.zc-desktop--fullscreen {
+  flex: 1;
+  height: auto;
+  margin: 10px 6px;
+}
+.zc-menubar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 8px 0 12px;
+  background: rgba(244, 255, 247, var(--zc-menu-alpha));
+  backdrop-filter: blur(var(--zc-blur)) saturate(1.6);
+  -webkit-backdrop-filter: blur(var(--zc-blur)) saturate(1.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  color: var(--zc-ink);
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65);
+  user-select: none;
+}
+.zc-menubar__app {
+  font-weight: 700;
+  color: var(--zc-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.zc-menubar__spacer { flex: 1; min-width: 0; }
+.zc-menubar__clock {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--zc-ink);
+}
+.zc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.34);
+  color: var(--zc-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+.zc-badge__dot { width: 8px; height: 8px; border-radius: 50%; background: #7a8a80; flex: none; }
+.zc-badge--human .zc-badge__dot { background: #e08a00; }
+.zc-badge--ai .zc-badge__dot { background: #12784a; }
+.zc-badge--offline .zc-badge__dot { background: #b3261e; }
+.zc-iconbtn {
+  flex: none;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.3);
+  color: var(--zc-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background var(--zc-t-fast) ease, transform var(--zc-t-fast) ease;
+}
+.zc-iconbtn:hover { background: rgba(255, 255, 255, 0.52); }
+.zc-iconbtn svg { width: 16px; height: 16px; flex: none; }
+
+/* Bandeaux d'état (contrôle humain, hors ligne, erreur) */
+.zc-banner {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 890;
+  max-width: min(92%, 640px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 251, 235, 0.88);
+  color: #4d3600;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(6, 46, 26, 0.22);
+  pointer-events: none;
+}
+.zc-banner--error { background: rgba(255, 240, 238, 0.92); color: #6e130d; }
+.zc-banner--info { background: rgba(240, 255, 245, 0.88); color: var(--zc-ink); }
+
+/* ---------- Fenêtres blanches givrées ---------- */
+.zc-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(var(--zc-blur)) saturate(1.7);
+  -webkit-backdrop-filter: blur(var(--zc-blur)) saturate(1.7);
+  box-shadow:
+    0 24px 60px rgba(5, 44, 24, 0.3),
+    0 4px 16px rgba(5, 44, 24, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  transition: opacity var(--zc-t-med) ease, transform var(--zc-t-med) ease, visibility 0s linear 0s;
+}
+.zc-window--inactive { background: rgba(255, 255, 255, 0.58); }
+.zc-window--hidden {
+  opacity: 0;
+  transform: translateY(46px) scale(0.92);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--zc-t-med) ease, transform var(--zc-t-med) ease, visibility 0s linear var(--zc-t-med);
+}
+.zc-window__bar {
+  flex: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  border-bottom: 1px solid rgba(18, 90, 54, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.08));
+}
+.zc-window__bar:active { cursor: grabbing; }
+.zc-window__title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zc-window__actor { font-size: 11.5px; color: var(--zc-ink-soft); white-space: nowrap; }
+.zc-window__controls { margin-left: auto; display: flex; gap: 6px; flex: none; }
+.zc-winbtn {
+  width: 34px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  border: 1px solid rgba(18, 90, 54, 0.16);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--zc-ink);
+  transition: background var(--zc-t-fast) ease;
+}
+.zc-winbtn:hover { background: rgba(255, 255, 255, 0.9); }
+.zc-winbtn--close:hover { background: rgba(255, 220, 216, 0.95); color: #7a150e; }
+.zc-winbtn svg { width: 14px; height: 14px; }
+.zc-window__body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.zc-window__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  cursor: nwse-resize;
+  touch-action: none;
+  z-index: 5;
+}
+.zc-window__resize::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 12px;
+  height: 12px;
+  border-right: 2px solid rgba(18, 90, 54, 0.4);
+  border-bottom: 2px solid rgba(18, 90, 54, 0.4);
+  border-bottom-right-radius: 8px;
+}
+
+/* ---------- Dock vert très translucide ---------- */
+.zc-dockwrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  z-index: 900;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.zc-dock {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 14px 8px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(16, 110, 66, var(--zc-dock-alpha));
+  backdrop-filter: blur(var(--zc-blur)) saturate(1.7);
+  -webkit-backdrop-filter: blur(var(--zc-blur)) saturate(1.7);
+  box-shadow: 0 18px 44px rgba(5, 44, 24, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.zc-dock__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-width: 52px;
+  min-height: 52px;
+}
+.zc-dock__tile {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 8px 20px rgba(5, 44, 24, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transform-origin: 50% 100%;
+  transition: transform var(--zc-t-fast) ease;
+  will-change: transform;
+}
+.zc-dock__tile svg { width: 29px; height: 29px; }
+.zc-dock__tile--browser { background: linear-gradient(150deg, rgba(255,255,255,0.92), rgba(168,230,190,0.85) 55%, rgba(46,160,102,0.9)); color: #0b5c34; }
+.zc-dock__tile--terminal { background: linear-gradient(150deg, rgba(46,160,102,0.92), rgba(13,92,52,0.94) 60%, rgba(7,58,33,0.96)); color: #eafff1; }
+.zc-dock__tile--files { background: linear-gradient(150deg, rgba(255,255,255,0.94), rgba(198,242,214,0.88) 55%, rgba(94,196,138,0.9)); color: #0d6b3c; }
+.zc-dock__tile--settings { background: linear-gradient(150deg, rgba(214,246,225,0.92), rgba(110,205,152,0.88) 55%, rgba(24,128,76,0.92)); color: #083f24; }
+.zc-dock__dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+.zc-dock__dot--open { background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 6px rgba(255,255,255,0.8); }
+.zc-dock__dot--minimized { background: transparent; border: 1.5px solid rgba(255,255,255,0.9); width: 4px; height: 4px; }
+.zc-dock__item::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--zc-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--zc-t-fast) ease, transform var(--zc-t-fast) ease;
+  box-shadow: 0 6px 18px rgba(5, 44, 24, 0.25);
+}
+.zc-dock__item:hover::after, .zc-dock__item:focus-visible::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+@keyframes zc-bounce {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-16px); }
+  65% { transform: translateY(-4px); }
+}
+.zc-dock__item--launching .zc-dock__tile { animation: zc-bounce 620ms ease-in-out infinite; }
+
+/* ---------- Contenus d'applications ---------- */
+.zc-app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.zc-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  flex-wrap: wrap;
+}
+.zc-input, .zc-select, .zc-textarea {
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--zc-ink);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(18, 90, 54, 0.28);
+  border-radius: 10px;
+  padding: 8px 11px;
+  min-height: 38px;
+}
+.zc-input { flex: 1; min-width: 120px; }
+.zc-textarea { width: 100%; resize: vertical; line-height: 1.5; }
+.zc-btn {
+  min-height: 38px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 10px;
+  border: 1px solid rgba(18, 90, 54, 0.3);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--zc-ink);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background var(--zc-t-fast) ease, transform var(--zc-t-fast) ease;
+}
+.zc-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.96); }
+.zc-btn--primary { background: rgba(18, 120, 74, 0.92); border-color: rgba(11, 77, 46, 0.6); color: #ffffff; }
+.zc-btn--primary:hover:not(:disabled) { background: rgba(14, 102, 62, 0.96); }
+.zc-btn--danger { color: #7a150e; border-color: rgba(179, 38, 30, 0.45); }
+.zc-btn--small { min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+.zc-scroll { flex: 1; min-height: 0; overflow: auto; padding: 4px 14px 16px; }
+.zc-note { font-size: 12.5px; color: var(--zc-ink-soft); line-height: 1.5; }
+.zc-error {
+  margin: 0 12px 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: rgba(255, 236, 233, 0.94);
+  border: 1px solid rgba(179, 38, 30, 0.35);
+  color: #6e130d;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.zc-ok {
+  margin: 0 12px 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: rgba(230, 250, 236, 0.94);
+  border: 1px solid rgba(18, 120, 74, 0.35);
+  color: #0b4d2e;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.zc-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+}
+.zc-empty__card { max-width: 420px; display: grid; gap: 12px; justify-items: center; }
+.zc-empty__title { font-size: 16px; font-weight: 700; margin: 0; }
+.zc-empty__text { font-size: 13.5px; line-height: 1.55; color: var(--zc-ink-soft); margin: 0; }
+.zc-screen { flex: 1; min-height: 0; width: 100%; border: 0; background: #0a2e1f; }
+
+/* Terminal */
+.zc-term {
+  flex: 1;
+  min-height: 0;
+  margin: 0 12px;
+  border-radius: 13px;
+  background: rgba(7, 42, 26, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.35);
+  overflow: auto;
+  padding: 12px 14px;
+}
+.zc-term pre {
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #d9ffe6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.zc-term__row { flex: none; display: flex; gap: 8px; padding: 10px 12px 12px; align-items: center; }
+.zc-term__prompt { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--zc-green-deep); font-weight: 700; }
+.zc-term__input { font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+/* Fichiers */
+.zc-crumbs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13px; }
+.zc-crumb { border: 0; background: transparent; padding: 6px 7px; border-radius: 7px; font-weight: 600; color: var(--zc-green-deep); min-height: 32px; }
+.zc-crumb:hover { background: rgba(255, 255, 255, 0.7); }
+.zc-filelist { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.zc-filerow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--zc-ink);
+  font-size: 13.5px;
+}
+.zc-filerow:hover { background: rgba(255, 255, 255, 0.66); }
+.zc-filerow--selected { background: rgba(255, 255, 255, 0.88); border-color: rgba(18, 120, 74, 0.4); }
+.zc-filerow svg { width: 20px; height: 20px; flex: none; color: var(--zc-green); }
+.zc-filerow__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+.zc-filerow__meta { font-size: 11.5px; color: var(--zc-ink-soft); white-space: nowrap; }
+.zc-editor { display: grid; gap: 10px; padding: 4px 14px 16px; overflow: auto; }
+.zc-editor textarea {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  min-height: 180px;
+}
+.zc-dialogwrap {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(10, 60, 36, 0.28);
+}
+.zc-dialog {
+  width: min(400px, 100%);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 22px 54px rgba(5, 44, 24, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+.zc-dialog h3 { margin: 0; font-size: 15px; }
+.zc-dialog p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--zc-ink-soft); }
+.zc-dialog__actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* Réglages */
+.zc-section { margin: 0 0 18px; }
+.zc-section > h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--zc-green-deep);
+}
+.zc-card {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  padding: 6px 14px;
+  display: grid;
+}
+.zc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(18, 90, 54, 0.1);
+  font-size: 13.5px;
+  min-height: 48px;
+}
+.zc-row:last-child { border-bottom: 0; }
+.zc-row__label { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.zc-row__label small { color: var(--zc-ink-soft); font-size: 12px; line-height: 1.4; }
+.zc-row__value { font-weight: 600; text-align: right; word-break: break-word; max-width: 55%; }
+.zc-switch {
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 90, 54, 0.35);
+  background: rgba(255, 255, 255, 0.7);
+  position: relative;
+  transition: background var(--zc-t-fast) ease;
+  padding: 0;
+}
+.zc-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 7px rgba(5, 44, 24, 0.35);
+  transition: transform var(--zc-t-fast) ease;
+}
+.zc-switch[aria-checked="true"] { background: rgba(18, 140, 82, 0.92); }
+.zc-switch[aria-checked="true"]::after { transform: translateX(20px); }
+.zc-range { width: 150px; accent-color: #12784a; min-height: 32px; }
+.zc-warn {
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: rgba(255, 246, 220, 0.94);
+  border: 1px solid rgba(190, 130, 0, 0.4);
+  color: #5c3d00;
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+.zc-events { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 12.5px; }
+.zc-events li { display: flex; gap: 9px; line-height: 1.45; }
+.zc-events time { color: var(--zc-ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Cibles tactiles >= 44px */
+@media (pointer: coarse) {
+  .zc-iconbtn, .zc-winbtn { min-width: 44px; min-height: 44px; width: auto; height: auto; }
+  .zc-menubar { height: 52px; }
+  .zc-banner { top: 60px; }
+  .zc-btn, .zc-input, .zc-select { min-height: 44px; }
+  .zc-window__bar { min-height: 52px; }
+  .zc-window__resize { width: 44px; height: 44px; }
+  .zc-switch { width: 62px; height: 44px; }
+  .zc-switch::after { width: 36px; height: 36px; }
+  .zc-switch[aria-checked="true"]::after { transform: translateX(18px); }
+  .zc-badge { min-height: 44px; }
+  .zc-headbtn, .zc-handbtn { min-height: 48px; }
+  .zc-crumb { min-height: 44px; }
+  .zc-range { min-height: 44px; }
+}
+
+/* Mouvement réduit : réglage backend ou préférence système */
+.zc-reduced .zc-panel, .zc-reduced .zc-window, .zc-reduced .zc-dock__tile,
+.zc-reduced .zc-fab, .zc-reduced .zc-switch, .zc-reduced .zc-switch::after,
+.zc-reduced .zc-dock__item::after, .zc-reduced .zc-btn, .zc-reduced .zc-iconbtn {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zc-panel, .zc-window, .zc-dock__tile, .zc-fab, .zc-switch, .zc-switch::after,
+  .zc-dock__item::after, .zc-btn, .zc-iconbtn { transition: none !important; animation: none !important; }
+}
+
+/* Chat étiré jusqu'à la limite (0.14.12) : le panneau d'information
+   fixe de l'interface (380 px réservés à droite) passe sous
+   l'ordinateur ; sans cette règle il laisse un gros trou noir de
+   380 px entre le chat écrasé et l'ordinateur. Quand l'ordinateur
+   est visible, le chat occupe tout l'espace jusqu'à sa limite,
+   sans le toucher ; le panneau d'information réapparaît au repli. */
+body:has(.zc-panel:not(.zc-panel--collapsed)) .sand-shell:has(> .sand-info-pane) {
+  padding-right: 0;
+}
+body:has(.zc-panel:not(.zc-panel--collapsed)) .sand-info-pane {
+  display: none;
+}
+
+/* Présence IA (0.14.12) : souris verte assortie au fond ondulé,
+   bot exact qui suit, seulement pendant une action visible
+   journalisée ; jamais permanente, jamais cliquable. */
+.zc-presence {
+  position: absolute; inset: 0; z-index: 90;
+  pointer-events: none; overflow: hidden;
+  opacity: 1; transition: opacity 400ms ease;
+}
+.zc-presence--fade { opacity: 0; }
+.zc-presence__cursor, .zc-presence__bot, .zc-presence__pulse {
+  position: absolute; left: 0; top: 0; will-change: transform;
+}
+.zc-presence__cursor {
+  filter: drop-shadow(0 3px 8px rgba(4, 47, 26, .45));
+}
+.zc-presence__bot {
+  margin-left: -18px; margin-top: -18px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .35));
+}
+.zc-presence__label {
+  position: absolute; left: 22px; top: 16px; white-space: nowrap;
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(6, 78, 43, .88); color: #ecfdf5;
+  border: 1px solid rgba(134, 239, 172, .55);
+  font-size: 11px; font-weight: 600; letter-spacing: .01em;
+  box-shadow: 0 4px 14px rgba(4, 47, 26, .35);
+}
+.zc-presence__pulse {
+  width: 14px; height: 14px; margin-left: -7px; margin-top: -7px;
+  border-radius: 50%; border: 2px solid rgba(34, 197, 94, .9);
+  opacity: 0;
+}
+.zc-presence--click .zc-presence__pulse {
+  animation: zc-presence-click 430ms ease-out;
+}
+@keyframes zc-presence-click {
+  0% { opacity: .95; scale: .45; }
+  100% { opacity: 0; scale: 2.6; }
+}
+.zc-reduced .zc-presence, .zc-reduced .zc-presence__pulse {
+  transition: none !important; animation: none !important;
+}

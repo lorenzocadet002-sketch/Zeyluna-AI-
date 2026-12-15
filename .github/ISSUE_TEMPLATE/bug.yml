@@ -1,0 +1,79 @@
+name: Bug report
+description: Something is broken in Zeyluna AI
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For **security vulnerabilities**, email [security@Zeyluna AI](mailto:security@Zeyluna AI) — do not use this form. See [SECURITY.md](https://github.com/lorenzocadet002-sketch/zeyluna-ai).
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What went wrong? Keep it concise.
+      placeholder: The bot computer pane stays blank after sending a message.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps from a clean local setup when possible.
+      placeholder: |
+        1. `pnpm dev`
+        2. Create a bot and send "hello"
+        3. Open the computer pane
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+
+  - type: input
+    id: version
+    attributes:
+      label: Zeyluna AI version or commit
+      placeholder: v0.1.0 or abc1234
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS
+        - Linux
+        - Windows
+        - Other
+
+  - type: input
+    id: sandbox
+    attributes:
+      label: SANDBOX_PROVIDER
+      description: If relevant (default is `docker`).
+      placeholder: docker
+
+  - type: input
+    id: runtime
+    attributes:
+      label: AGENT_RUNTIME
+      description: If relevant (default is `pi`).
+      placeholder: pi
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Redact secrets and tokens. Use placeholders instead of real keys.
+      render: shell

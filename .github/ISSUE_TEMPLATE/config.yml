@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerabilities
+    url: https://github.com/lorenzocadet002-sketch/zeyluna-ai
+    about: Report security issues to security@Zeyluna AI — do not open a public issue.
+  - name: User support
+    url: mailto:support@Zeyluna AI
+    about: Questions about using Zeyluna AI or self-hosting help.
+  - name: Maintainer
+    url: mailto:elie@Zeyluna AI
+    about: Reach the maintainer directly.

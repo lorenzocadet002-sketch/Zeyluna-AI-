@@ -1,0 +1,11 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Zeyluna AI はボットへのメッセージに写真を添付するためにカメラを使用します。",
+    "NSPhotoLibraryUsageDescription": "Zeyluna AI はボットへのメッセージに画像を添付するために写真ライブラリを使用します。",
+    "NSPhotoLibraryAddUsageDescription": "Zeyluna AI は成果物からダウンロードした写真やビデオを写真ライブラリに保存します。",
+    "NSLocalNetworkUsageDescription": "Zeyluna AI はローカルネットワーク上のセルフホストの Zeyluna AI サーバーに接続します。",
+    "NSMicrophoneUsageDescription": "Zeyluna AI はボットとの音声通話にマイクを使用します。",
+    "NSSpeechRecognitionUsageDescription": "Zeyluna AI は音声通話中にあなたの話した内容をメッセージに変換します。",
+    "NSFaceIDUsageDescription": "Zeyluna AI に Face ID の使用を許可します。"
+  }
+}
