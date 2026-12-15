@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import avatarReferenceImage from "./avatar-reference.png";
 
 // Avatar exact haute qualité 0.13.1 : source nette 1600x1600 de

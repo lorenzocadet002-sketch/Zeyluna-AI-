@@ -9,13 +9,13 @@ Zeyluna AI est une application locale et open source d’agents IA. Elle s’ex�
 
 ![Conversation Zeyluna AI](./docs/screenshots/zeyluna/01-conversation.png)
 
-![Ordinateur Zeyluna visible](./docs/screenshots/zeyluna/02-ordinateur.png)
+![Extensions Zeyluna AI](./docs/screenshots/zeyluna/02-extensions.png)
 
-![Approbation d’action](./docs/screenshots/zeyluna/03-approbation.png)
+![Réglages Zeyluna AI](./docs/screenshots/zeyluna/03-reglages.png)
 
-![Installation](./docs/screenshots/zeyluna/04-installation.png)
+![Canaux Zeyluna AI](./docs/screenshots/zeyluna/04-canaux.png)
 
-Captures réelles de la nouvelle peau visuelle en environnement de démonstration local ; modèle et conteneur réels NON TESTÉS.
+Captures réelles de l’interface principale Zeyluna AI (`apps/zeyluna-skin`), rendue localement en mode démo signalé : agents et messages d’exemple, aucun modèle ni conteneur réels. Avec une session valide, la même interface se branche sur les fonctionnalités Rakazo 0.30.0 via `/rpc` (agents, conversations, envois, approbations).
 
 ## Principes
 

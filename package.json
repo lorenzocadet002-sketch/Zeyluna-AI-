@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "setup:worktree": "node scripts/setup-worktree.mjs",
-    "gallery": "pnpm --filter @rakazo/web dev --open /e2e/fixtures/gallery.html",
+    "gallery": "pnpm --filter @zeyluna/skin dev",
     "build": "turbo build",
     "check": "turbo check",
     "lint": "biome check .",
@@ -47,7 +47,8 @@
     "compose:up": "docker compose --env-file .env -f infra/compose/docker-compose.yml up --build",
     "compose:down": "docker compose --env-file .env -f infra/compose/docker-compose.yml down",
     "intl:extract": "lingui extract --clean",
-    "intl:compile": "lingui compile"
+    "intl:compile": "lingui compile",
+    "build:skin": "pnpm --filter @zeyluna/skin build"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.6",

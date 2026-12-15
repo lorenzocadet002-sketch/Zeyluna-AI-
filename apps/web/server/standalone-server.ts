@@ -2,7 +2,7 @@
 // middleware, API proxy, static files and SPA fallback. Listens on WEB_HOST (127.0.0.1) and
 // WEB_PORT (5173), and reads the rest of its environment as `vite preview` does.
 import type { Stats } from "node:fs";
-import { createReadStream, realpathSync, statSync } from "node:fs";
+import { createReadStream, existsSync, realpathSync, statSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import http from "node:http";
 import https from "node:https";
@@ -171,7 +171,12 @@ export function createWebServer(root: string, env: NodeJS.ProcessEnv): http.Serv
     (name) => env[name],
     createServiceLogger({ service: "rakazo-web" }),
   );
-  const dist = path.join(root, "dist");
+  // Interface principale Zeyluna AI : la conception visuelle branchée
+  // Rakazo (apps/zeyluna-skin) prime sur l'ancienne interface web.
+  const skinDist = env.ZEYLUNA_SKIN_DIST
+    ? path.resolve(env.ZEYLUNA_SKIN_DIST)
+    : path.join(root, "..", "zeyluna-skin", "dist");
+  const dist = existsSync(path.join(skinDist, "index.html")) ? skinDist : path.join(root, "dist");
   const chain: Middleware[] = [];
   const server = http.createServer((req, res) => {
     let index = 0;

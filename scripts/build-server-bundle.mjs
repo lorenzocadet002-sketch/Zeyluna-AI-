@@ -3,7 +3,7 @@
 // Packs the API, worker, web server and migrations into one archive that runs on plain Node, or
 // on Electron's binary with ELECTRON_RUN_AS_NODE=1, for hosts that run Zeyluna AI without containers.
 // Usage: build-server-bundle.mjs <out-dir> [download-base-url]
-// Needs `pnpm db:generate` and `pnpm --filter @rakazo/web build` first. Writes
+// Needs `pnpm db:generate` and `pnpm --filter @zeyluna/skin build` first. Writes
 // rakazo-server-<platform>-<arch>-<version>.tar.xz and server-bundle.json { url, sha256, size,
 // version } to <out-dir>; the url is the base joined with the archive's name.
 //
@@ -45,7 +45,7 @@ const SERVER_WORKSPACES = ["apps/api", "apps/worker"];
 // Read from disk at runtime, outside any package: the computer image's page-browser scripts.
 const EXTRA_PATHS = ["infra/sandboxes/computer"];
 
-for (const required of ["apps/web/dist/index.html", "packages/db/src/generated"]) {
+for (const required of ["apps/zeyluna-skin/dist/index.html", "packages/db/src/generated"]) {
   if (!fs.existsSync(path.join(repo, required))) {
     throw new Error(`${required} is missing; generate the database client and build the web app.`);
   }
@@ -178,7 +178,7 @@ for (const [source, output] of Object.values(ENTRYPOINTS)) {
 }
 for (const dir of SERVER_WORKSPACES) addWorkspace(dir);
 copy(path.join(repo, "apps/web/package.json"));
-copy(path.join(repo, "apps/web/dist"));
+copy(path.join(repo, "apps/zeyluna-skin/dist"), path.join(stage, "apps/web/dist"));
 for (const extra of EXTRA_PATHS) copy(path.join(repo, extra));
 
 const entrypoints = Object.fromEntries(
