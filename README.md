@@ -28,7 +28,7 @@ Captures réelles de la nouvelle peau visuelle en environnement de démonstratio
 
 ## État
 
-Version de travail locale 0.30.0, non publiée. Installation complète, Docker/PostgreSQL, modèle réel et installeurs natifs : **NON TESTÉS** dans l’environnement de construction.
+Version 0.30.0 publiée dans ce dépôt ; aucune release binaire publiée à ce stade. Installation complète, Docker/PostgreSQL, modèle réel et installeurs natifs : **NON TESTÉS** dans l’environnement de construction.
 
 ## Origine et licence
 
