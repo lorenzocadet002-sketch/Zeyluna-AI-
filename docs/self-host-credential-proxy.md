@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Optional credential proxy for bot shells
 
 A credential proxy keeps API keys outside Zeyluna AI and adds them to the HTTPS calls a bot's shell

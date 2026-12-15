@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // A stand-in agent CLI for the ACP runtime tests. It speaks the Agent Client Protocol over stdio
 // and records what it was started with and asked, one JSON line per event, to the file named by
 // its first argument. What it does on a prompt depends on words in the prompt text:

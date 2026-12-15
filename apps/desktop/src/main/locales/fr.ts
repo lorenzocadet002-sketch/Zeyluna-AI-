@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 export const FR_MESSAGES: Record<string, string> = {
   "About {name}": "À propos de {name}",
   "Check for Updates…": "Rechercher des mises à jour…",

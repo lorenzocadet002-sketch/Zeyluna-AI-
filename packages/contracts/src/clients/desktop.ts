@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { PageAbility } from "../artifacts/page-abilities.js";
 import type { AppIcon } from "./app-icons.js";
 import type { RakazoDesktopPhoneAccess } from "./phone-pairing.js";

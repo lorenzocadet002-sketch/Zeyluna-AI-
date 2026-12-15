@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Linq messaging runbook
 
 Zeyluna AI integrates Linq texting (`linq`: iMessage, RCS, and SMS) as a deployment-owned messaging provider. Both the API process (webhook intake and immediate replies) and the worker process (durable outbox retries) share the same encrypted configuration row in `integration_provider_configs`.

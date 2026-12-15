@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // Packs the API, worker, web server and migrations into one archive that runs on plain Node, or
 // on Electron's binary with ELECTRON_RUN_AS_NODE=1, for hosts that run Zeyluna AI without containers.
 // Usage: build-server-bundle.mjs <out-dir> [download-base-url]

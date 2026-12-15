@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { AdapterContext } from "@rakazo/adapter-kit";
 import { WebProviderBusyError } from "@rakazo/adapter-kit";
 import { deferred } from "@rakazo/core/test-async";

@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // Pont unique peau visuelle -> fonctionnalités Zeyluna AI 0.30.0.
 // La peau ne remplace que le rendu. Options, connecteurs, ordinateur,
 // approbations et communication passent par les mêmes ponts que apps/web :

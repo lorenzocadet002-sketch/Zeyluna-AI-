@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // What a person can do in Zeyluna AI, and where each client has it. Areas and entries run in the order a
 // daily user meets them. Places are ids, never labels:
 //   web: a route from App.tsx, `settings:<section>`, `overlay:<kind>`, `panel:<right panel>`, or a

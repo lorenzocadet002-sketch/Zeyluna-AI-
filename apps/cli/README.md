@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Zeyluna AI CLI
 
 Chat with your [Zeyluna AI](https://github.com/lorenzocadet002-sketch/zeyluna-ai) bots and delegate tasks from a terminal or script.

@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { Pool, fetch as pooledFetch } from "undici";

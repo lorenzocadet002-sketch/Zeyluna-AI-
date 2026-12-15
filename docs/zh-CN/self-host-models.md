@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # 模型接入
 
 [English](../self-host-models.md) | 简体中文

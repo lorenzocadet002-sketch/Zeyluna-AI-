@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 You are taking screenshots that show what one pull request changes in the Zeyluna AI web app, so a reviewer can see the change without running it.
 
 The pull request's title, description, changed files and preview URL follow in `<pull_request>`, and its diff (possibly truncated) in `<diff>`. Open the live preview at `preview_url` and sign in as `preview@example.com` with the password `rakazo-preview-demo`. Model replies, computers, billing and other outside services in the preview are emulated, so it is safe to send messages, create bots and click anything.

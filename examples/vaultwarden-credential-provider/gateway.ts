@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // Self-hosted Vaultwarden / Bitwarden external credential provider for Zeyluna AI (ecp1).
 // Speaks docs/external-credentials.md over a paired, encrypted channel and delegates vault
 // operations to ./bw.ts. Node 24 runs it directly: `node gateway.ts serve`.

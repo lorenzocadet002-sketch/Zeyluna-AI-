@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Deployment model credit offerings
 
 `MODEL_CREDIT_OFFERINGS` is deployment-owned JSON. It is optional: when absent,

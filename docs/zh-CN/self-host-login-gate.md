@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # 登录门与计算机屏幕
 
 [English](../self-host-kubernetes.md#add-a-login-gate-without-breaking-the-computer) | 简体中文

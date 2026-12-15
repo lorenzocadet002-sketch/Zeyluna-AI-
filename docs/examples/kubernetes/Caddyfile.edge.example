@@ -1,3 +1,4 @@
+# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
 # Install ONLY after the upstream is private and oauth2-proxy is configured.
 # RAKAZO_PRIVATE_UPSTREAM: private ingress host:port (reachable only by the edge).
 # RAKAZO_AUTH_UPSTREAM: local oauth2-proxy host:port, proxying to the same ingress.

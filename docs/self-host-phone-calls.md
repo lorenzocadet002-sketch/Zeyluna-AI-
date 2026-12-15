@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Phone calls
 
 A bot can phone a business for its user, such as a bank's support line, and handle the call itself: it navigates the phone menu, waits on hold, talks to the person who answers and reports back. Every call needs the user's approval, each time. The call appears in the thread as a live card with its status and transcript. While the call runs, the user can message the AI on the call from the card, for example to answer its questions. When the call ends, the bot reads the result and continues in the thread.

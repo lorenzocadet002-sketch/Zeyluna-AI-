@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // zeyluna-player.js — Zeyluna AI 头像动画引擎的浏览器 ESM 播放器。
 //
 // 本文件是按逆向语义文档对原版引擎（grokbot renderer bundle）的忠实移植。

@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /**
  * An agent CLI that runs a bot over the Agent Client Protocol. Each provider describes its own CLI
  * here; the ACP runtime is the same for all of them.

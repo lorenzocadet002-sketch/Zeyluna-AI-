@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Zeyluna AI
 
 **Votre infrastructure. Vos modèles. Votre intelligence.**
@@ -31,6 +32,6 @@ Version de travail locale 0.30.0, non publiée. Installation complète, Docker/P
 
 ## Origine et licence
 
-Zeyluna AI repose sur une architecture locale optimisée, assemblée à partir de composants ouverts et de développements propres. Certains composants ouverts sont distribués sous licence Apache 2.0 ; les attributions figurent dans `NOTICE`. L’identité, l’expérience utilisateur et l’évolution du produit sont assurées par Zeyluna.
+Zeyluna AI repose sur une architecture locale optimisée, assemblée à partir de composants ouverts et de développements propres. Certains composants ouverts sont distribués sous licence Apache 2.0 ; les attributions figurent dans `NOTICE` et `THIRD-PARTY-NOTICES.md`. L’identité, l’expérience utilisateur et l’évolution du produit sont assurées par Zeyluna.
 
-Licence Apache 2.0 : voir `LICENSE` et `NOTICE`.
+Licence Apache 2.0 : voir `LICENSE`, `NOTICE` et `THIRD-PARTY-NOTICES.md`.

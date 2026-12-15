@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { I18nProvider } from "@lingui/react";
 import type { Bot, Me, ModelCatalogEntry } from "@rakazo/contracts";
 import { defaultCronPreset } from "@rakazo/core";

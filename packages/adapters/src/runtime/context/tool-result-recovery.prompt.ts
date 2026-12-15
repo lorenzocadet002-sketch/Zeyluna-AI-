@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 export const TOOL_RESULT_UNAVAILABLE = "That tool result is unavailable in this attempt.";
 export const TOOL_RESULT_BAD_OFFSET =
   "Invalid offset. Use nextOffset from the previous page or omit offset to start again.";

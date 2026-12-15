@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Webhooks on a private network
 
 Many installs run on a private network (a tailnet, a LAN or a VPN), so `API_URL` is not reachable

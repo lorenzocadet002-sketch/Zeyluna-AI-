@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createRouterClient } from "@orpc/server";
 import type { PluginRepoFetcher } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";

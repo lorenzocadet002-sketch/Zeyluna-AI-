@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /**
  * PTY server started inside the computer beside the screen gateway. Websockify relays each
  * websocket to one Unix socket connection, which gets its own login shell. Output is raw

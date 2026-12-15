@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /**
  * Text shaped like a well-known credential. Imported Markdown sometimes holds a key someone
  * pasted into a prompt or a note; an item with one starts unticked and says so, so it never

@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // Zeyluna Computer 0.14.12 — disposition imposée : volet latéral
 // gauche étroit, chat au centre jusqu'à la limite, ordinateur à
 // droite environ 45 % en fond noir : rectangle ordinateur

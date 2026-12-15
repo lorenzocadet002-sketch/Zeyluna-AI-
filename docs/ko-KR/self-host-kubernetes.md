@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # k3s에서 Zeyluna AI와 봇 컴퓨터 실행하기
 
 [English](../self-host-kubernetes.md) | 한국어

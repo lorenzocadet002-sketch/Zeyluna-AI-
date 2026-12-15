@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Import an OpenClaw, Hermes, Grok Bot, ChatGPT or Zeyluna AI agent
 
 Moving from OpenClaw, Hermes Agent, Grok Bot or another assistant such as ChatGPT or Claude? Zeyluna AI

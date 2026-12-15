@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { BuildOptions, TemplateClass } from "@e2b/desktop";
 
 /** E2B's stock desktop image, which reserves 8 vCPU and 8 GB for every sandbox. */

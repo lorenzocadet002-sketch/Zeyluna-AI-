@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Zeyluna AI Exact (alpha)
 
 Zeyluna AI Exact is an alpha Zeyluna AI client built with [Exact](https://github.com/expo/exact), Expo's

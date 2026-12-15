@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Run Zeyluna AI as separate services
 
 Run each part of Zeyluna AI as its own process, with a PostgreSQL server, file storage and secrets that

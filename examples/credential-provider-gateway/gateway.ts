@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // An example credential provider for trying Zeyluna AI's external credential providers
 // (docs/external-credentials.md). It serves logins from a plain-text JSON file, so it is for
 // practice logins only, never real secrets. Node 24 runs it as is: `node gateway.ts serve`.

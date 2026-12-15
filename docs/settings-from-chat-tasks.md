@@ -1,3 +1,4 @@
+<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Settings from chat, product help, and lazy tool loading
 
 Goal: a bot can manage Zeyluna AI for its user when asked (its own model,

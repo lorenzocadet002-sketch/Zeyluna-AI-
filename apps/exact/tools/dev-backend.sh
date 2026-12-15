@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
 # A throwaway Zeyluna AI API for developing this app: its own Postgres container, scripted bot
 # replies, no model key, no billing. Ctrl-C stops the API; the container is removed with it.
 #   apps/exact/tools/dev-backend.sh [--connectors] [port] [postgres-port] [container]

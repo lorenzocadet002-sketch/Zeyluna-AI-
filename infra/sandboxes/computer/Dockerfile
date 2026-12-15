@@ -1,3 +1,4 @@
+# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
 # The bot browser. BROWSER=auto (the default) installs Google Chrome on amd64 and
 # Chromium elsewhere, because Google publishes Chrome for amd64 only. Chrome can
 # sign in to Google at the browser level and sync; Debian's Chromium has no Google

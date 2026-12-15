@@ -1,3 +1,4 @@
+/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // Vaultwarden / Bitwarden CLI runner, config validation, item mapping, and TOTP generation.
 // Keeps every account's BW_SESSION isolated in its own child environment and never puts secrets on argv.
 
