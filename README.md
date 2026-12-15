@@ -1,0 +1,36 @@
+# Zeyluna AI
+
+**Votre infrastructure. Vos modèles. Votre intelligence.**
+
+Zeyluna AI est une application locale et open source d’agents IA. Elle s’exécute sur votre machine, sans site, cloud, VPS ni crédit prépayé imposés. Vous connectez vos propres clés API de fournisseurs, ou vos modèles locaux compatibles ; les crédits et limites restent gérés côté fournisseur.
+
+## Interfaces
+
+![Conversation Zeyluna AI](./docs/screenshots/zeyluna/01-conversation.png)
+
+![Ordinateur Zeyluna visible](./docs/screenshots/zeyluna/02-ordinateur.png)
+
+![Approbation d’action](./docs/screenshots/zeyluna/03-approbation.png)
+
+![Installation](./docs/screenshots/zeyluna/04-installation.png)
+
+Captures réelles de la nouvelle peau visuelle en environnement de démonstration local ; modèle et conteneur réels NON TESTÉS.
+
+## Principes
+
+- Exécution locale et données sous votre contrôle.
+- Aucun abonnement IA imposé ; clés API de fournisseurs tiers, open source ou payants, au choix de l’utilisateur.
+- Interface Usage : requêtes, limites RPM/RPD, tokens et concurrence lorsqu’ils sont déclarés ou observés ; aucune limite inconnue n’est inventée.
+- Ordinateur de l’agent visible, actions journalisées et contrôle humain prioritaire.
+- Connecteurs uniquement après activation explicite par l’utilisateur.
+- Aucune télémétrie ni collecte centralisée imposées.
+
+## État
+
+Version de travail locale 0.30.0, non publiée. Installation complète, Docker/PostgreSQL, modèle réel et installeurs natifs : **NON TESTÉS** dans l’environnement de construction.
+
+## Origine et licence
+
+Zeyluna AI repose sur une architecture locale optimisée, assemblée à partir de composants ouverts et de développements propres. Certains composants ouverts sont distribués sous licence Apache 2.0 ; les attributions figurent dans `NOTICE`. L’identité, l’expérience utilisateur et l’évolution du produit sont assurées par Zeyluna.
+
+Licence Apache 2.0 : voir `LICENSE` et `NOTICE`.
