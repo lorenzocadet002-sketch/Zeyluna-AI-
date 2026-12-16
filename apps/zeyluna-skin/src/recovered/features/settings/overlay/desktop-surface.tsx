@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 // @evidence src/app/dist/renderer/assets/index-BlqerJhg.js#byteOffset=36041 (released Settings Retry copy)
 import type { ProductionCoordinatorClient } from "../../../../production/coordinator-client";
+import { ZeylunaUsagePanel } from "../../../../zeyluna/UsagePanel";
 import { ZeylunaLocalPanel } from "../../../../zeyluna/ZeylunaLocalPanel";
 // @evidence src/app/dist/renderer/assets/index-BlqerJhg.js#L1
 import type {
@@ -8,10 +9,12 @@ import type {
   DesktopUpdateStatus,
   ThemePreference,
 } from "../../../contracts/desktop-bridge";
-import { publishSurfaceNotice, type SettingsNoticeEvent } from "../../../contracts/surface-notice";
+import type { SettingsNoticeEvent } from "../../../contracts/surface-notice";
+import { publishSurfaceNotice } from "../../../contracts/surface-notice";
 import { SandButton } from "../../../ui/sand-kit-primitives";
 import type { AutoReviewSettings } from "./auto-review";
 import type { SettingsComputerMount } from "./computer";
+import type { SettingsDesktopSnapshot } from "./desktop";
 import {
   accountStateFromCursorStatus,
   cancelUsageTrial,
@@ -25,7 +28,6 @@ import {
   runAccountAction,
   runUsageUpgradeAction,
   runUsageUpgradeActionAndRefresh,
-  type SettingsDesktopSnapshot,
   saveAutoReviewSettings,
   setEgressTunnelEnabled,
   setLocalToolPermission,
@@ -37,20 +39,18 @@ import {
   usageMetersFromSummary,
   usagePageFeatureGateEnabled,
 } from "./desktop";
-import { type SettingsNotice, SettingsNoticeView, settingsNoticeFromEvent } from "./notice";
+import type { SettingsNotice } from "./notice";
+import { SettingsNoticeView, settingsNoticeFromEvent } from "./notice";
 import {
   GeneralSettingsPanel,
   RouterSettingsPanel,
   UpdatesSettingsPanel,
   UsageSettingsPanel,
 } from "./panels";
-import {
-  DEFAULT_ROUTER_PROVIDER,
-  loadRouterProvider,
-  type RouterProviderId,
-  saveRouterProvider,
-} from "./router";
-import { SettingsModalShell, type SettingsSectionId } from "./view";
+import type { RouterProviderId } from "./router";
+import { DEFAULT_ROUTER_PROVIDER, loadRouterProvider, saveRouterProvider } from "./router";
+import type { SettingsSectionId } from "./view";
+import { SettingsModalShell } from "./view";
 
 const SETTINGS_FALLBACK_LABELS = { retry: "Retry" };
 
@@ -397,6 +397,7 @@ export function SettingsDesktopSurface({
               />
             );
           if (section === "local") return <ZeylunaLocalPanel />;
+          if (section === "usage") return <ZeylunaUsagePanel state={snapshot.usage} />;
           if (section === "router")
             return (
               <RouterSettingsPanel
@@ -477,7 +478,7 @@ export function SettingsDesktopSurface({
             />
           );
         }}
-        showUsage={false}
+        showUsage
         iconPlatform={bridge.platform === "win32" ? "windows" : "mac"}
         closeOnBackdrop={!cancelTrialDialogOpen}
         closeOnEscape={!cancelTrialDialogOpen}

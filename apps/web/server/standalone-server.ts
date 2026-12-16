@@ -2,7 +2,7 @@
 // middleware, API proxy, static files and SPA fallback. Listens on WEB_HOST (127.0.0.1) and
 // WEB_PORT (5173), and reads the rest of its environment as `vite preview` does.
 import type { Stats } from "node:fs";
-import { createReadStream, existsSync, realpathSync, statSync } from "node:fs";
+import { createReadStream, realpathSync, statSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import http from "node:http";
 import https from "node:https";
@@ -19,6 +19,7 @@ import { CONTENT_TYPES } from "./missing-asset.js";
 import type { Middleware } from "./preview-middleware.js";
 import { attachPreviewMiddleware, webServerSettings } from "./preview-middleware.js";
 import { novncRequestPath } from "./screen-proxy.js";
+import { skinInterfaceMiddleware } from "./skin-interface.js";
 
 const HOP_BY_HOP = new Set(["connection", "keep-alive", "proxy-connection", "transfer-encoding"]);
 
@@ -171,12 +172,12 @@ export function createWebServer(root: string, env: NodeJS.ProcessEnv): http.Serv
     (name) => env[name],
     createServiceLogger({ service: "zeyluna-web" }),
   );
-  // Main Zeyluna AI interface: the visual design wired into Zeyluna
-  // (apps/zeyluna-skin) takes precedence over the old web interface.
-  const skinDist = env.ZEYLUNA_SKIN_DIST
-    ? path.resolve(env.ZEYLUNA_SKIN_DIST)
-    : path.join(root, "..", "zeyluna-skin", "dist");
-  const dist = existsSync(path.join(skinDist, "index.html")) ? skinDist : path.join(root, "dist");
+  // Main Zeyluna AI interface: the friend's visual design
+  // (apps/zeyluna-skin) on the main chat addresses, with the established
+  // web interface kept for account pages and every other existing route.
+  // In the desktop bundle the skin itself is copied into dist, and the
+  // skin middleware simply finds no sibling build and falls through.
+  const dist = path.join(root, "dist");
   const chain: Middleware[] = [];
   const server = http.createServer((req, res) => {
     let index = 0;
@@ -224,7 +225,12 @@ export function createWebServer(root: string, env: NodeJS.ProcessEnv): http.Serv
     assetsDir: path.join(dist, "assets"),
     assetsUrl: "/assets/",
   });
-  chain.push(forwardRequests(settings.api), staticFiles(dist), spaFallback(dist));
+  chain.push(
+    forwardRequests(settings.api),
+    skinInterfaceMiddleware(root, env),
+    staticFiles(dist),
+    spaFallback(dist),
+  );
   afterFallback();
   chain.push(staticFiles(dist));
   return server;

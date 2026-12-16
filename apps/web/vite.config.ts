@@ -23,6 +23,7 @@ import {
   webServerSettings,
 } from "./server/preview-middleware.js";
 import { zeylunaPwa } from "./server/pwa-plugin.js";
+import { skinInterfaceMiddleware } from "./server/skin-interface.js";
 import { dedupeTldtsTrie } from "./server/tldts-trie.js";
 
 export default defineConfig(({ command, mode }) => {
@@ -112,13 +113,17 @@ export default defineConfig(({ command, mode }) => {
           proxyHosts = server.config.preview.allowedHosts;
           const { config } = server;
           const outDir = path.resolve(config.root, config.build.outDir);
-          // Returned as a post hook, so it runs after Vite's SPA fallback has resolved the page.
-          return attachPreviewMiddleware(server, settings, {
+          const afterFallback = attachPreviewMiddleware(server, settings, {
             root: config.root,
             outDir,
             assetsDir: path.join(outDir, config.build.assetsDir),
             assetsUrl: `${config.base}${config.build.assetsDir}/`,
           });
+          // Friend's visual interface on the main chat addresses; account
+          // pages and every other existing route keep the web interface.
+          server.middlewares.use(skinInterfaceMiddleware(config.root));
+          // Returned as a post hook, so it runs after Vite's SPA fallback has resolved the page.
+          return afterFallback;
         },
       },
       {

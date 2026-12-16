@@ -1,4 +1,5 @@
-import { type ComponentType, type ReactNode, useEffect, useState } from "react";
+import type { ComponentType, ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { OverlayDialog } from "../../../ui/overlay-primitives";
 import type { SandIconPlatform } from "../../../ui/sand-icon-registry";
 import { SandIcon, SandIconButton } from "../../../ui/sand-kit-primitives";
@@ -7,7 +8,7 @@ import { SandIcon, SandIconButton } from "../../../ui/sand-kit-primitives";
 import type { SettingsOverlayParams } from "./entrypoint";
 import "./view.css";
 
-export type SettingsSectionId = "general" | "router" | "local" | "beta";
+export type SettingsSectionId = "general" | "router" | "local" | "usage" | "beta";
 
 export interface SettingsSection {
   id: SettingsSectionId;
@@ -19,6 +20,7 @@ export interface SettingsSection {
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { id: "general", label: "General", icon: "settings-gear" },
   { id: "local", label: "Local", icon: "git-branch" },
+  { id: "usage", label: "Usage", icon: "chart-bars" },
   { id: "beta", label: "Updates", icon: "cloud-download" },
 ];
 
@@ -27,8 +29,8 @@ export function settingsSectionsForUsage(
   sections: readonly SettingsSection[],
   showUsage: boolean,
 ): readonly SettingsSection[] {
-  void showUsage; // 0.11.7: no Usage section, local open source.
-  return sections;
+  // Usage restored: real backend data, provider limits stay provider-side.
+  return showUsage ? sections : sections.filter((section) => section.id !== "usage");
 }
 
 export interface SettingsModalShellProps {
@@ -37,7 +39,7 @@ export interface SettingsModalShellProps {
   onClose(): void;
   renderSection(section: SettingsSectionId): ReactNode;
   sections?: readonly SettingsSection[];
-  /** Kept for compatibility; no Usage section. */
+  /** Show the Usage section (real backend data). */
   showUsage?: boolean;
   /** Suspend the parent overlay while a nested Settings dialog owns focus and dismissal. */
   closeOnBackdrop?: boolean;

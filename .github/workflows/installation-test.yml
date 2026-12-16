@@ -15,6 +15,10 @@ on:
       - apps/api/src/env.ts
       - apps/web/public/zeyluna-logo.svg
       - apps/web/src/pages/auth/Auth.tsx
+      - apps/web/server/skin-interface.ts
+      - apps/web/vite.config.ts
+      - apps/zeyluna-skin/**
+      - infra/compose/Dockerfile
       - README.md
 
 permissions:
@@ -51,7 +55,9 @@ jobs:
           docker compose --env-file .env -f docker-compose.images.yml ps
           curl -fsS -o /tmp/zeyluna-home.html -w 'HTTP %{http_code}\n' http://127.0.0.1:5173/
           grep -qi 'zeyluna' /tmp/zeyluna-home.html
-          echo 'Interface reachable on http://127.0.0.1:5173'
+          grep -q '__zeylunaRealInstallation' /tmp/zeyluna-home.html
+          grep -q '/skin-assets/' /tmp/zeyluna-home.html
+          echo 'Friend visual interface reachable on http://127.0.0.1:5173'
 
       - name: Capture the installed interface
         run: |

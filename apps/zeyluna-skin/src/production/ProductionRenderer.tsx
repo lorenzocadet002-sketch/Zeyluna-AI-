@@ -20,6 +20,7 @@ import type {
   SidebarSection,
   ThemePreference,
 } from "../recovered/contracts/desktop-bridge";
+import { PanelSlide } from "../zeyluna/motion/ZeylunaMotion";
 import { AccountMenu } from "../recovered/features/account/session/menu";
 import { SignInStatus } from "../recovered/features/account/session/sign-in-status";
 import { createAsyncTasksProvider } from "../recovered/features/agent-info/async-tasks/provider";
@@ -5710,6 +5711,7 @@ export function ProductionRenderer({ bridge, coordinatorPort }: ProductionRender
       {activeAgent == null ||
       activeAgent.isGroup ||
       !(computer.isOpen || (computerInfoOpen && computerViewerRetained)) ? null : (
+        <PanelSlide from="right" style={{ height: "100%" }}>
         <ComputerFullscreen
           bridge={bridge}
           experience={computer}
@@ -5723,6 +5725,7 @@ export function ProductionRenderer({ bridge, coordinatorPort }: ProductionRender
           subjectLabel={activeAgent.name}
           teachRecording={teachRecordingComposition}
         />
+        </PanelSlide>
       )}
 
       {overlay === "hidden-chats" ? (

@@ -1,6 +1,7 @@
 import { getSchema, type JSONContent } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Reveal } from "../../../../zeyluna/motion/ZeylunaMotion";
 import { normalizeLinkUrl } from "../cards/transcript-card/url-card";
 import "./transcript-utility-parity.css";
 import type { AttachmentBytesResult, AttachmentMedia } from "../../../contracts/desktop-bridge";
@@ -1449,6 +1450,10 @@ export function ConversationTranscript({
                 renderMessageReactionActions({ ...reactionPillProps, onOpenChange });
         const threadSummary = resolveTranscriptCardInteractions?.getThreadSummary(entry.id) ?? null;
         return (
+          <Reveal
+            animate={index === entries.length - 1 && Date.now() - entry.timestampMs < 15000}
+            key={entry.id}
+          >
           <div
             aria-busy={pending || entry.isStreaming || undefined}
             aria-labelledby={`${ids.author} ${ids.timestamp}`}
@@ -1458,7 +1463,6 @@ export function ConversationTranscript({
             data-index={index}
             data-pending={pending || undefined}
             data-role={entry.role}
-            key={entry.id}
             role="article"
           >
             <span hidden id={ids.author}>
@@ -1550,6 +1554,7 @@ export function ConversationTranscript({
               </div>
             </MessageActionAnchor>
           </div>
+          </Reveal>
         );
       })}
       {isAgentRunning ? (

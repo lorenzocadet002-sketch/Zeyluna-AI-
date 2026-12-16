@@ -434,7 +434,14 @@ class ZeylunaCoordinator {
   private async resolvePermission(args: AnyRecord) {
     const agentId = String(args.agentId ?? this.activeAgentId ?? this.agents[0]?.id ?? "");
     const messageId = String(args.requestId ?? args.id ?? "");
-    const allow = String(args.resolution ?? "deny") === "allow-once";
+    const resolution = String(args.resolution ?? "deny");
+    // The real approval actions are allow / always / deny.
+    const answer =
+      resolution === "allow-once" || resolution === "approved"
+        ? "allow"
+        : resolution === "always"
+          ? "always"
+          : "deny";
     if (this.mode === "demo") return {};
     const entries = this.entriesByAgent.get(agentId) ?? [];
     const entry = entries.find((e) => e.id === messageId);
@@ -444,7 +451,7 @@ class ZeylunaCoordinator {
       botId: agentId,
       runId: String(runId),
       messageId,
-      answer: allow ? "allow-once" : "deny",
+      answer,
     });
     await this.loadTranscript(agentId).catch(() => null);
     this.snapshot(agentId);
@@ -631,24 +638,55 @@ export function installZeylunaBridge() {
             }
           : account;
       },
-      login: async () => account,
+      login: async () => {
+        window.location.assign("/sign-in?next=%2Fapp");
+        return account;
+      },
       cancelLogin: async () => account,
-      logout: async () => account,
+      logout: async () => {
+        await fetch("/api/auth/sign-out", {
+          method: "POST",
+          credentials: "include",
+          headers: { "content-type": "application/json" },
+          body: "{}",
+        }).catch(() => null);
+        window.location.assign("/sign-in?next=%2Fapp");
+        return account;
+      },
       updateName: async (name: string) => ({ ...account, displayName: name }),
       getAvatar: async () => null,
       getWeeklyUsage: async () => null,
-      getUsageSummary: async () => ({
-        isEnterprise: false,
-        sandUsagePercent: 0,
-        sandUsageResetTimestampMs: null,
-        hasAvailableUsage: true,
-        isSandTrial: false,
-        hasEndedSandTrial: false,
-        hasNonZeroIncludedLimit: false,
-        canCancelSandTrial: false,
-        onDemand: null,
-        upgradeCta: null,
-      }),
+      // Real usage from the Zeyluna backend (last 30 days), mapped onto
+      // the summary shape the settings panel already understands, with
+      // the full breakdown attached for the Usage section. Unknown
+      // provider limits are never invented: cost is shown as recorded,
+      // with no fabricated limit or percentage.
+      getUsageSummary: async () => {
+        await coordinator.ensureMode().catch(() => null);
+        if (coordinator.mode === "demo") return null;
+        const breakdown = await rpc.usage.breakdown({ range: "30d" });
+        const totals = breakdown?.totals ?? {};
+        return {
+          isEnterprise: false,
+          sandUsagePercent: null,
+          sandUsageResetTimestampMs: null,
+          hasAvailableUsage: true,
+          isSandTrial: false,
+          hasEndedSandTrial: false,
+          hasNonZeroIncludedLimit: false,
+          canCancelSandTrial: false,
+          onDemand:
+            typeof totals.costUsd === "number"
+              ? {
+                  usedCents: Math.round(totals.costUsd * 100),
+                  limitCents: null,
+                  resetTimestampMs: null,
+                }
+              : null,
+          upgradeCta: null,
+          zeylunaUsage: breakdown,
+        };
+      },
       getPrReviewPreferences: async () => null,
       getPrivacyModeEnabled: async () => true,
       getSandAccess: async () => ({ state: "granted" }),

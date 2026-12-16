@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.31.3] - 2026-12-16
+
+- The friend's visual interface is now the main interface in the real
+  installation (root and chat addresses), with the real Zeyluna features
+  behind it: account creation/sign-in, RPC, approvals and computer stay
+  on the established backend, and existing routes (mail, calendar,
+  board, collections, artifacts, admin, onboarding) are kept.
+- Usage section restored in settings with real backend data (last 30
+  days); provider limits remain managed on the provider side.
+- Motion, affectUI approval card and Lottie avatar halo wired inside
+  the interface (approvals, computer panel, avatar, latest message).
+
 ## [0.31.2] - 2026-12-16
 
 ### Added

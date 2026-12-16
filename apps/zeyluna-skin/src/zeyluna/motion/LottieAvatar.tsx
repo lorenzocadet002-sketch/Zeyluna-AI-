@@ -2,6 +2,7 @@
    Plays a small original pulse animation behind/around the avatar.
    The avatar asset itself is untouched; this only adds a living halo.
    lottie-web is loaded dynamically so it never blocks first paint. */
+import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
 
 /** Original minimal Lottie data: a soft breathing ring. */
@@ -23,11 +24,25 @@ const PULSE_ANIMATION = {
       nm: "ring",
       sr: 1,
       ks: {
-        o: { a: 1, k: [{ t: 0, s: [55] }, { t: 30, s: [15] }, { t: 60, s: [55] }] },
+        o: {
+          a: 1,
+          k: [
+            { t: 0, s: [55] },
+            { t: 30, s: [15] },
+            { t: 60, s: [55] },
+          ],
+        },
         r: { a: 0, k: 0 },
         p: { a: 0, k: [100, 100, 0] },
         a: { a: 0, k: [0, 0, 0] },
-        s: { a: 1, k: [{ t: 0, s: [70, 70, 100] }, { t: 30, s: [100, 100, 100] }, { t: 60, s: [70, 70, 100] }] },
+        s: {
+          a: 1,
+          k: [
+            { t: 0, s: [70, 70, 100] },
+            { t: 30, s: [100, 100, 100] },
+            { t: 60, s: [70, 70, 100] },
+          ],
+        },
       },
       ao: 0,
       shapes: [
@@ -41,10 +56,11 @@ const PULSE_ANIMATION = {
   ],
 };
 
-export function LottieAvatarHalo({ size = 96 }: { size?: number }) {
+export function LottieAvatarHalo({ size = 96, style }: { size?: number; style?: CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let cancelled = false;
     let animation: { destroy: () => void } | undefined;
     void import("lottie-web").then((lottie) => {
@@ -63,5 +79,11 @@ export function LottieAvatarHalo({ size = 96 }: { size?: number }) {
     };
   }, []);
 
-  return <div ref={ref} aria-hidden="true" style={{ width: size, height: size, pointerEvents: "none" }} />;
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      style={{ width: size, height: size, pointerEvents: "none", ...style }}
+    />
+  );
 }

@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import type { RendererAgent } from "../../../../production/model";
-import {
-  SharedRoomHeaderTrigger,
-  type SharedRoomHeaderTriggerProps,
-} from "../../agent-info/shared-room/trigger";
+import { LottieAvatarHalo } from "../../../../zeyluna/motion/LottieAvatar";
+import type { SharedRoomHeaderTriggerProps } from "../../agent-info/shared-room/trigger";
+import { SharedRoomHeaderTrigger } from "../../agent-info/shared-room/trigger";
 import { ComputerHeaderControl } from "../../computer/shell/view";
 import { AgentAvatar } from "./agent-avatar";
 
@@ -48,7 +47,10 @@ export function ConversationAgentHeader({
     agent.isSharedRoom === true ? "shared-room" : agent.isGroup === true ? "group" : "agent";
   const identity = (
     <>
-      <span className="sand-chat-header__avatar">
+      <span className="sand-chat-header__avatar" style={{ position: "relative" }}>
+        {agent.isRunning ? (
+          <LottieAvatarHalo size={44} style={{ position: "absolute", inset: -8, margin: "auto" }} />
+        ) : null}
         <AgentAvatar
           agentId={agent.id}
           kind={avatarKind}
