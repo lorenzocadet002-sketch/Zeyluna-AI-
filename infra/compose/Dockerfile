@@ -15,6 +15,7 @@ COPY --chmod=755 patches patches
 COPY --chmod=755 apps/api/package.json apps/api/
 COPY --chmod=755 apps/cli/package.json apps/cli/
 COPY --chmod=755 apps/desktop/package.json apps/desktop/
+COPY --chmod=755 apps/exact/package.json apps/exact/
 COPY --chmod=755 apps/mobile/package.json apps/mobile/
 COPY --chmod=755 apps/web/package.json apps/web/
 COPY --chmod=755 apps/zeyluna-skin/package.json apps/zeyluna-skin/
@@ -34,6 +35,7 @@ COPY --chmod=755 packages/page-kit/package.json packages/page-kit/
 COPY --chmod=755 packages/testkit/package.json packages/testkit/
 COPY --chmod=755 packages/ui-tokens/package.json packages/ui-tokens/
 COPY --chmod=755 packages/ui-web/package.json packages/ui-web/
+COPY --chmod=755 infra/sandboxes/protected-browser/package.json infra/sandboxes/protected-browser/
 COPY --chmod=755 infra/sandboxes/supervisor/package.json infra/sandboxes/supervisor/
 COPY --chmod=755 infra/updater/package.json infra/updater/
 # Production dependencies get their own stage, built from the manifests alone, so the runtime's
