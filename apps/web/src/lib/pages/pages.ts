@@ -1,4 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
+import type { QueryKey } from "@tanstack/react-query";
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   AiDataUse,
   MessageBlock,
@@ -6,8 +8,8 @@ import type {
   PageImages,
   PageSectionAnchor,
   PageState,
-} from "@rakazo/contracts";
-import { pageSourceErrorOf } from "@rakazo/contracts";
+} from "@zeyluna/contracts";
+import { pageSourceErrorOf } from "@zeyluna/contracts";
 import {
   createPageSourceFollower,
   ensureAiDataConsent,
@@ -17,10 +19,8 @@ import {
   pageReply,
   pageReplyText,
   pageViewerDocument,
-} from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
-import type { QueryKey } from "@tanstack/react-query";
-import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+} from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import {
   createContext,
   useCallback,

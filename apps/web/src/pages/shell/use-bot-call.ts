@@ -1,4 +1,4 @@
-import type { Bot, VoiceStatus } from "@rakazo/contracts";
+import type { Bot, VoiceStatus } from "@zeyluna/contracts";
 import { setCallMinimized, startCall, useCallSession } from "../../lib/calls/call-session";
 import { useCallVoice } from "../../lib/calls/device-voice";
 

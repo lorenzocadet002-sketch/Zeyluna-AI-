@@ -6,7 +6,7 @@ import {
   type TeachRecordingActions,
   type TeachRecordingPreviewProjection,
   type TeachRecordingStoreViewProps,
-  type TeachRecordingTopBarProps
+  type TeachRecordingTopBarProps,
 } from "./view";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#sha256=ef4e9831b65d39633f09c9ad0c083b98b7ebf52e3bb558182aee5bde31f876fa#byteOffset=4828297-4834009 (bbn fullscreen composition)
@@ -45,33 +45,43 @@ interface TeachRecordingObservedState {
   snapshot: TeachRecordingStatus;
 }
 
-function readStore(store: TeachRecordingComputerCompositionInput["store"]): TeachRecordingObservedState {
+function readStore(
+  store: TeachRecordingComputerCompositionInput["store"],
+): TeachRecordingObservedState {
   return { armed: store.armed.get(), nowMs: store.nowMs.get(), snapshot: store.snapshots.get() };
 }
 
 function projectWithObservedState(
   input: TeachRecordingComputerCompositionInput,
-  observed: TeachRecordingObservedState
+  observed: TeachRecordingObservedState,
 ): TeachRecordingComputerInjection {
   const { armed, nowMs, snapshot } = observed;
-  const actions: TeachRecordingActions = { arm: input.store.arm, start: input.store.start, stop: input.store.stop };
-  const isTeachTaskAvailable = input.featureEnabled
-    && input.activeAgentId != null
-    && input.hasLiveStage
-    && !input.hasHandoff;
+  const actions: TeachRecordingActions = {
+    arm: input.store.arm,
+    start: input.store.start,
+    stop: input.store.stop,
+  };
+  const isTeachTaskAvailable =
+    input.featureEnabled && input.activeAgentId != null && input.hasLiveStage && !input.hasHandoff;
   const onCloseFullscreen = () => {
-    if (snapshot.state !== "recording"
-      && armed?.agentId === input.activeAgentId
-      && armed.entryPoint === "composer_menu") input.store.arm(null);
+    if (
+      snapshot.state !== "recording" &&
+      armed?.agentId === input.activeAgentId &&
+      armed.entryPoint === "composer_menu"
+    )
+      input.store.arm(null);
     input.onMinimize();
     input.onRequestComposerFocus();
   };
-  const onStartTeach = isTeachTaskAvailable
-    && input.activeAgentId != null
-    && snapshot.state !== "recording"
-    && input.openTrigger === "preview"
-    ? () => { void input.store.start(input.activeAgentId!, "fullscreen_title_bar"); }
-    : null;
+  const onStartTeach =
+    isTeachTaskAvailable &&
+    input.activeAgentId != null &&
+    snapshot.state !== "recording" &&
+    input.openTrigger === "preview"
+      ? () => {
+          void input.store.start(input.activeAgentId!, "fullscreen_title_bar");
+        }
+      : null;
   const projectedRecording = projectTeachRecording({
     agentId: input.activeAgentId,
     armed,
@@ -79,7 +89,7 @@ function projectWithObservedState(
     nowMs,
     recordingAgentName: input.recordingAgentName,
     snapshot,
-    subjectLabel: input.subjectLabel
+    subjectLabel: input.subjectLabel,
   });
   return {
     frame: { agentId: input.activeAgentId, snapshot },
@@ -87,7 +97,7 @@ function projectWithObservedState(
     onCloseFullscreen,
     preview: {
       actions,
-      projection: projectedRecording.kind === "recording" ? projectedRecording : null
+      projection: projectedRecording.kind === "recording" ? projectedRecording : null,
     },
     storeView: {
       agentId: input.activeAgentId,
@@ -96,24 +106,40 @@ function projectWithObservedState(
       onStopAndSave: onCloseFullscreen,
       recordingAgentName: input.recordingAgentName,
       subjectLabel: input.subjectLabel,
-      store: input.store
+      store: input.store,
     },
     topBar: {
       isFullscreen: input.isFullscreen,
       onExitFullscreen: onCloseFullscreen,
       onStartTeach,
-      platform: input.platform
-    }
+      platform: input.platform,
+    },
   };
 }
 
-export function projectTeachRecordingComputerComposition(input: TeachRecordingComputerCompositionInput): TeachRecordingComputerInjection {
+export function projectTeachRecordingComputerComposition(
+  input: TeachRecordingComputerCompositionInput,
+): TeachRecordingComputerInjection {
   return projectWithObservedState(input, readStore(input.store));
 }
 
-export function useTeachRecordingComputerComposition(input: TeachRecordingComputerCompositionInput): TeachRecordingComputerInjection {
-  const snapshot = useSyncExternalStore(input.store.snapshots.subscribe, input.store.snapshots.get, input.store.snapshots.get);
-  const armed = useSyncExternalStore(input.store.armed.subscribe, input.store.armed.get, input.store.armed.get);
-  const nowMs = useSyncExternalStore(input.store.nowMs.subscribe, input.store.nowMs.get, input.store.nowMs.get);
+export function useTeachRecordingComputerComposition(
+  input: TeachRecordingComputerCompositionInput,
+): TeachRecordingComputerInjection {
+  const snapshot = useSyncExternalStore(
+    input.store.snapshots.subscribe,
+    input.store.snapshots.get,
+    input.store.snapshots.get,
+  );
+  const armed = useSyncExternalStore(
+    input.store.armed.subscribe,
+    input.store.armed.get,
+    input.store.armed.get,
+  );
+  const nowMs = useSyncExternalStore(
+    input.store.nowMs.subscribe,
+    input.store.nowMs.get,
+    input.store.nowMs.get,
+  );
   return projectWithObservedState(input, { armed, nowMs, snapshot });
 }

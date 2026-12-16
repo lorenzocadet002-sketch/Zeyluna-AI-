@@ -1,10 +1,10 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { PageSectionAnchor } from "@rakazo/contracts";
-import type { PageReviewSections } from "@rakazo/core";
-import { pageReviewContent, pageReviewSections, pageStateRequest } from "@rakazo/core";
-import { unavailablePageReviewText } from "@rakazo/i18n/page-review";
 import { queryOptions } from "@tanstack/react-query";
+import type { PageSectionAnchor } from "@zeyluna/contracts";
+import type { PageReviewSections } from "@zeyluna/core";
+import { pageReviewContent, pageReviewSections, pageStateRequest } from "@zeyluna/core";
+import { unavailablePageReviewText } from "@zeyluna/i18n/page-review";
 import { useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";

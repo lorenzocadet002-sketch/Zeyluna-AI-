@@ -1,6 +1,6 @@
-import type { BillingStatus } from "@rakazo/contracts";
-import { MOBILE_BILLING_CALLBACK_URL } from "@rakazo/contracts";
-import { subscriptionLive } from "@rakazo/core";
+import type { BillingStatus } from "@zeyluna/contracts";
+import { MOBILE_BILLING_CALLBACK_URL } from "@zeyluna/contracts";
+import { subscriptionLive } from "@zeyluna/core";
 import { Linking } from "react-native";
 import type { SaveSend } from "../query/query";
 

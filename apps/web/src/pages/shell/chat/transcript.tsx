@@ -1,14 +1,14 @@
 import { i18n } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@rakazo/chat-ui/hooks";
+import { useTimeout } from "@zeyluna/chat-ui/hooks";
 import type {
   BotAvatarSet,
   ComputerReleaseReason,
   LoginFieldInput,
   MessageReaction,
   ThreadMessage,
-} from "@rakazo/contracts";
-import type { ChildBotBlock, FoldedTranscript } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import type { ChildBotBlock, FoldedTranscript } from "@zeyluna/core";
 import {
   continuedSenderMessageIds,
   expandPeerReplies,
@@ -23,9 +23,9 @@ import {
   timeSeparatorIds,
   unreadDividerMessageId,
   voiceChatHoldsMessage,
-} from "@rakazo/core";
-import type { GroupAvatarMember } from "@rakazo/ui-web";
-import { Button, Spinner } from "@rakazo/ui-web";
+} from "@zeyluna/core";
+import type { GroupAvatarMember } from "@zeyluna/ui-web";
+import { Button, Spinner } from "@zeyluna/ui-web";
 import { ArrowDown, Reply } from "lucide-react";
 import type { CSSProperties, RefObject } from "react";
 import {

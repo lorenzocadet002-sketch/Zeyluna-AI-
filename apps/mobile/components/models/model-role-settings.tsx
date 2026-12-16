@@ -12,7 +12,7 @@ import type {
   ModelRoleSettings as Settings,
   SettingsScope,
   ThinkingLevel,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   backupChoiceKey,
   canMoveModelRoleRow,
@@ -22,7 +22,7 @@ import {
   modelConnectionNames,
   modelRoleChoiceKey,
   withConnectionName,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   catalogEntryFor,
   connectionForModelChoice,
@@ -37,9 +37,9 @@ import {
   organizationChoiceKey,
   organizationModelRoleState,
   sameModelRoleChoice,
-} from "@rakazo/core";
-import { localizeModelEntry } from "@rakazo/i18n/model-provider";
-import { thinkingLevelLabel } from "@rakazo/i18n/thinking-level";
+} from "@zeyluna/core";
+import { localizeModelEntry } from "@zeyluna/i18n/model-provider";
+import { thinkingLevelLabel } from "@zeyluna/i18n/thinking-level";
 import type { Href } from "expo-router";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";

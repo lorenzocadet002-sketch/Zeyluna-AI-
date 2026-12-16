@@ -26,7 +26,7 @@ import {
   VaultFullError,
   VaultItemRefusedError,
   VaultRetryError,
-} from "@rakazo/adapters";
+} from "@zeyluna/adapters";
 import type {
   Actor,
   BotSecretMetadata,
@@ -35,7 +35,7 @@ import type {
   VaultImportReason,
   VaultImportResult,
   VaultPutInput,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   BotAvatarSetSchema,
   BotSecretAuth,
@@ -47,9 +47,9 @@ import {
   VaultPolicy,
   vaultImportLogin,
   vaultImportOrigin,
-} from "@rakazo/contracts";
-import { ClientError, displayName } from "@rakazo/core";
-import type { Prisma } from "@rakazo/db";
+} from "@zeyluna/contracts";
+import { ClientError, displayName } from "@zeyluna/core";
+import type { Prisma } from "@zeyluna/db";
 import {
   assertCanChangeBot,
   botProfileLabelsChanged,
@@ -63,8 +63,8 @@ import {
   runAsSystem,
   setBotAccess,
   settingsTarget,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import { requireIdentityConfirmation } from "../auth/identity-confirmation.js";
 import type { AgentImportServices } from "../bots/agent-import.js";
 import {

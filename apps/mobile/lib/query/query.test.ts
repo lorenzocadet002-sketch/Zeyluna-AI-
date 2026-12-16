@@ -1,5 +1,5 @@
-import { deferred, flush } from "@rakazo/core/test-async";
 import { QueryObserver } from "@tanstack/react-query";
+import { deferred, flush } from "@zeyluna/core/test-async";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   accountRpcQuery,

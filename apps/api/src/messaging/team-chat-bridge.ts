@@ -3,9 +3,9 @@ import type {
   JobPublisher,
   MessagingInboundAttachment,
   TeamChatInboundMessage,
-} from "@rakazo/adapter-kit";
-import { teamChatEngageJob } from "@rakazo/adapter-kit";
-import type { TeamChat, TranscriptFiles } from "@rakazo/adapters";
+} from "@zeyluna/adapter-kit";
+import { teamChatEngageJob } from "@zeyluna/adapter-kit";
+import type { TeamChat, TranscriptFiles } from "@zeyluna/adapters";
 import {
   TEAM_CHAT_ENGAGE_BACKUP_MS,
   TEAM_CHAT_ROUTING_MS,
@@ -13,12 +13,12 @@ import {
   teamChatMirrorLeaseKey,
   updateUnderLease,
   voiceTranscriptsFor,
-} from "@rakazo/adapters";
-import { ATTACHMENT_MAX_COUNT, isAttachmentAudioMimeType } from "@rakazo/contracts";
-import { deadlineSignal, withAbort } from "@rakazo/core";
-import type { HeldLease, Prisma, PrismaClient } from "@rakazo/db";
-import { isUniqueViolation, LeaseHeldError, spacePaused, withLease } from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/adapters";
+import { ATTACHMENT_MAX_COUNT, isAttachmentAudioMimeType } from "@zeyluna/contracts";
+import { deadlineSignal, withAbort } from "@zeyluna/core";
+import type { HeldLease, Prisma, PrismaClient } from "@zeyluna/db";
+import { isUniqueViolation, LeaseHeldError, spacePaused, withLease } from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import type { InboundAttachmentStore, InboundVoiceTranscriber } from "./inbound-attachments.js";
 import {
   storeInboundAttachments,

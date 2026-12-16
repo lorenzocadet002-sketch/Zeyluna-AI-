@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/server";
-import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
+import { SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
 import {
   changeUserTimezone,
   createReleaseFreshness,
@@ -16,23 +16,23 @@ import {
   PushSessionEndedError,
   settleCallRequest,
   validateCreditOfferingChoice,
-} from "@rakazo/adapters";
+} from "@zeyluna/adapters";
 import type {
   ActionApprovalRule,
   Actor,
   Me,
   SettingsScope,
   SpaceChangeKind,
-} from "@rakazo/contracts";
-import { toggleStoredLab } from "@rakazo/contracts";
+} from "@zeyluna/contracts";
+import { toggleStoredLab } from "@zeyluna/contracts";
 import {
   abortableDelay,
   approvalModeFromPreference,
   approvalPreferenceFromMode,
   ClientError,
   callRequestClientNonce,
-} from "@rakazo/core";
-import { urlSite } from "@rakazo/core/egress";
+} from "@zeyluna/core";
+import { urlSite } from "@zeyluna/core/egress";
 import {
   accountPreferencesChangesScope,
   auditLogAccess,
@@ -61,8 +61,8 @@ import {
   vaultChangesScope,
   voicePreferenceTarget,
   withTransactionRetry,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import { aiConsentStatus, allowAiConsent, declineAiConsent } from "../account/ai-consent.js";
 import { submitFeedback } from "../account/feedback.js";
 import {

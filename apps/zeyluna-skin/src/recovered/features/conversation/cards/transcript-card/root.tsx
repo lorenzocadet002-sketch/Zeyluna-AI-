@@ -1,15 +1,23 @@
-import { lazy, Suspense, type ComponentType, type LazyExoticComponent, type ReactNode } from "react";
+import {
+  type ComponentType,
+  type LazyExoticComponent,
+  lazy,
+  type ReactNode,
+  Suspense,
+} from "react";
+import type { AttachmentCardKind } from "./attachment-data";
+import { TranscriptCardFrame as TranscriptCardFrameView } from "./frame";
+import {
+  type RenderTranscriptMessageReactionActions,
+  TranscriptCardActionAnchor,
+} from "./message-actions";
+import type { TranscriptCardRootMountContract } from "./mount-contract";
 import type { TranscriptCardEntry, TranscriptCardProtocolKey } from "./protocol";
 import { transcriptCardProtocolKey } from "./protocol";
-import type { TranscriptCardRootMountContract } from "./mount-contract";
+import type { TranscriptCardFrame, TranscriptCardViewProps } from "./registry";
 import { loadTranscriptCardLeaf } from "./resolver";
-import { TranscriptCardLeafProvider } from "./views/shared";
 import type { TranscriptCardLeafProps } from "./views/shared";
-import type { TranscriptCardViewProps } from "./registry";
-import type { TranscriptCardFrame } from "./registry";
-import { TranscriptCardFrame as TranscriptCardFrameView } from "./frame";
-import type { AttachmentCardKind } from "./attachment-data";
-import { TranscriptCardActionAnchor, type RenderTranscriptMessageReactionActions } from "./message-actions";
+import { TranscriptCardLeafProvider } from "./views/shared";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5108848 (send-message card lazy dispatcher)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5221733 (placeholder height fallback)
@@ -29,14 +37,22 @@ function leafFor(protocolKey: TranscriptCardProtocolKey): LazyExoticComponent<Ca
   return created;
 }
 
-export function transcriptCardFrameForEntry(entry: TranscriptCardEntry, metadata: { frame: TranscriptCardFrame | null }, attachments: { classify(url: string): AttachmentCardKind } | null | undefined): TranscriptCardFrame | null {
+export function transcriptCardFrameForEntry(
+  entry: TranscriptCardEntry,
+  metadata: { frame: TranscriptCardFrame | null },
+  attachments: { classify(url: string): AttachmentCardKind } | null | undefined,
+): TranscriptCardFrame | null {
   if (metadata.frame != null) return metadata.frame;
   if (entry.message.type !== "attachment" || attachments == null) return null;
   switch (attachments.classify(entry.message.url)) {
-    case "box": return { variant: "tab", className: "sand-tab-card-wrap" };
-    case "legacy-link": return { variant: "link", className: "sand-link-card-wrap" };
-    case "file": return { variant: "file", className: "sand-file-card-wrap" };
-    case "media": return null;
+    case "box":
+      return { variant: "tab", className: "sand-tab-card-wrap" };
+    case "legacy-link":
+      return { variant: "link", className: "sand-link-card-wrap" };
+    case "file":
+      return { variant: "file", className: "sand-file-card-wrap" };
+    case "media":
+      return null;
   }
 }
 
@@ -59,9 +75,21 @@ export interface TranscriptCardReactionPillsProps {
   readonly isDeliveryActionable: boolean;
 }
 
-export type TranscriptCardReactionPillsRenderer = (props: TranscriptCardReactionPillsProps) => ReactNode;
+export type TranscriptCardReactionPillsRenderer = (
+  props: TranscriptCardReactionPillsProps,
+) => ReactNode;
 
-export function TranscriptCardRootEntry({ contract, entry, adjacency, isReadOnly = false, threadRootId = null, renderReactionActions, renderReactionPills, isStale, isKeyboardTarget }: TranscriptCardRootEntryProps) {
+export function TranscriptCardRootEntry({
+  contract,
+  entry,
+  adjacency,
+  isReadOnly = false,
+  threadRootId = null,
+  renderReactionActions,
+  renderReactionPills,
+  isStale,
+  isKeyboardTarget,
+}: TranscriptCardRootEntryProps) {
   const protocolKey = transcriptCardProtocolKey(entry.message.type);
   const metadata = contract.registry.metadata(protocolKey);
   const frame = transcriptCardFrameForEntry(entry, metadata, contract.leafProviders.attachments);
@@ -82,15 +110,39 @@ export function TranscriptCardRootEntry({ contract, entry, adjacency, isReadOnly
     >
       <div data-entry-id={entry.id} role="article">
         <TranscriptCardLeafProvider value={contract.leafProviders}>
-          <Suspense fallback={<div aria-hidden="true" style={{ height: metadata.placeholderHeight, width: "100%" }} />}>
-            {frame == null ? <><Leaf actionVerb={null} adjacency={adjacency} entry={entry} isKeyboardTarget={isKeyboardTarget} isStale={isStale} />{reactionPills}</> : (
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                style={{ height: metadata.placeholderHeight, width: "100%" }}
+              />
+            }
+          >
+            {frame == null ? (
+              <>
+                <Leaf
+                  actionVerb={null}
+                  adjacency={adjacency}
+                  entry={entry}
+                  isKeyboardTarget={isKeyboardTarget}
+                  isStale={isStale}
+                />
+                {reactionPills}
+              </>
+            ) : (
               <TranscriptCardFrameView
                 className={frame.className}
                 isGroupStart={adjacency?.isGroupStart}
                 timestampMs={entry.timestampMs}
                 variant={frame.variant}
               >
-                <Leaf actionVerb={null} adjacency={adjacency} entry={entry} isKeyboardTarget={isKeyboardTarget} isStale={isStale} />
+                <Leaf
+                  actionVerb={null}
+                  adjacency={adjacency}
+                  entry={entry}
+                  isKeyboardTarget={isKeyboardTarget}
+                  isStale={isStale}
+                />
                 {reactionPills}
               </TranscriptCardFrameView>
             )}

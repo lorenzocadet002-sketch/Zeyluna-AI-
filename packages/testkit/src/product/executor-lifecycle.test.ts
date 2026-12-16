@@ -11,9 +11,9 @@ import {
   provisionComputer,
   releaseComputerExecutionLease,
   screenLeaseIdForRun,
-} from "@rakazo/adapters";
-import type { createApp } from "@rakazo/api/app";
-import { approvalEffectKey } from "@rakazo/core/node/approval-effect-key";
+} from "@zeyluna/adapters";
+import type { createApp } from "@zeyluna/api/app";
+import { approvalEffectKey } from "@zeyluna/core/node/approval-effect-key";
 import {
   createDb,
   createThreadEvents,
@@ -21,7 +21,7 @@ import {
   loadRunHistoryMessages,
   runAsSystem,
   runAsTenant,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { discardBotIntroFromCreate } from "../discard-bot-intro.js";
 import { asSystem } from "../system-db.js";
@@ -41,8 +41,8 @@ describeIntegration("run executor lifecycle", () => {
   const stamp = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
   beforeAll(async () => {
-    dataDir = mkdtempSync(path.join(tmpdir(), "rakazo-executor-lifecycle-"));
-    const { createApp } = await import("@rakazo/api/app");
+    dataDir = mkdtempSync(path.join(tmpdir(), "zeyluna-executor-lifecycle-"));
+    const { createApp } = await import("@zeyluna/api/app");
     handles = await createApp({
       databaseUrl: process.env.DATABASE_URL!,
       dataDir,
@@ -730,7 +730,7 @@ describeIntegration("run executor lifecycle", () => {
 
   it("applies the same no-parallel-run rule to the targeted group member", async () => {
     const cookie = await signup(
-      `executor-group-steering-${stamp}@rakazo.test`,
+      `executor-group-steering-${stamp}@zeyluna.test`,
       "Executor group steering",
     );
     const me = await rpc<{ userId: string; spaceId: string }>(cookie, "me");
@@ -1679,7 +1679,7 @@ describeIntegration("run executor lifecycle", () => {
     } = {},
     computerMode?: "team" | "dedicated",
   ) {
-    const cookie = await signup(`executor-${label}-${stamp}@rakazo.test`, `Executor ${label}`);
+    const cookie = await signup(`executor-${label}-${stamp}@zeyluna.test`, `Executor ${label}`);
     const me = await rpc<{ userId: string; spaceId: string }>(cookie, "me");
     const bot = await rpc<{ id: string }>(cookie, "bots/create", {
       name: `Executor ${label}`,

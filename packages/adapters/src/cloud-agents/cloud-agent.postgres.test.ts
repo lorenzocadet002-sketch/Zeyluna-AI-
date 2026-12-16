@@ -1,8 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { randomUUID } from "node:crypto";
-import type { AdapterContext, BackgroundJob, JobPublisher } from "@rakazo/adapter-kit";
-import { deferred } from "@rakazo/core/test-async";
-import type { PrismaClient } from "@rakazo/db";
+import type { AdapterContext, BackgroundJob, JobPublisher } from "@zeyluna/adapter-kit";
+import { deferred } from "@zeyluna/core/test-async";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   asSystem,
   clearThread,
@@ -10,7 +10,7 @@ import {
   RunHistoryWriteError,
   runAsSystem,
   runAsTenant,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { OAuthMaterial } from "../mcp/mcp-oauth.js";
 import { McpOAuthBroker } from "../mcp/mcp-oauth.js";

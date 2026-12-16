@@ -1,8 +1,8 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { SpaceBot, SpaceGroup } from "@rakazo/contracts";
-import { chatSnoozed, chatWoke, isRunWorking } from "@rakazo/core";
-import { botColors } from "@rakazo/ui-tokens";
+import type { SpaceBot, SpaceGroup } from "@zeyluna/contracts";
+import { chatSnoozed, chatWoke, isRunWorking } from "@zeyluna/core";
+import { botColors } from "@zeyluna/ui-tokens";
 import type { ReactElement, ReactNode } from "react";
 import { createContext, memo, useContext, useEffect, useSyncExternalStore } from "react";
 import type { PressableProps } from "react-native";

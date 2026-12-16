@@ -1,19 +1,19 @@
 import { ORPCError } from "@orpc/server";
-import type { CodexLiveCatalog, parseModelSecret } from "@rakazo/adapters";
+import type { CodexLiveCatalog, parseModelSecret } from "@zeyluna/adapters";
 import {
   assertModelProviderAllowed,
   assertPersonalCliAvailable,
   connectablePersonalCli,
   findConnectedModelCredential,
   validateConnectedModelChoice,
-} from "@rakazo/adapters";
-import type { Actor, ModelDisconnectPreview } from "@rakazo/contracts";
+} from "@zeyluna/adapters";
+import type { Actor, ModelDisconnectPreview } from "@zeyluna/contracts";
 import {
   MAX_MODEL_DISCONNECT_NAMES,
   OPENAI_COMPATIBLE_PROVIDER_ID,
   usableModelId,
-} from "@rakazo/contracts";
-import { modelCredentialProviderFilter, modelRoleTarget, runAsSystem } from "@rakazo/db";
+} from "@zeyluna/contracts";
+import { modelCredentialProviderFilter, modelRoleTarget, runAsSystem } from "@zeyluna/db";
 import type { RouterDeps } from "../router.js";
 
 /**

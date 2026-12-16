@@ -1,4 +1,4 @@
-import { MessageBlock } from "@rakazo/contracts";
+import { MessageBlock } from "@zeyluna/contracts";
 import type { Prisma } from "../database/client.js";
 import { warnJsonColumnOnce } from "../database/json-column.js";
 

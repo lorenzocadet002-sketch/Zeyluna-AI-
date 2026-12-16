@@ -17,21 +17,25 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "This link expires in one hour. If you did not request this, you can ignore this email.":
     "此連結將在一小時後失效。如果你沒有提出此要求，可以忽略這封郵件。",
   "Confirm Zeyluna AI account deletion": "確認刪除 Zeyluna AI 帳號",
-  "Enter this code in Zeyluna AI to delete your account:": "在 Zeyluna AI 中輸入此驗證碼以刪除你的帳號：",
+  "Enter this code in Zeyluna AI to delete your account:":
+    "在 Zeyluna AI 中輸入此驗證碼以刪除你的帳號：",
   "This code expires in ten minutes. If you did not request deletion, ignore this email.":
     "此驗證碼將在十分鐘後失效。如果你沒有要求刪除，請忽略這封郵件。",
   "Your Zeyluna AI confirmation code": "你的 Zeyluna AI 確認碼",
-  "Enter this code in Zeyluna AI to confirm it's you:": "在 Zeyluna AI 中輸入此驗證碼以確認是你本人：",
+  "Enter this code in Zeyluna AI to confirm it's you:":
+    "在 Zeyluna AI 中輸入此驗證碼以確認是你本人：",
   Unsubscribe: "取消訂閱",
   "Open Zeyluna AI": "開啟 Zeyluna AI",
   "We received your Zeyluna AI plugin": "我們已收到你的 Zeyluna AI 外掛",
-  "Thanks for submitting a plugin to the Zeyluna AI marketplace.": "感謝你向 Zeyluna AI 外掛市集提交外掛。",
+  "Thanks for submitting a plugin to the Zeyluna AI marketplace.":
+    "感謝你向 Zeyluna AI 外掛市集提交外掛。",
   "We review every submission and will email you when it's done.":
     "我們會審查每一份提交，完成後會寄電子郵件通知你。",
   "If you did not submit a plugin, ignore this email.": "如果你沒有提交外掛，請忽略這封郵件。",
   "{name} is in the Zeyluna AI marketplace": "{name} 已上架 Zeyluna AI 外掛市集",
   "Your Zeyluna AI plugin submission: {name}": "你的 Zeyluna AI 外掛提交：{name}",
-  "{name} is now listed in the Zeyluna AI plugin marketplace.": "{name} 現已在 Zeyluna AI 外掛市集上架。",
+  "{name} is now listed in the Zeyluna AI plugin marketplace.":
+    "{name} 現已在 Zeyluna AI 外掛市集上架。",
   "We couldn't list {name} in the Zeyluna AI plugin marketplace.":
     "我們無法將 {name} 上架到 Zeyluna AI 外掛市集。",
   "Confirm your Zeyluna AI page claim": "確認你在 Zeyluna AI 的頁面認領",
@@ -56,7 +60,8 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "此邀請將在 7 天後過期。請使用此電子郵件地址登入以接受邀請。",
   "{inviter} invited you to {space} on Zeyluna AI": "{inviter} 邀請你加入 Zeyluna AI 上的 {space}",
-  "{inviter} invited you to join {space} on Zeyluna AI.": "{inviter} 邀請你加入 Zeyluna AI 上的 {space}。",
+  "{inviter} invited you to join {space} on Zeyluna AI.":
+    "{inviter} 邀請你加入 Zeyluna AI 上的 {space}。",
   "Join {space}": "加入 {space}",
   "This invitation expires in 7 days.": "此邀請將在 7 天後過期。",
 };

@@ -13,7 +13,7 @@ export const GROUP_INFO_PANE_ROUTE = "overview" as const;
 export const GROUP_INFO_PANE_HEADER = {
   ariaLabel: "Conversation details",
   closeLabel: "Close details",
-  sectionLabel: "Members"
+  sectionLabel: "Members",
 } as const;
 
 export interface GroupInfoPaneRoute {
@@ -36,28 +36,38 @@ export interface GroupInfoPaneRouteInput {
  * Projects the unmounted group-details contract. The route is overview-only;
  * shared rooms and unsigned/stale scopes fail closed before any member UI can mount.
  */
-export function projectGroupInfoPaneRoute(input: GroupInfoPaneRouteInput): GroupInfoPaneRoute | null {
+export function projectGroupInfoPaneRoute(
+  input: GroupInfoPaneRouteInput,
+): GroupInfoPaneRoute | null {
   const { agent, accountKey, accountGeneration, onOpenAgentChat } = input;
   if (agent == null || !isLocalGroupAgent(agent) || agent.id.length === 0) return null;
-  if (accountKey == null || accountKey.length === 0 || !Number.isInteger(accountGeneration) || accountGeneration < 0) return null;
+  if (
+    accountKey == null ||
+    accountKey.length === 0 ||
+    !Number.isInteger(accountGeneration) ||
+    accountGeneration < 0
+  )
+    return null;
   return {
     route: GROUP_INFO_PANE_ROUTE,
     agentId: agent.id,
     accountKey,
     accountGeneration,
     header: GROUP_INFO_PANE_HEADER,
-    onOpenAgentChat
+    onOpenAgentChat,
   };
 }
 
 export function isCurrentGroupInfoPaneRoute(
   route: GroupInfoPaneRoute | null,
-  scope: Pick<GroupInfoPaneRouteInput, "agent" | "accountKey" | "accountGeneration">
+  scope: Pick<GroupInfoPaneRouteInput, "agent" | "accountKey" | "accountGeneration">,
 ): boolean {
-  return route != null
-    && scope.agent != null
-    && route.agentId === scope.agent.id
-    && route.accountKey === scope.accountKey
-    && route.accountGeneration === scope.accountGeneration
-    && isLocalGroupAgent(scope.agent);
+  return (
+    route != null &&
+    scope.agent != null &&
+    route.agentId === scope.agent.id &&
+    route.accountKey === scope.accountKey &&
+    route.accountGeneration === scope.accountGeneration &&
+    isLocalGroupAgent(scope.agent)
+  );
 }

@@ -1,6 +1,6 @@
-import type { VoiceStatus } from "@rakazo/contracts";
-import { requestDeadline, supportedSpeechTag, VOICE_RESPONSE_TIMEOUT_MS } from "@rakazo/core";
-import { isNoveltyVoice } from "@rakazo/core/voice-assignment";
+import type { VoiceStatus } from "@zeyluna/contracts";
+import { requestDeadline, supportedSpeechTag, VOICE_RESPONSE_TIMEOUT_MS } from "@zeyluna/core";
+import { isNoveltyVoice } from "@zeyluna/core/voice-assignment";
 import { useEffect, useState } from "react";
 import { useEventListener } from "../use-event-listener";
 import { callAutoLanguage } from "./call-language-preference";

@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 
-import type { Bot, Routine } from "@rakazo/contracts";
-import { deferred } from "@rakazo/core/test-async";
 import { QueryClientProvider } from "@tanstack/react-query";
+import type { Bot, Routine } from "@zeyluna/contracts";
+import { deferred } from "@zeyluna/core/test-async";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { queryClient } from "../../../lib/query/query";
 import { useComposerMentions } from "./use-composer-mentions";
 
-vi.mock("@rakazo/i18n/cron", () => ({ cronLabels: () => undefined }));
+vi.mock("@zeyluna/i18n/cron", () => ({ cronLabels: () => undefined }));
 vi.mock("../../../lib/query/query", async () => {
   const { QueryClient } = await import("@tanstack/react-query");
   return {

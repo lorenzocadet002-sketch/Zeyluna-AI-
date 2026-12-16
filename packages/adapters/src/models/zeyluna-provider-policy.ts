@@ -1,5 +1,5 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { ClientError } from "@rakazo/core";
+import { ClientError } from "@zeyluna/core";
 
 /**
  * Zeyluna AI provider policy (Lorenzo's decision, 2026-12-15).
@@ -53,7 +53,9 @@ export function zeylunaProviderBlocked(provider: string): boolean {
 export function assertZeylunaApiKeyOnly(provider?: string): never {
   throw new ClientError(
     "FORBIDDEN",
-    provider ? `${ZEYLUNA_API_KEY_ONLY_MESSAGE} (rejected provider: ${provider})` : ZEYLUNA_API_KEY_ONLY_MESSAGE,
+    provider
+      ? `${ZEYLUNA_API_KEY_ONLY_MESSAGE} (rejected provider: ${provider})`
+      : ZEYLUNA_API_KEY_ONLY_MESSAGE,
     "zeyluna_api_key_only",
   );
 }

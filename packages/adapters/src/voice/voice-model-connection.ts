@@ -1,7 +1,7 @@
-import type { SecretStore } from "@rakazo/adapter-kit";
-import { VoiceAccountError } from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
-import { findModelCredential, findModelCredentialById } from "@rakazo/db";
+import type { SecretStore } from "@zeyluna/adapter-kit";
+import { VoiceAccountError } from "@zeyluna/adapter-kit";
+import type { PrismaClient } from "@zeyluna/db";
+import { findModelCredential, findModelCredentialById } from "@zeyluna/db";
 import { readModelCredential } from "../models/model-credential-read.js";
 import {
   resolveStoredModelAuth,

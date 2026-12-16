@@ -261,13 +261,13 @@ What it needs:
 - One account on the server, as with the other CLI routes.
 
 Sign in as the user that runs Zeyluna AI. If you previously signed in to the default Antigravity
-profile for Zeyluna AI, run this once for the new profile. If `.rakazo-antigravity` already exists,
+profile for Zeyluna AI, run this once for the new profile. If `.zeyluna-antigravity` already exists,
 check that it is a private directory owned by that user before signing in. Use mode `700` on
 macOS and Linux and replace any symlink with a directory. On macOS or Linux, run:
 
 ```sh
-mkdir -p -m 700 "$HOME/.rakazo-antigravity"
-agy acp --gemini-dir "$HOME/.rakazo-antigravity" --login
+mkdir -p -m 700 "$HOME/.zeyluna-antigravity"
+agy acp --gemini-dir "$HOME/.zeyluna-antigravity" --login
 ```
 
 On Windows, run the same `agy` command in PowerShell. Zeyluna AI starts the CLI with this profile
@@ -307,24 +307,24 @@ What it needs:
 - Kimi Code on that user's `PATH`.
 - One account on the server, as with the other CLI routes.
 
-Zeyluna AI runs Kimi Code with its own profile, `.rakazo-kimi-code` in that user's home, so your
+Zeyluna AI runs Kimi Code with its own profile, `.zeyluna-kimi-code` in that user's home, so your
 everyday Kimi Code settings stay out of the bots. Sign in to it once as that user. If
-`.rakazo-kimi-code` already exists, check that it is a private directory owned by that user before
+`.zeyluna-kimi-code` already exists, check that it is a private directory owned by that user before
 signing in: use mode `700` on macOS and Linux and replace any symlink with a directory. On macOS or
 Linux, run:
 
 ```sh
-mkdir -p -m 700 "$HOME/.rakazo-kimi-code"
-KIMI_CODE_HOME="$HOME/.rakazo-kimi-code" kimi login
+mkdir -p -m 700 "$HOME/.zeyluna-kimi-code"
+KIMI_CODE_HOME="$HOME/.zeyluna-kimi-code" kimi login
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-$env:KIMI_CODE_HOME = "$HOME\.rakazo-kimi-code"; kimi login
+$env:KIMI_CODE_HOME = "$HOME\.zeyluna-kimi-code"; kimi login
 ```
 
-To use an API key instead, add a provider and model to `.rakazo-kimi-code/config.toml` as
+To use an API key instead, add a provider and model to `.zeyluna-kimi-code/config.toml` as
 [Kimi Code's provider docs](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/providers.html)
 describe, with the key written in the file: the CLI gets no environment variables from Zeyluna AI.
 

@@ -7,10 +7,17 @@ import type {
   BackgroundJob,
   JobPublisher,
   MediaVideoJob,
-} from "@rakazo/adapter-kit";
-import { MediaGenerationError } from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
-import { asSystem, chargeMedia, clearThread, createDb, runAsSystem, runAsTenant } from "@rakazo/db";
+} from "@zeyluna/adapter-kit";
+import { MediaGenerationError } from "@zeyluna/adapter-kit";
+import type { PrismaClient } from "@zeyluna/db";
+import {
+  asSystem,
+  chargeMedia,
+  clearThread,
+  createDb,
+  runAsSystem,
+  runAsTenant,
+} from "@zeyluna/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createArtifactStore } from "../storage/artifact-store-factory.js";
 import { FakeMediaGenerationProvider } from "./media-generation-provider.js";
@@ -51,7 +58,7 @@ describePostgres("background video delivery (PostgreSQL)", () => {
   let prisma: PrismaClient;
   let db: ReturnType<typeof createDb>;
   const users: string[] = [];
-  const dataDir = mkdtempSync(path.join(tmpdir(), "rakazo-media-poll-"));
+  const dataDir = mkdtempSync(path.join(tmpdir(), "zeyluna-media-poll-"));
   beforeAll(() => {
     db = createDb(process.env.DATABASE_URL!);
     prisma = db.prisma;

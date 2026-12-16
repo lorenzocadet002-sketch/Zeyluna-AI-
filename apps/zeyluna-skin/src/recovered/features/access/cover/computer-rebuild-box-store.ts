@@ -1,9 +1,9 @@
-import {
-  reduceComputerRebuildState,
-  type ComputerRebuildEvent,
-  type ComputerRebuildState
-} from "./computer-rebuild-model";
 import type { ProductionCoordinatorClient } from "../../../../production/coordinator-client";
+import {
+  type ComputerRebuildEvent,
+  type ComputerRebuildState,
+  reduceComputerRebuildState,
+} from "./computer-rebuild-model";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=4864159
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5603486
@@ -19,10 +19,12 @@ export interface ComputerRebuildBoxSource {
   subscribeForeverBox(listener: (value: unknown) => void): () => void;
 }
 
-export function createComputerRebuildBoxSource(client: Pick<ProductionCoordinatorClient, "call" | "subscribe">): ComputerRebuildBoxSource {
+export function createComputerRebuildBoxSource(
+  client: Pick<ProductionCoordinatorClient, "call" | "subscribe">,
+): ComputerRebuildBoxSource {
   return {
     getForeverBoxStatus: (boxId) => client.call("getForeverBoxStatus", { id: boxId }),
-    subscribeForeverBox: (listener) => client.subscribe("forever-box", listener)
+    subscribeForeverBox: (listener) => client.subscribe("forever-box", listener),
   };
 }
 
@@ -42,22 +44,36 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function parseForeverBoxStatus(value: unknown): ForeverBoxStatus | null {
-  if (!isRecord(value) || typeof value.agentId !== "string" || value.agentId.length === 0 || typeof value.state !== "string") return null;
+  if (
+    !isRecord(value) ||
+    typeof value.agentId !== "string" ||
+    value.agentId.length === 0 ||
+    typeof value.state !== "string"
+  )
+    return null;
   return value as ForeverBoxStatus;
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=4864159
 export function projectForeverBoxPhase(value: ForeverBoxStatus, isStarting = false): string {
   if (value.pull != null) return "pulling";
-  if (value.state === "running") return typeof value.vncUrl === "string" && value.vncUrl.length > 0 ? "running" : "local";
+  if (value.state === "running")
+    return typeof value.vncUrl === "string" && value.vncUrl.length > 0 ? "running" : "local";
   if (isStarting) return "starting";
   if (value.state === "hibernated") return "sleeping";
   return "off";
 }
 
 function sameStatus(left: ForeverBoxStatus | null, right: ForeverBoxStatus | null): boolean {
-  return left != null && right != null && left.agentId === right.agentId && left.state === right.state
-    && left.pull === right.pull && left.vncUrl === right.vncUrl && left.imageUpdateAvailable === right.imageUpdateAvailable;
+  return (
+    left != null &&
+    right != null &&
+    left.agentId === right.agentId &&
+    left.state === right.state &&
+    left.pull === right.pull &&
+    left.vncUrl === right.vncUrl &&
+    left.imageUpdateAvailable === right.imageUpdateAvailable
+  );
 }
 
 export function createComputerRebuildBoxStore(input: {
@@ -76,19 +92,31 @@ export function createComputerRebuildBoxStore(input: {
   let stopSource: (() => void) | null = null;
   const listeners = new Set<() => void>();
 
-  const notify = () => { for (const listener of [...listeners]) listener(); };
+  const notify = () => {
+    for (const listener of [...listeners]) listener();
+  };
   const ingest = (next: ForeverBoxStatus) => {
     if (disposed || next.agentId !== input.boxId || sameStatus(status, next)) return;
     generation += 1;
     hydrating = false;
     status = next;
     const at = input.now();
-    const imageUpdateAvailable = typeof next.imageUpdateAvailable === "boolean" ? next.imageUpdateAvailable : undefined;
+    const imageUpdateAvailable =
+      typeof next.imageUpdateAvailable === "boolean" ? next.imageUpdateAvailable : undefined;
     if (imageUpdateAvailable !== undefined) {
-      const imageEvent: ComputerRebuildEvent = { type: "image-update", available: imageUpdateAvailable, at };
+      const imageEvent: ComputerRebuildEvent = {
+        type: "image-update",
+        available: imageUpdateAvailable,
+        at,
+      };
       state = reduceComputerRebuildState(state, imageEvent);
     }
-    const boxEvent: ComputerRebuildEvent = { type: "box", boxId: next.agentId, phase: projectForeverBoxPhase(next), at };
+    const boxEvent: ComputerRebuildEvent = {
+      type: "box",
+      boxId: next.agentId,
+      phase: projectForeverBoxPhase(next),
+      at,
+    };
     state = reduceComputerRebuildState(state, boxEvent);
     notify();
   };
@@ -102,17 +130,23 @@ export function createComputerRebuildBoxStore(input: {
     const attempt = ++generation;
     hydrating = true;
     notify();
-    const request = input.source.getForeverBoxStatus(input.boxId).then((value) => {
-      if (disposed || !connected || attempt !== generation) return;
-      const next = parseForeverBoxStatus(value);
-      if (next != null) ingest(next);
-    }, () => {}).finally(() => {
-      if (pending === request) pending = null;
-      if (!disposed && attempt === generation) {
-        hydrating = false;
-        notify();
-      }
-    });
+    const request = input.source
+      .getForeverBoxStatus(input.boxId)
+      .then(
+        (value) => {
+          if (disposed || !connected || attempt !== generation) return;
+          const next = parseForeverBoxStatus(value);
+          if (next != null) ingest(next);
+        },
+        () => {},
+      )
+      .finally(() => {
+        if (pending === request) pending = null;
+        if (!disposed && attempt === generation) {
+          hydrating = false;
+          notify();
+        }
+      });
     pending = request;
     return request;
   };
@@ -124,7 +158,9 @@ export function createComputerRebuildBoxStore(input: {
     subscribe(listener) {
       if (disposed) return () => {};
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     connect() {
       if (disposed) return Promise.resolve();
@@ -157,6 +193,6 @@ export function createComputerRebuildBoxStore(input: {
       stopSource?.();
       stopSource = null;
       listeners.clear();
-    }
+    },
   };
 }

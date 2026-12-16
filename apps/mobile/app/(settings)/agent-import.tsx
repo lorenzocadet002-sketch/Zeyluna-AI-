@@ -1,15 +1,15 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@rakazo/chat-ui/hooks";
-import type { AgentImportMemoryDestination, AgentImportPlan, Bot, Group } from "@rakazo/contracts";
+import { useTimeout } from "@zeyluna/chat-ui/hooks";
+import type { AgentImportMemoryDestination, AgentImportPlan, Bot, Group } from "@zeyluna/contracts";
 import {
   BOT_DESCRIPTION_MAX_LENGTH,
   BOT_INSTRUCTIONS_MAX_LENGTH,
   BOT_NAME_MAX_LENGTH,
   GROK_BOT_EXPORT_PATH,
-} from "@rakazo/contracts";
-import type { GrokBot, GrokBotGroup, ResolvedGrokBotGroup } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import type { GrokBot, GrokBotGroup, ResolvedGrokBotGroup } from "@zeyluna/core";
 import {
   AGENT_IMPORT_NOT_FOUND,
   agentImportSelection,
@@ -21,7 +21,7 @@ import {
   newClientId,
   parseGrokBotBundle,
   resolveGrokBotGroups,
-} from "@rakazo/core";
+} from "@zeyluna/core";
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";

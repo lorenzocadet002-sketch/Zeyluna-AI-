@@ -1,8 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { randomBytes } from "node:crypto";
-import type { PairedPhoneSession } from "@rakazo/contracts";
-import { MAX_PAIRED_DEVICE_NAME_LENGTH, PHONE_PAIRING_CODE_PATTERN } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
+import type { PairedPhoneSession } from "@zeyluna/contracts";
+import { MAX_PAIRED_DEVICE_NAME_LENGTH, PHONE_PAIRING_CODE_PATTERN } from "@zeyluna/contracts";
+import type { PrismaClient } from "@zeyluna/db";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, sessionMiddleware } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";

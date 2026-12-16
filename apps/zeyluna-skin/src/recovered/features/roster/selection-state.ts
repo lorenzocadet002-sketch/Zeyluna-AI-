@@ -12,7 +12,7 @@ export const ROSTER_SELECTION_SLICE = {
   slice: "selection.last-agent",
   schemaVersion: 1,
   scope: "client-persisted",
-  accountSensitive: true
+  accountSensitive: true,
 } as const;
 
 export interface RosterSelectionState {
@@ -21,7 +21,9 @@ export interface RosterSelectionState {
 }
 
 export interface RosterSelectionPersistence {
-  read(accountSlot: string): Promise<
+  read(
+    accountSlot: string,
+  ): Promise<
     | { kind: "absent" }
     | { kind: "corrupt" }
     | { kind: "envelope"; schemaVersion: number; value: unknown }
@@ -57,39 +59,53 @@ export function rosterSelectionPersistenceKey(accountSlot: string): string {
 function parseSelectionState(value: unknown): RosterSelectionState | null {
   if (!isRecord(value)) return null;
   const agentId = value.agentId;
-  return typeof agentId === "string" && agentId.length > 0 ? { currentAgentId: agentId, isLoadPending: false } : null;
+  return typeof agentId === "string" && agentId.length > 0
+    ? { currentAgentId: agentId, isLoadPending: false }
+    : null;
 }
 
-function parseEnvelope(value: string | null):
+function parseEnvelope(
+  value: string | null,
+):
   | { kind: "absent" }
   | { kind: "corrupt" }
   | { kind: "envelope"; schemaVersion: number; value: unknown } {
   if (value == null) return { kind: "absent" };
   try {
     const parsed: unknown = JSON.parse(value);
-    if (!isRecord(parsed) || typeof parsed.schemaVersion !== "number" || !("value" in parsed)) return { kind: "corrupt" };
+    if (!isRecord(parsed) || typeof parsed.schemaVersion !== "number" || !("value" in parsed))
+      return { kind: "corrupt" };
     return { kind: "envelope", schemaVersion: parsed.schemaVersion, value: parsed.value };
   } catch {
     return { kind: "corrupt" };
   }
 }
 
-export function createRosterSelectionPersistence(clientPersistence: AgentDesktopBridge["clientPersistence"]): RosterSelectionPersistence {
+export function createRosterSelectionPersistence(
+  clientPersistence: AgentDesktopBridge["clientPersistence"],
+): RosterSelectionPersistence {
   return {
     async read(accountSlot) {
-      return parseEnvelope(await clientPersistence.read(rosterSelectionPersistenceKey(accountSlot)));
+      return parseEnvelope(
+        await clientPersistence.read(rosterSelectionPersistenceKey(accountSlot)),
+      );
     },
     async write(accountSlot, value) {
       await clientPersistence.write(
         rosterSelectionPersistenceKey(accountSlot),
-        JSON.stringify({ schemaVersion: ROSTER_SELECTION_SLICE.schemaVersion, value: { agentId: value.currentAgentId } })
+        JSON.stringify({
+          schemaVersion: ROSTER_SELECTION_SLICE.schemaVersion,
+          value: { agentId: value.currentAgentId },
+        }),
       );
     },
-    clear: (accountSlot) => clientPersistence.remove(rosterSelectionPersistenceKey(accountSlot))
+    clear: (accountSlot) => clientPersistence.remove(rosterSelectionPersistenceKey(accountSlot)),
   };
 }
 
-export function createRosterSelectionStore(persistence: RosterSelectionPersistence): RosterSelectionStore {
+export function createRosterSelectionStore(
+  persistence: RosterSelectionPersistence,
+): RosterSelectionStore {
   let state: RosterSelectionState = { currentAgentId: null, isLoadPending: false };
   let completeRosterAgentIds: readonly string[] | null = null;
   let accountSlot: string | null = null;
@@ -102,7 +118,8 @@ export function createRosterSelectionStore(persistence: RosterSelectionPersisten
     for (const listener of listeners) listener();
   };
   const replaceState = (next: RosterSelectionState): void => {
-    if (state.currentAgentId === next.currentAgentId && state.isLoadPending === next.isLoadPending) return;
+    if (state.currentAgentId === next.currentAgentId && state.isLoadPending === next.isLoadPending)
+      return;
     state = { currentAgentId: next.currentAgentId, isLoadPending: next.isLoadPending };
     emit();
   };
@@ -130,9 +147,10 @@ export function createRosterSelectionStore(persistence: RosterSelectionPersisten
     },
     settle(agentId) {
       if (disposed || state.currentAgentId !== agentId || !state.isLoadPending) return;
-      const nextAgentId = completeRosterAgentIds == null || completeRosterAgentIds.includes(agentId)
-        ? agentId
-        : completeRosterAgentIds[0] ?? null;
+      const nextAgentId =
+        completeRosterAgentIds == null || completeRosterAgentIds.includes(agentId)
+          ? agentId
+          : (completeRosterAgentIds[0] ?? null);
       replaceState({ currentAgentId: nextAgentId, isLoadPending: false });
       if (nextAgentId !== agentId) enqueueWrite(state);
     },
@@ -140,11 +158,17 @@ export function createRosterSelectionStore(persistence: RosterSelectionPersisten
       if (disposed || !isRosterComplete) return;
       completeRosterAgentIds = [...agentIds];
       const available = new Set(agentIds);
-      if (state.currentAgentId != null && !available.has(state.currentAgentId) && state.isLoadPending) return;
+      if (
+        state.currentAgentId != null &&
+        !available.has(state.currentAgentId) &&
+        state.isLoadPending
+      )
+        return;
       if (state.currentAgentId != null && available.has(state.currentAgentId)) return;
-      const nextAgentId = state.currentAgentId != null && available.has(state.currentAgentId)
-        ? state.currentAgentId
-        : agentIds[0] ?? null;
+      const nextAgentId =
+        state.currentAgentId != null && available.has(state.currentAgentId)
+          ? state.currentAgentId
+          : (agentIds[0] ?? null);
       if (nextAgentId === state.currentAgentId && !state.isLoadPending) return;
       replaceState({ currentAgentId: nextAgentId, isLoadPending: false });
       enqueueWrite(state);
@@ -161,9 +185,10 @@ export function createRosterSelectionStore(persistence: RosterSelectionPersisten
       const stored = await persistence.read(nextAccountSlot);
       if (!isCurrent(expectedGeneration, nextAccountSlot)) return;
       if (stored.kind === "absent") return;
-      const restored = stored.kind === "envelope" && stored.schemaVersion === ROSTER_SELECTION_SLICE.schemaVersion
-        ? parseSelectionState(stored.value)
-        : null;
+      const restored =
+        stored.kind === "envelope" && stored.schemaVersion === ROSTER_SELECTION_SLICE.schemaVersion
+          ? parseSelectionState(stored.value)
+          : null;
       if (restored == null) {
         await persistence.clear(nextAccountSlot);
         return;
@@ -183,6 +208,6 @@ export function createRosterSelectionStore(persistence: RosterSelectionPersisten
       accountSlot = null;
       completeRosterAgentIds = null;
       listeners.clear();
-    }
+    },
   };
 }

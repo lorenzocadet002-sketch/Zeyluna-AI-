@@ -92,7 +92,8 @@ export const RU_MESSAGES: Record<string, string> = {
     "Не удалось открыть вход в браузере. Закройте другие попытки входа и повторите.",
   "Sign-in callback rejected. Return to Zeyluna AI to retry.":
     "Ответ на вход отклонён. Вернитесь в Zeyluna AI, чтобы повторить попытку.",
-  "You can close this tab and return to Zeyluna AI.": "Можно закрыть эту вкладку и вернуться в Zeyluna AI.",
+  "You can close this tab and return to Zeyluna AI.":
+    "Можно закрыть эту вкладку и вернуться в Zeyluna AI.",
   "Set up Zeyluna AI": "Настройка Zeyluna AI",
   "Quit Zeyluna AI": "Завершить Zeyluna AI",
   "Welcome to Zeyluna AI": "Добро пожаловать в Zeyluna AI",

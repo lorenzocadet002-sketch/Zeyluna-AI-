@@ -1,4 +1,7 @@
-import type { PluginsNoticeEvent, SettingsNoticeEvent } from "../recovered/contracts/surface-notice";
+import type {
+  PluginsNoticeEvent,
+  SettingsNoticeEvent,
+} from "../recovered/contracts/surface-notice";
 
 export type RootSettingsNoticeEvent = SettingsNoticeEvent | PluginsNoticeEvent;
 
@@ -18,14 +21,18 @@ export function createSettingsNoticeController(): SettingsNoticeController {
   let snapshot: RootSettingsNoticeEvent | null = null;
   let disposed = false;
   const listeners = new Set<() => void>();
-  const notify = () => { for (const listener of [...listeners]) listener(); };
+  const notify = () => {
+    for (const listener of [...listeners]) listener();
+  };
 
   return {
     getSnapshot: () => snapshot,
     subscribe(listener) {
       if (disposed) return () => {};
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     publish(event) {
       if (disposed) return;
@@ -42,6 +49,6 @@ export function createSettingsNoticeController(): SettingsNoticeController {
       disposed = true;
       snapshot = null;
       listeners.clear();
-    }
+    },
   };
 }

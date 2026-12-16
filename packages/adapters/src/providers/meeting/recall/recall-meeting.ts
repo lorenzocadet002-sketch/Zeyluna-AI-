@@ -1,15 +1,15 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { MeetingJoinRequest, MeetingObservation, MeetingProvider } from "@rakazo/adapter-kit";
-import { MeetingJoinRejected } from "@rakazo/adapter-kit";
-import type { MeetingAttendance, MeetingAttendee, MeetingTurn } from "@rakazo/contracts";
+import type { MeetingJoinRequest, MeetingObservation, MeetingProvider } from "@zeyluna/adapter-kit";
+import { MeetingJoinRejected } from "@zeyluna/adapter-kit";
+import type { MeetingAttendance, MeetingAttendee, MeetingTurn } from "@zeyluna/contracts";
 import {
   cancelResponseBody,
   parseRetryAfter,
   pollUntil,
   ResponseBodyTooLargeError,
   readBoundedJsonResponse,
-} from "@rakazo/core";
+} from "@zeyluna/core";
 import { z } from "zod";
 
 const id = z.string().uuid();

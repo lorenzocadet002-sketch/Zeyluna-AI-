@@ -1,6 +1,6 @@
-import type { PrismaClient } from "@rakazo/db";
-import { runAsTenant } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { PrismaClient } from "@zeyluna/db";
+import { runAsTenant } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { logModelSignIn } from "./model-sign-in-log.js";
 import type { PiOAuthEnd, PiOAuthPending } from "./pi-oauth-ended.js";
 import { PENDING_SIGN_IN_COLUMNS, pendingSignInOfRow } from "./pi-oauth-ended.js";

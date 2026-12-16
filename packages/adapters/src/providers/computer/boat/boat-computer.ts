@@ -1,6 +1,6 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { SandboxTypeEnum } from "@boatdev/sdk";
-import type { ComputerSize, DevSandboxSize } from "@rakazo/contracts";
+import type { ComputerSize, DevSandboxSize } from "@zeyluna/contracts";
 import type { ComputerProviderDefinition } from "../../../computers/computer-provider-descriptor.js";
 
 const BOAT_MACHINE_TYPES: Record<ComputerSize, SandboxTypeEnum> = {

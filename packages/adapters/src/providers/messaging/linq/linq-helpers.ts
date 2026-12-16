@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHash } from "node:crypto";
-import type { MessagingOutbound, MessagingOutboundStatus } from "@rakazo/adapter-kit";
-import { parseRetryAfter } from "@rakazo/core";
+import type { MessagingOutbound, MessagingOutboundStatus } from "@zeyluna/adapter-kit";
+import { parseRetryAfter } from "@zeyluna/core";
 import { asRecord, stringField } from "../../../messaging/messaging-platform-descriptor.js";
 import { splitPlainText } from "../../../messaging/plain-text-split.js";
 

@@ -1,5 +1,5 @@
-import type { BackgroundJobPayloads } from "@rakazo/adapter-kit";
-import { connectionCleanupJob } from "@rakazo/adapter-kit";
+import type { BackgroundJobPayloads } from "@zeyluna/adapter-kit";
+import { connectionCleanupJob } from "@zeyluna/adapter-kit";
 import {
   connectionCleanupRetryAt,
   connectionOwnerWhere,
@@ -11,18 +11,18 @@ import {
   providerScopeKey,
   readHostedSignIn,
   tryLockProviderConnectionScope,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { spaceToolKey } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
+} from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import { spaceToolKey } from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
 import {
   allowConnectedTool,
   IsolationError,
   ProviderTransactionBusyError,
   recordSecurityEvent,
   ToolNotAllowedError,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { connectionCreatedEvent } from "../auth/security-audit.js";
 import type { RouterDeps } from "../router.js";
 import {

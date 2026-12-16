@@ -57,16 +57,15 @@ export interface SharedRoomContext {
 }
 
 export type SharedInviteResult =
-  | { readonly status: "ok"; readonly shareUrl: string; readonly expiresAtMs: number; readonly roomId: string }
+  | {
+      readonly status: "ok";
+      readonly shareUrl: string;
+      readonly expiresAtMs: number;
+      readonly roomId: string;
+    }
   | { readonly status: "error"; readonly message: string };
 
-export type SharedRoomAction =
-  | "refresh"
-  | "invite"
-  | "respond"
-  | "add"
-  | "remove"
-  | "leave";
+export type SharedRoomAction = "refresh" | "invite" | "respond" | "add" | "remove" | "leave";
 
 export interface SharedRoomSnapshot {
   readonly context: SharedRoomContext | null;
@@ -93,7 +92,12 @@ function nonEmptyString(value: unknown): value is string {
 }
 
 function projectMember(value: unknown): SharedRoomMember | null {
-  if (!isRecord(value) || (value.kind !== "human" && value.kind !== "agent") || !nonEmptyString(value.authId)) return null;
+  if (
+    !isRecord(value) ||
+    (value.kind !== "human" && value.kind !== "agent") ||
+    !nonEmptyString(value.authId)
+  )
+    return null;
   const displayName = typeof value.displayName === "string" ? value.displayName : "";
   if (value.kind === "human" && displayName.length === 0) return null;
   if (value.agentId !== undefined && !nonEmptyString(value.agentId)) return null;
@@ -103,12 +107,21 @@ function projectMember(value: unknown): SharedRoomMember | null {
     authId: value.authId,
     ...(value.agentId === undefined ? {} : { agentId: value.agentId }),
     displayName,
-    ...(typeof value.avatarDataUrl === "string" && value.avatarDataUrl.length > 0 ? { avatarUrl: value.avatarDataUrl } : {})
+    ...(typeof value.avatarDataUrl === "string" && value.avatarDataUrl.length > 0
+      ? { avatarUrl: value.avatarDataUrl }
+      : {}),
   };
 }
 
 function projectRoom(value: unknown): SharedRoom | null {
-  if (!isRecord(value) || !nonEmptyString(value.roomId) || !nonEmptyString(value.name) || !nonEmptyString(value.hostAuthId) || !Array.isArray(value.members)) return null;
+  if (
+    !isRecord(value) ||
+    !nonEmptyString(value.roomId) ||
+    !nonEmptyString(value.name) ||
+    !nonEmptyString(value.hostAuthId) ||
+    !Array.isArray(value.members)
+  )
+    return null;
   const members = value.members.map(projectMember);
   if (members.some((member) => member == null)) return null;
   return {
@@ -116,65 +129,130 @@ function projectRoom(value: unknown): SharedRoom | null {
     name: value.name,
     hostAuthId: value.hostAuthId,
     members: members as SharedRoomMember[],
-    ...(typeof value.avatarDataUrl === "string" && value.avatarDataUrl.length > 0 ? { avatarDataUrl: value.avatarDataUrl } : {})
+    ...(typeof value.avatarDataUrl === "string" && value.avatarDataUrl.length > 0
+      ? { avatarDataUrl: value.avatarDataUrl }
+      : {}),
   };
 }
 
 function projectRequest(value: unknown): SharedJoinRequest | null {
-  if (!isRecord(value) || !nonEmptyString(value.requestId) || !nonEmptyString(value.roomId) || !nonEmptyString(value.requesterAuthId) || !nonEmptyString(value.requesterName)) return null;
-  if (value.requesterAvatarUrl !== undefined && typeof value.requesterAvatarUrl !== "string") return null;
+  if (
+    !isRecord(value) ||
+    !nonEmptyString(value.requestId) ||
+    !nonEmptyString(value.roomId) ||
+    !nonEmptyString(value.requesterAuthId) ||
+    !nonEmptyString(value.requesterName)
+  )
+    return null;
+  if (value.requesterAvatarUrl !== undefined && typeof value.requesterAvatarUrl !== "string")
+    return null;
   return {
     requestId: value.requestId,
     roomId: value.roomId,
     requesterAuthId: value.requesterAuthId,
     requesterName: value.requesterName,
-    ...(typeof value.requesterAvatarUrl === "string" && value.requesterAvatarUrl.length > 0 ? { requesterAvatarUrl: value.requesterAvatarUrl } : {})
+    ...(typeof value.requesterAvatarUrl === "string" && value.requesterAvatarUrl.length > 0
+      ? { requesterAvatarUrl: value.requesterAvatarUrl }
+      : {}),
   };
 }
 
 function projectTypingUser(value: unknown): SharedTypingUser | null {
-  if (!isRecord(value) || !nonEmptyString(value.roomId) || !nonEmptyString(value.authId) || !nonEmptyString(value.name) || typeof value.expiresAtMs !== "number" || !Number.isFinite(value.expiresAtMs)) return null;
+  if (
+    !isRecord(value) ||
+    !nonEmptyString(value.roomId) ||
+    !nonEmptyString(value.authId) ||
+    !nonEmptyString(value.name) ||
+    typeof value.expiresAtMs !== "number" ||
+    !Number.isFinite(value.expiresAtMs)
+  )
+    return null;
   return {
     roomId: value.roomId,
     authId: value.authId,
     name: value.name,
     expiresAtMs: value.expiresAtMs,
-    ...(typeof value.avatarUrl === "string" && value.avatarUrl.length > 0 ? { avatarUrl: value.avatarUrl } : {})
+    ...(typeof value.avatarUrl === "string" && value.avatarUrl.length > 0
+      ? { avatarUrl: value.avatarUrl }
+      : {}),
   };
 }
 
 /** The coordinator reply is rejected as a whole when any nested room row is malformed. */
 export function projectSharingState(value: unknown): SharedSharingState | null {
-  if (!isRecord(value) || typeof value.isEnabled !== "boolean" || (value.selfAuthId !== null && !nonEmptyString(value.selfAuthId)) || !Array.isArray(value.pendingJoinRequests) || !Array.isArray(value.rooms) || !Array.isArray(value.typingUsers)) return null;
+  if (
+    !isRecord(value) ||
+    typeof value.isEnabled !== "boolean" ||
+    (value.selfAuthId !== null && !nonEmptyString(value.selfAuthId)) ||
+    !Array.isArray(value.pendingJoinRequests) ||
+    !Array.isArray(value.rooms) ||
+    !Array.isArray(value.typingUsers)
+  )
+    return null;
   const pendingJoinRequests = value.pendingJoinRequests.map(projectRequest);
   const rooms = value.rooms.map(projectRoom);
   const typingUsers = value.typingUsers.map(projectTypingUser);
-  if (pendingJoinRequests.some((item) => item == null) || rooms.some((item) => item == null) || typingUsers.some((item) => item == null)) return null;
+  if (
+    pendingJoinRequests.some((item) => item == null) ||
+    rooms.some((item) => item == null) ||
+    typingUsers.some((item) => item == null)
+  )
+    return null;
   return {
     isEnabled: value.isEnabled,
     selfAuthId: value.selfAuthId,
     pendingJoinRequests: pendingJoinRequests as SharedJoinRequest[],
     rooms: rooms as SharedRoom[],
-    typingUsers: typingUsers as SharedTypingUser[]
+    typingUsers: typingUsers as SharedTypingUser[],
   };
 }
 
 export function projectInviteResult(value: unknown): SharedInviteResult | null {
-  if (!isRecord(value) || value.status === "error" && !nonEmptyString(value.message)) return null;
+  if (!isRecord(value) || (value.status === "error" && !nonEmptyString(value.message))) return null;
   if (value.status === "error") {
     const message = value.message;
     return typeof message === "string" ? { status: "error", message } : null;
   }
-  if (value.status !== "ok" || !nonEmptyString(value.shareUrl) || !nonEmptyString(value.roomId) || typeof value.expiresAtMs !== "number" || !Number.isFinite(value.expiresAtMs)) return null;
-  return { status: "ok", shareUrl: value.shareUrl, expiresAtMs: value.expiresAtMs, roomId: value.roomId };
+  if (
+    value.status !== "ok" ||
+    !nonEmptyString(value.shareUrl) ||
+    !nonEmptyString(value.roomId) ||
+    typeof value.expiresAtMs !== "number" ||
+    !Number.isFinite(value.expiresAtMs)
+  )
+    return null;
+  return {
+    status: "ok",
+    shareUrl: value.shareUrl,
+    expiresAtMs: value.expiresAtMs,
+    roomId: value.roomId,
+  };
 }
 
 export function projectSharedRoomAgent(value: unknown): SharedRoomAgent | null {
-  if (!isRecord(value) || !nonEmptyString(value.id) || !nonEmptyString(value.name) || typeof value.isGroup !== "boolean") return null;
+  if (
+    !isRecord(value) ||
+    !nonEmptyString(value.id) ||
+    !nonEmptyString(value.name) ||
+    typeof value.isGroup !== "boolean"
+  )
+    return null;
   if (value.isSharedRoom !== undefined && typeof value.isSharedRoom !== "boolean") return null;
   if (value.remoteRoom !== undefined && value.remoteRoom !== null) {
     if (!isRecord(value.remoteRoom) || !nonEmptyString(value.remoteRoom.roomId)) return null;
-    return { id: value.id, name: value.name, isGroup: value.isGroup, remoteRoom: { roomId: value.remoteRoom.roomId }, ...(value.isSharedRoom === undefined ? {} : { isSharedRoom: value.isSharedRoom }) };
+    return {
+      id: value.id,
+      name: value.name,
+      isGroup: value.isGroup,
+      remoteRoom: { roomId: value.remoteRoom.roomId },
+      ...(value.isSharedRoom === undefined ? {} : { isSharedRoom: value.isSharedRoom }),
+    };
   }
-  return { id: value.id, name: value.name, isGroup: value.isGroup, remoteRoom: null, ...(value.isSharedRoom === undefined ? {} : { isSharedRoom: value.isSharedRoom }) };
+  return {
+    id: value.id,
+    name: value.name,
+    isGroup: value.isGroup,
+    remoteRoom: null,
+    ...(value.isSharedRoom === undefined ? {} : { isSharedRoom: value.isSharedRoom }),
+  };
 }

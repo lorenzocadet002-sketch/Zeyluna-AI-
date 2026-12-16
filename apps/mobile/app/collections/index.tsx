@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { Collection, CollectionField, CollectionRecord } from "@rakazo/contracts";
-import { CALENDAR_COLLECTION_KIND } from "@rakazo/contracts";
+import type { Collection, CollectionField, CollectionRecord } from "@zeyluna/contracts";
+import { CALENDAR_COLLECTION_KIND } from "@zeyluna/contracts";
 import { useIsFocused, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {

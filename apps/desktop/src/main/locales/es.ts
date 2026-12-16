@@ -99,7 +99,8 @@ export const ES_MESSAGES: Record<string, string> = {
     "No se pudo abrir el inicio de sesión en el navegador. Cierra los otros intentos de inicio de sesión y vuelve a intentarlo.",
   "Sign-in callback rejected. Return to Zeyluna AI to retry.":
     "Se rechazó la respuesta del inicio de sesión. Vuelve a Zeyluna AI para intentarlo de nuevo.",
-  "You can close this tab and return to Zeyluna AI.": "Puedes cerrar esta pestaña y volver a Zeyluna AI.",
+  "You can close this tab and return to Zeyluna AI.":
+    "Puedes cerrar esta pestaña y volver a Zeyluna AI.",
 
   // Setup window
   "Set up Zeyluna AI": "Configurar Zeyluna AI",

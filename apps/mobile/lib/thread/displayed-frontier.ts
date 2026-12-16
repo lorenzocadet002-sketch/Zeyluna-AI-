@@ -1,4 +1,4 @@
-import { threadWindowMessages } from "@rakazo/core";
+import { threadWindowMessages } from "@zeyluna/core";
 import type { MobileMessage } from "../api/mobile-types";
 
 /**
@@ -6,7 +6,7 @@ import type { MobileMessage } from "../api/mobile-types";
  *
  * A pinned/search window keeps the live tail in the backing snapshot but the list hides messages
  * past `newerCursor`; acknowledging the snapshot-wide max would mark those hidden replies read
- * (rakazo#8449 review). `newerCursor === null` means the whole transcript is on screen.
+ * (zeyluna#8449 review). `newerCursor === null` means the whole transcript is on screen.
  *
  * Live event projections can be merged into the snapshot with `progress:`/`subagent:` ids and a
  * sequence from the separate event counter; those are not message-space sequences and must never

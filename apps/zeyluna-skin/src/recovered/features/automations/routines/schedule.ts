@@ -11,7 +11,13 @@ export type ScheduleUnit = "minutes" | "hours" | "days";
 
 export type ScheduleTime =
   | { readonly kind: "at-times"; readonly minute: number; readonly hours: readonly number[] }
-  | { readonly kind: "interval"; readonly unit: "minutes" | "hours"; readonly amount: number; readonly fromHour: number; readonly toHour: number };
+  | {
+      readonly kind: "interval";
+      readonly unit: "minutes" | "hours";
+      readonly amount: number;
+      readonly fromHour: number;
+      readonly toHour: number;
+    };
 
 export type ScheduleDays =
   | { readonly kind: "every-day" }
@@ -20,11 +26,27 @@ export type ScheduleDays =
 
 export type ScheduleSpec =
   | { readonly mode: "hourly"; readonly minute: number }
-  | { readonly mode: "daily" | "weekdays"; readonly time: { readonly hour: number; readonly minute: number } }
-  | { readonly mode: "weekly"; readonly dayOfWeek: number; readonly time: { readonly hour: number; readonly minute: number } }
-  | { readonly mode: "monthly"; readonly dayOfMonth: number; readonly time: { readonly hour: number; readonly minute: number } }
+  | {
+      readonly mode: "daily" | "weekdays";
+      readonly time: { readonly hour: number; readonly minute: number };
+    }
+  | {
+      readonly mode: "weekly";
+      readonly dayOfWeek: number;
+      readonly time: { readonly hour: number; readonly minute: number };
+    }
+  | {
+      readonly mode: "monthly";
+      readonly dayOfMonth: number;
+      readonly time: { readonly hour: number; readonly minute: number };
+    }
   | { readonly mode: "interval"; readonly amount: number; readonly unit: ScheduleUnit }
-  | { readonly mode: "advanced"; readonly months: readonly number[] | null; readonly days: ScheduleDays; readonly time: ScheduleTime };
+  | {
+      readonly mode: "advanced";
+      readonly months: readonly number[] | null;
+      readonly days: ScheduleDays;
+      readonly time: ScheduleTime;
+    };
 
 const EVERY_PATTERN = /^@every\s+(\d+)\s*(s|m|h|d)$/i;
 const CRON_TIME_ZONE = /^(?:CRON_TZ|TZ)=(\S+)\s+/;
@@ -35,7 +57,7 @@ const CRON_ALIASES: Readonly<Record<string, string>> = {
   "@weekly": "0 0 * * 0",
   "@monthly": "0 0 1 * *",
   "@yearly": "0 0 1 1 *",
-  "@annually": "0 0 1 1 *"
+  "@annually": "0 0 1 1 *",
 };
 const UNIT_SUFFIX: Readonly<Record<ScheduleUnit, string>> = { minutes: "m", hours: "h", days: "d" };
 const SUFFIX_UNIT: Readonly<Record<string, ScheduleUnit>> = { m: "minutes", h: "hours", d: "days" };
@@ -89,7 +111,14 @@ function expandField(value: string, minimum: number, maximum: number): Set<numbe
       start = Number(base);
       end = parts.length === 2 ? maximum : start;
     }
-    if (!Number.isInteger(start) || !Number.isInteger(end) || start < minimum || end > maximum || start > end) return null;
+    if (
+      !Number.isInteger(start) ||
+      !Number.isInteger(end) ||
+      start < minimum ||
+      end > maximum ||
+      start > end
+    )
+      return null;
     for (let item = start; item <= end; item += step) result.add(item);
   }
   return result.size > 0 ? result : null;
@@ -105,16 +134,23 @@ function parseCron(value: string): ParsedCron | null {
   const parsedDayOfMonth = expandField(dayOfMonth, 1, 31);
   const parsedMonth = expandField(month, 1, 12);
   const parsedDayOfWeek = expandField(dayOfWeek, 0, 7);
-  if (parsedMinute == null || parsedHour == null || parsedDayOfMonth == null || parsedMonth == null || parsedDayOfWeek == null) return null;
+  if (
+    parsedMinute == null ||
+    parsedHour == null ||
+    parsedDayOfMonth == null ||
+    parsedMonth == null ||
+    parsedDayOfWeek == null
+  )
+    return null;
   return {
     minute: parsedMinute,
     hour: parsedHour,
     dayOfMonth: parsedDayOfMonth,
     month: parsedMonth,
-    dayOfWeek: new Set([...parsedDayOfWeek].map((item) => item === 7 ? 0 : item)),
+    dayOfWeek: new Set([...parsedDayOfWeek].map((item) => (item === 7 ? 0 : item))),
     isDayOfMonthRestricted: dayOfMonth !== "*",
     isDayOfWeekRestricted: dayOfWeek !== "*",
-    ...(timeZone === undefined ? {} : { timeZone })
+    ...(timeZone === undefined ? {} : { timeZone }),
   };
 }
 
@@ -141,20 +177,34 @@ function joinMonths(values: readonly number[] | null): string {
 
 function joinDays(days: ScheduleDays): { readonly dayOfMonth: string; readonly dayOfWeek: string } {
   switch (days.kind) {
-    case "every-day": return { dayOfMonth: "*", dayOfWeek: "*" };
-    case "days-of-week": return { dayOfMonth: "*", dayOfWeek: sortedUnique(days.daysOfWeek).length >= 7 ? "*" : joinNumbers(days.daysOfWeek) };
-    case "days-of-month": return { dayOfMonth: sortedUnique(days.daysOfMonth).length >= 31 ? "*" : joinNumbers(days.daysOfMonth), dayOfWeek: "*" };
+    case "every-day":
+      return { dayOfMonth: "*", dayOfWeek: "*" };
+    case "days-of-week":
+      return {
+        dayOfMonth: "*",
+        dayOfWeek: sortedUnique(days.daysOfWeek).length >= 7 ? "*" : joinNumbers(days.daysOfWeek),
+      };
+    case "days-of-month":
+      return {
+        dayOfMonth:
+          sortedUnique(days.daysOfMonth).length >= 31 ? "*" : joinNumbers(days.daysOfMonth),
+        dayOfWeek: "*",
+      };
   }
 }
 
-function scheduleTimeFields(time: ScheduleTime): { readonly minute: string; readonly hour: string } {
+function scheduleTimeFields(time: ScheduleTime): {
+  readonly minute: string;
+  readonly hour: string;
+} {
   if (time.kind === "at-times") {
     const hours = sortedUnique(time.hours);
     return { minute: String(time.minute), hour: hours.length >= 24 ? "*" : joinNumbers(hours) };
   }
   const fullDay = time.fromHour <= 0 && time.toHour >= 23;
   const hour = fullDay ? "*" : `${time.fromHour}-${time.toHour}`;
-  if (time.unit === "minutes") return { minute: time.amount === 1 ? "*" : `*/${time.amount}`, hour };
+  if (time.unit === "minutes")
+    return { minute: time.amount === 1 ? "*" : `*/${time.amount}`, hour };
   return time.amount === 1
     ? { minute: "0", hour }
     : { minute: "0", hour: fullDay ? `*/${time.amount}` : `${hour}/${time.amount}` };
@@ -163,12 +213,18 @@ function scheduleTimeFields(time: ScheduleTime): { readonly minute: string; read
 /** Serializes the exact schedule shape consumed by the shipped Ugn editor. */
 export function serializeSchedule(schedule: ScheduleSpec): string {
   switch (schedule.mode) {
-    case "hourly": return `${schedule.minute} * * * *`;
-    case "daily": return `${schedule.time.minute} ${schedule.time.hour} * * *`;
-    case "weekdays": return `${schedule.time.minute} ${schedule.time.hour} * * 1-5`;
-    case "weekly": return `${schedule.time.minute} ${schedule.time.hour} * * ${schedule.dayOfWeek}`;
-    case "monthly": return `${schedule.time.minute} ${schedule.time.hour} ${schedule.dayOfMonth} * *`;
-    case "interval": return `@every ${schedule.amount}${UNIT_SUFFIX[schedule.unit]}`;
+    case "hourly":
+      return `${schedule.minute} * * * *`;
+    case "daily":
+      return `${schedule.time.minute} ${schedule.time.hour} * * *`;
+    case "weekdays":
+      return `${schedule.time.minute} ${schedule.time.hour} * * 1-5`;
+    case "weekly":
+      return `${schedule.time.minute} ${schedule.time.hour} * * ${schedule.dayOfWeek}`;
+    case "monthly":
+      return `${schedule.time.minute} ${schedule.time.hour} ${schedule.dayOfMonth} * *`;
+    case "interval":
+      return `@every ${schedule.amount}${UNIT_SUFFIX[schedule.unit]}`;
     case "advanced": {
       const time = scheduleTimeFields(schedule.time);
       const days = joinDays(schedule.days);
@@ -206,15 +262,34 @@ function inferTime(minutes: readonly number[], hours: readonly number[]): Schedu
     return firstMinute === 0 && hourStep != null && hourStep >= 2 && hours.length > 2
       ? firstHour === 0 && lastHour + hourStep > 23
         ? { kind: "interval", unit: "hours", amount: hourStep, fromHour: 0, toHour: 23 }
-        : { kind: "interval", unit: "hours", amount: hourStep, fromHour: firstHour, toHour: lastHour }
+        : {
+            kind: "interval",
+            unit: "hours",
+            amount: hourStep,
+            fromHour: firstHour,
+            toHour: lastHour,
+          }
       : { kind: "at-times", minute: firstMinute, hours: [...hours] };
   }
   const lastMinute = minutes[minutes.length - 1];
   const minuteStep = minutes.length === 60 ? 1 : sequenceStep(minutes);
-  if (firstMinute !== 0 || lastMinute === undefined || minuteStep == null || lastMinute + minuteStep <= 59) return null;
-  if (hours.length === 24) return { kind: "interval", unit: "minutes", amount: minuteStep, fromHour: 0, toHour: 23 };
+  if (
+    firstMinute !== 0 ||
+    lastMinute === undefined ||
+    minuteStep == null ||
+    lastMinute + minuteStep <= 59
+  )
+    return null;
+  if (hours.length === 24)
+    return { kind: "interval", unit: "minutes", amount: minuteStep, fromHour: 0, toHour: 23 };
   if (hours.length > 1 && sequenceStep(hours) !== 1) return null;
-  return { kind: "interval", unit: "minutes", amount: minuteStep, fromHour: firstHour, toHour: lastHour };
+  return {
+    kind: "interval",
+    unit: "minutes",
+    amount: minuteStep,
+    fromHour: firstHour,
+    toHour: lastHour,
+  };
 }
 
 function parseCronSchedule(cron: ParsedCron): ScheduleSpec | null {
@@ -250,15 +325,22 @@ function parseCronSchedule(cron: ParsedCron): ScheduleSpec | null {
       if (days.kind === "days-of-week") {
         if (sameNumbers(days.daysOfWeek, WEEKDAYS)) return { mode: "weekdays", time: clock };
         const day = days.daysOfWeek[0];
-        if (days.daysOfWeek.length === 1 && day !== undefined) return { mode: "weekly", dayOfWeek: day, time: clock };
+        if (days.daysOfWeek.length === 1 && day !== undefined)
+          return { mode: "weekly", dayOfWeek: day, time: clock };
       }
       if (days.kind === "days-of-month") {
         const day = days.daysOfMonth[0];
-        if (days.daysOfMonth.length === 1 && day !== undefined) return { mode: "monthly", dayOfMonth: day, time: clock };
+        if (days.daysOfMonth.length === 1 && day !== undefined)
+          return { mode: "monthly", dayOfMonth: day, time: clock };
       }
     }
   }
-  return { mode: "advanced", months: monthsAreAll ? null : sortedUnique([...cron.month]), days, time };
+  return {
+    mode: "advanced",
+    months: monthsAreAll ? null : sortedUnique([...cron.month]),
+    days,
+    time,
+  };
 }
 
 /** Parses the structured schedule accepted by the shipped Ugn editor. Time-zone-prefixed cron remains custom. */
@@ -268,7 +350,9 @@ export function parseSchedule(value: string): ScheduleSpec | null {
   if (interval != null) {
     const amount = Number(interval[1]);
     const unit = SUFFIX_UNIT[interval[2]?.toLowerCase() ?? ""];
-    return Number.isInteger(amount) && amount > 0 && unit != null ? { mode: "interval", amount, unit } : null;
+    return Number.isInteger(amount) && amount > 0 && unit != null
+      ? { mode: "interval", amount, unit }
+      : null;
   }
   const cron = parseCron(normalized);
   return cron == null || cron.timeZone !== undefined ? null : parseCronSchedule(cron);

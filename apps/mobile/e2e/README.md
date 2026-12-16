@@ -17,7 +17,7 @@ expects a running Zeyluna AI stack and deliberately stays out of ordinary pull-r
    simulator. For example:
 
    ```sh
-   EXPO_PUBLIC_API_URL=http://10.0.2.2:3100 pnpm --filter @rakazo/mobile android
+   EXPO_PUBLIC_API_URL=http://10.0.2.2:3100 pnpm --filter @zeyluna/mobile android
    ```
 
 ## Run
@@ -25,10 +25,10 @@ expects a running Zeyluna AI stack and deliberately stays out of ordinary pull-r
 Pass all fixture values at invocation time so credentials never land in source control:
 
 ```sh
-pnpm --filter @rakazo/mobile test:e2e -- \
-  -e RAKAZO_E2E_EMAIL=mobile-smoke@example.test \
-  -e RAKAZO_E2E_PASSWORD='replace-with-the-disposable-password' \
-  -e RAKAZO_E2E_MESSAGE=mobile-smoke-message
+pnpm --filter @zeyluna/mobile test:e2e -- \
+  -e ZEYLUNA_E2E_EMAIL=mobile-smoke@example.test \
+  -e ZEYLUNA_E2E_PASSWORD='replace-with-the-disposable-password' \
+  -e ZEYLUNA_E2E_MESSAGE=mobile-smoke-message
 ```
 
 `clearState` resets the app's local session and endpoint data; it does not delete server-side bots.

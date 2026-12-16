@@ -8,25 +8,28 @@ import type {
   ConnectorCall,
   ConnectorEvent,
   ConnectorTool,
-} from "@rakazo/adapter-kit";
-import { MemoryRevisionConflictError } from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
+import { MemoryRevisionConflictError } from "@zeyluna/adapter-kit";
 import type {
   ModelRoleSettings,
   ReplyMode,
   ScopedBatchAction,
   SpendingLimit,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   BOT_INSTRUCTIONS_MAX_LENGTH,
   CATALOG_APPROVAL_TOOL,
   connectionToolRuleValue,
-} from "@rakazo/contracts";
-import type { ActionApprovalRule } from "@rakazo/core";
-import { inboundRoutineBlock } from "@rakazo/core";
-import { approvalEffectKey, toolEffectIdempotencyKey } from "@rakazo/core/node/approval-effect-key";
-import type { PrismaClient } from "@rakazo/db";
-import { createPendingSteeringRun, sendUserMessage } from "@rakazo/db";
-import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
+} from "@zeyluna/contracts";
+import type { ActionApprovalRule } from "@zeyluna/core";
+import { inboundRoutineBlock } from "@zeyluna/core";
+import {
+  approvalEffectKey,
+  toolEffectIdempotencyKey,
+} from "@zeyluna/core/node/approval-effect-key";
+import type { PrismaClient } from "@zeyluna/db";
+import { createPendingSteeringRun, sendUserMessage } from "@zeyluna/db";
+import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   boundDirectApprovalRequest,
@@ -4097,13 +4100,13 @@ describe("outbound destinations", () => {
     f.setCalls([
       {
         name: "web_fetch",
-        args: { url: "https://rakazo.com/docs/routines.md" },
+        args: { url: "https://zeyluna.com/docs/routines.md" },
         executionId: "call-1",
       },
-      { name: "web_fetch", args: { url: "https://rakazo.com/?q=secret" }, executionId: "call-2" },
+      { name: "web_fetch", args: { url: "https://zeyluna.com/?q=secret" }, executionId: "call-2" },
     ]);
     await f.run();
-    expect(f.fetchedUrls).toEqual(["https://rakazo.com/docs/routines.md"]);
+    expect(f.fetchedUrls).toEqual(["https://zeyluna.com/docs/routines.md"]);
     expect(isApprovalPausedResult(f.results[1])).toBe(true);
   });
 
@@ -4850,8 +4853,8 @@ describe("selected approval decision model execution", () => {
 });
 
 it("tries a connected approval backup when the deployment checker is unavailable", async () => {
-  vi.stubEnv("RAKAZO_AUTO_REVIEW_PROVIDER", "missing-provider");
-  vi.stubEnv("RAKAZO_AUTO_REVIEW_MODEL", "missing-model");
+  vi.stubEnv("ZEYLUNA_AUTO_REVIEW_PROVIDER", "missing-provider");
+  vi.stubEnv("ZEYLUNA_AUTO_REVIEW_MODEL", "missing-model");
   const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
     new Response(
       JSON.stringify({
@@ -4907,8 +4910,8 @@ it("asks instead of using deployment credentials after a selected approval conne
 
 it("uses the OpenRouter environment key for a decision checker on another deployment provider", async () => {
   vi.stubEnv("PI_DEFAULT_PROVIDER", "anthropic");
-  vi.stubEnv("RAKAZO_AUTO_REVIEW_PROVIDER", "openrouter");
-  vi.stubEnv("RAKAZO_AUTO_REVIEW_MODEL", "typesafe/jev-1.14");
+  vi.stubEnv("ZEYLUNA_AUTO_REVIEW_PROVIDER", "openrouter");
+  vi.stubEnv("ZEYLUNA_AUTO_REVIEW_MODEL", "typesafe/jev-1.14");
   vi.stubEnv("OPENROUTER_API_KEY", "fake-environment-review-key");
   const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
     new Response(

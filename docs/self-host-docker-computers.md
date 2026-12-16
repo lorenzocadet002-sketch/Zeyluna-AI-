@@ -16,8 +16,8 @@ Each Docker computer runs Xvfb, a window manager and a full Chromium driven by a
 decides for itself what to open, so it is capped. These defaults provide a starting point for the
 Docker computer topology:
 
-| Variable                     | Default | Accepts                                                                                          |
-| ---------------------------- | ------- | ------------------------------------------------------------------------------------------------ |
+| Variable                      | Default | Accepts                                                                                          |
+| ----------------------------- | ------- | ------------------------------------------------------------------------------------------------ |
 | `ZEYLUNA_COMPUTER_MEMORY`     | `2g`    | `2g`, `1536m`, a byte count. Minimum `6m`, Docker's own floor.                                   |
 | `ZEYLUNA_COMPUTER_SWAP`       | `0`     | Swap on top of memory: `0` or `none` (no swap, a hard ceiling), a size like `4g`, or `unlimited` |
 | `ZEYLUNA_COMPUTER_CPUS`       | `2`     | Whole or fractional cores, e.g. `1.5`                                                            |
@@ -61,7 +61,7 @@ over SSH) but not the Docker host, the LAN, or link-local cloud metadata such as
 It takes two parts:
 
 1. `SANDBOX_COMPUTER_EGRESS=restricted` gives each computer network a deterministic host
-   bridge name (`rakazo-c…`) instead of a generic `br-*`.
+   bridge name (`zeyluna-c…`) instead of a generic `br-*`.
 2. The host ruleset, applied once per Docker host:
 
    ```bash
@@ -71,14 +71,14 @@ It takes two parts:
    `zeyluna-install.sh` downloads and runs it (asking for sudo) and records the result in
    `.env`. Where the rules cannot be installed (macOS, Windows, Docker Desktop, rootless
    Docker, no iptables, or a failed run) it writes `SANDBOX_COMPUTER_EGRESS=open` and says
-   why. The script drops forwarded traffic from `rakazo-c*` bridges to all non-public IPv4/IPv6
+   why. The script drops forwarded traffic from `zeyluna-c*` bridges to all non-public IPv4/IPv6
    destinations via the `DOCKER-USER` chain, adds an `INPUT` drop so computers cannot open
    connections to the host (established replies to host-initiated control and screen
    connections still flow), and installs a systemd oneshot so the rules return after a
    reboot. `--print` shows the exact rules without changing anything; `--remove` uninstalls.
 
 Before the first restricted computer starts, the supervisor checks that the host drops
-connections from a `rakazo-c*` bridge. Without the ruleset, computers fail to start with an
+connections from a `zeyluna-c*` bridge. Without the ruleset, computers fail to start with an
 error naming the script instead of running unrestricted; run the script (no restart needed)
 or set `SANDBOX_COMPUTER_EGRESS=open` and recreate the supervisor.
 
@@ -105,7 +105,7 @@ open egress. It reports the supervisor's last check for new computer starts. Rec
 supervisor after changing the host rules to run that check again.
 
 Screen streaming is unaffected: the supervisor and web proxy join each computer's bridge,
-and the ruleset exempts traffic whose in- and out-interface are both `rakazo-c*` before
+and the ruleset exempts traffic whose in- and out-interface are both `zeyluna-c*` before
 any drop (that exemption is load-bearing on hosts where `br_netfilter` feeds bridged
 frames through `FORWARD`). Replies on connections opened from outside the bridge are also
 returned before the drops, so the web UI stays reachable from LAN clients while the web
@@ -133,7 +133,7 @@ skips IPv6 servers, so if those three are all IPv6 nothing is checked.
 If computers must reach LAN services, an internal proxy, or endpoints bound to the host,
 set `SANDBOX_COMPUTER_EGRESS=open`, recreate the supervisor, and run
 `sudo bash infra/compose/restrict-computer-egress.sh --remove`. The flag alone does not
-uninstall the host rules, which keep matching the still-named `rakazo-c*` bridges until
+uninstall the host rules, which keep matching the still-named `zeyluna-c*` bridges until
 removed.
 
 The ruleset requires Linux Docker Engine with the iptables backend; Docker Desktop, rootless
@@ -157,7 +157,7 @@ Save the following as `egress.yml` beside that script and start it with
 `docker compose -f egress.yml up -d`. The name keeps it in its own Compose project:
 
 ```yaml
-name: rakazo-computer-egress
+name: zeyluna-computer-egress
 services:
   computer-egress:
     image: alpine:3
@@ -196,7 +196,7 @@ hosts with IPv6 disabled fall back to IPv4-only networks; the supervisor logs a 
 computers start unchanged. A computer can also stay on IPv4 for longer when its IPv4-only
 network could not be removed (another user keeps it); IPv4 keeps working, and IPv6 returns
 once that network is gone — for example after `docker network rm` of the computer's
-`rakazo-computer-*` network while it is stopped.
+`zeyluna-computer-*` network while it is stopped.
 
 ## Shared host folders
 

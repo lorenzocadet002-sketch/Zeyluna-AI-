@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { t } from "@lingui/core/macro";
-import { agentImportErrorReason, GROK_BOT_EXPORT_MAX_LENGTH } from "@rakazo/contracts";
-import type { GrokBotExportBundle, GrokBotExportErrorCode } from "@rakazo/core";
+import { agentImportErrorReason, GROK_BOT_EXPORT_MAX_LENGTH } from "@zeyluna/contracts";
+import type { GrokBotExportBundle, GrokBotExportErrorCode } from "@zeyluna/core";
 import {
   AGENT_IMPORT_ARCHIVE_LIMITS,
   AgentImportArchiveError,
@@ -11,7 +11,7 @@ import {
   mergeGrokGroups,
   parseGrokBotBundle,
   readGrokBotArchive,
-} from "@rakazo/core";
+} from "@zeyluna/core";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 

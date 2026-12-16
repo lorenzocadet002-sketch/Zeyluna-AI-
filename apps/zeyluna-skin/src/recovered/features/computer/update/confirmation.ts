@@ -10,7 +10,13 @@ import type { ForeverBoxDesktopBridge } from "../../../contracts/desktop-bridge"
 export const FOREVER_BOX_ID = "forever-box" as const;
 
 export type ComputerUpdateAction = "ready" | "busy-override";
-export type ComputerUpdatePhase = "idle" | "pending" | "settled" | "blocked" | "failed" | "cancelled";
+export type ComputerUpdatePhase =
+  | "idle"
+  | "pending"
+  | "settled"
+  | "blocked"
+  | "failed"
+  | "cancelled";
 
 export interface ComputerUpdateConfirmationContent {
   readonly title: string;
@@ -59,7 +65,8 @@ export type ComputerUpdateConfirmationResult =
   | { readonly kind: "cancelled" }
   | { readonly kind: "stale" };
 
-const UPDATE_UNTRACKABLE_COPY = "The computer update started, but Zeyluna AI can't track its progress. Restart Zeyluna AI after the computer is available again.";
+const UPDATE_UNTRACKABLE_COPY =
+  "The computer update started, but Zeyluna AI can't track its progress. Restart Zeyluna AI after the computer is available again.";
 
 function formatOtherAgents(count: number): string {
   return `${count} other ${count === 1 ? "agent" : "agents"}`;
@@ -86,16 +93,17 @@ function workingDescription(names: readonly string[]): string {
 /** Exact K1t/FAe content projection; null means HOn omits the command. */
 export function projectComputerUpdateConfirmationContent(
   action: ComputerUpdateAction | null,
-  workingAgentNames: readonly string[] = []
+  workingAgentNames: readonly string[] = [],
 ): ComputerUpdateConfirmationContent | null {
   if (action == null) return null;
   if (action === "ready") {
     return {
       title: "Update Zeyluna AI's Computer?",
-      description: "This updates the shared computer all your agents run on to the latest version. Their files and logins are kept.",
+      description:
+        "This updates the shared computer all your agents run on to the latest version. Their files and logins are kept.",
       confirmLabel: "Update Zeyluna AI's Computer",
       cancelLabel: "Not now",
-      width: "wide"
+      width: "wide",
     };
   }
   return {
@@ -104,7 +112,7 @@ export function projectComputerUpdateConfirmationContent(
     confirmLabel: workingAgentNames.length > 1 ? "Update when agents are done" : "Update when done",
     secondary: { label: "Update anyway", destructive: true },
     cancelLabel: "Cancel",
-    width: "wide"
+    width: "wide",
   };
 }
 
@@ -113,20 +121,32 @@ function namesForWorkingTitle(names: readonly string[]): string {
 }
 
 function hasBlockedUpdate(context: ComputerUpdateConfirmationContext): boolean {
-  return context.action == null
-    || context.scope.accountSlot == null
-    || context.scope.agentId == null
-    || context.scope.boxId !== FOREVER_BOX_ID
-    || !context.imageUpdateAvailable
-    || !context.guard.canUpdate
-    || context.guard.isPending
-    || context.guard.isBlocked;
+  return (
+    context.action == null ||
+    context.scope.accountSlot == null ||
+    context.scope.agentId == null ||
+    context.scope.boxId !== FOREVER_BOX_ID ||
+    !context.imageUpdateAvailable ||
+    !context.guard.canUpdate ||
+    context.guard.isPending ||
+    context.guard.isBlocked
+  );
 }
 
 function responseStatus(value: unknown): { status: string; reason?: string } | null {
-  if (typeof value !== "object" || value == null || Array.isArray(value) || !("status" in value) || typeof value.status !== "string") return null;
+  if (
+    typeof value !== "object" ||
+    value == null ||
+    Array.isArray(value) ||
+    !("status" in value) ||
+    typeof value.status !== "string"
+  )
+    return null;
   const record = value as Record<string, unknown>;
-  return { status: value.status, ...(typeof record.reason === "string" ? { reason: record.reason } : {}) };
+  return {
+    status: value.status,
+    ...(typeof record.reason === "string" ? { reason: record.reason } : {}),
+  };
 }
 
 export interface ComputerUpdateConfirmationController {
@@ -144,7 +164,7 @@ export interface ComputerUpdateConfirmationController {
  * and no status subscription; callers inject the current typed guard snapshot.
  */
 export function createComputerUpdateConfirmationController(
-  input: ComputerUpdateConfirmationInput
+  input: ComputerUpdateConfirmationInput,
 ): ComputerUpdateConfirmationController {
   let context = input.context;
   let phase: ComputerUpdatePhase = "idle";
@@ -153,7 +173,9 @@ export function createComputerUpdateConfirmationController(
   let generation = 0;
   let pending = false;
   const listeners = new Set<() => void>();
-  const notify = () => { for (const listener of [...listeners]) listener(); };
+  const notify = () => {
+    for (const listener of [...listeners]) listener();
+  };
   const snapshot = (): ComputerUpdateConfirmationSnapshot => ({ phase, context, message });
   const resetForContext = (next: ComputerUpdateConfirmationContext) => {
     if (disposed) return;
@@ -189,7 +211,7 @@ export function createComputerUpdateConfirmationController(
         return { kind: "blocked", response };
       }
       phase = "settled";
-      message = status?.status === "rejected" ? status.reason ?? null : null;
+      message = status?.status === "rejected" ? (status.reason ?? null) : null;
       notify();
       return { kind: "started", response };
     } catch (error) {
@@ -207,11 +229,14 @@ export function createComputerUpdateConfirmationController(
     subscribe(listener) {
       if (disposed) return () => {};
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     setContext: resetForContext,
     confirm,
-    retry: () => phase === "failed" ? confirm() : Promise.resolve({ kind: "unavailable" as const }),
+    retry: () =>
+      phase === "failed" ? confirm() : Promise.resolve({ kind: "unavailable" as const }),
     cancel() {
       if (disposed || pending) return { kind: "unavailable" };
       generation += 1;
@@ -226,6 +251,6 @@ export function createComputerUpdateConfirmationController(
       generation += 1;
       pending = false;
       listeners.clear();
-    }
+    },
   };
 }

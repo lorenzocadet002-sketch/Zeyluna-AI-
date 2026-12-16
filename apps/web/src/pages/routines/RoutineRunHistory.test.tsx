@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
 import { i18n } from "@lingui/core";
-import type { ProductEvent, RoutineHistory, RoutineRun, ThreadSnapshot } from "@rakazo/contracts";
-import { runThreadSubscription } from "@rakazo/core";
-import { deferred } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ProductEvent, RoutineHistory, RoutineRun, ThreadSnapshot } from "@zeyluna/contracts";
+import { runThreadSubscription } from "@zeyluna/core";
+import { deferred } from "@zeyluna/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -19,11 +19,11 @@ vi.mock("../../lib/query/rpc", () => ({
   createSpaceRpc: () => ({ routines, threads }),
   selectedSpaceId: () => null,
 }));
-vi.mock("@rakazo/core", async (original) => ({
-  ...(await original<typeof import("@rakazo/core")>()),
+vi.mock("@zeyluna/core", async (original) => ({
+  ...(await original<typeof import("@zeyluna/core")>()),
   runThreadSubscription: vi.fn(async () => {}),
 }));
-vi.mock("@rakazo/ui-web", () => ({
+vi.mock("@zeyluna/ui-web", () => ({
   Button: ({
     size: _size,
     variant: _variant,

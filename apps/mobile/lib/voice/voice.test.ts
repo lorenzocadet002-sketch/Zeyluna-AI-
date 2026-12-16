@@ -1,6 +1,6 @@
-import { MAX_VOICE_AUDIO_BYTES, VOICE_RESPONSE_TIMEOUT_MS } from "@rakazo/core";
-import type { Deferred } from "@rakazo/core/test-async";
-import { deferred, flush } from "@rakazo/core/test-async";
+import { MAX_VOICE_AUDIO_BYTES, VOICE_RESPONSE_TIMEOUT_MS } from "@zeyluna/core";
+import type { Deferred } from "@zeyluna/core/test-async";
+import { deferred, flush } from "@zeyluna/core/test-async";
 import { createAudioPlayer, setAudioModeAsync, setIsAudioActiveAsync } from "expo-audio";
 import * as SecureStore from "expo-secure-store";
 import * as Speech from "expo-speech";
@@ -39,7 +39,7 @@ vi.mock("../settings/ai-consent", () => ({ promptAiConsent: vi.fn() }));
 const storedFiles = vi.hoisted(() => new Map<string, string>());
 vi.mock("expo-file-system", () => ({
   File: class {
-    uri = "file:///cache/rakazo-voice.mp3";
+    uri = "file:///cache/zeyluna-voice.mp3";
     private readonly key: string;
     constructor(...parts: string[]) {
       this.key = parts.join("/");
@@ -117,7 +117,7 @@ describe("mobile speech", () => {
       apiBase: "https://support.example",
       headers: {
         authorization: "Bearer support-token",
-        "x-rakazo-space-id": "space-support",
+        "x-zeyluna-space-id": "space-support",
       },
     });
     vi.mocked(rpc).mockImplementation(async (proc) => {
@@ -205,7 +205,7 @@ describe("mobile speech", () => {
       apiBase: "https://support.example",
       headers: {
         authorization: "Bearer support-token",
-        "x-rakazo-space-id": "space-support",
+        "x-zeyluna-space-id": "space-support",
       },
     };
     expect(rpc).toHaveBeenCalledWith(
@@ -316,7 +316,7 @@ describe("hosted voice playback controls", () => {
     );
     vi.mocked(captureApiRequestContext).mockResolvedValue({
       apiBase: "https://support.example",
-      headers: { authorization: "Bearer support-token", "x-rakazo-space-id": "space-support" },
+      headers: { authorization: "Bearer support-token", "x-zeyluna-space-id": "space-support" },
     });
     vi.mocked(rpc).mockImplementation(async (proc) => {
       if (proc === "aiConsent/status") return { version: "2026-09-14", recipients: [] } as never;

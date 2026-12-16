@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { MEETING_MEDIA_PATH } from "@rakazo/adapters/meeting-media";
-import { deferred } from "@rakazo/core/test-async";
-import { getLogger } from "@rakazo/logging";
+import { MEETING_MEDIA_PATH } from "@zeyluna/adapters/meeting-media";
+import { deferred } from "@zeyluna/core/test-async";
+import { getLogger } from "@zeyluna/logging";
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
 import { MAX_MEETING_AUDIO_BYTES, MEETING_SAMPLE_RATE } from "./meeting-audio.js";
@@ -12,7 +12,7 @@ import {
 } from "./meeting-media.test-support.js";
 
 function fixture() {
-  const emulator = createMeetingMediaEmulator("https://rakazo.example.test");
+  const emulator = createMeetingMediaEmulator("https://zeyluna.example.test");
   const app = new Hono();
   emulator.bridge.mount(app);
   const token = new URL(emulator.url()).hash.slice(1);
@@ -104,7 +104,7 @@ describe("meeting media bridge", () => {
         },
         { highWaterMark: 0 },
       );
-      const request = new Request(`https://rakazo.example.test${MEETING_MEDIA_PATH}/turn`, {
+      const request = new Request(`https://zeyluna.example.test${MEETING_MEDIA_PATH}/turn`, {
         method: "POST",
         headers,
         body,
@@ -139,7 +139,7 @@ describe("meeting media bridge", () => {
       },
       { highWaterMark: 0 },
     );
-    const request = new Request(`https://rakazo.example.test${MEETING_MEDIA_PATH}/turn`, {
+    const request = new Request(`https://zeyluna.example.test${MEETING_MEDIA_PATH}/turn`, {
       method: "POST",
       headers,
       body,

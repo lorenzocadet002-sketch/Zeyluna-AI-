@@ -1,11 +1,11 @@
-import type { ToolSearchHit } from "@rakazo/adapter-kit";
-import type { IntegrationCatalogResult, IntegrationCatalogSurface } from "@rakazo/contracts";
+import type { ToolSearchHit } from "@zeyluna/adapter-kit";
+import type { IntegrationCatalogResult, IntegrationCatalogSurface } from "@zeyluna/contracts";
 import {
   CATALOG_SEARCH_QUERY_MAX_LENGTH,
   CATALOG_SEARCH_QUERY_MIN_LENGTH,
-} from "@rakazo/contracts";
-import { catalogMcpServers } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/contracts";
+import { catalogMcpServers } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging";
 
 type PublicMcpCatalogSearch = (
   query: string,

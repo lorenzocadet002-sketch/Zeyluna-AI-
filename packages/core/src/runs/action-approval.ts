@@ -1,9 +1,9 @@
-import type { ActionApprovalRule as StoredActionApprovalRule } from "@rakazo/contracts";
+import type { ActionApprovalRule as StoredActionApprovalRule } from "@zeyluna/contracts";
 import {
   ALLOW_ANY_SITE_ANSWER,
   ANY_SITE_RULE_VALUE,
   parseConnectionToolRuleValue,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 
 export { isSecretAskBlock } from "../asks/ask-kind.js";
 

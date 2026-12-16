@@ -1,4 +1,4 @@
-import { isBotAvatarValue, parseBotAvatarValue } from "@rakazo/contracts";
+import { isBotAvatarValue, parseBotAvatarValue } from "@zeyluna/contracts";
 import { expect, it } from "vitest";
 import { botLookWithColor, newBotLookInput } from "../bots/bot-look.js";
 import { illustratedAvatar, restoredAvatarColor, wardrobeChoices } from "./illustrated-avatar.js";

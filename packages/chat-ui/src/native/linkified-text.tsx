@@ -1,6 +1,6 @@
-import { linkLabel } from "@rakazo/contracts";
-import type { ColorTokens } from "@rakazo/ui-tokens";
-import { typeScale } from "@rakazo/ui-tokens";
+import { linkLabel } from "@zeyluna/contracts";
+import type { ColorTokens } from "@zeyluna/ui-tokens";
+import { typeScale } from "@zeyluna/ui-tokens";
 import type { ReactNode } from "react";
 import { Fragment, memo } from "react";
 import type { TextStyle } from "react-native";

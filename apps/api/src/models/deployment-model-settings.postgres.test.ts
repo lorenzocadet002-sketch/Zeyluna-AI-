@@ -3,9 +3,9 @@ import {
   EncryptedSecretStore,
   loadAdminDeploymentModelKey,
   matchingAdminDeploymentModel,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { asSystem, createDb } from "@rakazo/db";
+} from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import { asSystem, createDb } from "@zeyluna/db";
 import { expect, it, vi } from "vitest";
 import type { DeploymentModelSettingsDeps } from "./deployment-model-settings.js";
 import {

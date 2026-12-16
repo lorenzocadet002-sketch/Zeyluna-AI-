@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@rakazo/db";
+import type { PrismaClient } from "@zeyluna/db";
 import { z } from "zod";
 import { AdminCommandError } from "./admin-command.js";
 

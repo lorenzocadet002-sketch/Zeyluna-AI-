@@ -1,7 +1,12 @@
 import { createElement } from "react";
 import "./view.css";
 import type { TranscriptCardProtocolKey } from "./protocol";
-import { createTranscriptCardRegistry, type TranscriptCardRegistry, type TranscriptCardViewLoaders, type TranscriptCardViewModule } from "./registry";
+import {
+  createTranscriptCardRegistry,
+  type TranscriptCardRegistry,
+  type TranscriptCardViewLoaders,
+  type TranscriptCardViewModule,
+} from "./registry";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5108848 (immutable dynamic import map)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=784036 (lazy card metadata projection)
@@ -28,11 +33,18 @@ export interface TranscriptCardLeafResolver extends TranscriptCardRegistry {
 
 function fallbackView() {
   return {
-    default: () => createElement("div", { "aria-live": "polite", className: "sand-transcript-card-fallback", role: "note" }, "This message can’t be shown in this version of Zeyluna AI"),
+    default: () =>
+      createElement(
+        "div",
+        { "aria-live": "polite", className: "sand-transcript-card-fallback", role: "note" },
+        "This message can’t be shown in this version of Zeyluna AI",
+      ),
   };
 }
 
-export function createTranscriptCardLeafResolver(loaders: TranscriptCardViewLoaders = TRANSCRIPT_CARD_VIEW_LOADERS): TranscriptCardLeafResolver {
+export function createTranscriptCardLeafResolver(
+  loaders: TranscriptCardViewLoaders = TRANSCRIPT_CARD_VIEW_LOADERS,
+): TranscriptCardLeafResolver {
   const registry = createTranscriptCardRegistry(loaders);
   return {
     loaders,
@@ -42,9 +54,12 @@ export function createTranscriptCardLeafResolver(loaders: TranscriptCardViewLoad
   };
 }
 
-export async function loadTranscriptCardLeaf(protocolKey: TranscriptCardProtocolKey, resolver: TranscriptCardLeafResolver = createTranscriptCardLeafResolver()): Promise<TranscriptCardViewModule> {
+export async function loadTranscriptCardLeaf(
+  protocolKey: TranscriptCardProtocolKey,
+  resolver: TranscriptCardLeafResolver = createTranscriptCardLeafResolver(),
+): Promise<TranscriptCardViewModule> {
   try {
-    return await resolver.load(protocolKey) ?? resolver.fallback(protocolKey);
+    return (await resolver.load(protocolKey)) ?? resolver.fallback(protocolKey);
   } catch {
     // A lazy card is optional transcript content. Preserve the transcript host
     // when its chunk is unavailable or malformed; the immutable host renders

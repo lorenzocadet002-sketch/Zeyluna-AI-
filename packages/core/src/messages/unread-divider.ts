@@ -1,5 +1,5 @@
-import type { MessageAuthor } from "@rakazo/contracts";
-import { peerReceiptMarksUnread } from "@rakazo/contracts";
+import type { MessageAuthor } from "@zeyluna/contracts";
+import { peerReceiptMarksUnread } from "@zeyluna/contracts";
 import { messageUnreadFor } from "./message-replies.js";
 
 type DividerCandidate = {

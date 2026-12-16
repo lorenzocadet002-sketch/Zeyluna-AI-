@@ -1,6 +1,9 @@
-import { isComputerRebuildLocked as projectComputerRebuildLocked, type ComputerRebuildState } from "./computer-rebuild-model";
-import { shouldShowAccessCover, type SandAccess } from "./model";
+import {
+  type ComputerRebuildState,
+  isComputerRebuildLocked as projectComputerRebuildLocked,
+} from "./computer-rebuild-model";
 import type { FirstBoxGateState } from "./first-box-gate";
+import { type SandAccess, shouldShowAccessCover } from "./model";
 import type { RosterSnapshot } from "./roster-snapshot-store";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5536861
@@ -9,7 +12,10 @@ import type { RosterSnapshot } from "./roster-snapshot-store";
 
 export interface AccessCoverCompositionInput {
   readonly access: SandAccess;
-  readonly roster: Pick<RosterSnapshot, "failure" | "isShowingRestoredRoster" | "loadState" | "isFetching">;
+  readonly roster: Pick<
+    RosterSnapshot,
+    "failure" | "isShowingRestoredRoster" | "loadState" | "isFetching"
+  >;
   readonly firstBox: FirstBoxGateState;
   readonly rebuildStates: readonly Pick<ComputerRebuildState, "kind">[];
 }
@@ -25,18 +31,23 @@ export interface AccessCoverCompositionState {
   readonly isVisible: boolean;
 }
 
-export function projectAccessCoverComposition(input: AccessCoverCompositionInput): AccessCoverCompositionState {
-  const isComputerRebuildLocked = input.rebuildStates.some((state) => projectComputerRebuildLocked(state as ComputerRebuildState));
+export function projectAccessCoverComposition(
+  input: AccessCoverCompositionInput,
+): AccessCoverCompositionState {
+  const isComputerRebuildLocked = input.rebuildStates.some((state) =>
+    projectComputerRebuildLocked(state as ComputerRebuildState),
+  );
   const rosterFailureCode = input.roster.failure?.code ?? null;
-  const isLoading = input.access.state === "checking"
-    || input.roster.loadState === "loading"
-    || input.roster.isFetching;
+  const isLoading =
+    input.access.state === "checking" ||
+    input.roster.loadState === "loading" ||
+    input.roster.isFetching;
   const isError = input.roster.loadState === "error" || input.access.state === "unknown";
   const isVisible = shouldShowAccessCover({
     rosterFailureCode,
     hasReachedBox: input.firstBox.hasReachedBox,
     isShowingRestoredRoster: input.roster.isShowingRestoredRoster,
-    isComputerRebuildLocked
+    isComputerRebuildLocked,
   });
   return {
     access: input.access,
@@ -46,6 +57,6 @@ export function projectAccessCoverComposition(input: AccessCoverCompositionInput
     isComputerRebuildLocked,
     isLoading,
     isError,
-    isVisible
+    isVisible,
   };
 }

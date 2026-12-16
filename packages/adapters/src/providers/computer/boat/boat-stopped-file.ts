@@ -1,14 +1,14 @@
 import type { SnapshotTreeEntry } from "@boatdev/sdk";
-import type { ComputerFileEntry } from "@rakazo/adapter-kit";
-import { SandboxFileTooLargeError } from "@rakazo/adapter-kit";
+import type { ComputerFileEntry } from "@zeyluna/adapter-kit";
+import { SandboxFileTooLargeError } from "@zeyluna/adapter-kit";
 import {
   anySignal,
   cancelResponseBody,
   deadlineSignal,
   ResponseTooLargeError,
   readResponseWithin,
-} from "@rakazo/core";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/core";
+import { getLogger } from "@zeyluna/logging";
 import { normalizeWorkspacePath } from "../../../computers/screens/computer-support.js";
 import type { BoatSandboxSdk } from "./boat-client.js";
 import { BoatApiError } from "./boat-errors.js";
@@ -21,9 +21,9 @@ type SnapshotClient = Pick<
 /** A slow snapshot lookup should give way to the normal live read. */
 const STOPPED_READ_TIMEOUT_MS = 30_000;
 const WORKSPACE_TREE_ROOTS = [
-  "home/user/rakazo-home",
-  "home_user/rakazo-home",
-  "rakazo-home",
+  "home/user/zeyluna-home",
+  "home_user/zeyluna-home",
+  "zeyluna-home",
 ] as const;
 
 type Step = "get" | "latest" | "stop" | "file" | "read" | "tree";

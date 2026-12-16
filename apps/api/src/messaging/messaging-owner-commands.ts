@@ -1,7 +1,7 @@
-import type { MessagingInboundMessage } from "@rakazo/adapter-kit";
-import { linkedChatThread, ownerStopKey } from "@rakazo/adapters";
-import type { MessagingCommand } from "@rakazo/core";
-import type { Prisma } from "@rakazo/db";
+import type { MessagingInboundMessage } from "@zeyluna/adapter-kit";
+import { linkedChatThread, ownerStopKey } from "@zeyluna/adapters";
+import type { MessagingCommand } from "@zeyluna/core";
+import type { Prisma } from "@zeyluna/db";
 import {
   accountPreferencesChangesScope,
   crossSpaceCommunicationAllowed,
@@ -9,7 +9,7 @@ import {
   redeemMessagingLinkCode,
   sharedBotMessagingIdentity,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import {
   cancelThreadRuns,
   finishThreadStop,

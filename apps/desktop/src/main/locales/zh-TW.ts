@@ -84,7 +84,8 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
     "已有登入正在進行。請取消後再試一次。",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "無法開啟瀏覽器登入。請關閉其他登入嘗試後再試一次。",
-  "Sign-in callback rejected. Return to Zeyluna AI to retry.": "登入回應遭拒。請返回 Zeyluna AI 再試一次。",
+  "Sign-in callback rejected. Return to Zeyluna AI to retry.":
+    "登入回應遭拒。請返回 Zeyluna AI 再試一次。",
   "You can close this tab and return to Zeyluna AI.": "你可以關閉此分頁並返回 Zeyluna AI。",
   "Set up Zeyluna AI": "設定 Zeyluna AI",
   "Quit Zeyluna AI": "結束 Zeyluna AI",
@@ -118,7 +119,8 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "Could not start the local stack. Try again.": "無法啟動本機服務堆疊。請再試一次。",
   "Could not run the connection check. Try again.": "無法檢查連線。請再試一次。",
   "Setup bridge unavailable.": "無法使用設定橋接。",
-  "Setup could not start. Quit Zeyluna AI and try again.": "無法開始設定。請結束 Zeyluna AI 後再試一次。",
+  "Setup could not start. Quit Zeyluna AI and try again.":
+    "無法開始設定。請結束 Zeyluna AI 後再試一次。",
   "Enter a server address.": "請輸入伺服器位址。",
   "Enter a valid http:// or https:// address.": "請輸入有效的 http:// 或 https:// 位址。",
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
@@ -216,7 +218,8 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "Connect to a server you or your team already run.": "連線到你或你的團隊已在執行的伺服器。",
   "Zeyluna AI needs Docker Desktop to run on this computer.":
     "Zeyluna AI 需要 Docker Desktop 才能在這台電腦上執行。",
-  "Zeyluna AI needs Docker to run on this computer.": "Zeyluna AI 需要 Docker 才能在這台電腦上執行。",
+  "Zeyluna AI needs Docker to run on this computer.":
+    "Zeyluna AI 需要 Docker 才能在這台電腦上執行。",
   "Docker Desktop is a free app that runs Zeyluna AI in the background. Install it and open it once.":
     "Docker Desktop 是一款免費應用程式，可在背景執行 Zeyluna AI。安裝並開啟一次即可。",
   "Install Docker Engine and start it.": "安裝並啟動 Docker Engine。",

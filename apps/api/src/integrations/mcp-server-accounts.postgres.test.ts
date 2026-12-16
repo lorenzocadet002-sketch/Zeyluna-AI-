@@ -5,13 +5,13 @@ import {
   lockMcpOAuthMaterial,
   McpOAuthBroker,
   withSecretPersistence,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { connectionToolRuleValue } from "@rakazo/contracts";
-import { pollUntil } from "@rakazo/core";
-import { deferred } from "@rakazo/core/test-async";
-import type { PrismaClient } from "@rakazo/db";
-import { createDb, lockOwner, runAsSystem, runAsTenant } from "@rakazo/db";
+} from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import { connectionToolRuleValue } from "@zeyluna/contracts";
+import { pollUntil } from "@zeyluna/core";
+import { deferred } from "@zeyluna/core/test-async";
+import type { PrismaClient } from "@zeyluna/db";
+import { createDb, lockOwner, runAsSystem, runAsTenant } from "@zeyluna/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";

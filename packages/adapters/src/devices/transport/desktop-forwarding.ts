@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { createSocket } from "node:dgram";
 import { lookup } from "node:dns/promises";
 import { networkInterfaces } from "node:os";
-import { getLogger } from "@rakazo/logging";
+import { getLogger } from "@zeyluna/logging";
 import { z } from "zod";
 import type { HostComputerRequest } from "../../computers/host/host-computer-protocol.js";
 import {
@@ -32,7 +32,7 @@ export class UserDeviceOfflineError extends Error {
 
 /** API and worker share ENCRYPTION_KEY; forwarding uses a key derived from it for this purpose only. */
 export function userDeviceForwardSecret(encryptionKey: string): string {
-  return createHmac("sha256", encryptionKey).update("rakazo:user-device-forward:v1").digest("hex");
+  return createHmac("sha256", encryptionKey).update("zeyluna:user-device-forward:v1").digest("hex");
 }
 
 export function validUserDeviceForwardSecret(expected: string, header: string | null | undefined) {

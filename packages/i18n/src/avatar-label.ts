@@ -1,6 +1,6 @@
 import { i18n } from "@lingui/core";
-import type { BotAvatarSet } from "@rakazo/contracts";
-import { BotAvatarSetSchema } from "@rakazo/contracts";
+import type { BotAvatarSet } from "@zeyluna/contracts";
+import { BotAvatarSetSchema } from "@zeyluna/contracts";
 import { avatarMessage } from "./avatar-messages.js";
 import { avatarSetRequest } from "./avatar-set-request.prompt.js";
 

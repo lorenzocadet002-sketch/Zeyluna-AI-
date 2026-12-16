@@ -9,13 +9,13 @@ and use the mouse and keyboard there, and you can watch or take over the screen 
 
 ## How it fits together
 
-| Part                      | What it does                                                                                    |
-| ------------------------- | ----------------------------------------------------------------------------------------------- |
-| ECD API (AccessKey)       | Reads the desktop's state, starts it, and issues one-time screen logins                         |
-| The desktop's MCP gateway | Runs commands, reads and writes files, takes screenshots, sends mouse and keyboard input        |
+| Part                      | What it does                                                                                        |
+| ------------------------- | --------------------------------------------------------------------------------------------------- |
+| ECD API (AccessKey)       | Reads the desktop's state, starts it, and issues one-time screen logins                             |
+| The desktop's MCP gateway | Runs commands, reads and writes files, takes screenshots, sends mouse and keyboard input            |
 | Wuying Web SDK            | Draws the live screen in the computer panel, served by Zeyluna AI at `/computer-screen/screen.html` |
 
-Each bot computer's home is a folder on the desktop, `%USERPROFILE%\rakazo\<home>`. The desktop's
+Each bot computer's home is a folder on the desktop, `%USERPROFILE%\zeyluna\<home>`. The desktop's
 own disk keeps it. Computers share the desktop, so Zeyluna AI powers it off only when the last
 computer using it stops, and starts it again when one needs it.
 Deleting a computer removes only its home folder, never the desktop.
@@ -41,7 +41,7 @@ You need:
 
 Admins can switch new computers to Wuying without editing the environment.
 
-1. Make yourself an admin: add your account's email to `RAKAZO_ADMIN_EMAILS` in `.env`, set
+1. Make yourself an admin: add your account's email to `ZEYLUNA_ADMIN_EMAILS` in `.env`, set
    `COMPUTER_SETTINGS_ENABLED=true`, and restart the API. The email must be verified.
 2. Open **Settings → Computers**.
 3. Under **New computers run on**, choose **Wuying**.
@@ -115,7 +115,7 @@ For an existing Caddy installation, replace the old `/wuying/sdk/ASP/container.h
 `/computer-screen/sdk/ASP/container.html` in its active Caddyfile and reload Caddy as part of the
 upgrade. Use the supplied configs as the reference, including for a custom Cloudflare config.
 The updater recreates API, worker and web by default, so it does not reload Caddy automatically;
-include `caddy` in `RAKAZO_UPDATE_SERVICES` or recreate it explicitly with the updated configuration.
+include `caddy` in `ZEYLUNA_UPDATE_SERVICES` or recreate it explicitly with the updated configuration.
 An unchanged Caddy matcher would add X-Frame-Options to the new runtime and block its opaque frame.
 
 ## Limits
@@ -134,17 +134,17 @@ An unchanged Caddy matcher would add X-Frame-Options to the new runtime and bloc
   **Reconnect**.
 - **Gateway call limits.** Each call is capped at one minute, 16 KiB of command output and 1,000
   folder entries. Commands allowed longer than 50 seconds run detached, with output in
-  `%USERPROFILE%\rakazo\.runs` read back every second, so they still stream.
+  `%USERPROFILE%\zeyluna\.runs` read back every second, so they still stream.
 - **Keys.** Single keys go through the gateway. Chords such as Ctrl+A go through Windows
   SendKeys from a windowless script, about a second each. Windows-key chords are not available.
 - **No snapshots** and no horizontal scrolling.
 
 ## Troubleshooting
 
-| Symptom                                      | Cause and fix                                                                                                                             |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Computer panel stays blank                   | Run `node scripts/wuying-web-sdk.mjs`; the page needs `WuyingWebSDK.js` and `sdk/ASP/container.html`                                      |
-| Screen connects, then drops                  | Another viewer took the session; close the other panel or the Wuying client                                                               |
-| `Could not reach the Wuying desktop` on Save | Check the AccessKey's permissions, the region and the desktop ID; a running desktop's gateway must answer                                 |
-| Chinese output is garbled                    | The command did not run through PowerShell; Zeyluna AI switches PowerShell output to UTF-8, other shells keep the system code page            |
-| Settings has no Computer provider choice     | Set `COMPUTER_SETTINGS_ENABLED=true` on the API; for the deployment form, also check `RAKAZO_ADMIN_EMAILS` and that the email is verified |
+| Symptom                                      | Cause and fix                                                                                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Computer panel stays blank                   | Run `node scripts/wuying-web-sdk.mjs`; the page needs `WuyingWebSDK.js` and `sdk/ASP/container.html`                                       |
+| Screen connects, then drops                  | Another viewer took the session; close the other panel or the Wuying client                                                                |
+| `Could not reach the Wuying desktop` on Save | Check the AccessKey's permissions, the region and the desktop ID; a running desktop's gateway must answer                                  |
+| Chinese output is garbled                    | The command did not run through PowerShell; Zeyluna AI switches PowerShell output to UTF-8, other shells keep the system code page         |
+| Settings has no Computer provider choice     | Set `COMPUTER_SETTINGS_ENABLED=true` on the API; for the deployment form, also check `ZEYLUNA_ADMIN_EMAILS` and that the email is verified |

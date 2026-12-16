@@ -5,7 +5,11 @@
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#sha256=ef4e9831b65d39633f09c9ad0c083b98b7ebf52e3bb558182aee5bde31f876fa#byteOffset=2700107 (sand-trigger-card)
 
 import { isValidSchedule, normalizeSchedule } from "./schedule";
-import { routineTriggerFormToListener, type RoutineListener, type RoutineTriggerForm } from "./trigger-schema";
+import {
+  type RoutineListener,
+  type RoutineTriggerForm,
+  routineTriggerFormToListener,
+} from "./trigger-schema";
 
 const MAX_TRIGGER_ROWS = 8;
 
@@ -14,14 +18,68 @@ export interface RoutineTriggerDraft {
 }
 
 type AutomationCronTrigger = { readonly type: "cron"; readonly schedule: string };
-type AutomationSlackTrigger = { readonly type: "slack"; readonly channel: string; readonly match: { readonly kind: "mention" | "message" } | { readonly kind: "keyword"; readonly keyword: string } | { readonly kind: "reaction"; readonly emoji?: readonly string[]; readonly bySelf?: boolean } };
-type AutomationGithubTrigger = { readonly type: "github"; readonly repo: string; readonly events: readonly string[]; readonly ciBranch?: string; readonly userAllowlist?: readonly string[] };
-type AutomationTeamsTrigger = { readonly type: "microsoftTeams"; readonly tenantId: string; readonly teamId: string; readonly teamIds: readonly string[]; readonly channelIds: readonly string[]; readonly messageContains: string; readonly messageContainsIsRegex: boolean; readonly blockUnauthenticatedTeamsUsers: boolean };
-type AutomationLinearTrigger = { readonly type: "linear"; readonly event: { readonly case: "issueCreated" } | { readonly case: "statusChanged"; readonly statusIds: readonly string[] } | { readonly case: "endOfCycle"; readonly cycleIds: readonly string[] }; readonly projectIds: readonly string[]; readonly teamIds: readonly string[] };
-type AutomationSentryTrigger = { readonly type: "sentry"; readonly event: { readonly case: string }; readonly projectIds: readonly string[] };
-type AutomationPagerDutyTrigger = { readonly type: "pagerduty"; readonly event: { readonly case: string }; readonly serviceIds: readonly string[] };
-type AutomationTriggerMember = AutomationCronTrigger | AutomationSlackTrigger | AutomationGithubTrigger | AutomationTeamsTrigger | AutomationLinearTrigger | AutomationSentryTrigger | AutomationPagerDutyTrigger;
-type AutomationTrigger = AutomationTriggerMember | { readonly type: "group"; readonly listeners: readonly [AutomationTriggerMember, AutomationTriggerMember, ...AutomationTriggerMember[]] };
+type AutomationSlackTrigger = {
+  readonly type: "slack";
+  readonly channel: string;
+  readonly match:
+    | { readonly kind: "mention" | "message" }
+    | { readonly kind: "keyword"; readonly keyword: string }
+    | { readonly kind: "reaction"; readonly emoji?: readonly string[]; readonly bySelf?: boolean };
+};
+type AutomationGithubTrigger = {
+  readonly type: "github";
+  readonly repo: string;
+  readonly events: readonly string[];
+  readonly ciBranch?: string;
+  readonly userAllowlist?: readonly string[];
+};
+type AutomationTeamsTrigger = {
+  readonly type: "microsoftTeams";
+  readonly tenantId: string;
+  readonly teamId: string;
+  readonly teamIds: readonly string[];
+  readonly channelIds: readonly string[];
+  readonly messageContains: string;
+  readonly messageContainsIsRegex: boolean;
+  readonly blockUnauthenticatedTeamsUsers: boolean;
+};
+type AutomationLinearTrigger = {
+  readonly type: "linear";
+  readonly event:
+    | { readonly case: "issueCreated" }
+    | { readonly case: "statusChanged"; readonly statusIds: readonly string[] }
+    | { readonly case: "endOfCycle"; readonly cycleIds: readonly string[] };
+  readonly projectIds: readonly string[];
+  readonly teamIds: readonly string[];
+};
+type AutomationSentryTrigger = {
+  readonly type: "sentry";
+  readonly event: { readonly case: string };
+  readonly projectIds: readonly string[];
+};
+type AutomationPagerDutyTrigger = {
+  readonly type: "pagerduty";
+  readonly event: { readonly case: string };
+  readonly serviceIds: readonly string[];
+};
+type AutomationTriggerMember =
+  | AutomationCronTrigger
+  | AutomationSlackTrigger
+  | AutomationGithubTrigger
+  | AutomationTeamsTrigger
+  | AutomationLinearTrigger
+  | AutomationSentryTrigger
+  | AutomationPagerDutyTrigger;
+type AutomationTrigger =
+  | AutomationTriggerMember
+  | {
+      readonly type: "group";
+      readonly listeners: readonly [
+        AutomationTriggerMember,
+        AutomationTriggerMember,
+        ...AutomationTriggerMember[],
+      ];
+    };
 
 /** The generated AutomationTrigger shape accepted by the existing RPC spec. */
 export type RoutineAutomationTrigger = AutomationTrigger;
@@ -29,53 +87,77 @@ export type RoutineAutomationTrigger = AutomationTrigger;
 function triggerFromList(members: readonly AutomationTriggerMember[]): AutomationTrigger | null {
   const first = members[0];
   const second = members[1];
-  return first == null ? null : second == null ? first : { type: "group", listeners: [first, second, ...members.slice(2)] };
+  return first == null
+    ? null
+    : second == null
+      ? first
+      : { type: "group", listeners: [first, second, ...members.slice(2)] };
 }
 
 function toAutomationTriggerMember(listener: RoutineListener): AutomationTriggerMember {
   switch (listener.type) {
-    case "cron": return { type: "cron", schedule: listener.schedule };
+    case "cron":
+      return { type: "cron", schedule: listener.schedule };
     case "slack": {
       const match = listener.match;
       return {
         type: "slack",
         channel: listener.channel,
-        match: match.kind === "keyword"
-          ? { kind: "keyword", keyword: match.keyword ?? "" }
-          : match.kind === "reaction"
-            ? { kind: "reaction", ...(match.emoji == null ? {} : { emoji: [...match.emoji] }), ...(match.bySelf === true ? { bySelf: true } : {}) }
-            : { kind: match.kind }
+        match:
+          match.kind === "keyword"
+            ? { kind: "keyword", keyword: match.keyword ?? "" }
+            : match.kind === "reaction"
+              ? {
+                  kind: "reaction",
+                  ...(match.emoji == null ? {} : { emoji: [...match.emoji] }),
+                  ...(match.bySelf === true ? { bySelf: true } : {}),
+                }
+              : { kind: match.kind },
       };
     }
-    case "github": return {
-      type: "github",
-      repo: listener.repo,
-      events: [...listener.events],
-      ...(listener.userAllowlist == null ? {} : { userAllowlist: [...listener.userAllowlist] }),
-      ...(listener.ciBranch == null ? {} : { ciBranch: listener.ciBranch })
-    };
-    case "microsoftTeams": return {
-      type: "microsoftTeams",
-      tenantId: listener.tenantId,
-      teamId: listener.teamId,
-      teamIds: [...listener.teamIds],
-      channelIds: [...listener.channelIds],
-      messageContains: listener.messageContains,
-      messageContainsIsRegex: listener.messageContainsIsRegex,
-      blockUnauthenticatedTeamsUsers: listener.blockUnauthenticatedTeamsUsers
-    };
-    case "linear": return {
-      type: "linear",
-      event: listener.event.case === "issueCreated"
-        ? { case: "issueCreated" }
-        : listener.event.case === "statusChanged"
-          ? { case: "statusChanged", statusIds: [...listener.event.statusIds] }
-          : { case: "endOfCycle", cycleIds: [...listener.event.cycleIds] },
-      projectIds: [...listener.projectIds],
-      teamIds: [...listener.teamIds]
-    };
-    case "sentry": return { type: "sentry", event: { case: listener.event.case }, projectIds: [...listener.projectIds] };
-    case "pagerduty": return { type: "pagerduty", event: { case: listener.event.case }, serviceIds: [...listener.serviceIds] };
+    case "github":
+      return {
+        type: "github",
+        repo: listener.repo,
+        events: [...listener.events],
+        ...(listener.userAllowlist == null ? {} : { userAllowlist: [...listener.userAllowlist] }),
+        ...(listener.ciBranch == null ? {} : { ciBranch: listener.ciBranch }),
+      };
+    case "microsoftTeams":
+      return {
+        type: "microsoftTeams",
+        tenantId: listener.tenantId,
+        teamId: listener.teamId,
+        teamIds: [...listener.teamIds],
+        channelIds: [...listener.channelIds],
+        messageContains: listener.messageContains,
+        messageContainsIsRegex: listener.messageContainsIsRegex,
+        blockUnauthenticatedTeamsUsers: listener.blockUnauthenticatedTeamsUsers,
+      };
+    case "linear":
+      return {
+        type: "linear",
+        event:
+          listener.event.case === "issueCreated"
+            ? { case: "issueCreated" }
+            : listener.event.case === "statusChanged"
+              ? { case: "statusChanged", statusIds: [...listener.event.statusIds] }
+              : { case: "endOfCycle", cycleIds: [...listener.event.cycleIds] },
+        projectIds: [...listener.projectIds],
+        teamIds: [...listener.teamIds],
+      };
+    case "sentry":
+      return {
+        type: "sentry",
+        event: { case: listener.event.case },
+        projectIds: [...listener.projectIds],
+      };
+    case "pagerduty":
+      return {
+        type: "pagerduty",
+        event: { case: listener.event.case },
+        serviceIds: [...listener.serviceIds],
+      };
   }
 }
 
@@ -85,7 +167,9 @@ function toAutomationTriggerMember(listener: RoutineListener): AutomationTrigger
  * represented by the existing group/listeners form. No RPC or model widening
  * is required, and malformed or empty drafts fail closed.
  */
-export function serializeRoutineTriggerDraft(draft: RoutineTriggerDraft): RoutineAutomationTrigger | null {
+export function serializeRoutineTriggerDraft(
+  draft: RoutineTriggerDraft,
+): RoutineAutomationTrigger | null {
   if (draft.rows.length === 0 || draft.rows.length > MAX_TRIGGER_ROWS) return null;
   const members: AutomationTriggerMember[] = [];
   for (const row of draft.rows) {
@@ -136,7 +220,10 @@ function defaultDraftValid(draft: RoutineTriggerDraft): boolean {
  * no bridge knowledge: the parent supplies the exact coordinator callback
  * shape and the private integration validator when it becomes available.
  */
-export function createRoutineTriggerDraftController(initialDraft: RoutineTriggerDraft, persistence: RoutineTriggerDraftPersistence) {
+export function createRoutineTriggerDraftController(
+  initialDraft: RoutineTriggerDraft,
+  persistence: RoutineTriggerDraftPersistence,
+) {
   let draft = cloneDraft(initialDraft);
   let lastValidDraft = cloneDraft(initialDraft);
   let menuOpen = false;
@@ -162,7 +249,7 @@ export function createRoutineTriggerDraftController(initialDraft: RoutineTrigger
     hoveredRow,
     focusReturnRow,
     pending,
-    error
+    error,
   });
   const notify = () => {
     if (!disposed) for (const listener of listeners) listener();
@@ -174,7 +261,10 @@ export function createRoutineTriggerDraftController(initialDraft: RoutineTrigger
     persistence.onDraftChange(cloneDraft(draft));
     notify();
   };
-  const persist = async (next: RoutineTriggerDraft, callback: (value: RoutineTriggerDraft) => TriggerDraftPersistence): Promise<boolean> => {
+  const persist = async (
+    next: RoutineTriggerDraft,
+    callback: (value: RoutineTriggerDraft) => TriggerDraftPersistence,
+  ): Promise<boolean> => {
     if (disposed || pending || !valid(next)) return false;
     const token = ++mutationToken;
     pending = true;
@@ -274,7 +364,7 @@ export function createRoutineTriggerDraftController(initialDraft: RoutineTrigger
     },
     updateRow(row: number, value: RoutineTriggerForm, commit = false): Promise<boolean> {
       if (disposed || row < 0 || row >= draft.rows.length) return Promise.resolve(false);
-      const next = { rows: draft.rows.map((item, index) => index === row ? value : item) };
+      const next = { rows: draft.rows.map((item, index) => (index === row ? value : item)) };
       customInvalid = false;
       rawChange(next);
       return commit ? commitCurrent() : Promise.resolve(false);
@@ -288,12 +378,15 @@ export function createRoutineTriggerDraftController(initialDraft: RoutineTrigger
       const schedule = normalizeSchedule(value);
       customInvalid = schedule.length > 0 && !isValidSchedule(schedule);
       const replacement: RoutineTriggerForm = { platform: "schedule", schedule };
-      const next: RoutineTriggerDraft = { rows: draft.rows.map((item, index) => index === row ? replacement : item) };
+      const next: RoutineTriggerDraft = {
+        rows: draft.rows.map((item, index) => (index === row ? replacement : item)),
+      };
       rawChange(next);
       return customInvalid ? Promise.resolve(false) : commitCurrent();
     },
     addRow(value: RoutineTriggerForm, openEditor = false): Promise<boolean> {
-      if (disposed || pending || draft.rows.length >= MAX_TRIGGER_ROWS) return Promise.resolve(false);
+      if (disposed || pending || draft.rows.length >= MAX_TRIGGER_ROWS)
+        return Promise.resolve(false);
       menuMutation = true;
       skipNextMenuCommit = false;
       const next = { rows: [...draft.rows, value] };
@@ -307,7 +400,8 @@ export function createRoutineTriggerDraftController(initialDraft: RoutineTrigger
       return openEditor ? commitCurrent() : Promise.resolve(false);
     },
     addRowAndCommit(value: RoutineTriggerForm): Promise<boolean> {
-      if (disposed || pending || draft.rows.length >= MAX_TRIGGER_ROWS) return Promise.resolve(false);
+      if (disposed || pending || draft.rows.length >= MAX_TRIGGER_ROWS)
+        return Promise.resolve(false);
       menuMutation = true;
       skipNextMenuCommit = false;
       rawChange({ rows: [...draft.rows, value] });
@@ -353,7 +447,7 @@ export function createRoutineTriggerDraftController(initialDraft: RoutineTrigger
       mutationToken += 1;
       pending = false;
       listeners.clear();
-    }
+    },
   };
 }
 

@@ -1,7 +1,8 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import type { AccountItem, AvailabilityKind, Bot, BotSection, Space } from "@rakazo/contracts";
-import { chooseSpaceId } from "@rakazo/core";
-import { botRemovalWarning } from "@rakazo/i18n/bot-removal";
+import { useQuery } from "@tanstack/react-query";
+import type { AccountItem, AvailabilityKind, Bot, BotSection, Space } from "@zeyluna/contracts";
+import { chooseSpaceId } from "@zeyluna/core";
+import { botRemovalWarning } from "@zeyluna/i18n/bot-removal";
 import {
   Button,
   Checkbox,
@@ -21,8 +22,7 @@ import {
   RadioGroup,
   RadioGroupItem,
   SectionHeading,
-} from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { Lock } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";

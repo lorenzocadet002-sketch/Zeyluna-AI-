@@ -1,6 +1,17 @@
-import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { FindInChatController, FindInChatMatch, FindInChatTranscriptHandle } from "./find-in-chat-controller";
+import {
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { SandIcon, SandIconButton } from "../../../ui/sand-kit-primitives";
+import type {
+  FindInChatController,
+  FindInChatMatch,
+  FindInChatTranscriptHandle,
+} from "./find-in-chat-controller";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5276787
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5279500
@@ -8,7 +19,8 @@ import { SandIcon, SandIconButton } from "../../../ui/sand-kit-primitives";
 
 const FIND_MATCH_HIGHLIGHT = "sand-find-match";
 const FIND_CURRENT_HIGHLIGHT = "sand-find-current";
-const FIND_EXCLUDED_SELECTOR = 'input, textarea, [contenteditable]:not([contenteditable="false"]), .sand-row-timestamp, .sand-reply-quote, .sand-activity-slot';
+const FIND_EXCLUDED_SELECTOR =
+  'input, textarea, [contenteditable]:not([contenteditable="false"]), .sand-row-timestamp, .sand-reply-quote, .sand-activity-slot';
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5283344 (find bar/search icon)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5284483 (previous/next controls)
@@ -16,7 +28,15 @@ const FIND_EXCLUDED_SELECTOR = 'input, textarea, [contenteditable]:not([contente
 const FIND_GLYPHS = { "chevron-up": 0xeab7, "chevron-down": 0xeab4 } as const;
 
 function FindGlyph({ name }: { readonly name: keyof typeof FIND_GLYPHS }) {
-  return <span aria-hidden="true" data-icon-name={name} style={{ fontFamily: "cursor-icons", lineHeight: 1 }}>{String.fromCodePoint(FIND_GLYPHS[name])}</span>;
+  return (
+    <span
+      aria-hidden="true"
+      data-icon-name={name}
+      style={{ fontFamily: "cursor-icons", lineHeight: 1 }}
+    >
+      {String.fromCodePoint(FIND_GLYPHS[name])}
+    </span>
+  );
 }
 
 interface HighlightRegistry {
@@ -41,7 +61,7 @@ function textNodes(container: HTMLElement): { nodes: Text[]; starts: number[]; t
       return node.parentElement?.closest(FIND_EXCLUDED_SELECTOR) == null
         ? NodeFilter.FILTER_ACCEPT
         : NodeFilter.FILTER_REJECT;
-    }
+    },
   });
   const nodes: Text[] = [];
   const starts: number[] = [];
@@ -55,7 +75,10 @@ function textNodes(container: HTMLElement): { nodes: Text[]; starts: number[]; t
   return { nodes, starts, text };
 }
 
-function nodeAt(source: { nodes: Text[]; starts: number[] }, offset: number): { node: Text; offset: number } | null {
+function nodeAt(
+  source: { nodes: Text[]; starts: number[] },
+  offset: number,
+): { node: Text; offset: number } | null {
   let low = 0;
   let high = source.starts.length - 1;
   while (low < high) {
@@ -68,7 +91,11 @@ function nodeAt(source: { nodes: Text[]; starts: number[] }, offset: number): { 
   return node == null || start == null ? null : { node, offset: offset - start };
 }
 
-function rangeFor(source: { nodes: Text[]; starts: number[] }, start: number, end: number): Range | null {
+function rangeFor(
+  source: { nodes: Text[]; starts: number[] },
+  start: number,
+  end: number,
+): Range | null {
   const from = nodeAt(source, start);
   const to = nodeAt(source, end - 1);
   if (from == null || to == null) return null;
@@ -78,7 +105,11 @@ function rangeFor(source: { nodes: Text[]; starts: number[] }, start: number, en
   return range;
 }
 
-export function applyFindHighlights(container: HTMLElement | null, query: string, current: FindInChatMatch | null): void {
+export function applyFindHighlights(
+  container: HTMLElement | null,
+  query: string,
+  current: FindInChatMatch | null,
+): void {
   clearFindHighlights();
   if (container == null || query.trim().length === 0) return;
   const globals = globalThis as unknown as HighlightGlobals;
@@ -110,7 +141,14 @@ export function applyFindHighlights(container: HTMLElement | null, query: string
   if (currentRange != null) highlights.set(FIND_CURRENT_HIGHLIGHT, new Highlight(currentRange));
 }
 
-export function FindInChatBar({ controller, focusNonce = 0, transcriptContainer, transcriptHandle, transcriptHandleRef, onClose }: {
+export function FindInChatBar({
+  controller,
+  focusNonce = 0,
+  transcriptContainer,
+  transcriptHandle,
+  transcriptHandleRef,
+  onClose,
+}: {
   controller: FindInChatController;
   focusNonce?: number;
   transcriptContainer?: HTMLElement | null;
@@ -119,7 +157,11 @@ export function FindInChatBar({ controller, focusNonce = 0, transcriptContainer,
   transcriptHandleRef?: { current: FindInChatTranscriptHandle | null };
   onClose?(): void;
 }) {
-  const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
+  const snapshot = useSyncExternalStore(
+    controller.subscribe,
+    controller.getSnapshot,
+    controller.getSnapshot,
+  );
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [inputQuery, setInputQuery] = useState(snapshot.query);
   const deferredQuery = useDeferredValue(inputQuery);
@@ -136,8 +178,18 @@ export function FindInChatBar({ controller, focusNonce = 0, transcriptContainer,
     }
   }, [controller, deferredQuery, snapshot.query]);
   const query = inputQuery;
-  const currentIndex = snapshot.current == null ? -1 : snapshot.matches.findIndex((match) => match.entryId === snapshot.current?.entryId && match.occurrence === snapshot.current?.occurrence);
-  const close = () => { controller.close(); onClose?.(); };
+  const currentIndex =
+    snapshot.current == null
+      ? -1
+      : snapshot.matches.findIndex(
+          (match) =>
+            match.entryId === snapshot.current?.entryId &&
+            match.occurrence === snapshot.current?.occurrence,
+        );
+  const close = () => {
+    controller.close();
+    onClose?.();
+  };
   const step = (delta: 1 | -1) => {
     controller.step(delta);
     const refresh = () => {
@@ -165,7 +217,13 @@ export function FindInChatBar({ controller, focusNonce = 0, transcriptContainer,
       unsubscribe();
       clearFindHighlights();
     };
-  }, [snapshot.current, snapshot.query, transcriptContainer, transcriptHandle, transcriptHandleRef]);
+  }, [
+    snapshot.current,
+    snapshot.query,
+    transcriptContainer,
+    transcriptHandle,
+    transcriptHandleRef,
+  ]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Escape") {
@@ -185,13 +243,50 @@ export function FindInChatBar({ controller, focusNonce = 0, transcriptContainer,
   return (
     <div className="sand-chat-find">
       <div className="sand-chat-find-bar">
-        <span aria-hidden="true" className="sand-78zum5 sand-6s0dn4 sand-6wrskw sand-169k319"><SandIcon name="search" size="sm" /></span>
-        <input aria-label="Find in chat" autoFocus onChange={(event) => setInputQuery(event.currentTarget.value)} onKeyDown={handleKeyDown} placeholder="Find in chat" ref={inputRef} spellCheck={false} type="text" value={query} />
-        {query.trim().length > 0 ? <span role="status">{ordinal}/{snapshot.matches.length}</span> : null}
+        <span aria-hidden="true" className="sand-78zum5 sand-6s0dn4 sand-6wrskw sand-169k319">
+          <SandIcon name="search" size="sm" />
+        </span>
+        <input
+          aria-label="Find in chat"
+          autoFocus
+          onChange={(event) => setInputQuery(event.currentTarget.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Find in chat"
+          ref={inputRef}
+          spellCheck={false}
+          type="text"
+          value={query}
+        />
+        {query.trim().length > 0 ? (
+          <span role="status">
+            {ordinal}/{snapshot.matches.length}
+          </span>
+        ) : null}
         <span aria-hidden="true" />
-        <button aria-label="Previous match" disabled={!hasMatches} onClick={() => step(-1)} type="button"><FindGlyph name="chevron-up" /></button>
-        <button aria-label="Next match" disabled={!hasMatches} onClick={() => step(1)} type="button"><FindGlyph name="chevron-down" /></button>
-        <SandIconButton aria-label="Close find" icon="close" onClick={close} size="sm" type="button" variant="ghost" />
+        <button
+          aria-label="Previous match"
+          disabled={!hasMatches}
+          onClick={() => step(-1)}
+          type="button"
+        >
+          <FindGlyph name="chevron-up" />
+        </button>
+        <button
+          aria-label="Next match"
+          disabled={!hasMatches}
+          onClick={() => step(1)}
+          type="button"
+        >
+          <FindGlyph name="chevron-down" />
+        </button>
+        <SandIconButton
+          aria-label="Close find"
+          icon="close"
+          onClick={close}
+          size="sm"
+          type="button"
+          variant="ghost"
+        />
       </div>
     </div>
   );

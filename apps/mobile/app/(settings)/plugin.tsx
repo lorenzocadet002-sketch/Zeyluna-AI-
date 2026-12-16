@@ -1,12 +1,13 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { McpServer, PluginPart } from "@rakazo/contracts";
+import { useQuery } from "@tanstack/react-query";
+import type { McpServer, PluginPart } from "@zeyluna/contracts";
 import {
   MCP_OAUTH_CLIENT_REQUIRED,
   mcpServerConnection,
   mcpServerNeedsSignIn,
   PluginPreviewSchema,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   canShareWithOrganization,
   catalogItemKey,
@@ -18,8 +19,7 @@ import {
   pluginInstallIsReadOnly,
   pluginInstallScope,
   selectPluginInstall,
-} from "@rakazo/core";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/core";
 import {
   Redirect,
   useFocusEffect,

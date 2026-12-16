@@ -1,13 +1,13 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { MemoryProviderDescriptor, ProviderSettingsField } from "@rakazo/contracts";
-import { MemoryProviderDescriptorSchema } from "@rakazo/contracts";
+import type { MemoryProviderDescriptor, ProviderSettingsField } from "@zeyluna/contracts";
+import { MemoryProviderDescriptorSchema } from "@zeyluna/contracts";
 import {
   initialSettingsValues,
   keepsSavedSecrets,
   settingsFormReady,
   settingsSubmission,
   visibleSettingsFields,
-} from "@rakazo/core";
+} from "@zeyluna/core";
 import { describe, expect, it } from "vitest";
 import { isReservedHonchoPeerId } from "../providers/memory/honcho/honcho-memory-provider.js";
 import {
@@ -261,7 +261,7 @@ describe("memory provider descriptors", () => {
     expect(connecting.shown("apiKey")).toMatchObject({ label: "API key", placeholder: "hch-…" });
     expect(connecting.shown("workspaceId")).toMatchObject({
       label: "Workspace",
-      placeholder: "rakazo-<space>",
+      placeholder: "zeyluna-<space>",
       advanced: true,
     });
     expect(connecting.shown("userPeerId")).toBeUndefined();
@@ -273,11 +273,11 @@ describe("memory provider descriptors", () => {
     });
     expect(connecting.ready()).toBe(true);
 
-    for (const peer of ["bot-123", "rakazo-shared"]) {
+    for (const peer of ["bot-123", "zeyluna-shared"]) {
       expect(isReservedHonchoPeerId(peer)).toBe(true);
       expect(connecting.fill({ userPeerId: peer }).ready()).toBe(false);
       expect(() => assertMemoryProviderSettings("honcho", connecting.sends().settings)).toThrow(
-        "rakazo-shared and IDs starting with bot- are reserved for Zeyluna AI.",
+        "zeyluna-shared and IDs starting with bot- are reserved for Zeyluna AI.",
       );
     }
     for (const value of ["has space", "slash/id", "a".repeat(513)]) {

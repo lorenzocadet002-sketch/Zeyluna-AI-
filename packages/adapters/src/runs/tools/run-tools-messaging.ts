@@ -1,12 +1,12 @@
 import { posix } from "node:path";
-import { ATTACHMENT_MAX_COUNT } from "@rakazo/contracts";
+import { ATTACHMENT_MAX_COUNT } from "@zeyluna/contracts";
 import {
   BOT_MESSAGE_MAX_LENGTH,
   BOT_MESSAGE_TOO_LONG,
   redactSecrets,
   resolveBotAddress,
-} from "@rakazo/core";
-import { isPrivateBot } from "@rakazo/db";
+} from "@zeyluna/core";
+import { isPrivateBot } from "@zeyluna/db";
 import {
   connectAgent,
   messageConnectedAgent,

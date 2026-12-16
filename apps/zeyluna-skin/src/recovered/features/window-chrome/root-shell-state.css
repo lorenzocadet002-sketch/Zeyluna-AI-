@@ -33,9 +33,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sand-loading__mark { animation: none; }
+  .sand-loading__mark {
+    animation: none;
+  }
 }
 
 @keyframes sand-loading-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }

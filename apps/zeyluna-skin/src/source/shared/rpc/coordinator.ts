@@ -30,15 +30,29 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isTranscriptEntry(value: unknown): value is CoordinatorTranscriptEntry {
-  return isRecord(value) && typeof value.id === "string" && value.id.length > 0 && typeof value.kind === "string" && value.kind.length > 0;
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    value.id.length > 0 &&
+    typeof value.kind === "string" &&
+    value.kind.length > 0
+  );
 }
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
-export function parseCoordinatorTranscriptWindowResponse(value: unknown): CoordinatorTranscriptWindowResponse | null {
-  if (!isRecord(value) || !Array.isArray(value.entries) || !value.entries.every(isTranscriptEntry) || !isRecord(value.threadCounts)) return null;
+export function parseCoordinatorTranscriptWindowResponse(
+  value: unknown,
+): CoordinatorTranscriptWindowResponse | null {
+  if (
+    !isRecord(value) ||
+    !Array.isArray(value.entries) ||
+    !value.entries.every(isTranscriptEntry) ||
+    !isRecord(value.threadCounts)
+  )
+    return null;
   const threadCounts: Record<string, number> = {};
   for (const [rootId, count] of Object.entries(value.threadCounts)) {
     if (rootId.length === 0 || !isFiniteNumber(count)) return null;
@@ -52,13 +66,16 @@ export function parseCoordinatorTranscriptWindowResponse(value: unknown): Coordi
   };
 }
 
-export function parseCoordinatorTranscriptWindowRequest(value: unknown): CoordinatorTranscriptWindowRequest | null {
+export function parseCoordinatorTranscriptWindowRequest(
+  value: unknown,
+): CoordinatorTranscriptWindowRequest | null {
   if (!isRecord(value)) return null;
   const id = value.id;
   const beforeSeq = value.beforeSeq;
   const limit = value.limit;
   if (typeof id !== "string" || id.length === 0) return null;
-  if (beforeSeq !== undefined && (!isFiniteNumber(beforeSeq) || !Number.isInteger(beforeSeq))) return null;
+  if (beforeSeq !== undefined && (!isFiniteNumber(beforeSeq) || !Number.isInteger(beforeSeq)))
+    return null;
   if (limit !== undefined && !isFiniteNumber(limit)) return null;
   return {
     id,
@@ -67,20 +84,31 @@ export function parseCoordinatorTranscriptWindowRequest(value: unknown): Coordin
   };
 }
 
-export function parseCoordinatorAgentThreadResponse(value: unknown): CoordinatorAgentThreadResponse | null {
+export function parseCoordinatorAgentThreadResponse(
+  value: unknown,
+): CoordinatorAgentThreadResponse | null {
   return isRecord(value) && Array.isArray(value.entries) && value.entries.every(isTranscriptEntry)
     ? { entries: value.entries }
     : null;
 }
 
-export function parseCoordinatorAgentThreadRequest(value: unknown): CoordinatorAgentThreadRequest | null {
-  return isRecord(value) && typeof value.id === "string" && value.id.length > 0 && typeof value.rootId === "string" && value.rootId.length > 0
+export function parseCoordinatorAgentThreadRequest(
+  value: unknown,
+): CoordinatorAgentThreadRequest | null {
+  return isRecord(value) &&
+    typeof value.id === "string" &&
+    value.id.length > 0 &&
+    typeof value.rootId === "string" &&
+    value.rootId.length > 0
     ? { id: value.id, rootId: value.rootId }
     : null;
 }
 
 export function validateCoordinatorReply(method: string, value: unknown): unknown {
-  if (method === "getAgentTranscriptWindow" && parseCoordinatorTranscriptWindowResponse(value) == null) {
+  if (
+    method === "getAgentTranscriptWindow" &&
+    parseCoordinatorTranscriptWindowResponse(value) == null
+  ) {
     throw new Error("getAgentTranscriptWindow returned a malformed transcript window");
   }
   if (method === "getAgentThread" && parseCoordinatorAgentThreadResponse(value) == null) {
@@ -178,7 +206,7 @@ export const COORDINATOR_METHOD_TABLE = {
   createAgentAutomation: { args: "object", reply: "array" },
   updateAgentAutomation: { args: "object", reply: "array" },
   deleteAgentAutomation: { args: "object", reply: "array" },
-  runAgentAutomationNow: { args: "object", reply: "void" }
+  runAgentAutomationNow: { args: "object", reply: "void" },
 } as const;
 
 export type CoordinatorMethod = keyof typeof COORDINATOR_METHOD_TABLE;

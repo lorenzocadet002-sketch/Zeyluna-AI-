@@ -1,5 +1,5 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { agentImportUpload, parseGrokBotExport, readAgentImportFolder } from "@rakazo/core";
+import { agentImportUpload, parseGrokBotExport, readAgentImportFolder } from "@zeyluna/core";
 import { describe, expect, it } from "vitest";
 import {
   intervalCron,

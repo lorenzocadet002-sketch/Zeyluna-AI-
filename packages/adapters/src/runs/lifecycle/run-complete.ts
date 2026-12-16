@@ -2,8 +2,8 @@ import {
   DEFAULT_CONTEXT_STRATEGY,
   historyCompactJob,
   memoryRetainTurnJob,
-} from "@rakazo/adapter-kit";
-import type { MessageBlock } from "@rakazo/contracts";
+} from "@zeyluna/adapter-kit";
+import type { MessageBlock } from "@zeyluna/contracts";
 import {
   BACKGROUND_HELPER_TRIGGER,
   containsSecret,
@@ -14,8 +14,8 @@ import {
   quietDelegatedReplyBlocks,
   redactSecrets,
   withoutLastToolStepNotes,
-} from "@rakazo/core";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/core";
+import { getLogger } from "@zeyluna/logging";
 import { resolveBotWorkspacePath } from "../../computers/screens/computer-support.js";
 import {
   answeredSteeringMessageIds,

@@ -1,7 +1,7 @@
-import type { ThinkingLevel } from "@rakazo/contracts";
-import { botModelState } from "@rakazo/core/bot-model";
-import { groupModelChoices } from "@rakazo/core/model-providers";
-import { botInboundUrl } from "@rakazo/core/routine-presets";
+import type { ThinkingLevel } from "@zeyluna/contracts";
+import { botModelState } from "@zeyluna/core/bot-model";
+import { groupModelChoices } from "@zeyluna/core/model-providers";
+import { botInboundUrl } from "@zeyluna/core/routine-presets";
 import type { Result, Sources, Store } from "../../app.contract.d.ts";
 import {
   ApiError,

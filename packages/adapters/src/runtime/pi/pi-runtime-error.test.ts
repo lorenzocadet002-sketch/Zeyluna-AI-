@@ -1,14 +1,14 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { ModelAccountError, ModelOutputError, TransientModelError } from "@rakazo/adapter-kit";
+import { ModelAccountError, ModelOutputError, TransientModelError } from "@zeyluna/adapter-kit";
 import {
   MODEL_CONTEXT_TOO_SMALL_ERROR,
   MODEL_CREDITS_EXHAUSTED_ERROR,
   MODEL_OUTPUT_LIMIT_ERROR,
   MODEL_UNPRICED_FOR_CREDITS_ERROR,
   modelFallbackFailure,
-} from "@rakazo/core";
+} from "@zeyluna/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const provider = vi.hoisted(() => ({ errorMessage: "", rejectRequest: false, status: 400 }));

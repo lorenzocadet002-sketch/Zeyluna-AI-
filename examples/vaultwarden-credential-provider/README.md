@@ -89,7 +89,7 @@ account changes are refused until you restart the gateway, so it can check them 
 
 ## 3. Pair and connect Zeyluna AI
 
-1. Set `RAKAZO_CREDENTIAL_PROVIDER_ORIGINS` on the Zeyluna AI API and worker and restart them (for
+1. Set `ZEYLUNA_CREDENTIAL_PROVIDER_ORIGINS` on the Zeyluna AI API and worker and restart them (for
    example `http://127.0.0.1:8787`, or `http://host.docker.internal:8787` from Docker).
 2. In Zeyluna AI, open **Settings → Vault → Credential providers**, connect that origin, and choose
    **Pair**.
@@ -110,7 +110,7 @@ node gateway.ts serve --replay ./replay.json
 | `--config <path>`       | `./config.json`  | Account and per-bot policy file (rules re-read per request)                  |
 | `--pairing <path>`      | `./pairing.json` | Paired `ecp1` key file (`0600`)                                              |
 | `--replay <path>`       | _(in-memory)_    | Persists the highest accepted timestamp across restarts                      |
-| `--host <addr>`         | `127.0.0.1`      | Listen address (use Docker bridge IP if Zeyluna AI runs in Docker on Linux)      |
+| `--host <addr>`         | `127.0.0.1`      | Listen address (use Docker bridge IP if Zeyluna AI runs in Docker on Linux)  |
 | `--port <num>`          | `8787`           | Listen port                                                                  |
 | `--bw <path>`           | `bw`             | Path to the Bitwarden CLI binary                                             |
 | `--sync-interval <sec>` | `300`            | Minimum seconds between `bw sync` calls per account (`0` disables auto-sync) |

@@ -8,7 +8,8 @@ export const ES_MESSAGES: Record<string, string> = {
   "This link expires in one hour. If you did not register, ignore this email.":
     "Este enlace vence en una hora. Si no te registraste, ignora este correo.",
   "Your Zeyluna AI sign-in code": "Tu código para iniciar sesión en Zeyluna AI",
-  "Enter this code to sign in to Zeyluna AI:": "Introduce este código para iniciar sesión en Zeyluna AI:",
+  "Enter this code to sign in to Zeyluna AI:":
+    "Introduce este código para iniciar sesión en Zeyluna AI:",
   "This code expires in ten minutes. If you did not request it, ignore this email.":
     "Este código vence en diez minutos. Si no lo pediste, ignora este correo.",
   "Reset your Zeyluna AI password": "Restablece tu contraseña de Zeyluna AI",

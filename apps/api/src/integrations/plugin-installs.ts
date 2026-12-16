@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { ORPCError } from "@orpc/server";
-import type { SecretStore } from "@rakazo/adapter-kit";
-import type { PluginMcpServerEntry, PluginRepoFetcher } from "@rakazo/adapters";
+import type { SecretStore } from "@zeyluna/adapter-kit";
+import type { PluginMcpServerEntry, PluginRepoFetcher } from "@zeyluna/adapters";
 import {
   buildMcpCredentialBlob,
   isPluginLoadFault,
@@ -10,11 +10,11 @@ import {
   pluginPreviewDto,
   pluginSourceErrorMessage,
   previewPluginInstall,
-} from "@rakazo/adapters";
-import type { Actor, CapabilityInstall, PluginPart } from "@rakazo/contracts";
-import { spaceToolKey } from "@rakazo/contracts";
-import { ClientError, installedPluginParts } from "@rakazo/core";
-import type { Prisma, PrismaClient } from "@rakazo/db";
+} from "@zeyluna/adapters";
+import type { Actor, CapabilityInstall, PluginPart } from "@zeyluna/contracts";
+import { spaceToolKey } from "@zeyluna/contracts";
+import { ClientError, installedPluginParts } from "@zeyluna/core";
+import type { Prisma, PrismaClient } from "@zeyluna/db";
 import {
   AVAILABILITY_SELECT,
   allowConnectedTool,
@@ -33,8 +33,8 @@ import {
   runAsSystemInTransaction,
   spaceAvailability,
   withMcpApprovalTransaction,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { assertNotInOrganization } from "./mcp-servers.js";
 
 export type PluginInstallOAuthInspection = {

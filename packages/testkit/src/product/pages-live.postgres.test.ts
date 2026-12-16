@@ -1,9 +1,9 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ComposioConnector, FakeComposioClient, listPiCatalog } from "@rakazo/adapters";
-import type { ThreadSnapshot } from "@rakazo/contracts";
-import { PAGE_SOURCE_ERROR_CODES, SHARED_PAGE_PATH_PREFIX } from "@rakazo/contracts";
+import { ComposioConnector, FakeComposioClient, listPiCatalog } from "@zeyluna/adapters";
+import type { ThreadSnapshot } from "@zeyluna/contracts";
+import { PAGE_SOURCE_ERROR_CODES, SHARED_PAGE_PATH_PREFIX } from "@zeyluna/contracts";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { BotIntroHarness } from "../discard-bot-intro.js";
 import { discardBotIntroFromCreate } from "../discard-bot-intro.js";
@@ -54,8 +54,8 @@ describeLive("live page sources", () => {
   const stamp = Date.now();
 
   beforeAll(async () => {
-    dataDir = mkdtempSync(path.join(tmpdir(), "rakazo-pages-live-"));
-    const { createApp } = await import("@rakazo/api/app");
+    dataDir = mkdtempSync(path.join(tmpdir(), "zeyluna-pages-live-"));
+    const { createApp } = await import("@zeyluna/api/app");
     fake = new FakeComposioClient();
     const handles = await createApp({
       databaseUrl: process.env.DATABASE_URL!,

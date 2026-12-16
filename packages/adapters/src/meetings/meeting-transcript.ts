@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import type { MeetingAttendance, MeetingTurn } from "@rakazo/contracts";
-import { MeetingAttendanceSchema, MeetingTurnSchema } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import { JsonColumnMismatchError, readJsonColumn, reportJsonColumnOnce } from "@rakazo/db";
+import type { MeetingAttendance, MeetingTurn } from "@zeyluna/contracts";
+import { MeetingAttendanceSchema, MeetingTurnSchema } from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
+import { JsonColumnMismatchError, readJsonColumn, reportJsonColumnOnce } from "@zeyluna/db";
 
 export const MEETING_TRANSCRIPT_STORAGE_PREFIX = "meeting-transcript:";
 

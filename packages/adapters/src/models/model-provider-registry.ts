@@ -1,13 +1,13 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { MediaGenerationProvider, ModelUsageLookup } from "@rakazo/adapter-kit";
+import type { MediaGenerationProvider, ModelUsageLookup } from "@zeyluna/adapter-kit";
 import type {
   ModelCatalogEntry,
   ModelOAuthSignInMode,
   ModelRoutingField,
   ThinkingLevel,
-} from "@rakazo/contracts";
-import { GOOGLE_KEY_AUTHENTICATION_ERROR, MODEL_KEY_REJECTED_ERROR } from "@rakazo/contracts";
-import { readBoundedJsonResponse, requestDeadline } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import { GOOGLE_KEY_AUTHENTICATION_ERROR, MODEL_KEY_REJECTED_ERROR } from "@zeyluna/contracts";
+import { readBoundedJsonResponse, requestDeadline } from "@zeyluna/core";
 import type { PlanLimitsProvider } from "../billing/plan-limits-providers.js";
 import {
   chatGptPlanLimitsProvider,
@@ -264,7 +264,8 @@ export const modelProviders = {
       mode: "device-code",
       loginLabel: "Sign in with GitHub Copilot",
       hint: "Copilot",
-      billing: "Sign in with GitHub Copilot. Uses your Copilot subscription. Zeyluna AI does not pay.",
+      billing:
+        "Sign in with GitHub Copilot. Uses your Copilot subscription. Zeyluna AI does not pay.",
     },
   },
   xai: {
@@ -273,7 +274,8 @@ export const modelProviders = {
       mode: "device-code",
       loginLabel: "Sign in with SuperGrok or X Premium",
       hint: "SuperGrok / key",
-      billing: "Sign in with SuperGrok or X Premium, or paste an xAI API key. Zeyluna AI does not pay.",
+      billing:
+        "Sign in with SuperGrok or X Premium, or paste an xAI API key. Zeyluna AI does not pay.",
     },
   },
   deepseek: {

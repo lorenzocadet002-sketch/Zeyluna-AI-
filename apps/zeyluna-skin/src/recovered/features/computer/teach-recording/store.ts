@@ -30,7 +30,7 @@ export const IDLE_TEACH_RECORDING_STATUS: TeachRecordingIdleStatus = {
   state: "idle",
   agentId: null,
   startedAtMs: null,
-  maxDurationMs: SAND_TEACH_MAX_DURATION_MS
+  maxDurationMs: SAND_TEACH_MAX_DURATION_MS,
 };
 
 export interface TeachRecordingArm extends Record<string, unknown> {
@@ -50,7 +50,10 @@ interface MutableTeachRecordingSnapshotStore<Value> extends TeachRecordingSnapsh
 
 export interface TeachRecordingSource {
   getTeachRecordingStatus(): Promise<TeachRecordingStatus>;
-  startTeachRecording(input: { agentId: string; entryPoint: string | undefined }): Promise<TeachRecordingStatus>;
+  startTeachRecording(input: {
+    agentId: string;
+    entryPoint: string | undefined;
+  }): Promise<TeachRecordingStatus>;
   stopTeachRecording(input: { agentId: string; save: boolean }): Promise<TeachRecordingStatus>;
 }
 
@@ -107,7 +110,7 @@ function createSnapshotStore<Value>(initial: Value): MutableTeachRecordingSnapsh
         value = next;
         for (const listener of [...listeners]) listener();
       }
-    }
+    },
   };
 }
 
@@ -121,7 +124,7 @@ export function createTeachRecordingStore(input: {
   const nowMs = createSnapshotStore(input.clock.now());
   const polling = input.pollingPolicy({
     name: TEACH_RECORDING_TIMER_NAME,
-    intervalMs: TEACH_RECORDING_TICK_MS
+    intervalMs: TEACH_RECORDING_TICK_MS,
   });
   let timer: TeachRecordingPollingHandle | null = null;
   let startOperation: { agentId: string; promise: Promise<void> } | null = null;
@@ -163,7 +166,8 @@ export function createTeachRecordingStore(input: {
         expectedGeneration !== generation ||
         expectedVersion !== version ||
         (stopOperation != null && status.state === "recording")
-      ) return false;
+      )
+        return false;
       snapshots.set(status);
       updateClock(status.state);
       return true;
@@ -173,10 +177,16 @@ export function createTeachRecordingStore(input: {
     }
   };
 
-  const discard = (agentId: string): Promise<void> => input.source.stopTeachRecording({
-    agentId,
-    save: false
-  }).then(() => undefined, () => undefined);
+  const discard = (agentId: string): Promise<void> =>
+    input.source
+      .stopTeachRecording({
+        agentId,
+        save: false,
+      })
+      .then(
+        () => undefined,
+        () => undefined,
+      );
 
   const queueCleanup = (operation: () => Promise<void>) => {
     const next = (cleanup ?? Promise.resolve()).then(operation, operation);
@@ -208,7 +218,7 @@ export function createTeachRecordingStore(input: {
             state: "recording",
             agentId,
             startedAtMs: input.clock.now(),
-            maxDurationMs: IDLE_TEACH_RECORDING_STATUS.maxDurationMs
+            maxDurationMs: IDLE_TEACH_RECORDING_STATUS.maxDurationMs,
           });
           const optimisticVersion = version;
           try {
@@ -217,11 +227,12 @@ export function createTeachRecordingStore(input: {
             if (version === optimisticVersion) publish(status);
           } catch (error) {
             if (!(error instanceof SourceFailure)) throw error;
-            if (disposed || expectedGeneration !== generation || version !== optimisticVersion) return;
+            if (disposed || expectedGeneration !== generation || version !== optimisticVersion)
+              return;
             const healingVersion = version + 1;
-            if (!await heal() && version === healingVersion) publish(previousStatus);
+            if (!(await heal()) && version === healingVersion) publish(previousStatus);
           }
-        })()
+        })(),
       };
       startOperation = operation;
       try {
@@ -250,9 +261,9 @@ export function createTeachRecordingStore(input: {
             if (!(error instanceof SourceFailure)) throw error;
             if (disposed || expectedGeneration !== generation) return;
             const healingVersion = version + 1;
-            if (!await heal() && version === healingVersion) publish(previousStatus);
+            if (!(await heal()) && version === healingVersion) publish(previousStatus);
           }
-        })()
+        })(),
       };
       stopOperation = operation;
       try {
@@ -284,10 +295,12 @@ export function createTeachRecordingStore(input: {
       if (status.state === "recording" && agentId != null) queueCleanup(() => discard(agentId));
       if (capturedStop != null) queueCleanup(() => discard(capturedStop.agentId));
       if (capturedStart != null) {
-        queueCleanup(() => capturedStart.promise.then(
-          () => discard(capturedStart.agentId),
-          () => discard(capturedStart.agentId)
-        ));
+        queueCleanup(() =>
+          capturedStart.promise.then(
+            () => discard(capturedStart.agentId),
+            () => discard(capturedStart.agentId),
+          ),
+        );
       }
     },
     dispose: () => {
@@ -298,6 +311,6 @@ export function createTeachRecordingStore(input: {
         timer.dispose();
         timer = null;
       }
-    }
+    },
   };
 }

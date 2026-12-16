@@ -45,7 +45,13 @@ export interface TranscriptCardMetadata {
   readonly chunkFile: string;
 }
 
-const metadata = (entryType: TranscriptCardEntryType, placeholderHeight: number, sourcePath: string, chunkFile: string, frame: TranscriptCardFrame | null): TranscriptCardMetadata => ({
+const metadata = (
+  entryType: TranscriptCardEntryType,
+  placeholderHeight: number,
+  sourcePath: string,
+  chunkFile: string,
+  frame: TranscriptCardFrame | null,
+): TranscriptCardMetadata => ({
   protocolKey: transcriptCardProtocolKey(entryType),
   entryKind: "send-message",
   entryType,
@@ -55,7 +61,9 @@ const metadata = (entryType: TranscriptCardEntryType, placeholderHeight: number,
   chunkFile,
 });
 
-export const TRANSCRIPT_CARD_REGISTRY: Readonly<Record<TranscriptCardProtocolKey, TranscriptCardMetadata>> = Object.freeze({
+export const TRANSCRIPT_CARD_REGISTRY: Readonly<
+  Record<TranscriptCardProtocolKey, TranscriptCardMetadata>
+> = Object.freeze({
   "send-message:text": metadata(
     "text",
     60,
@@ -156,14 +164,18 @@ export interface TranscriptCardViewModule {
 
 export type TranscriptCardViewLoader = () => Promise<TranscriptCardViewModule>;
 
-export type TranscriptCardViewLoaders = Partial<Record<TranscriptCardProtocolKey, TranscriptCardViewLoader>>;
+export type TranscriptCardViewLoaders = Partial<
+  Record<TranscriptCardProtocolKey, TranscriptCardViewLoader>
+>;
 
 export interface TranscriptCardRegistry {
   metadata(protocolKey: TranscriptCardProtocolKey): TranscriptCardMetadata;
   load(protocolKey: TranscriptCardProtocolKey): Promise<TranscriptCardViewModule | null>;
 }
 
-export function createTranscriptCardRegistry(loaders: TranscriptCardViewLoaders = {}): TranscriptCardRegistry {
+export function createTranscriptCardRegistry(
+  loaders: TranscriptCardViewLoaders = {},
+): TranscriptCardRegistry {
   return {
     metadata(protocolKey) {
       return TRANSCRIPT_CARD_REGISTRY[protocolKey];
@@ -175,6 +187,8 @@ export function createTranscriptCardRegistry(loaders: TranscriptCardViewLoaders 
   };
 }
 
-export function transcriptCardMetadataForType(type: TranscriptCardEntryType): TranscriptCardMetadata {
+export function transcriptCardMetadataForType(
+  type: TranscriptCardEntryType,
+): TranscriptCardMetadata {
   return TRANSCRIPT_CARD_REGISTRY[transcriptCardProtocolKey(type)];
 }

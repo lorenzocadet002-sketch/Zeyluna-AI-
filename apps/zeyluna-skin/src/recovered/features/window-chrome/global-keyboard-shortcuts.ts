@@ -42,18 +42,79 @@ export interface GlobalShortcutHandlers {
 }
 
 /** The action order is the shipped global registry order for these root actions. */
-export function createRootShellShortcutActions(handlers: GlobalShortcutHandlers): readonly GlobalShortcutAction[] {
+export function createRootShellShortcutActions(
+  handlers: GlobalShortcutHandlers,
+): readonly GlobalShortcutAction[] {
   const actions: GlobalShortcutAction[] = [
-    { id: "sand.newAgent", label: "New Bot", hotkey: "mod+n", isEnabledInContentEditable: true, run: handlers.newAgent },
-    { id: "sand.commandPalette", label: "Jump to", hotkey: "mod+k", isEnabledInContentEditable: true, run: handlers.toggleCommandPalette },
-    { id: "sand.openSettings", label: "Open settings", hotkey: "mod+comma", isEnabledInContentEditable: true, run: handlers.openSettings },
-    { id: "sand.openTools", label: "Customize", hotkey: "mod+shift+m", isEnabledInContentEditable: true, run: handlers.openTools },
-    { id: "sand.focusInput", label: "Focus prompt", hotkey: "mod+i, mod+l", run: handlers.focusPrompt },
-    { id: "sand.focusSearch", label: "Search agents", hotkey: "mod+shift+f", isEnabledInContentEditable: true, run: handlers.openSearch },
-    { id: "sand.previousAgent", label: "Previous agent", hotkey: "alt+up", isEnabledInContentEditable: true, run: handlers.previousAgent },
-    { id: "sand.nextAgent", label: "Next agent", hotkey: "alt+down", isEnabledInContentEditable: true, run: handlers.nextAgent },
-    { id: "sand.navigateBack", label: "Back", hotkey: "mod+bracketleft", isEnabledInContentEditable: true, run: handlers.navigateBack },
-    { id: "sand.navigateForward", label: "Forward", hotkey: "mod+bracketright", isEnabledInContentEditable: true, run: handlers.navigateForward },
+    {
+      id: "sand.newAgent",
+      label: "New Bot",
+      hotkey: "mod+n",
+      isEnabledInContentEditable: true,
+      run: handlers.newAgent,
+    },
+    {
+      id: "sand.commandPalette",
+      label: "Jump to",
+      hotkey: "mod+k",
+      isEnabledInContentEditable: true,
+      run: handlers.toggleCommandPalette,
+    },
+    {
+      id: "sand.openSettings",
+      label: "Open settings",
+      hotkey: "mod+comma",
+      isEnabledInContentEditable: true,
+      run: handlers.openSettings,
+    },
+    {
+      id: "sand.openTools",
+      label: "Customize",
+      hotkey: "mod+shift+m",
+      isEnabledInContentEditable: true,
+      run: handlers.openTools,
+    },
+    {
+      id: "sand.focusInput",
+      label: "Focus prompt",
+      hotkey: "mod+i, mod+l",
+      run: handlers.focusPrompt,
+    },
+    {
+      id: "sand.focusSearch",
+      label: "Search agents",
+      hotkey: "mod+shift+f",
+      isEnabledInContentEditable: true,
+      run: handlers.openSearch,
+    },
+    {
+      id: "sand.previousAgent",
+      label: "Previous agent",
+      hotkey: "alt+up",
+      isEnabledInContentEditable: true,
+      run: handlers.previousAgent,
+    },
+    {
+      id: "sand.nextAgent",
+      label: "Next agent",
+      hotkey: "alt+down",
+      isEnabledInContentEditable: true,
+      run: handlers.nextAgent,
+    },
+    {
+      id: "sand.navigateBack",
+      label: "Back",
+      hotkey: "mod+bracketleft",
+      isEnabledInContentEditable: true,
+      run: handlers.navigateBack,
+    },
+    {
+      id: "sand.navigateForward",
+      label: "Forward",
+      hotkey: "mod+bracketright",
+      isEnabledInContentEditable: true,
+      run: handlers.navigateForward,
+    },
     ...Array.from({ length: 9 }, (_, offset): GlobalShortcutAction => {
       const index = offset + 1;
       return {
@@ -61,14 +122,26 @@ export function createRootShellShortcutActions(handlers: GlobalShortcutHandlers)
         label: `Focus sidebar agent ${index}`,
         hotkey: `mod+${index}`,
         isEnabledInContentEditable: true,
-        run: () => handlers.focusAgent(index)
+        run: () => handlers.focusAgent(index),
       };
-    })
+    }),
   ];
   // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5504264-5504409
-  actions.push({ id: "sand.toggleSidebar", label: "Toggle compact sidebar", hotkey: "mod+b", isEnabledInContentEditable: true, run: handlers.toggleSidebar });
+  actions.push({
+    id: "sand.toggleSidebar",
+    label: "Toggle compact sidebar",
+    hotkey: "mod+b",
+    isEnabledInContentEditable: true,
+    run: handlers.toggleSidebar,
+  });
   if (handlers.findInChat != null) {
-    actions.splice(5, 0, { id: "sand.findInChat", label: "Find in chat", hotkey: "mod+f", isEnabledInContentEditable: true, run: handlers.findInChat });
+    actions.splice(5, 0, {
+      id: "sand.findInChat",
+      label: "Find in chat",
+      hotkey: "mod+f",
+      isEnabledInContentEditable: true,
+      run: handlers.findInChat,
+    });
   }
   return actions;
 }
@@ -86,22 +159,36 @@ export interface KeyboardShortcutEvent {
 
 function normalizedKey(key: string): string {
   switch (key.toLowerCase()) {
-    case "arrowup": return "up";
-    case "arrowdown": return "down";
-    case "[": return "bracketleft";
-    case "]": return "bracketright";
-    case ",": return "comma";
-    default: return key.toLowerCase();
+    case "arrowup":
+      return "up";
+    case "arrowdown":
+      return "down";
+    case "[":
+      return "bracketleft";
+    case "]":
+      return "bracketright";
+    case ",":
+      return "comma";
+    default:
+      return key.toLowerCase();
   }
 }
 
 function editableElement(target: EventTarget | null | undefined): boolean {
   if (target == null || typeof target !== "object") return false;
-  const value = target as EventTarget & { tagName?: unknown; disabled?: unknown; type?: unknown; isContentEditable?: unknown; matches?: (selector: string) => boolean };
+  const value = target as EventTarget & {
+    tagName?: unknown;
+    disabled?: unknown;
+    type?: unknown;
+    isContentEditable?: unknown;
+    matches?: (selector: string) => boolean;
+  };
   if (value.isContentEditable === true) return true;
   if (typeof value.matches === "function") {
     try {
-      return value.matches("input:not([type='hidden']):not([disabled]),[contenteditable]:not([contenteditable='false']),textarea:not([disabled])");
+      return value.matches(
+        "input:not([type='hidden']):not([disabled]),[contenteditable]:not([contenteditable='false']),textarea:not([disabled])",
+      );
     } catch {
       return false;
     }
@@ -131,13 +218,17 @@ function matchesChord(event: KeyboardShortcutEvent, chord: string): boolean {
 
 export function resolveGlobalShortcutAction(
   event: KeyboardShortcutEvent,
-  actions: readonly GlobalShortcutAction[]
+  actions: readonly GlobalShortcutAction[],
 ): GlobalShortcutAction | null {
   if (event.defaultPrevented) return null;
   const isEditable = editableElement(event.target);
-  return actions.find((action) =>
-    (action.isEnabledInContentEditable === true || !isEditable) && matchesHotkey(event, action.hotkey)
-  ) ?? null;
+  return (
+    actions.find(
+      (action) =>
+        (action.isEnabledInContentEditable === true || !isEditable) &&
+        matchesHotkey(event, action.hotkey),
+    ) ?? null
+  );
 }
 
 export interface OverlayEscapeState {
@@ -163,7 +254,11 @@ export interface GlobalKeyboardShortcutController {
  */
 export function createGlobalKeyboardShortcutController(
   initialActions: readonly GlobalShortcutAction[],
-  initialOverlayState: OverlayEscapeState = { isArmed: false, isOverlayStacked: false, close: () => {} }
+  initialOverlayState: OverlayEscapeState = {
+    isArmed: false,
+    isOverlayStacked: false,
+    close: () => {},
+  },
 ): GlobalKeyboardShortcutController {
   let actions = initialActions;
   let overlayState = initialOverlayState;
@@ -173,7 +268,8 @@ export function createGlobalKeyboardShortcutController(
   const onKeyDown = (rawEvent: KeyboardEvent) => {
     const event = rawEvent as unknown as KeyboardShortcutEvent;
     if (event.key === "Escape") {
-      if (overlayState.isArmed && !overlayState.isOverlayStacked && !event.defaultPrevented) overlayState.close();
+      if (overlayState.isArmed && !overlayState.isOverlayStacked && !event.defaultPrevented)
+        overlayState.close();
       return;
     }
     const action = resolveGlobalShortcutAction(event, actions);
@@ -202,7 +298,11 @@ export function createGlobalKeyboardShortcutController(
 
   return {
     subscribe,
-    setActions: (nextActions) => { actions = nextActions; },
-    acceptOverlayState: (nextState) => { overlayState = nextState; }
+    setActions: (nextActions) => {
+      actions = nextActions;
+    },
+    acceptOverlayState: (nextState) => {
+      overlayState = nextState;
+    },
   };
 }

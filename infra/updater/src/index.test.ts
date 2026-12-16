@@ -1,9 +1,9 @@
 import { chmod, lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { ServerUpdateRun } from "@rakazo/contracts";
-import { pollUntil } from "@rakazo/core";
-import { deferred } from "@rakazo/core/test-async";
+import type { ServerUpdateRun } from "@zeyluna/contracts";
+import { pollUntil } from "@zeyluna/core";
+import { deferred } from "@zeyluna/core/test-async";
 import { afterEach, describe, expect, it } from "vitest";
 import type { UpdaterCommandRunner } from "./index.js";
 import {
@@ -18,8 +18,8 @@ import { resolveUpdaterConfig } from "./updater-logic.js";
 const token = "fake-review-updater-token-000000000000";
 const app = createUpdaterApp(
   resolveUpdaterConfig({
-    RAKAZO_DEPLOY_DIR: "/rakazo-updater-tests-no-such-directory",
-    RAKAZO_UPDATER_TOKEN: token,
+    ZEYLUNA_DEPLOY_DIR: "/zeyluna-updater-tests-no-such-directory",
+    ZEYLUNA_UPDATER_TOKEN: token,
   }),
 );
 const authorized = { authorization: `Bearer ${token}`, "content-type": "application/json" };
@@ -34,12 +34,12 @@ afterEach(async () => {
 });
 
 async function deployment(env = "ZEYLUNA_IMAGE_TAG=v1.0.0\nZEYLUNA_IMAGE_TAG_PREVIOUS=v0.9.0\n") {
-  const deployDir = await mkdtemp(path.join(os.tmpdir(), "rakazo-updater-test-"));
+  const deployDir = await mkdtemp(path.join(os.tmpdir(), "zeyluna-updater-test-"));
   temporaryDirectories.push(deployDir);
   await writeFile(path.join(deployDir, ".env"), env);
   return {
     deployDir,
-    config: resolveUpdaterConfig({ RAKAZO_DEPLOY_DIR: deployDir, RAKAZO_UPDATER_TOKEN: token }),
+    config: resolveUpdaterConfig({ ZEYLUNA_DEPLOY_DIR: deployDir, ZEYLUNA_UPDATER_TOKEN: token }),
   };
 }
 
@@ -128,7 +128,7 @@ describe("updater HTTP surface", () => {
     const response = await createUpdaterApp(fixture.config).request("/apply", {
       method: "POST",
       headers: authorized,
-      body: JSON.stringify({ repoUrl: "https://github.com/someone/rakazo", branch: "main" }),
+      body: JSON.stringify({ repoUrl: "https://github.com/someone/zeyluna", branch: "main" }),
     });
     expect(response.status).toBe(400);
     const payload = (await response.json()) as { error: string };
@@ -159,7 +159,7 @@ describe("updater HTTP surface", () => {
       if (command === "docker" && args[0] === "ps") return ok("a".repeat(12));
       if (command === "docker" && args[0] === "exec")
         return ok(
-          args.at(-1) === "process.env.RAKAZO_COMPUTER_IMAGE" ? computerRef : runningCommit,
+          args.at(-1) === "process.env.ZEYLUNA_COMPUTER_IMAGE" ? computerRef : runningCommit,
         );
       if (args.includes("up")) {
         runningCommit = targetCommit;
@@ -298,10 +298,10 @@ describe("updater HTTP surface", () => {
   it("leaves status, apply and rollback available when mirror scheduling is disabled", async () => {
     const fixture = await deployment();
     const config = resolveUpdaterConfig({
-      RAKAZO_DEPLOY_DIR: fixture.deployDir,
-      RAKAZO_UPDATER_TOKEN: token,
+      ZEYLUNA_DEPLOY_DIR: fixture.deployDir,
+      ZEYLUNA_UPDATER_TOKEN: token,
       ZEYLUNA_IMAGE: "registry.example.com/mirror/app",
-      RAKAZO_AUTO_UPDATE_INTERVAL_HOURS: "6",
+      ZEYLUNA_AUTO_UPDATE_INTERVAL_HOURS: "6",
     });
     const run: UpdaterCommandRunner = async (command) =>
       command === "git" ? ok(`${targetCommit}\trefs/tags/v1.1.0\n`) : ok();
@@ -325,11 +325,11 @@ describe("updater HTTP surface", () => {
   it("reports a disabled schedule for a managed computer mirror", async () => {
     const fixture = await deployment();
     const config = resolveUpdaterConfig({
-      RAKAZO_DEPLOY_DIR: fixture.deployDir,
-      RAKAZO_UPDATER_TOKEN: token,
-      RAKAZO_COMPUTER_IMAGE: "registry.example.com/mirror/computer",
-      RAKAZO_UPDATE_SERVICES: "supervisor,computer",
-      RAKAZO_AUTO_UPDATE_INTERVAL_HOURS: "6",
+      ZEYLUNA_DEPLOY_DIR: fixture.deployDir,
+      ZEYLUNA_UPDATER_TOKEN: token,
+      ZEYLUNA_COMPUTER_IMAGE: "registry.example.com/mirror/computer",
+      ZEYLUNA_UPDATE_SERVICES: "supervisor,computer",
+      ZEYLUNA_AUTO_UPDATE_INTERVAL_HOURS: "6",
     });
     const subject = createUpdaterApp(config, { run: async () => ok() });
     const state = await subject.request("/state", { headers: authorized });
@@ -427,8 +427,8 @@ describe("updater HTTP surface", () => {
     try {
       const subject = createUpdaterApp(
         resolveUpdaterConfig({
-          RAKAZO_DEPLOY_DIR: "/rakazo-updater-tests-no-such-directory",
-          RAKAZO_UPDATER_TOKEN: token,
+          ZEYLUNA_DEPLOY_DIR: "/zeyluna-updater-tests-no-such-directory",
+          ZEYLUNA_UPDATER_TOKEN: token,
         }),
       );
       const input = { repoUrl: "https://github.com/elie222/rakazo", branch: "main" };
@@ -849,18 +849,18 @@ describe("child process environment", () => {
     // The child environment is rebuilt from an allowlist, so GIT_CONFIG_* set on the Compose
     // service never reaches git. Without these three, every git call exits 128 with "detected
     // dubious ownership" on the layout docs/self-host-production.md recommends.
-    const env = commandEnvironment({ RAKAZO_DEPLOY_DIR: "/srv/rakazo" });
+    const env = commandEnvironment({ ZEYLUNA_DEPLOY_DIR: "/srv/zeyluna" });
     expect(env.GIT_CONFIG_COUNT).toBe("1");
     expect(env.GIT_CONFIG_KEY_0).toBe("safe.directory");
-    expect(env.GIT_CONFIG_VALUE_0).toBe("/srv/rakazo");
+    expect(env.GIT_CONFIG_VALUE_0).toBe("/srv/zeyluna");
   });
 
   it("keeps the exemption scoped to the deployment directory, whoever calls it", () => {
     const env = commandEnvironment(
-      { RAKAZO_DEPLOY_DIR: "/opt/rakazo" },
+      { ZEYLUNA_DEPLOY_DIR: "/opt/zeyluna" },
       { GIT_CONFIG_VALUE_0: "*", GIT_CONFIG_COUNT: "9" },
     );
-    expect(env.GIT_CONFIG_VALUE_0).toBe("/opt/rakazo");
+    expect(env.GIT_CONFIG_VALUE_0).toBe("/opt/zeyluna");
     expect(env.GIT_CONFIG_COUNT).toBe("1");
   });
 
@@ -917,7 +917,7 @@ describe("child process environment", () => {
 
 describe("runHostCommand", () => {
   it("passes shell syntax to git as one argument and refuses any other program", async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "rakazo-host-command-"));
+    const dir = await mkdtemp(path.join(os.tmpdir(), "zeyluna-host-command-"));
     temporaryDirectories.push(dir);
     const bin = path.join(dir, "bin");
     await mkdir(bin);

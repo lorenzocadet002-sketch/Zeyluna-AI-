@@ -1,9 +1,9 @@
-import type { HomeExportOptions } from "@rakazo/adapter-kit";
-import type { Actor } from "@rakazo/contracts";
-import { AGENT_IMPORT_MAX_FILES, GROK_BOT_EXPORT_MAX_LENGTH } from "@rakazo/contracts";
-import { readRakazoBotExport } from "@rakazo/core";
-import { illustratedAvatar } from "@rakazo/core/illustrated-avatar";
-import type { PrismaClient } from "@rakazo/db";
+import type { HomeExportOptions } from "@zeyluna/adapter-kit";
+import type { Actor } from "@zeyluna/contracts";
+import { AGENT_IMPORT_MAX_FILES, GROK_BOT_EXPORT_MAX_LENGTH } from "@zeyluna/contracts";
+import { readZeylunaBotExport } from "@zeyluna/core";
+import { illustratedAvatar } from "@zeyluna/core/illustrated-avatar";
+import type { PrismaClient } from "@zeyluna/db";
 import { unzipSync } from "fflate";
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
@@ -13,7 +13,7 @@ import { exportBotManifest, mountBotsExportRoute } from "./bot-export.js";
 const actor: Actor = {
   userId: "user-1",
   spaceId: "space-1",
-  email: "grower@rakazo.test",
+  email: "grower@zeyluna.test",
   isDeploymentOwner: false,
 };
 
@@ -219,7 +219,7 @@ describe("exporting several bots", () => {
     const first = await download(link);
     expect(first.headers.get("content-type")).toBe("application/zip");
     const files = unzipSync(new Uint8Array(await first.arrayBuffer()));
-    const { bot } = readRakazoBotExport(new TextDecoder().decode(Object.values(files)[0]));
+    const { bot } = readZeylunaBotExport(new TextDecoder().decode(Object.values(files)[0]));
     expect(illustratedAvatar(bot.avatarSet, bot.color ?? "", "imported")).toEqual(
       illustratedAvatar(juniper.avatarSet, juniper.color, juniper.id),
     );

@@ -7,10 +7,10 @@ import type {
   LabFeature,
   Me,
   RpcInput,
-} from "@rakazo/contracts";
-import { hasLab } from "@rakazo/contracts/labs";
-import { canonicalTimeZone, sameTimeZone } from "@rakazo/core/device-timezone";
-import { APP_LOCALE_LABELS } from "@rakazo/core/ui-locale";
+} from "@zeyluna/contracts";
+import { hasLab } from "@zeyluna/contracts/labs";
+import { canonicalTimeZone, sameTimeZone } from "@zeyluna/core/device-timezone";
+import { APP_LOCALE_LABELS } from "@zeyluna/core/ui-locale";
 import type { Result, Sources, Store } from "../../app.contract.d.ts";
 import { KEPT, Refusal, reply, rethrowBake, rpc } from "../api/client.ts";
 import { profileOf } from "../auth/session.ts";
@@ -77,7 +77,7 @@ const AI_SUMMARY: Record<AiDataUse, string> = {
 const OPTIONAL_SUMMARY =
   "Messages, files, bot instructions, memories and connected-app content are sent when a helper or backup model uses it. Not now: bots in this Space won't use it.";
 
-const RAKAZO_PRIVACY = "https://rakazo.com/privacy/";
+const ZEYLUNA_PRIVACY = "https://zeyluna.com/privacy/";
 
 /** A web address to open, or null: a link opens only an http or https page. */
 function webAddress(url: string | undefined): string | null {
@@ -212,7 +212,10 @@ export const generalSources: Pick<
         const url = webAddress(recipient.privacyUrl);
         if (url) links.set(`${recipient.name}\n${url}`, { name: recipient.name, url });
       }
-      links.set("Zeyluna AI", { name: "Zeyluna AI", url: webAddress(status.privacyUrl) ?? RAKAZO_PRIVACY });
+      links.set("Zeyluna AI", {
+        name: "Zeyluna AI",
+        url: webAddress(status.privacyUrl) ?? ZEYLUNA_PRIVACY,
+      });
       return {
         loaded: true,
         scope: status.scope,

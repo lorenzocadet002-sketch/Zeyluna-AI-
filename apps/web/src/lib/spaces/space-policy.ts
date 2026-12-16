@@ -1,5 +1,5 @@
-import { memberLimits } from "@rakazo/contracts";
 import { useQuery } from "@tanstack/react-query";
+import { memberLimits } from "@zeyluna/contracts";
 import { spaceQueries, useQueryUserId, useSpaceQueries } from "../query/query";
 
 /** What a Space's policy keeps this member from doing: the bound Space's unless one is named. */

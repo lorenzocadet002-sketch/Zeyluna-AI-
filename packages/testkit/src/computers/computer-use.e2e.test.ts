@@ -2,8 +2,8 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { ComputerRef, SandboxProvider } from "@rakazo/adapter-kit";
-import type { createApp } from "@rakazo/api/app";
+import type { ComputerRef, SandboxProvider } from "@zeyluna/adapter-kit";
+import type { createApp } from "@zeyluna/api/app";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sessionCookieHeader } from "../index.js";
 import { computerTestSandbox } from "./computer-test-config.js";
@@ -30,8 +30,8 @@ describeLive("real model and sandbox computer journey", () => {
     ]) {
       if (!process.env[key]) throw new Error(`${key} is required for pnpm test:computer`);
     }
-    dataDir = mkdtempSync(path.join(tmpdir(), "rakazo-computer-e2e-"));
-    const { createApp } = await import("@rakazo/api/app");
+    dataDir = mkdtempSync(path.join(tmpdir(), "zeyluna-computer-e2e-"));
+    const { createApp } = await import("@zeyluna/api/app");
     handles = await createApp({
       databaseUrl: process.env.DATABASE_URL!,
       dataDir,
@@ -85,7 +85,7 @@ describeLive("real model and sandbox computer journey", () => {
       method: "POST",
       headers: { "content-type": "application/json", origin: "http://127.0.0.1:5173" },
       body: JSON.stringify({
-        email: `computer-${stamp}@rakazo.test`,
+        email: `computer-${stamp}@zeyluna.test`,
         password: "password12",
         name: "Computer E2E",
       }),

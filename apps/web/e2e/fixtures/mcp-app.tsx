@@ -1,7 +1,7 @@
 import { I18nProvider } from "@lingui/react";
-import type { ThreadMessage } from "@rakazo/contracts";
-import { composerDraftKey } from "@rakazo/core";
 import { QueryClientProvider } from "@tanstack/react-query";
+import type { ThreadMessage } from "@zeyluna/contracts";
+import { composerDraftKey } from "@zeyluna/core";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { subscribeComposerOffer } from "../../src/lib/composer/composer-draft";

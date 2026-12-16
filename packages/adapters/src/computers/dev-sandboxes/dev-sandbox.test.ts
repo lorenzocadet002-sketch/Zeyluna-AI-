@@ -1,6 +1,6 @@
-import type { AdapterContext, BackgroundJob, JobPublisher } from "@rakazo/adapter-kit";
-import { devSandboxTemplateDeleteJobKey } from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
+import type { AdapterContext, BackgroundJob, JobPublisher } from "@zeyluna/adapter-kit";
+import { devSandboxTemplateDeleteJobKey } from "@zeyluna/adapter-kit";
+import type { PrismaClient } from "@zeyluna/db";
 import { describe, expect, it, vi } from "vitest";
 import { BoatSandboxProvider } from "../../providers/computer/boat/boat-sandbox.js";
 import { FakeBoatApi } from "../../providers/computer/boat/boat-sandbox.test-support.js";

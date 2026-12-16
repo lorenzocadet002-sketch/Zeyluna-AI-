@@ -25,13 +25,13 @@ unchanged.
 
 ## Server stack without Docker
 
-| Today (Docker Compose)                 | Mac without Docker                                                                                                                      |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `postgres:16` container, named volume  | The same image and digest as a VM through the computer runtime: `rakazo-postgres` VM, network and volume, 1 GB, `127.0.0.1:<port>` only |
-| `migrate` container (`pnpm db:deploy`) | Same migration code run by Electron-as-Node before the API starts                                                                       |
-| `api`, `worker` containers             | `dist/index.js` of each, run with `ELECTRON_RUN_AS_NODE=1` from the app binary (no separate Node)                                       |
-| `web` container (`vite preview`)       | The built web assets plus the existing screen/API proxy, served by a small Node process on loopback                                     |
-| `sandbox-supervisor` + Docker socket   | Gone. The API and worker call the `container` CLI (theirs or downloaded) through the `local-vm` provider                                |
+| Today (Docker Compose)                 | Mac without Docker                                                                                                                       |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `postgres:16` container, named volume  | The same image and digest as a VM through the computer runtime: `zeyluna-postgres` VM, network and volume, 1 GB, `127.0.0.1:<port>` only |
+| `migrate` container (`pnpm db:deploy`) | Same migration code run by Electron-as-Node before the API starts                                                                        |
+| `api`, `worker` containers             | `dist/index.js` of each, run with `ELECTRON_RUN_AS_NODE=1` from the app binary (no separate Node)                                        |
+| `web` container (`vite preview`)       | The built web assets plus the existing screen/API proxy, served by a small Node process on loopback                                      |
+| `sandbox-supervisor` + Docker socket   | Gone. The API and worker call the `container` CLI (theirs or downloaded) through the `local-vm` provider                                 |
 
 ### How the desktop app runs it
 
@@ -46,11 +46,11 @@ A start, in order:
    web URL file in `<userData>/stack`, and stops processes a crashed launch left behind (recorded in
    `run/*.pid` and checked against their command line; the database last).
 2. In parallel: the server bundle (`server-bundle.json` in the app's resources;
-   `RAKAZO_SERVER_BUNDLE=<local .tar.xz>` in unpackaged builds) and the computer runtime (below),
+   `ZEYLUNA_SERVER_BUNDLE=<local .tar.xz>` in unpackaged builds) and the computer runtime (below),
    then the database image through that runtime (by digest, `--platform linux/arm64`, only when it
    is missing). Each download streams to a temporary file, is checked for size and SHA-256, and only
    then unpacked into a scratch folder that is renamed to `runtime/<name>-<version>`.
-3. Creates the database VM once: `rakazo-postgres` on a network of its own, a volume of the same
+3. Creates the database VM once: `zeyluna-postgres` on a network of its own, a volume of the same
    name with `PGDATA` in a subdirectory (the volume's root holds `lost+found`), owner and database
    `zeyluna`, and `POSTGRES_PASSWORD` passed through the CLI's environment rather than its arguments.
    The saved port is kept while free; a taken one recreates the VM on a new port, keeping the
@@ -64,7 +64,7 @@ A start, in order:
 5. Spawns API, worker and web with `ELECTRON_RUN_AS_NODE=1` on loopback ports. The API and worker get
    the `.env` minus Compose-only and owner-login lines (including `DATABASE_MIGRATION_URL`), plus
    `SANDBOX_PROVIDER=local-vm`, `LOCAL_VM_CLI`, `LOCAL_VM_COMPUTER_IMAGE` (the app's image tag), the stack token and the host
-   computer bridge on `127.0.0.1`. The web gets only what Compose gives it. `RAKAZO_ENV_FILE=none`
+   computer bridge on `127.0.0.1`. The web gets only what Compose gives it. `ZEYLUNA_ENV_FILE=none`
    stops the server from reading any `.env` from a parent folder such as the home directory.
 6. Waits for the API's `/health` and the web's authenticated stack probe, then removes unused
    runtime versions and pulls the computer image in the background.
@@ -226,8 +226,8 @@ unless the user turns on the existing local computer access, which is unchanged.
 - Requested CPUs are a soft hint: one VM reported 3 CPUs when 2 were asked.
 - `container`'s services use fixed `com.apple.container.*` launchd labels, so the app shares a
   running system instead of starting a second one (see runtime resolution). Our resources are
-  namespaced (`rakazo-` names, the `rakazo.bot-id` label), so we never touch the person's own. The
-  database VM, network and volume are `rakazo-postgres` with no bot label; the `local-vm` provider
+  namespaced (`zeyluna-` names, the `zeyluna.bot-id` label), so we never touch the person's own. The
+  database VM, network and volume are `zeyluna-postgres` with no bot label; the `local-vm` provider
   only removes VMs labelled for a bot, so its cleanup never touches them. One runtime holds one
   native stack's database.
 - Worker jobs running at quit get a short grace (not Compose's 50 minutes) before the process is

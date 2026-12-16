@@ -72,12 +72,13 @@ function messageSemantics(entry: TranscriptMessage): TranscriptSemantics {
   const role: TranscriptRole = userAttachment ? "user" : entry.role;
   const groupKey = userAttachment ? "user" : `${role}:${entry.author}`;
   const hasReaction = Array.isArray(entry.reactions) && entry.reactions.length > 0;
-  const isBubble = !userAttachment
-    && (entry.attachments?.length ?? 0) === 0
-    && entry.text.trim().length > 0
-    && !isImageOnlyMarkdown(entry.text)
-    && !(role === "user" && isStandaloneEmoji(entry.text))
-    && entry.sendMessageText?.presentation.kind !== "url-card";
+  const isBubble =
+    !userAttachment &&
+    (entry.attachments?.length ?? 0) === 0 &&
+    entry.text.trim().length > 0 &&
+    !isImageOnlyMarkdown(entry.text) &&
+    !(role === "user" && isStandaloneEmoji(entry.text)) &&
+    entry.sendMessageText?.presentation.kind !== "url-card";
   return { role, groupKey, isBubble, hasReaction };
 }
 
@@ -92,9 +93,15 @@ function entrySemantics(entry: ConversationTranscriptEntry): TranscriptSemantics
   return { role: "other", groupKey: null, isBubble: false, hasReaction: false };
 }
 
-function safeThreadChip(options: TranscriptAdjacencyOptions, entry: ConversationTranscriptEntry | undefined, previous = false): boolean {
+function safeThreadChip(
+  options: TranscriptAdjacencyOptions,
+  entry: ConversationTranscriptEntry | undefined,
+  previous = false,
+): boolean {
   if (entry == null) return false;
-  const resolver = previous ? options.prevHasThreadChip ?? options.entryHasThreadChip : options.entryHasThreadChip;
+  const resolver = previous
+    ? (options.prevHasThreadChip ?? options.entryHasThreadChip)
+    : options.entryHasThreadChip;
   if (resolver == null) return false;
   try {
     return resolver(entry) === true;
@@ -123,23 +130,27 @@ export function projectTranscriptAdjacency(
     const next = nextEntry == null ? null : entrySemantics(nextEntry);
     const entryHasThreadChip = safeThreadChip(options, entry);
     const prevHasThreadChip = safeThreadChip(options, previousEntry, true);
-    const isIndicatorSeaming = indicatorSeamingBubble
-      && current.role === "assistant"
-      && !entryHasThreadChip
-      && !current.hasReaction;
+    const isIndicatorSeaming =
+      indicatorSeamingBubble &&
+      current.role === "assistant" &&
+      !entryHasThreadChip &&
+      !current.hasReaction;
     const isAssistantGroup = current.role === "assistant";
 
     return {
-      isContinuedFromPrev: current.isBubble
-        && previous?.groupKey === current.groupKey
-        && previous.isBubble
-        && !prevHasThreadChip,
-      isContinuedToNext: current.isBubble
-        && ((next?.groupKey === current.groupKey && next.isBubble) || isIndicatorSeaming),
+      isContinuedFromPrev:
+        current.isBubble &&
+        previous?.groupKey === current.groupKey &&
+        previous.isBubble &&
+        !prevHasThreadChip,
+      isContinuedToNext:
+        current.isBubble &&
+        ((next?.groupKey === current.groupKey && next.isBubble) || isIndicatorSeaming),
       isGroupStart: previousEntry !== undefined && previous?.groupKey !== current.groupKey,
       isRunStart: previousEntry === undefined || previous?.groupKey !== current.groupKey,
       isFollowedByThreadChip: current.isBubble && entryHasThreadChip && !current.hasReaction,
-      isGroupEnd: !isAssistantGroup && (nextEntry === undefined || next?.groupKey !== current.groupKey),
+      isGroupEnd:
+        !isAssistantGroup && (nextEntry === undefined || next?.groupKey !== current.groupKey),
     };
   });
 }

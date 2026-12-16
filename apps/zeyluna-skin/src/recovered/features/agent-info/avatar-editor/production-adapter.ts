@@ -4,9 +4,9 @@
 import type { DesktopBridge } from "../../../contracts/desktop-bridge";
 import type { RawPortCoordinatorSource } from "../../../runtime/coordinator-source";
 import {
-  createAvatarEditorController,
   type AvatarEditorAgent,
   type AvatarEditorController,
+  createAvatarEditorController,
 } from "./controller";
 import type { AvatarImageCodec } from "./model";
 
@@ -16,7 +16,11 @@ export interface AvatarEditorProductionScope {
   readonly agent: AvatarEditorAgent | null;
 }
 
-export type AvatarEditorProductionStatus = "ready" | "signed-out" | "missing-agent" | "bridge-unavailable";
+export type AvatarEditorProductionStatus =
+  | "ready"
+  | "signed-out"
+  | "missing-agent"
+  | "bridge-unavailable";
 
 export interface AvatarEditorProductionSnapshot {
   readonly accountKey: string | null;
@@ -46,11 +50,18 @@ function callable(value: unknown): value is (...args: never[]) => unknown {
 }
 
 function validScope(scope: AvatarEditorProductionScope): boolean {
-  return typeof scope.accountKey === "string" && scope.accountKey.length > 0
-    && scope.agent != null && typeof scope.agent.id === "string" && scope.agent.id.length > 0;
+  return (
+    typeof scope.accountKey === "string" &&
+    scope.accountKey.length > 0 &&
+    scope.agent != null &&
+    typeof scope.agent.id === "string" &&
+    scope.agent.id.length > 0
+  );
 }
 
-export function createAvatarEditorProductionAdapter(options: AvatarEditorProductionAdapterOptions): AvatarEditorProductionAdapter {
+export function createAvatarEditorProductionAdapter(
+  options: AvatarEditorProductionAdapterOptions,
+): AvatarEditorProductionAdapter {
   let scope: AvatarEditorProductionScope = { accountKey: null, agent: null };
   let generation = 0;
   let disposed = false;
@@ -80,10 +91,13 @@ export function createAvatarEditorProductionAdapter(options: AvatarEditorProduct
     if (next.accountKey == null) status = "signed-out";
     else if (!validScope(next)) status = "missing-agent";
     else if (next.agent == null) status = "missing-agent";
-    else if (!callable(options.desktop.pickAvatarFile)
-      || !callable(options.desktop.generateAgentAvatarImage)
-      || !callable(options.source.setAgentAvatarBytes)
-      || !callable(options.source.updateAgent)) status = "bridge-unavailable";
+    else if (
+      !callable(options.desktop.pickAvatarFile) ||
+      !callable(options.desktop.generateAgentAvatarImage) ||
+      !callable(options.source.setAgentAvatarBytes) ||
+      !callable(options.source.updateAgent)
+    )
+      status = "bridge-unavailable";
     else {
       status = "ready";
       const agent = next.agent;
@@ -91,7 +105,8 @@ export function createAvatarEditorProductionAdapter(options: AvatarEditorProduct
         agent,
         desktop: options.desktop,
         roster: {
-          setAgentAvatarBytes: (args, requestOptions) => options.source.setAgentAvatarBytes(args, requestOptions),
+          setAgentAvatarBytes: (args, requestOptions) =>
+            options.source.setAgentAvatarBytes(args, requestOptions),
           updateAgent: (args) => options.source.updateAgent(args),
         },
         codec: options.codec,
@@ -116,12 +131,15 @@ export function createAvatarEditorProductionAdapter(options: AvatarEditorProduct
     },
     setScope(next) {
       if (disposed) return;
-      if (scope.accountKey === next.accountKey
-        && scope.agent?.id === next.agent?.id
-        && scope.agent?.isGroup === next.agent?.isGroup
-        && scope.agent?.avatarDataUrl === next.agent?.avatarDataUrl
-        && scope.agent?.avatarShape === next.agent?.avatarShape
-        && scope.agent?.avatarColor === next.agent?.avatarColor) return;
+      if (
+        scope.accountKey === next.accountKey &&
+        scope.agent?.id === next.agent?.id &&
+        scope.agent?.isGroup === next.agent?.isGroup &&
+        scope.agent?.avatarDataUrl === next.agent?.avatarDataUrl &&
+        scope.agent?.avatarShape === next.agent?.avatarShape &&
+        scope.agent?.avatarColor === next.agent?.avatarColor
+      )
+        return;
       rebuild(next);
     },
     reset() {

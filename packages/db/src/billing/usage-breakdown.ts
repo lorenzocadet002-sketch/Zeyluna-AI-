@@ -1,6 +1,6 @@
-import type { Actor, UsageBreakdown, UsageBreakdownInput } from "@rakazo/contracts";
-import { MediaModelRoleSchema } from "@rakazo/contracts";
-import { validTimezoneOrUtc, wallClock, zonedDateTime } from "@rakazo/core";
+import type { Actor, UsageBreakdown, UsageBreakdownInput } from "@zeyluna/contracts";
+import { MediaModelRoleSchema } from "@zeyluna/contracts";
+import { validTimezoneOrUtc, wallClock, zonedDateTime } from "@zeyluna/core";
 import type { PrismaClient } from "../database/client.js";
 import { Prisma } from "../database/client.js";
 import { runAsSystem } from "../database/row-security.js";

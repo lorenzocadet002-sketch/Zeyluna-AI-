@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { expect, test } from "@playwright/test";
-import { browserMeetingMediaEmulator } from "@rakazo/api/test-meeting-media";
-import { deferred } from "@rakazo/core/test-async";
+import { browserMeetingMediaEmulator } from "@zeyluna/api/test-meeting-media";
+import { deferred } from "@zeyluna/core/test-async";
 import { captureScreenshot } from "../helpers/helpers";
 
 type MeetingAudioProbe = typeof window & {

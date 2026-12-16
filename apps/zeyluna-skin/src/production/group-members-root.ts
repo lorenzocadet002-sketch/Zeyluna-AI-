@@ -1,5 +1,3 @@
-import type { ProductionCoordinatorClient } from "./coordinator-client";
-import { createAppAlertController, type AppAlertController } from "../recovered/features/window-chrome/app-alert/controller";
 import {
   createGenerationFencedGroupRosterSource,
   type GenerationFencedGroupRosterSource,
@@ -8,6 +6,11 @@ import {
   createGroupMembersProvider,
   type GroupMembersProvider,
 } from "../recovered/features/agent-info/group-members/model";
+import {
+  type AppAlertController,
+  createAppAlertController,
+} from "../recovered/features/window-chrome/app-alert/controller";
+import type { ProductionCoordinatorClient } from "./coordinator-client";
 
 export interface SynchronizedRendererRosterOwner {
   getAgents(): readonly unknown[];
@@ -71,11 +74,14 @@ export function createGroupMembersRootScope(
 ): GroupMembersRootScope {
   const alert = createAppAlertController();
   const roster = createSynchronizedRendererRosterOwner();
-  const source = createGenerationFencedGroupRosterSource(roster, client ?? {
-    call: async () => {
-      throw new Error("coordinator is unavailable for setGroupMembers");
+  const source = createGenerationFencedGroupRosterSource(
+    roster,
+    client ?? {
+      call: async () => {
+        throw new Error("coordinator is unavailable for setGroupMembers");
+      },
     },
-  });
+  );
   const provider = createGroupMembersProvider(source, alert);
   let disposed = false;
 

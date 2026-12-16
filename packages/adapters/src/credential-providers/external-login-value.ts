@@ -1,12 +1,12 @@
-import type { ExternalLoginReference, LoginField } from "@rakazo/contracts";
+import type { ExternalLoginReference, LoginField } from "@zeyluna/contracts";
 import {
   BotSecretAuth,
   encodeExternalLoginReference,
   isExternalLoginValue,
   parseExternalLoginReference,
-} from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
+import { getLogger } from "@zeyluna/logging";
 import { NO_AUTHENTICATOR_KEY, PROVIDER_FILL_FAILED } from "./external-login.prompt.js";
 
 /**

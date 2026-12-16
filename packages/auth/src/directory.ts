@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { SCIMOptions } from "@better-auth/scim";
-import { displayName, isMessagingEmail } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
+import { displayName, isMessagingEmail } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
 import type { BetterAuthOptions } from "better-auth";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";

@@ -1,10 +1,10 @@
-import type { ProductAnalytics } from "@rakazo/adapter-kit";
-import { BillingEmulator } from "@rakazo/adapters";
-import type { Actor, AnalyticsEvent, AnalyticsPersonProperties } from "@rakazo/contracts";
-import { BYOK_TIERS } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { asSystem, billingAccountForOrganization, createDb } from "@rakazo/db";
-import { getLogContext, runWithLogContext } from "@rakazo/logging";
+import type { ProductAnalytics } from "@zeyluna/adapter-kit";
+import { BillingEmulator } from "@zeyluna/adapters";
+import type { Actor, AnalyticsEvent, AnalyticsPersonProperties } from "@zeyluna/contracts";
+import { BYOK_TIERS } from "@zeyluna/contracts";
+import type { PrismaClient } from "@zeyluna/db";
+import { asSystem, billingAccountForOrganization, createDb } from "@zeyluna/db";
+import { getLogContext, runWithLogContext } from "@zeyluna/logging";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createBillingService, TRIAL_DAYS } from "./billing.js";
 
@@ -21,7 +21,7 @@ dbTests("plan choice funnel", () => {
   const actor: Actor = {
     userId,
     spaceId,
-    email: `funnel-${stamp}@rakazo.test`,
+    email: `funnel-${stamp}@zeyluna.test`,
     isDeploymentOwner: false,
   };
   const provider = new BillingEmulator({ modelCredits: true, namespace: `funnel-${stamp}` });
@@ -54,7 +54,7 @@ dbTests("plan choice funnel", () => {
         data: {
           id: fixture.userId,
           name: "Demo owner",
-          email: `${fixture.userId}@rakazo.test`,
+          email: `${fixture.userId}@zeyluna.test`,
           emailVerified: false,
         },
       });

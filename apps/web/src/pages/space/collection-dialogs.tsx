@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { Collection, CollectionField, CollectionRecord } from "@rakazo/contracts";
-import { defaultCollectionFields } from "@rakazo/contracts";
+import { useQuery } from "@tanstack/react-query";
+import type { Collection, CollectionField, CollectionRecord } from "@zeyluna/contracts";
+import { defaultCollectionFields } from "@zeyluna/contracts";
 import {
   Badge,
   Button,
@@ -21,8 +22,7 @@ import {
   SheetTitle,
   Switch,
   toast,
-} from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";

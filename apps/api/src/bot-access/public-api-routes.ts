@@ -1,11 +1,11 @@
-import { taskCallbackRootKey } from "@rakazo/adapters";
-import type { Auth } from "@rakazo/auth";
-import { mcpOAuthConfig } from "@rakazo/auth/mcp-oauth-config";
-import type { PublicTask } from "@rakazo/contracts";
-import { BOT_MCP_PATH, CreateTaskInputSchema, TaskMessageInputSchema } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import { taskCallbackRootKey } from "@zeyluna/adapters";
+import type { Auth } from "@zeyluna/auth";
+import { mcpOAuthConfig } from "@zeyluna/auth/mcp-oauth-config";
+import type { PublicTask } from "@zeyluna/contracts";
+import { BOT_MCP_PATH, CreateTaskInputSchema, TaskMessageInputSchema } from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import type { Context, Hono } from "hono";
 import type * as z from "zod";
 import { noStore } from "../http/no-store.js";
@@ -69,7 +69,7 @@ function withCaller(
       };
     }
     return c.json(answer.body, answer.status as 400, {
-      ...(answer.status === 401 ? { "www-authenticate": 'Bearer realm="rakazo"' } : {}),
+      ...(answer.status === 401 ? { "www-authenticate": 'Bearer realm="zeyluna"' } : {}),
       ...(answer.retryAfterSeconds ? { "retry-after": String(answer.retryAfterSeconds) } : {}),
     });
   };
@@ -284,7 +284,7 @@ export async function prepareMcpAuthorization(
 ) {
   const config = mcpOAuthConfig(webOrigin, authUrl);
   if (!config) return undefined;
-  const { mcpOAuthAccess, mcpOAuthPlugins } = await import("@rakazo/auth/mcp-oauth");
+  const { mcpOAuthAccess, mcpOAuthPlugins } = await import("@zeyluna/auth/mcp-oauth");
   return {
     plugins: mcpOAuthPlugins(config, prisma),
     access: (auth: Auth) => mcpOAuthAccess(auth, prisma, config, apiKeyRequestsPerMinute),

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import type { Collection } from "@rakazo/contracts";
-import { deferred, flush } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { Collection } from "@zeyluna/contracts";
+import { deferred, flush } from "@zeyluna/core/test-async";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";

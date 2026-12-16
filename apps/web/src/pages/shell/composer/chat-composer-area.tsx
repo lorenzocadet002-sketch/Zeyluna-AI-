@@ -5,8 +5,8 @@ import type {
   Group,
   ThreadMessage,
   ThreadSnapshot,
-} from "@rakazo/contracts";
-import { chatThreadKey, messageAuthorName, shownBotThreadId } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import { chatThreadKey, messageAuthorName, shownBotThreadId } from "@zeyluna/core";
 import type { ComponentProps } from "react";
 import { useEffect } from "react";
 import { forwardComposerOffers } from "../../../lib/composer/composer-draft";

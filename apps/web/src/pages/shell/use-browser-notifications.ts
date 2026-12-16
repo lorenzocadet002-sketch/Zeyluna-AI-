@@ -1,7 +1,7 @@
-import type { Bot, ChatAlert, ProductEvent } from "@rakazo/contracts";
-import { botAvatarPhoto, chatAlertNeedsAttention } from "@rakazo/contracts";
-import { chatSnoozed, followStream } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
+import type { Bot, ChatAlert, ProductEvent } from "@zeyluna/contracts";
+import { botAvatarPhoto, chatAlertNeedsAttention } from "@zeyluna/contracts";
+import { chatSnoozed, followStream } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useRef } from "react";
 import { computerUpdates } from "../../lib/computers/computer-updates";

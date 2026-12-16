@@ -4,14 +4,15 @@ import type { RawPortCoordinatorSource } from "../../../runtime/coordinator-sour
 // @evidence recovered/frontend/app/assets/view-B5Ug8wEm.js#byteOffset=30233 (Windows plugin-auth purpose and exact setup prompt)
 
 export const PLUGIN_AUTH_AGENT_NAME = "Plugin Setup";
-export const PLUGIN_AUTH_AGENT_DESCRIPTION = "Sets up git credentials on Zeyluna AI's computer so installed plugins can be fetched.";
+export const PLUGIN_AUTH_AGENT_DESCRIPTION =
+  "Sets up git credentials on Zeyluna AI's computer so installed plugins can be fetched.";
 export const PLUGIN_AUTH_AGENT_PURPOSE = "plugin-auth" as const;
 export const PLUGIN_AUTH_PROMPT = [
   "Some of my installed plugins can't be fetched.",
   "Their content lives in a private git repository, and your computer — the machine Shell and Read act on, not mine — has no credentials to read it.",
   "Set that up on your computer: run `gh auth login` there, then `gh auth setup-git` so git itself uses the credential.",
   "When a step needs me (a device code, a password, 2FA, an OAuth approval), hand your computer over with request_box_help instead of guessing.",
-  "Then verify with a read-only `git ls-remote` against one of those plugin repositories and tell me whether it worked. Don't change my repositories or any other credentials."
+  "Then verify with a read-only `git ls-remote` against one of those plugin repositories and tell me whether it worked. Don't change my repositories or any other credentials.",
 ].join(" ");
 
 export interface PluginAuthBlock {
@@ -25,11 +26,20 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function parsePluginAuthBlock(value: unknown): PluginAuthBlock | null {
-  if (!isRecord(value) || typeof value.pluginId !== "string" || value.pluginId.length === 0 || typeof value.pluginName !== "string" || value.pluginName.length === 0) return null;
+  if (
+    !isRecord(value) ||
+    typeof value.pluginId !== "string" ||
+    value.pluginId.length === 0 ||
+    typeof value.pluginName !== "string" ||
+    value.pluginName.length === 0
+  )
+    return null;
   return {
     pluginId: value.pluginId,
     pluginName: value.pluginName,
-    ...(typeof value.marketplaceName === "string" && value.marketplaceName.length > 0 ? { marketplaceName: value.marketplaceName } : {})
+    ...(typeof value.marketplaceName === "string" && value.marketplaceName.length > 0
+      ? { marketplaceName: value.marketplaceName }
+      : {}),
   };
 }
 
@@ -68,7 +78,10 @@ export interface PluginAuthAgentCreationResult {
 }
 
 export interface PluginAuthSource {
-  readonly coordinator: Pick<RawPortCoordinatorSource, "getPluginSyncStatus" | "createAgent" | "sendPrompt">;
+  readonly coordinator: Pick<
+    RawPortCoordinatorSource,
+    "getPluginSyncStatus" | "createAgent" | "sendPrompt"
+  >;
   readonly roster: {
     getSnapshot(): PluginAuthRosterSnapshot;
     selectAgent(agentId: string): void;
@@ -105,7 +118,12 @@ function currentPluginAuthAgent(roster: PluginAuthRosterSnapshot): string | null
 }
 
 export function createPluginAuthController(source: PluginAuthSource): PluginAuthController {
-  let snapshot: PluginAuthSnapshot = { status: "idle", authBlocked: [], isLaunching: false, failure: null };
+  let snapshot: PluginAuthSnapshot = {
+    status: "idle",
+    authBlocked: [],
+    isLaunching: false,
+    failure: null,
+  };
   let disposed = false;
   let scopeGeneration = 0;
   let requestGeneration = 0;
@@ -120,7 +138,8 @@ export function createPluginAuthController(source: PluginAuthSource): PluginAuth
     snapshot = next;
     emit();
   };
-  const isCurrent = (scope: number, request: number): boolean => !disposed && scope === scopeGeneration && request === requestGeneration;
+  const isCurrent = (scope: number, request: number): boolean =>
+    !disposed && scope === scopeGeneration && request === requestGeneration;
 
   const refresh = async (): Promise<void> => {
     if (disposed) return;
@@ -128,8 +147,11 @@ export function createPluginAuthController(source: PluginAuthSource): PluginAuth
     const request = ++requestGeneration;
     publish({ ...snapshot, status: "loading", failure: null });
     try {
-      const authBlocked = pluginAuthBlocksFromSyncStatus(await source.coordinator.getPluginSyncStatus());
-      if (isCurrent(scope, request)) publish({ ...snapshot, status: "ready", authBlocked, failure: null });
+      const authBlocked = pluginAuthBlocksFromSyncStatus(
+        await source.coordinator.getPluginSyncStatus(),
+      );
+      if (isCurrent(scope, request))
+        publish({ ...snapshot, status: "ready", authBlocked, failure: null });
     } catch (error) {
       if (isCurrent(scope, request)) publish({ ...snapshot, status: "failed", failure: error });
     }
@@ -152,10 +174,11 @@ export function createPluginAuthController(source: PluginAuthSource): PluginAuth
         name: PLUGIN_AUTH_AGENT_NAME,
         description: PLUGIN_AUTH_AGENT_DESCRIPTION,
         purpose: PLUGIN_AUTH_AGENT_PURPOSE,
-        isIntroductionSuppressed: true
+        isIntroductionSuppressed: true,
       });
       const agentId = createdAgentId(result);
-      if (agentId == null) throw new Error("Plugin auth agent creation returned a malformed agent reply");
+      if (agentId == null)
+        throw new Error("Plugin auth agent creation returned a malformed agent reply");
       if (!isCurrent(scope, request)) return false;
       source.roster.selectAgent(agentId);
       await source.coordinator.sendPrompt({ agentId, prompt: PLUGIN_AUTH_PROMPT });
@@ -175,7 +198,9 @@ export function createPluginAuthController(source: PluginAuthSource): PluginAuth
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    open() { void refresh(); },
+    open() {
+      void refresh();
+    },
     refresh,
     fix,
     reset() {
@@ -190,6 +215,6 @@ export function createPluginAuthController(source: PluginAuthSource): PluginAuth
       scopeGeneration += 1;
       requestGeneration += 1;
       listeners.clear();
-    }
+    },
   };
 }

@@ -10,8 +10,8 @@ import type {
   ModelRoleView,
   SettingsScope,
   ThinkingLevel,
-} from "@rakazo/contracts";
-import type { ConnectedBackupOption } from "@rakazo/contracts/model-backups";
+} from "@zeyluna/contracts";
+import type { ConnectedBackupOption } from "@zeyluna/contracts/model-backups";
 import {
   backupChoiceKey,
   canAddModelRoleChoice,
@@ -19,9 +19,12 @@ import {
   modelConnectionNames,
   modelRoleChoiceKey,
   withConnectionName,
-} from "@rakazo/contracts/model-backups";
-import { MAX_MODEL_BACKUPS, MAX_MODEL_CONNECTION_LABEL } from "@rakazo/contracts/model-connections";
-import { connectionForModelChoice } from "@rakazo/core/model-providers";
+} from "@zeyluna/contracts/model-backups";
+import {
+  MAX_MODEL_BACKUPS,
+  MAX_MODEL_CONNECTION_LABEL,
+} from "@zeyluna/contracts/model-connections";
+import { connectionForModelChoice } from "@zeyluna/core/model-providers";
 import {
   isFirstModelConnection,
   modelRoleListPatch,
@@ -29,13 +32,13 @@ import {
   organizationChoiceKey,
   organizationModelRoleState,
   sameModelRoleChoice,
-} from "@rakazo/core/model-role-settings";
+} from "@zeyluna/core/model-role-settings";
 import {
   catalogEntryFor,
   modelSettingsEditable,
   modelThinkingLevels,
-} from "@rakazo/core/model-settings-form";
-import { bestEffort } from "@rakazo/logging/best-effort";
+} from "@zeyluna/core/model-settings-form";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import type { Result, Sources, Store } from "../../app.contract.d.ts";
 import { ApiError, KEPT, Refusal, reply, rethrowBake, rpc, serverBase } from "../api/client.ts";
 import { THINKING_LABELS } from "../bots/bot-model.ts";

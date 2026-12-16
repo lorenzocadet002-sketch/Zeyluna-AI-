@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
-import type { ActionApprovalRule } from "@rakazo/contracts";
-import { ALWAYS_ALLOW_BATCH_LABEL, ANY_SITE_RULE_VALUE } from "@rakazo/contracts";
-import { approvalRuleLabel } from "@rakazo/core";
+import type { ActionApprovalRule } from "@zeyluna/contracts";
+import { ALWAYS_ALLOW_BATCH_LABEL, ANY_SITE_RULE_VALUE } from "@zeyluna/contracts";
+import { approvalRuleLabel } from "@zeyluna/core";
 
 export function alwaysAllowActionLabel(label: string, site?: string): string {
   // The card's title names the site, and the short label keeps the buttons on one line.

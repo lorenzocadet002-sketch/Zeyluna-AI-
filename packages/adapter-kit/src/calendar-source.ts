@@ -1,4 +1,4 @@
-import type { CalendarEntry } from "@rakazo/contracts";
+import type { CalendarEntry } from "@zeyluna/contracts";
 
 export interface CalendarRangeQuery {
   spaceId: string;

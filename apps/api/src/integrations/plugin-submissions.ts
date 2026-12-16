@@ -1,8 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHash, randomBytes } from "node:crypto";
 import { ORPCError } from "@orpc/server";
-import type { TransactionalEmail } from "@rakazo/adapter-kit";
-import type { PluginRepoFetcher } from "@rakazo/adapters";
+import type { TransactionalEmail } from "@zeyluna/adapter-kit";
+import type { PluginRepoFetcher } from "@zeyluna/adapters";
 import {
   assertNoMcpEndpointCredential,
   fetchAnonymousGitHubRepo,
@@ -11,14 +11,14 @@ import {
   pluginDisplayName,
   previewPluginInstall,
   readRemoteMcpDetails,
-} from "@rakazo/adapters";
+} from "@zeyluna/adapters";
 import {
   emailLocale,
   integrationClaimConfirmEmail,
   pluginSubmissionAdminEmail,
   pluginSubmissionReceivedEmail,
   pluginSubmissionReviewedEmail,
-} from "@rakazo/auth";
+} from "@zeyluna/auth";
 import type {
   ApprovedPluginAction,
   ApprovedPluginListing,
@@ -28,7 +28,7 @@ import type {
   PluginSubmissionCounts,
   PluginSubmissionReview,
   PluginSubmissionStatus,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   APPROVED_PLUGINS_PATH,
   ApprovedPluginActionSchema,
@@ -45,11 +45,11 @@ import {
   PluginSubmissionPreviewSchema,
   pluginShareImagePath,
   pluginSharePath,
-} from "@rakazo/contracts";
-import { ClientError, deadlineSignal, pluginCategory } from "@rakazo/core";
-import type { PluginSubmission as PluginSubmissionRow, Prisma, PrismaClient } from "@rakazo/db";
-import { readJsonColumn } from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/contracts";
+import { ClientError, deadlineSignal, pluginCategory } from "@zeyluna/core";
+import type { PluginSubmission as PluginSubmissionRow, Prisma, PrismaClient } from "@zeyluna/db";
+import { readJsonColumn } from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { readBoundedBody } from "../http/http-body.js";
@@ -126,7 +126,7 @@ function parseSubmissionEndpoint(source: string): string {
  * An approved MCP server has no repository, so it installs as a plugin made from its listing,
  * under a source of its own that pins the listing's content like a commit pins a repository's.
  */
-const LISTED_SERVER_SOURCE = "https://rakazo.com/mcp/";
+const LISTED_SERVER_SOURCE = "https://zeyluna.com/mcp/";
 
 function listedServerPlugin(
   row: Pick<PluginSubmissionRow, "name" | "description" | "website">,

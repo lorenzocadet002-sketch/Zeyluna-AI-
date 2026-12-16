@@ -8,21 +8,21 @@ describe("pageAppInfo", () => {
       {
         CFBundleExecutable: "Zeyluna AI",
         CFBundleName: "Zeyluna AI",
-        CFBundleIdentifier: "dev.rakazo.desktop",
+        CFBundleIdentifier: "dev.zeyluna.desktop",
         CFBundleIconName: "Icon",
         CFBundleIconFile: "icon.icns",
-        CFBundleURLTypes: [{ CFBundleURLSchemes: ["rakazo"] }],
+        CFBundleURLTypes: [{ CFBundleURLSchemes: ["zeyluna"] }],
         CFBundleShortVersionString: "0.16.0",
         ElectronAsarIntegrity: { "Resources/app.asar": { hash: "abc" } },
       },
       "Deal Tracker",
-      "dev.rakazo.page-app.app1",
+      "dev.zeyluna.page-app.app1",
     );
     expect(info).toEqual({
       CFBundleExecutable: "Deal Tracker",
       CFBundleName: "Deal Tracker",
       CFBundleDisplayName: "Deal Tracker",
-      CFBundleIdentifier: "dev.rakazo.page-app.app1",
+      CFBundleIdentifier: "dev.zeyluna.page-app.app1",
       CFBundleIconFile: "icon.icns",
       CFBundleShortVersionString: "0.16.0",
       ElectronAsarIntegrity: { "Resources/app.asar": { hash: "abc" } },
@@ -36,17 +36,17 @@ describe("helperInfo", () => {
       helperInfo(
         {
           CFBundleExecutable: "Zeyluna AI Helper (GPU)",
-          CFBundleIdentifier: "dev.rakazo.desktop.helper.GPU",
+          CFBundleIdentifier: "dev.zeyluna.desktop.helper.GPU",
         },
         "Deal Tracker Helper (GPU)",
-        "dev.rakazo.desktop",
-        "dev.rakazo.page-app.app1",
+        "dev.zeyluna.desktop",
+        "dev.zeyluna.page-app.app1",
       ),
     ).toEqual({
       CFBundleExecutable: "Deal Tracker Helper (GPU)",
       CFBundleName: "Deal Tracker Helper (GPU)",
       CFBundleDisplayName: "Deal Tracker Helper (GPU)",
-      CFBundleIdentifier: "dev.rakazo.page-app.app1.helper.GPU",
+      CFBundleIdentifier: "dev.zeyluna.page-app.app1.helper.GPU",
     });
   });
 });

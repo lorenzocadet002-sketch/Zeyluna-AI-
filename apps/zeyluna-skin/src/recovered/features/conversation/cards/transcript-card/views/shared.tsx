@@ -1,16 +1,19 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { CloudAgentProvider } from "../cloud-agent-provider";
-import type { AutoReviewApprovalActionInput, AutoReviewApprovalActions } from "../auto-review-actions";
-import type { ListenerIntegrationsProvider } from "../listener-integrations";
-import type { SecretRequestActionAdapter } from "../secret-request-actions";
-import type { AttachmentCardDataAdapter } from "../attachment-data";
-import type { ConnectorProvider } from "../connector-actions";
-import type { UrlCardProvider } from "../url-card";
-import type { TranscriptCardEntry, TranscriptCardScope } from "../protocol";
-import { projectTranscriptCardEntry } from "../protocol";
-import type { WidgetInteractionAdapter } from "../widget-interactions";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import type { LocalToolPermissionStore } from "../../../../permissions/local-tool/store";
 import type { ResolveLocalToolPermissionInput } from "../../../../permissions/local-tool/view";
+import type { AttachmentCardDataAdapter } from "../attachment-data";
+import type {
+  AutoReviewApprovalActionInput,
+  AutoReviewApprovalActions,
+} from "../auto-review-actions";
+import type { CloudAgentProvider } from "../cloud-agent-provider";
+import type { ConnectorProvider } from "../connector-actions";
+import type { ListenerIntegrationsProvider } from "../listener-integrations";
+import type { TranscriptCardEntry, TranscriptCardScope } from "../protocol";
+import { projectTranscriptCardEntry } from "../protocol";
+import type { SecretRequestActionAdapter } from "../secret-request-actions";
+import type { UrlCardProvider } from "../url-card";
+import type { WidgetInteractionAdapter } from "../widget-interactions";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5111152 (card context shape)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5214895 (transcript interactions provider lifecycle)
@@ -28,13 +31,25 @@ export interface TranscriptCardLeafProviders {
   readonly onOpenPullRequest?: (url: string) => void;
   /** Existing local-tool permission store and coordinator action; no card-local transport is invented. */
   readonly localToolPermissionStore?: LocalToolPermissionStore;
-  readonly resolveLocalToolPermission?: (input: ResolveLocalToolPermissionInput) => Promise<unknown>;
+  readonly resolveLocalToolPermission?: (
+    input: ResolveLocalToolPermissionInput,
+  ) => Promise<unknown>;
 }
 
 const TranscriptCardLeafContext = createContext<TranscriptCardLeafProviders | null>(null);
 
-export function TranscriptCardLeafProvider({ value, children }: { value: TranscriptCardLeafProviders; children: ReactNode }) {
-  return <TranscriptCardLeafContext.Provider value={value}>{children}</TranscriptCardLeafContext.Provider>;
+export function TranscriptCardLeafProvider({
+  value,
+  children,
+}: {
+  value: TranscriptCardLeafProviders;
+  children: ReactNode;
+}) {
+  return (
+    <TranscriptCardLeafContext.Provider value={value}>
+      {children}
+    </TranscriptCardLeafContext.Provider>
+  );
 }
 
 export function useTranscriptCardLeafProviders(): TranscriptCardLeafProviders | null {
@@ -57,14 +72,22 @@ export function projectLeafEntry(value: unknown): TranscriptCardEntry | null {
   return projectTranscriptCardEntry(value);
 }
 
-export function useAdapterVersion(adapter: { subscribe(listener: () => void): () => void } | null): number {
+export function useAdapterVersion(
+  adapter: { subscribe(listener: () => void): () => void } | null,
+): number {
   const [version, setVersion] = useState(0);
-  useEffect(() => adapter == null ? undefined : adapter.subscribe(() => setVersion((current) => current + 1)), [adapter]);
+  useEffect(
+    () =>
+      adapter == null ? undefined : adapter.subscribe(() => setVersion((current) => current + 1)),
+    [adapter],
+  );
   return version;
 }
 
 export function visualLineCount(value: string): number {
-  return value.split("\n").reduce((count, line) => count + Math.max(1, Math.ceil(line.length / 72)), 0);
+  return value
+    .split("\n")
+    .reduce((count, line) => count + Math.max(1, Math.ceil(line.length / 72)), 0);
 }
 
 export function boundedFirstLine(value: string): string {

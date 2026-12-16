@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // @vitest-environment jsdom
-import { deferred } from "@rakazo/core/test-async";
-import { tokensForAppearance } from "@rakazo/ui-tokens";
+import { deferred } from "@zeyluna/core/test-async";
+import { tokensForAppearance } from "@zeyluna/ui-tokens";
 import type { ReactNode } from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";

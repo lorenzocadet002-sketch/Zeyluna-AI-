@@ -1,7 +1,4 @@
-import type {
-  TranscriptFeedHandlers,
-  TranscriptFeedSource,
-} from "./reaction-feed";
+import type { TranscriptFeedHandlers, TranscriptFeedSource } from "./reaction-feed";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5295149 (single transcript owner feed lifecycle)
 
@@ -104,18 +101,20 @@ export function createTranscriptFeedFanout(
 
     if (event.type === "appended") {
       if (!entryHasIdentity(event.entry)) return;
-      for (const { handlers } of [...subscribers]) handlers.onAppended({ agentId, entry: event.entry });
+      for (const { handlers } of [...subscribers])
+        handlers.onAppended({ agentId, entry: event.entry });
       return;
     }
 
     if (event.type === "updated") {
       if (!entryHasIdentity(event.entry)) return;
       if (event.before !== undefined && !entryHasIdentity(event.before)) return;
-      for (const { handlers } of [...subscribers]) handlers.onUpdated({
-        agentId,
-        ...(event.before === undefined ? {} : { before: event.before }),
-        after: event.entry,
-      });
+      for (const { handlers } of [...subscribers])
+        handlers.onUpdated({
+          agentId,
+          ...(event.before === undefined ? {} : { before: event.before }),
+          after: event.entry,
+        });
       return;
     }
 

@@ -37,18 +37,55 @@ export interface ComputerRebuildState {
 }
 
 export type ComputerRebuildEvent =
-  | { readonly type: "request"; readonly kind: ComputerRebuildKind; readonly operationId?: ComputerRebuildOperationId | null; readonly source?: ComputerRebuildUpdateSource | null; readonly at: number }
+  | {
+      readonly type: "request";
+      readonly kind: ComputerRebuildKind;
+      readonly operationId?: ComputerRebuildOperationId | null;
+      readonly source?: ComputerRebuildUpdateSource | null;
+      readonly at: number;
+    }
   | { readonly type: "pending"; readonly isPending: boolean; readonly at: number }
   | { readonly type: "acknowledged"; readonly at: number }
   | { readonly type: "image-update"; readonly available: boolean | undefined; readonly at: number }
-  | { readonly type: "box"; readonly boxId: string | null; readonly phase: string | null; readonly at: number }
-  | { readonly type: "migration"; readonly operationId: ComputerRebuildOperationId | null; readonly phase: "backing-up" | "creating" | "moving" | "cleaning-up" | "wiping" | "done" | "failed"; readonly at: number }
+  | {
+      readonly type: "box";
+      readonly boxId: string | null;
+      readonly phase: string | null;
+      readonly at: number;
+    }
+  | {
+      readonly type: "migration";
+      readonly operationId: ComputerRebuildOperationId | null;
+      readonly phase:
+        | "backing-up"
+        | "creating"
+        | "moving"
+        | "cleaning-up"
+        | "wiping"
+        | "done"
+        | "failed";
+      readonly at: number;
+    }
   | { readonly type: "connection"; readonly isConnected: boolean; readonly at: number }
   | { readonly type: "error"; readonly at: number }
   | { readonly type: "deactivate"; readonly at: number }
   | { readonly type: "tick"; readonly at: number };
 
-const TERMINAL_CLEAR: Pick<ComputerRebuildState, "kind" | "operationId" | "updateSource" | "lockBoxId" | "hasLeftHealthy" | "teardownObserved" | "reconnectedSinceLeft" | "readySince" | "resetOperationId" | "hasTerminalMigration" | "hasRequestAcknowledgement" | "expectsImageUpgrade"> = {
+const TERMINAL_CLEAR: Pick<
+  ComputerRebuildState,
+  | "kind"
+  | "operationId"
+  | "updateSource"
+  | "lockBoxId"
+  | "hasLeftHealthy"
+  | "teardownObserved"
+  | "reconnectedSinceLeft"
+  | "readySince"
+  | "resetOperationId"
+  | "hasTerminalMigration"
+  | "hasRequestAcknowledgement"
+  | "expectsImageUpgrade"
+> = {
   kind: null,
   operationId: null,
   updateSource: null,
@@ -60,7 +97,7 @@ const TERMINAL_CLEAR: Pick<ComputerRebuildState, "kind" | "operationId" | "updat
   resetOperationId: null,
   hasTerminalMigration: false,
   hasRequestAcknowledgement: false,
-  expectsImageUpgrade: false
+  expectsImageUpgrade: false,
 };
 
 function isResetLike(kind: ComputerRebuildKind): boolean {
@@ -71,15 +108,25 @@ function isHealthyBoxPhase(phase: string | null): boolean {
   return phase === "running" || phase === "local";
 }
 
-function sameOperation(left: ComputerRebuildOperationId | null, right: ComputerRebuildOperationId | null): boolean {
+function sameOperation(
+  left: ComputerRebuildOperationId | null,
+  right: ComputerRebuildOperationId | null,
+): boolean {
   return left != null && right != null && left.value === right.value;
 }
 
 function sameBox(state: ComputerRebuildState): boolean {
-  return state.lockBoxId == null || state.observedBoxId == null || state.observedBoxId === state.lockBoxId;
+  return (
+    state.lockBoxId == null ||
+    state.observedBoxId == null ||
+    state.observedBoxId === state.lockBoxId
+  );
 }
 
-export function initialComputerRebuildState(boxPhase: string | null, imageUpdateAvailable?: boolean): ComputerRebuildState {
+export function initialComputerRebuildState(
+  boxPhase: string | null,
+  imageUpdateAvailable?: boolean,
+): ComputerRebuildState {
   return {
     kind: null,
     operationId: null,
@@ -101,19 +148,25 @@ export function initialComputerRebuildState(boxPhase: string | null, imageUpdate
     resetOperationId: null,
     hasTerminalMigration: false,
     lastResolution: null,
-    lastResolutionKind: null
+    lastResolutionKind: null,
   };
 }
 
-function request(state: ComputerRebuildState, event: Extract<ComputerRebuildEvent, { type: "request" }>): ComputerRebuildState {
+function request(
+  state: ComputerRebuildState,
+  event: Extract<ComputerRebuildEvent, { type: "request" }>,
+): ComputerRebuildState {
   const isReconnecting = event.kind === "reconnecting";
-  const operationId = isResetLike(event.kind) ? event.operationId ?? null : null;
-  const updateSource = event.kind === "update" ? event.source ?? null : null;
+  const operationId = isResetLike(event.kind) ? (event.operationId ?? null) : null;
+  const updateSource = event.kind === "update" ? (event.source ?? null) : null;
   const hasHealthyTransition = isReconnecting || isResetLike(event.kind);
   const preservesReadySince = event.kind === "update" && state.kind == null && state.isPending;
 
   if (state.kind != null) {
-    if (event.kind === "reset" && state.kind !== "reset" || event.kind === "recover" && state.kind !== "recover" && state.kind !== "reset") {
+    if (
+      (event.kind === "reset" && state.kind !== "reset") ||
+      (event.kind === "recover" && state.kind !== "recover" && state.kind !== "reset")
+    ) {
       return {
         ...state,
         kind: event.kind,
@@ -126,11 +179,15 @@ function request(state: ComputerRebuildState, event: Extract<ComputerRebuildEven
         readySince: null,
         hasTerminalMigration: false,
         hasRequestAcknowledgement: false,
-        expectsImageUpgrade: false
+        expectsImageUpgrade: false,
       };
     }
     if (isResetLike(event.kind)) {
-      if (event.kind === "recover" && state.kind === "reset" || sameOperation(state.resetOperationId, event.operationId ?? null)) return state;
+      if (
+        (event.kind === "recover" && state.kind === "reset") ||
+        sameOperation(state.resetOperationId, event.operationId ?? null)
+      )
+        return state;
       return {
         ...state,
         operationId: event.operationId ?? null,
@@ -139,7 +196,7 @@ function request(state: ComputerRebuildState, event: Extract<ComputerRebuildEven
         readySince: null,
         hasTerminalMigration: false,
         hasRequestAcknowledgement: false,
-        expectsImageUpgrade: false
+        expectsImageUpgrade: false,
       };
     }
     if (state.kind === "reconnecting" && !isReconnecting) {
@@ -148,10 +205,15 @@ function request(state: ComputerRebuildState, event: Extract<ComputerRebuildEven
         kind: event.kind,
         updateSource,
         lockBoxId: state.observedBoxId,
-        expectsImageUpgrade: event.kind === "update" && state.imageUpdateAvailable === true
+        expectsImageUpgrade: event.kind === "update" && state.imageUpdateAvailable === true,
       };
     }
-    if (state.kind === "update" && event.kind === "update" && state.updateSource === "auto" && event.source !== "auto") {
+    if (
+      state.kind === "update" &&
+      event.kind === "update" &&
+      state.updateSource === "auto" &&
+      event.source !== "auto"
+    ) {
       return { ...state, updateSource };
     }
     return state;
@@ -159,27 +221,33 @@ function request(state: ComputerRebuildState, event: Extract<ComputerRebuildEven
 
   const readySince = preservesReadySince
     ? state.readySince
-    : !hasHealthyTransition && isHealthyBoxPhase(state.boxPhase) ? event.at : null;
+    : !hasHealthyTransition && isHealthyBoxPhase(state.boxPhase)
+      ? event.at
+      : null;
   return {
     ...state,
     kind: event.kind,
     operationId,
     updateSource,
     lockBoxId: state.observedBoxId,
-    hasLeftHealthy: hasHealthyTransition || preservesReadySince && state.hasLeftHealthy,
-    connectedSince: state.isConnected ? state.connectedSince ?? event.at : null,
+    hasLeftHealthy: hasHealthyTransition || (preservesReadySince && state.hasLeftHealthy),
+    connectedSince: state.isConnected ? (state.connectedSince ?? event.at) : null,
     reconnectedSinceLeft: preservesReadySince && state.reconnectedSinceLeft,
     resetOperationId: operationId,
     hasTerminalMigration: false,
     hasRequestAcknowledgement: preservesReadySince && state.hasRequestAcknowledgement,
-    expectsImageUpgrade: event.kind === "update" && (state.expectsImageUpgrade || state.imageUpdateAvailable === true),
+    expectsImageUpgrade:
+      event.kind === "update" && (state.expectsImageUpgrade || state.imageUpdateAvailable === true),
     readySince,
     lastResolution: null,
-    lastResolutionKind: null
+    lastResolutionKind: null,
   };
 }
 
-export function reduceComputerRebuildState(state: ComputerRebuildState, event: ComputerRebuildEvent): ComputerRebuildState {
+export function reduceComputerRebuildState(
+  state: ComputerRebuildState,
+  event: ComputerRebuildEvent,
+): ComputerRebuildState {
   switch (event.type) {
     case "request":
       return request(state, event);
@@ -195,46 +263,100 @@ export function reduceComputerRebuildState(state: ComputerRebuildState, event: C
       return { ...state, imageUpdateAvailable: event.available };
     case "box": {
       if (event.boxId === state.observedBoxId && event.phase === state.boxPhase) return state;
-      const autoUpdateMovedBox = state.kind === "update" && state.updateSource === "auto" && state.observedBoxId != null && event.boxId != null && event.boxId !== state.observedBoxId;
-      const afterDeactivate = autoUpdateMovedBox ? reduceComputerRebuildState(state, { type: "deactivate", at: event.at }) : state;
+      const autoUpdateMovedBox =
+        state.kind === "update" &&
+        state.updateSource === "auto" &&
+        state.observedBoxId != null &&
+        event.boxId != null &&
+        event.boxId !== state.observedBoxId;
+      const afterDeactivate = autoUpdateMovedBox
+        ? reduceComputerRebuildState(state, { type: "deactivate", at: event.at })
+        : state;
       const withObserved = {
         ...afterDeactivate,
         observedBoxId: event.boxId,
-        lastHealthyBoxId: isHealthyBoxPhase(event.phase) ? event.boxId : afterDeactivate.lastHealthyBoxId
+        lastHealthyBoxId: isHealthyBoxPhase(event.phase)
+          ? event.boxId
+          : afterDeactivate.lastHealthyBoxId,
       };
-      const autoUpdate = state.kind == null && !state.isPending && event.phase === "pulling" && state.lastHealthyBoxId != null && state.lastHealthyBoxId === event.boxId
-        ? reduceComputerRebuildState(withObserved, { type: "request", kind: "update", source: "auto", at: event.at })
-        : withObserved;
+      const autoUpdate =
+        state.kind == null &&
+        !state.isPending &&
+        event.phase === "pulling" &&
+        state.lastHealthyBoxId != null &&
+        state.lastHealthyBoxId === event.boxId
+          ? reduceComputerRebuildState(withObserved, {
+              type: "request",
+              kind: "update",
+              source: "auto",
+              at: event.at,
+            })
+          : withObserved;
       if (autoUpdate.kind == null) return { ...autoUpdate, boxPhase: event.phase };
-      const withLockBox = autoUpdate.lockBoxId == null && event.boxId != null ? { ...autoUpdate, lockBoxId: event.boxId } : autoUpdate;
+      const withLockBox =
+        autoUpdate.lockBoxId == null && event.boxId != null
+          ? { ...autoUpdate, lockBoxId: event.boxId }
+          : autoUpdate;
       return sameBox(withLockBox)
         ? isHealthyBoxPhase(event.phase)
-          ? { ...withLockBox, boxPhase: event.phase, readySince: withLockBox.readySince ?? event.at }
-          : { ...withLockBox, boxPhase: event.phase, hasLeftHealthy: true, teardownObserved: "box", readySince: null }
+          ? {
+              ...withLockBox,
+              boxPhase: event.phase,
+              readySince: withLockBox.readySince ?? event.at,
+            }
+          : {
+              ...withLockBox,
+              boxPhase: event.phase,
+              hasLeftHealthy: true,
+              teardownObserved: "box",
+              readySince: null,
+            }
         : { ...withLockBox, boxPhase: event.phase, readySince: null };
     }
     case "migration": {
       if (event.phase === "failed") {
-        if (state.kind == null || state.kind === "update" && state.isPending || isResetLike(state.kind) && !sameOperation(state.resetOperationId, event.operationId)) return state;
-        return { ...state, ...TERMINAL_CLEAR, lastResolution: "failed", lastResolutionKind: state.kind };
+        if (
+          state.kind == null ||
+          (state.kind === "update" && state.isPending) ||
+          (isResetLike(state.kind) && !sameOperation(state.resetOperationId, event.operationId))
+        )
+          return state;
+        return {
+          ...state,
+          ...TERMINAL_CLEAR,
+          lastResolution: "failed",
+          lastResolutionKind: state.kind,
+        };
       }
       if (event.phase === "done") {
         const isMigrationUpdate = state.kind === "update" && state.updateSource === "migration";
         if (!isResetLike(state.kind ?? "reconnecting") && !isMigrationUpdate) return state;
-        const operationId = state.kind != null && isResetLike(state.kind) ? state.resetOperationId : state.operationId;
-        if (!sameOperation(operationId, event.operationId) || state.hasTerminalMigration) return state;
+        const operationId =
+          state.kind != null && isResetLike(state.kind)
+            ? state.resetOperationId
+            : state.operationId;
+        if (!sameOperation(operationId, event.operationId) || state.hasTerminalMigration)
+          return state;
         return {
           ...state,
           hasTerminalMigration: true,
           hasLeftHealthy: true,
-          readySince: state.isConnected && isHealthyBoxPhase(state.boxPhase) && sameBox(state) ? event.at : null
+          readySince:
+            state.isConnected && isHealthyBoxPhase(state.boxPhase) && sameBox(state)
+              ? event.at
+              : null,
         };
       }
       const kind: ComputerRebuildKind = event.phase === "wiping" ? "reset" : "update";
-      const next = reduceComputerRebuildState(state, kind === "reset"
-        ? { type: "request", kind, operationId: event.operationId, at: event.at }
-        : { type: "request", kind, source: "migration", at: event.at });
-      return event.operationId == null || next.kind == null || sameOperation(next.operationId, event.operationId)
+      const next = reduceComputerRebuildState(
+        state,
+        kind === "reset"
+          ? { type: "request", kind, operationId: event.operationId, at: event.at }
+          : { type: "request", kind, source: "migration", at: event.at },
+      );
+      return event.operationId == null ||
+        next.kind == null ||
+        sameOperation(next.operationId, event.operationId)
         ? next
         : { ...next, operationId: event.operationId };
     }
@@ -243,7 +365,7 @@ export function reduceComputerRebuildState(state: ComputerRebuildState, event: C
         return {
           ...state,
           isConnected: event.isConnected,
-          connectedSince: event.isConnected ? state.connectedSince ?? event.at : null
+          connectedSince: event.isConnected ? (state.connectedSince ?? event.at) : null,
         };
       }
       return event.isConnected
@@ -252,18 +374,24 @@ export function reduceComputerRebuildState(state: ComputerRebuildState, event: C
             isConnected: true,
             connectedSince: state.connectedSince ?? event.at,
             reconnectedSinceLeft: state.hasLeftHealthy || state.reconnectedSinceLeft,
-            readySince: state.hasLeftHealthy && isHealthyBoxPhase(state.boxPhase) && sameBox(state) ? state.readySince ?? event.at : state.readySince
+            readySince:
+              state.hasLeftHealthy && isHealthyBoxPhase(state.boxPhase) && sameBox(state)
+                ? (state.readySince ?? event.at)
+                : state.readySince,
           }
         : {
             ...state,
             isConnected: false,
             connectedSince: null,
             hasLeftHealthy: true,
-            teardownObserved: state.teardownObserved === "none" ? "transport" : state.teardownObserved,
-            readySince: null
+            teardownObserved:
+              state.teardownObserved === "none" ? "transport" : state.teardownObserved,
+            readySince: null,
           };
     case "error":
-      return state.kind == null ? state : { ...state, ...TERMINAL_CLEAR, lastResolution: "failed", lastResolutionKind: state.kind };
+      return state.kind == null
+        ? state
+        : { ...state, ...TERMINAL_CLEAR, lastResolution: "failed", lastResolutionKind: state.kind };
     case "deactivate":
       if (state.kind == null) return state;
       if (state.kind === "update" && state.isPending) {
@@ -277,10 +405,15 @@ export function reduceComputerRebuildState(state: ComputerRebuildState, event: C
           hasRequestAcknowledgement: state.hasRequestAcknowledgement,
           expectsImageUpgrade: state.expectsImageUpgrade,
           lastResolution: "cancelled",
-          lastResolutionKind: state.kind
+          lastResolutionKind: state.kind,
         };
       }
-      return { ...state, ...TERMINAL_CLEAR, lastResolution: state.hasTerminalMigration ? "settled" : "cancelled", lastResolutionKind: state.kind };
+      return {
+        ...state,
+        ...TERMINAL_CLEAR,
+        lastResolution: state.hasTerminalMigration ? "settled" : "cancelled",
+        lastResolutionKind: state.kind,
+      };
     case "tick":
       return state;
   }

@@ -1,5 +1,5 @@
-import { deferred } from "@rakazo/core/test-async";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
+import { deferred } from "@zeyluna/core/test-async";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -31,9 +31,9 @@ const mocks = vi.hoisted(() => ({
   actions: new Map<string, () => void>(),
 }));
 
-vi.mock("@rakazo/contracts", () => ({ canLeaveMeeting: () => false }));
-vi.mock("@rakazo/core", () => ({ showCalendarStatusRetry: () => mocks.calendarRetry }));
-vi.mock("@rakazo/i18n/meeting", () => ({
+vi.mock("@zeyluna/contracts", () => ({ canLeaveMeeting: () => false }));
+vi.mock("@zeyluna/core", () => ({ showCalendarStatusRetry: () => mocks.calendarRetry }));
+vi.mock("@zeyluna/i18n/meeting", () => ({
   meetingPlatformLabel: () => "Example meeting",
   meetingStatusLabel: () => "Finished",
   meetingTime: () => "10:00",

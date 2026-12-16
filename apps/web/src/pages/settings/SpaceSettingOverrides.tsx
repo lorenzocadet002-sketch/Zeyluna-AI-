@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import type { SpaceSetting } from "@rakazo/contracts";
-import { writeSaved } from "@rakazo/core/query";
-import { Button } from "@rakazo/ui-web";
 import type { QueryKey } from "@tanstack/react-query";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { SpaceSetting } from "@zeyluna/contracts";
+import { writeSaved } from "@zeyluna/core/query";
+import { Button } from "@zeyluna/ui-web";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";

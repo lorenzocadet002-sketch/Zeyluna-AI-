@@ -1,5 +1,5 @@
-import type { JobPublisher, NotificationMessage, NotificationProvider } from "@rakazo/adapter-kit";
-import type { ExpirableWaitStatus, StuckWorkStatus } from "@rakazo/core";
+import type { JobPublisher, NotificationMessage, NotificationProvider } from "@zeyluna/adapter-kit";
+import type { ExpirableWaitStatus, StuckWorkStatus } from "@zeyluna/core";
 import {
   isStuckWorkStatus,
   STUCK_WORK_NOTICE,
@@ -10,16 +10,16 @@ import {
   stuckWorkReminder,
   stuckWorkStoppedNotification,
   waitExpireAfterMs,
-} from "@rakazo/core";
-import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { Prisma, PrismaClient, ThreadEvents } from "@zeyluna/db";
 import {
   appendEventInTransaction,
   expireStuckRun,
   runHoldsOwnSecrets,
   THREAD_LOCK_TRANSACTION_OPTIONS,
   withTransactionRetry,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { ExpoPushProvider } from "../../notifications/expo-push.js";
 import { notificationIdentity } from "../../notifications/notification-identity.js";
 import { wakeRun } from "../wakeups/wake-run.js";

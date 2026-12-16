@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import { type FocusEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { committedAgentName } from "./agent-name-editor-model";
 
 // Inline agent rename editor recovered from yut/udn.
@@ -46,19 +46,21 @@ export function AgentNameEditor({ initialValue, onCommit, onExit }: AgentNameEdi
     }
   };
 
-  return <input
-    aria-label="Rename agent"
-    autoComplete="off"
-    className="sand-agent-item__name-input"
-    data-initial={initialValue}
-    onBlur={handleBlur}
-    onChange={(event) => setDraft(event.currentTarget.value)}
-    onClick={(event) => event.stopPropagation()}
-    onDoubleClick={(event) => event.stopPropagation()}
-    onKeyDown={handleKeyDown}
-    onMouseDown={(event) => event.stopPropagation()}
-    ref={inputRef}
-    spellCheck={false}
-    value={draft}
-  />;
+  return (
+    <input
+      aria-label="Rename agent"
+      autoComplete="off"
+      className="sand-agent-item__name-input"
+      data-initial={initialValue}
+      onBlur={handleBlur}
+      onChange={(event) => setDraft(event.currentTarget.value)}
+      onClick={(event) => event.stopPropagation()}
+      onDoubleClick={(event) => event.stopPropagation()}
+      onKeyDown={handleKeyDown}
+      onMouseDown={(event) => event.stopPropagation()}
+      ref={inputRef}
+      spellCheck={false}
+      value={draft}
+    />
+  );
 }

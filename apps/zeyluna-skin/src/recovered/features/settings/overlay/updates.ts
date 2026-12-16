@@ -7,12 +7,11 @@ export type UpdateTone = "default" | "error" | "ready";
 export const UPDATE_TRACK_LABELS: Readonly<Record<UpdateTrack, string>> = {
   stable: "Stable",
   nightly: "Preview",
-  dogfood: "Internal"
+  dogfood: "Internal",
 };
 
 /** Preserved verbatim as configuration evidence from the public 0.18 renderer. */
-export const INTERNAL_RELEASE_TRACK_CONFIG_URL =
-  "#zeyluna-local";
+export const INTERNAL_RELEASE_TRACK_CONFIG_URL = "#zeyluna-local";
 
 export type DisabledUpdateReason =
   | "not-packaged"
@@ -82,14 +81,20 @@ export function updateStatusMessage(status: UpdateStatus): UpdateStatusMessage {
       return { text: `Preparing Zeyluna AI ${state.version}…`, tone: "default" };
     case "ready":
       return state.lastCheck?.result === "error"
-        ? { text: `Update check failed: ${state.lastCheck.errorMessage ?? "unknown error"}. Zeyluna AI ${state.version} is ready to install.`, tone: "error" }
+        ? {
+            text: `Update check failed: ${state.lastCheck.errorMessage ?? "unknown error"}. Zeyluna AI ${state.version} is ready to install.`,
+            tone: "error",
+          }
         : { text: `Zeyluna AI ${state.version} is ready. Restart to install it.`, tone: "ready" };
     case "idle":
       return state.lastCheck == null
         ? { text: "", tone: "default" }
         : state.lastCheck.result === "up-to-date"
           ? { text: "App is up to date.", tone: "default" }
-          : { text: `Update check failed: ${state.lastCheck.errorMessage ?? "unknown error"}`, tone: "error" };
+          : {
+              text: `Update check failed: ${state.lastCheck.errorMessage ?? "unknown error"}`,
+              tone: "error",
+            };
   }
 }
 

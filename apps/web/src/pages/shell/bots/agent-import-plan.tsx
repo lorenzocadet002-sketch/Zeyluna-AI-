@@ -6,15 +6,15 @@ import type {
   AgentImportSkipReason,
   AgentImportStatus,
   AgentImportWarning,
-} from "@rakazo/contracts";
-import { BOT_NAME_MAX_LENGTH } from "@rakazo/contracts";
-import { looksLikeCredential } from "@rakazo/core";
-import { Checkbox, Input, Label, OptionSelect, SectionHeading } from "@rakazo/ui-web";
+} from "@zeyluna/contracts";
+import { BOT_NAME_MAX_LENGTH } from "@zeyluna/contracts";
+import { looksLikeCredential } from "@zeyluna/core";
+import { Checkbox, Input, Label, OptionSelect, SectionHeading } from "@zeyluna/ui-web";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@rakazo/ui-web/components/ui/collapsible";
+} from "@zeyluna/ui-web/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { useImportStatusText } from "./import-status";

@@ -77,10 +77,13 @@ export function projectListenerIntegrations(value: unknown): ListenerIntegration
   return { integrations };
 }
 
-export function createListenerIntegrationsProvider(options: ListenerIntegrationsProviderOptions): ListenerIntegrationsProvider {
+export function createListenerIntegrationsProvider(
+  options: ListenerIntegrationsProviderOptions,
+): ListenerIntegrationsProvider {
   const pollMs = options.pollMs ?? DEFAULT_POLL_MS;
   const schedule = options.schedule ?? ((callback, delayMs) => setTimeout(callback, delayMs));
-  const cancelSchedule = options.cancelSchedule ?? ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>));
+  const cancelSchedule =
+    options.cancelSchedule ?? ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>));
   let snapshot: ListenerIntegrationsSnapshot = { status: "loading" };
   let scope = { accountSlot: options.scope.accountSlot, agentId: options.scope.agentId };
   const listeners = new Set<() => void>();
@@ -113,17 +116,32 @@ export function createListenerIntegrationsProvider(options: ListenerIntegrations
     if (disposed || request != null) return request ?? Promise.resolve();
     const requestGeneration = generation;
     const version = ++requestVersion;
-    const previous = snapshot.status === "ready" ? snapshot.value : snapshot.status === "failed" ? snapshot.previous : undefined;
+    const previous =
+      snapshot.status === "ready"
+        ? snapshot.value
+        : snapshot.status === "failed"
+          ? snapshot.previous
+          : undefined;
     emit(previous == null ? { status: "loading" } : { status: "loading", previous });
-    const current = options.source.getListenerIntegrations().then((raw) => {
-      if (disposed || requestGeneration !== generation || version !== requestVersion) return;
-      emit({ status: "ready", value: projectListenerIntegrations(raw) });
-    }, (failure: unknown) => {
-      if (disposed || requestGeneration !== generation || version !== requestVersion) return;
-      emit(previous == null ? { status: "failed", failure } : { status: "failed", failure, previous });
-    }).finally(() => {
-      if (request === current) request = null;
-    });
+    const current = options.source
+      .getListenerIntegrations()
+      .then(
+        (raw) => {
+          if (disposed || requestGeneration !== generation || version !== requestVersion) return;
+          emit({ status: "ready", value: projectListenerIntegrations(raw) });
+        },
+        (failure: unknown) => {
+          if (disposed || requestGeneration !== generation || version !== requestVersion) return;
+          emit(
+            previous == null
+              ? { status: "failed", failure }
+              : { status: "failed", failure, previous },
+          );
+        },
+      )
+      .finally(() => {
+        if (request === current) request = null;
+      });
     request = current;
     return current;
   };
@@ -167,7 +185,11 @@ export function createListenerIntegrationsProvider(options: ListenerIntegrations
       else void refresh();
     },
     setScope(nextScope) {
-      if (disposed || scope.accountSlot === nextScope.accountSlot && scope.agentId === nextScope.agentId) return;
+      if (
+        disposed ||
+        (scope.accountSlot === nextScope.accountSlot && scope.agentId === nextScope.agentId)
+      )
+        return;
       scope = { accountSlot: nextScope.accountSlot, agentId: nextScope.agentId };
       generation += 1;
       requestVersion += 1;

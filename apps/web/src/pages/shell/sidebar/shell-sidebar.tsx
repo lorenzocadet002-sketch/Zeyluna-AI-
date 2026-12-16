@@ -5,10 +5,10 @@ import type {
   NavLink,
   SwitchableAccount,
   WorkspaceAppDescriptor,
-} from "@rakazo/contracts";
-import { MAX_SIGNED_IN_ACCOUNTS } from "@rakazo/contracts";
-import { accountDisplay } from "@rakazo/core";
-import { formatBillingDate } from "@rakazo/i18n/billing";
+} from "@zeyluna/contracts";
+import { MAX_SIGNED_IN_ACCOUNTS } from "@zeyluna/contracts";
+import { accountDisplay } from "@zeyluna/core";
+import { formatBillingDate } from "@zeyluna/i18n/billing";
 import {
   Button,
   InputGroup,
@@ -17,7 +17,7 @@ import {
   InputGroupInput,
   Sidebar,
   TooltipProvider,
-} from "@rakazo/ui-web";
+} from "@zeyluna/ui-web";
 import { Search, SlidersHorizontal } from "lucide-react";
 import type { ReactNode, Ref, UIEvent } from "react";
 import { useEffect, useState } from "react";

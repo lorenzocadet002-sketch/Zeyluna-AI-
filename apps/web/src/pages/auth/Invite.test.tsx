@@ -14,7 +14,7 @@ const { preview, accept, selectSpace } = vi.hoisted(() => ({
   selectSpace: vi.fn(() => true),
 }));
 
-vi.mock("@rakazo/ui-web", () => ({
+vi.mock("@zeyluna/ui-web", () => ({
   Button: ({ variant: _variant, ...props }: ComponentProps<"button"> & { variant?: string }) => (
     <button {...props} />
   ),

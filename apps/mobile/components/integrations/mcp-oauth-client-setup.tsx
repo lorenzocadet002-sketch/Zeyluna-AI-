@@ -1,15 +1,15 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@rakazo/chat-ui/hooks";
-import type { McpServer } from "@rakazo/contracts";
+import type { QueryKey } from "@tanstack/react-query";
+import { useTimeout } from "@zeyluna/chat-ui/hooks";
+import type { McpServer } from "@zeyluna/contracts";
 import {
   MCP_OAUTH_CLIENT_GUIDE_URL,
   mcpOAuthIssuerHint,
   remoteMcpServerEdit,
   remoteMcpServerUpdate,
-} from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
-import type { QueryKey } from "@tanstack/react-query";
+} from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";

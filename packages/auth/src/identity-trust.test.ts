@@ -1,8 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHash, createHmac, generateKeyPairSync, randomBytes, sign } from "node:crypto";
-import type { TransactionalEmail } from "@rakazo/adapter-kit";
-import type * as Db from "@rakazo/db";
-import { bootstrapUserSpace, recordSecurityEvent, SpaceDeletionInProgressError } from "@rakazo/db";
+import type { TransactionalEmail } from "@zeyluna/adapter-kit";
+import type * as Db from "@zeyluna/db";
+import { bootstrapUserSpace, recordSecurityEvent, SpaceDeletionInProgressError } from "@zeyluna/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthEnv } from "./index.js";
 import { CLIENT_IP_HEADER, createAuth } from "./index.js";
@@ -30,7 +30,7 @@ vi.mock("better-auth/adapters/prisma", async () => {
     },
   };
 });
-vi.mock("@rakazo/db", async (original) => ({
+vi.mock("@zeyluna/db", async (original) => ({
   ...(await original<typeof Db>()),
   bootstrapUserSpace: vi.fn(async () => ({ spaceId: "space-1" })),
   leaveInvitedSpaces: vi.fn(async () => ({ ownedOrganizationIds: [] })),
@@ -301,8 +301,8 @@ it("stores validated signup attribution once, hides it from auth responses, and 
       headers: {
         "content-type": "application/json",
         origin: "http://web.example.test",
-        cookie: `rakazo_signup_attribution=${encodeURIComponent(JSON.stringify(attribution))}`,
-        "x-rakazo-signup-surface": "android",
+        cookie: `zeyluna_signup_attribution=${encodeURIComponent(JSON.stringify(attribution))}`,
+        "x-zeyluna-signup-surface": "android",
       },
       body: JSON.stringify({
         email: "new@example.test",
@@ -351,7 +351,7 @@ it("keeps the partner link click a signup came from and reports the signup to th
       headers: {
         "content-type": "application/json",
         origin: "http://web.example.test",
-        cookie: "rakazo_partner_click=click_1",
+        cookie: "zeyluna_partner_click=click_1",
       },
       body: JSON.stringify({
         email: "partner@example.test",
@@ -1239,7 +1239,7 @@ describe("passkeys", () => {
     const started = await f.auth.handler(
       new Request("https://auth.example.test/api/auth/mobile-passkey/start", {
         method: "POST",
-        headers: { origin: "rakazo://" },
+        headers: { origin: "zeyluna://" },
       }),
     );
     expect(started.status).toBe(200);
@@ -1268,7 +1268,7 @@ describe("passkeys", () => {
       f.auth.handler(
         new Request("https://auth.example.test/api/auth/mobile-passkey/exchange", {
           method: "POST",
-          headers: { origin: "rakazo://", "content-type": "application/json" },
+          headers: { origin: "zeyluna://", "content-type": "application/json" },
           body: JSON.stringify(body),
         }),
       );

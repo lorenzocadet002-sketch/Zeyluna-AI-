@@ -1,15 +1,15 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { SecretStore } from "@rakazo/adapter-kit";
-import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
-import type { Actor, ModelSettings } from "@rakazo/contracts";
+import type { SecretStore } from "@zeyluna/adapter-kit";
+import { SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
+import type { Actor, ModelSettings } from "@zeyluna/contracts";
 import {
   ConnectionSetupError,
   canonicalPiProviderId,
   selectCompatibleModelCredential,
   usableModelId,
-} from "@rakazo/contracts";
-import { MODEL_UNPRICED_FOR_CREDITS_ERROR } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
+} from "@zeyluna/contracts";
+import { MODEL_UNPRICED_FOR_CREDITS_ERROR } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   chooseModelCredential,
   findModelCredential,
@@ -17,7 +17,7 @@ import {
   GUEST_ROLE,
   modelCredentialProviderFilter,
   organizationForMember,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import {
   assertPersonalCliAvailable,
   connectablePersonalCli,

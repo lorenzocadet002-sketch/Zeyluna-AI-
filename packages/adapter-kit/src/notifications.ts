@@ -1,4 +1,4 @@
-import type { ChatAlert } from "@rakazo/contracts";
+import type { ChatAlert } from "@zeyluna/contracts";
 
 export interface NotificationMessage {
   /**

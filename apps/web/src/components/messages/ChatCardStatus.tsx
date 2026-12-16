@@ -1,4 +1,4 @@
-import { cn } from "@rakazo/ui-web";
+import { cn } from "@zeyluna/ui-web";
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 

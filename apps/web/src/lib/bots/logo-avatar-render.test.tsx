@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // @vitest-environment jsdom
-import type { ProductEvent } from "@rakazo/contracts";
-import { BotAvatar, BotAvatarActivityProvider } from "@rakazo/ui-web";
+import type { ProductEvent } from "@zeyluna/contracts";
+import { BotAvatar, BotAvatarActivityProvider } from "@zeyluna/ui-web";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
@@ -57,12 +57,12 @@ async function mount(status?: string) {
     root.render(
       <BotAvatarActivityProvider source={webLogoAvatarActivity}>
         <div data-testid="live">
-          <BotAvatar identity="bot-a" color="#10B981" avatarSet="rakazo" status={status} />
+          <BotAvatar identity="bot-a" color="#10B981" avatarSet="zeyluna" status={status} />
         </div>
         <BotAvatar identity="old-bot" color="#8B5CF6" />
-        <BotAvatar identity="photo" color="data:image/png;base64,YQ==" avatarSet="rakazo" />
-        <BotAvatar identity="shape" color="#8B5CF6::shape_2" avatarSet="rakazo" />
-        <BotAvatar identity="explicit" color="#F97316" avatarSet="rakazo" activity="reading" />
+        <BotAvatar identity="photo" color="data:image/png;base64,YQ==" avatarSet="zeyluna" />
+        <BotAvatar identity="shape" color="#8B5CF6::shape_2" avatarSet="zeyluna" />
+        <BotAvatar identity="explicit" color="#F97316" avatarSet="zeyluna" activity="reading" />
       </BotAvatarActivityProvider>,
     ),
   );
@@ -143,7 +143,13 @@ it("keeps static SVG artwork mounted through rapid live activity changes", async
   await act(async () =>
     root.render(
       <BotAvatarActivityProvider source={webLogoAvatarActivity}>
-        <BotAvatar identity="bot-a" color="#10B981" avatarSet="rakazo" size={22} status="running" />
+        <BotAvatar
+          identity="bot-a"
+          color="#10B981"
+          avatarSet="zeyluna"
+          size={22}
+          status="running"
+        />
       </BotAvatarActivityProvider>,
     ),
   );
@@ -157,7 +163,7 @@ it("keeps static SVG artwork mounted through rapid live activity changes", async
         event(seq, "thread.meta", { activity: { thinking: seq % 2 === 0 } }),
       ),
     );
-    expect(container.querySelector(".rakazo-logo-avatar")!.getAttribute("data-activity")).toBe(
+    expect(container.querySelector(".zeyluna-logo-avatar")!.getAttribute("data-activity")).toBe(
       seq % 2 === 0 ? "thinking" : "working",
     );
     expect(container.querySelector(".logo-avatar-art")).toBe(body);

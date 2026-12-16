@@ -1,12 +1,12 @@
-import type { ServerUpdateCheck, ServerUpdateRun, ServerUpdateStatus } from "@rakazo/contracts";
-import { ServerUpdateRunSchema } from "@rakazo/contracts";
+import type { ServerUpdateCheck, ServerUpdateRun, ServerUpdateStatus } from "@zeyluna/contracts";
+import { ServerUpdateRunSchema } from "@zeyluna/contracts";
 import {
   ClientError,
   deadlineSignal,
   OFFICIAL_REPO_URL,
   readBoundedJsonResponse,
-} from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging";
 
 const STATUS_TIMEOUT_MS = 5_000;
 const PLAN_TIMEOUT_MS = 30_000;

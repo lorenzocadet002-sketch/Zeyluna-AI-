@@ -1,6 +1,6 @@
-import { pageSourceErrorOf } from "@rakazo/contracts";
-import { createPageSourceFollower, followStream } from "@rakazo/core";
-import { errorCode } from "@rakazo/core/user-error";
+import { pageSourceErrorOf } from "@zeyluna/contracts";
+import { createPageSourceFollower, followStream } from "@zeyluna/core";
+import { errorCode } from "@zeyluna/core/user-error";
 import { rpc } from "../api/api";
 import { pageSourceTicks } from "../api/api-live";
 import {

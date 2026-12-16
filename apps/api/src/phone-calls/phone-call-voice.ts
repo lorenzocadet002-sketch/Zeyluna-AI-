@@ -1,6 +1,6 @@
-import type { RealtimeVoiceSession, RealtimeVoiceSessionRequest } from "@rakazo/adapter-kit";
-import type { PhoneCallOwner } from "@rakazo/adapters";
-import { runAsTenant } from "@rakazo/db";
+import type { RealtimeVoiceSession, RealtimeVoiceSessionRequest } from "@zeyluna/adapter-kit";
+import type { PhoneCallOwner } from "@zeyluna/adapters";
+import { runAsTenant } from "@zeyluna/db";
 import type { VoiceDeps } from "../calls/voice.js";
 import {
   loadDefaultVoiceCredential,

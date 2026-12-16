@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { BotAvatarSet, Space } from "@rakazo/contracts";
-import { BOT_NAME_MAX_LENGTH } from "@rakazo/contracts";
-import type { ExistingBotLook } from "@rakazo/core";
+import type { BotAvatarSet, Space } from "@zeyluna/contracts";
+import { BOT_NAME_MAX_LENGTH } from "@zeyluna/contracts";
+import type { ExistingBotLook } from "@zeyluna/core";
 import {
   chooseSpaceId,
   existingBotsForSpace,
@@ -10,7 +10,7 @@ import {
   newBotPreviewIdentity,
   ORGANIC_PREVIEW_IDENTITIES,
   reseedBotLook,
-} from "@rakazo/core";
+} from "@zeyluna/core";
 import {
   BotAvatar,
   Button,
@@ -23,7 +23,7 @@ import {
   FieldLabel,
   Input,
   OptionSelect,
-} from "@rakazo/ui-web";
+} from "@zeyluna/ui-web";
 import { useEffect, useId, useRef, useState } from "react";
 import { useSave } from "../../../lib/query/query";
 import type { RpcClient } from "../../../lib/query/rpc";

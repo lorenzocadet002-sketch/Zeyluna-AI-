@@ -1,5 +1,5 @@
-import type { MessageBlock } from "@rakazo/contracts";
-import { canonicalPiProviderId, MCP_APP_MIME_TYPE } from "@rakazo/contracts";
+import type { MessageBlock } from "@zeyluna/contracts";
+import { canonicalPiProviderId, MCP_APP_MIME_TYPE } from "@zeyluna/contracts";
 import {
   ACTIVE_RUN_STATUSES,
   BACKGROUND_HELPER_TRIGGER,
@@ -7,8 +7,8 @@ import {
   isApprovalAskBlock,
   isConversationalRun,
   STOPPED_HELPER_RESULT,
-} from "@rakazo/core";
-import type { Prisma } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { Prisma } from "@zeyluna/db";
 import {
   appendEventInTransaction,
   assertRunCanWriteHistory,
@@ -17,7 +17,7 @@ import {
   loadRunSourceAttachmentMessages,
   storedMessageBlocks,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { withoutDeclinedModels } from "../models/model-ai-recipient.js";
 import { resolveModelChoice } from "../models/model-choice.js";
 import {

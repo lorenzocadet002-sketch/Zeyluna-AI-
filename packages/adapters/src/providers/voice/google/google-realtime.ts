@@ -4,8 +4,8 @@ import type {
   RealtimeVoiceEvent,
   RealtimeVoiceSession,
   RealtimeVoiceSessionRequest,
-} from "@rakazo/adapter-kit";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import { getLogger } from "@zeyluna/logging";
 import { openRealtimeSocket } from "../../../voice/realtime-ws.js";
 import { pcm16ToUlaw, resamplePcm16, ulawToPcm16 } from "./google-audio.js";
 

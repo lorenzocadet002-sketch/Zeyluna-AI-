@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { BrowserEgressHosts } from "@rakazo/contracts";
-import { Button, FieldError, Label, Textarea, toast } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
+import { BrowserEgressHosts } from "@zeyluna/contracts";
+import { Button, FieldError, Label, Textarea, toast } from "@zeyluna/ui-web";
 import { useId, useState } from "react";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { desktopBridge } from "../../../lib/platform/desktop";

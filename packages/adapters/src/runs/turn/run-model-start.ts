@@ -1,14 +1,14 @@
-import type { AgentRunModel, AgentRunRequest } from "@rakazo/adapter-kit";
-import { isModelCredentialRejected } from "@rakazo/adapter-kit";
-import type { ModelRoleChoice } from "@rakazo/contracts";
+import type { AgentRunModel, AgentRunRequest } from "@zeyluna/adapter-kit";
+import { isModelCredentialRejected } from "@zeyluna/adapter-kit";
+import type { ModelRoleChoice } from "@zeyluna/contracts";
 import {
   AI_CONSENT_REQUIRED,
   creditOfferingFromConnectionId,
   modelRoleConnectionId,
-} from "@rakazo/contracts";
-import { MISSING_MODEL_RUN_ERROR, MODEL_ACCESS_REQUIRED_RUN_ERROR } from "@rakazo/core";
-import { memberHasModelAccess } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/contracts";
+import { MISSING_MODEL_RUN_ERROR, MODEL_ACCESS_REQUIRED_RUN_ERROR } from "@zeyluna/core";
+import { memberHasModelAccess } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { HostedModelCreditsRequiredError } from "../../models/credits/model-credit-observer.js";
 import type { SavedDeploymentModel } from "../../models/deployment-model.js";
 import {

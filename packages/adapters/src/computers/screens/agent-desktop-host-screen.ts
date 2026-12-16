@@ -2,7 +2,7 @@
 import { execFile } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { getDefaultEnvironment } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { pollUntil } from "@rakazo/core/retry";
+import { pollUntil } from "@zeyluna/core/retry";
 import type { HostScreen, HostScreenAction, HostScreenObservation } from "./host-screen.js";
 import {
   actThenObserve,

@@ -1,8 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import type { PageAbility } from "@rakazo/contracts";
-import { bestEffort, getLogger } from "@rakazo/logging";
+import type { PageAbility } from "@zeyluna/contracts";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import type { BrowserWindow, MessageBoxOptions } from "electron";
 import { app, clipboard, dialog, Notification, nativeTheme, shell } from "electron";
 import { desktop } from "./desktop-state.js";
@@ -159,8 +159,8 @@ async function start() {
       pageAppMenu({
         name: title,
         win: current,
-        canOpenInRakazo: botId !== null,
-        openInRakazo: () => {
+        canOpenInZeyluna: botId !== null,
+        openInZeyluna: () => {
           if (botId === null) return;
           const link = pageAppDeepLink(server, botId, pageId);
           void bestEffort("open page in Zeyluna AI", shell.openExternal(link));

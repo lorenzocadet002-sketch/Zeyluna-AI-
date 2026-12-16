@@ -1,6 +1,6 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { i18n } from "@lingui/core";
-import type { RunErrorTranslator } from "@rakazo/core";
+import type { RunErrorTranslator } from "@zeyluna/core";
 
 /** Static descriptors keep shared run-error messages in Lingui extraction. */
 export const translateRunError: RunErrorTranslator = (message, values) => {

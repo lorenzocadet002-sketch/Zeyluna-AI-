@@ -1,7 +1,7 @@
-import type { BackgroundJob, JobPublisher } from "@rakazo/adapter-kit";
-import { ResponseTooLargeError } from "@rakazo/core";
-import { deferred } from "@rakazo/core/test-async";
-import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
+import type { BackgroundJob, JobPublisher } from "@zeyluna/adapter-kit";
+import { ResponseTooLargeError } from "@zeyluna/core";
+import { deferred } from "@zeyluna/core/test-async";
+import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { credentialDigest } from "../secrets/credential-digest.js";
 import type { ExpoPushTicket } from "./expo-push.js";

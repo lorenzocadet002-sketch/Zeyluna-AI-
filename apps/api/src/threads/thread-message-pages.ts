@@ -1,5 +1,5 @@
-import type { MessageAuthor, ThreadMessage, ThreadMessagePage } from "@rakazo/contracts";
-import { MessageBlock as MessageBlockSchema, peerReceiptMarksUnread } from "@rakazo/contracts";
+import type { MessageAuthor, ThreadMessage, ThreadMessagePage } from "@zeyluna/contracts";
+import { MessageBlock as MessageBlockSchema, peerReceiptMarksUnread } from "@zeyluna/contracts";
 import {
   BACKGROUND_HELPER_TRIGGER,
   BACKGROUND_RUN_TRIGGERS,
@@ -9,10 +9,10 @@ import {
   isPeerReceiptBlocks,
   isPeerReplyBlock,
   peerReceiptHasFiles,
-} from "@rakazo/core";
-import { messageReplyPreview } from "@rakazo/core/message-quote";
-import type { PrismaClient } from "@rakazo/db";
-import { loadMessageAuthors, Prisma, storedMessageBlocks, storedReplyQuotes } from "@rakazo/db";
+} from "@zeyluna/core";
+import { messageReplyPreview } from "@zeyluna/core/message-quote";
+import type { PrismaClient } from "@zeyluna/db";
+import { loadMessageAuthors, Prisma, storedMessageBlocks, storedReplyQuotes } from "@zeyluna/db";
 
 import { exportBatches } from "../http/export-budget.js";
 

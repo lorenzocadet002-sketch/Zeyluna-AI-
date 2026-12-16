@@ -1,4 +1,4 @@
-import type { CalendarOperation, CalendarResponse } from "@rakazo/contracts";
+import type { CalendarOperation, CalendarResponse } from "@zeyluna/contracts";
 import type { AdapterContext, ConnectedConnector } from "./types.js";
 
 export type ConnectedCalendarOperation = Extract<

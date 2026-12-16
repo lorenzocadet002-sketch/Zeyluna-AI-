@@ -7,11 +7,11 @@ import {
   openAiCompatibleVoiceServer,
   parseModelConnectionVoiceSecret,
   voiceCatalogEntry,
-} from "@rakazo/adapters";
-import type { Actor, VoiceCatalogEntry } from "@rakazo/contracts";
-import { connectionDisplayName } from "@rakazo/contracts";
-import { modelCredentialProviderFilter, newestModelCredentialOrder } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/adapters";
+import type { Actor, VoiceCatalogEntry } from "@zeyluna/contracts";
+import { connectionDisplayName } from "@zeyluna/contracts";
+import { modelCredentialProviderFilter, newestModelCredentialOrder } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import type { VoiceDeps } from "./voice.js";
 
 /**

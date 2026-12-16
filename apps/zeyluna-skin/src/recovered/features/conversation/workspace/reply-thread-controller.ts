@@ -1,6 +1,12 @@
-import type { ComposerSubmission } from "./submission";
-import type { ComposerDraft, ConversationTranscriptEntry, DraftAttachment, TranscriptMessage, TranscriptReplyPreview } from "./model";
+import type {
+  ComposerDraft,
+  ConversationTranscriptEntry,
+  DraftAttachment,
+  TranscriptMessage,
+  TranscriptReplyPreview,
+} from "./model";
 import { inferAttachmentKind } from "./model";
+import type { ComposerSubmission } from "./submission";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5323918
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5306234
@@ -54,14 +60,24 @@ function cloneScope(scope: ReplyThreadScope): ReplyThreadScope {
 }
 
 function attachmentPreview(attachment: DraftAttachment): TranscriptReplyPreview {
-  const kind = inferAttachmentKind({ mimeType: attachment.mimeType, fileName: attachment.name, urlOrPath: attachment.path });
+  const kind = inferAttachmentKind({
+    mimeType: attachment.mimeType,
+    fileName: attachment.name,
+    urlOrPath: attachment.path,
+  });
   if (kind === "image") return { kind: "image", url: attachment.path };
-  if (attachment.name.length === 0 && /^https?:\/\//iu.test(attachment.path)) return { kind: "link", url: attachment.path };
-  return { kind: "file", url: attachment.path, ...(attachment.name.length === 0 ? {} : { name: attachment.name }) };
+  if (attachment.name.length === 0 && /^https?:\/\//iu.test(attachment.path))
+    return { kind: "link", url: attachment.path };
+  return {
+    kind: "file",
+    url: attachment.path,
+    ...(attachment.name.length === 0 ? {} : { name: attachment.name }),
+  };
 }
 
 function messagePreview(entry: TranscriptMessage): TranscriptReplyPreview {
-  if (entry.text.length > 0) return { kind: entry.role === "user" ? "user-text" : "assistant-text", text: entry.text };
+  if (entry.text.length > 0)
+    return { kind: entry.role === "user" ? "user-text" : "assistant-text", text: entry.text };
   const attachment = entry.attachments?.[0];
   return attachment == null ? { kind: "missing" } : attachmentPreview(attachment);
 }
@@ -70,19 +86,26 @@ function previewForEntry(entry: ConversationTranscriptEntry): TranscriptReplyPre
   return entry.kind === "message" ? messagePreview(entry) : { kind: "missing" };
 }
 
-function indexEntries(entries: readonly ConversationTranscriptEntry[]): Map<string, ConversationTranscriptEntry> {
+function indexEntries(
+  entries: readonly ConversationTranscriptEntry[],
+): Map<string, ConversationTranscriptEntry> {
   const indexed = new Map<string, ConversationTranscriptEntry>();
   for (const entry of entries) indexed.set(entry.id, entry);
   return indexed;
 }
 
-export function createReplyThreadController(options: ReplyThreadControllerOptions = {}): ReplyThreadController {
+export function createReplyThreadController(
+  options: ReplyThreadControllerOptions = {},
+): ReplyThreadController {
   let scope = cloneScope(options.scope ?? { accountSlot: null, agentId: null });
   let entries = new Map<string, ConversationTranscriptEntry>();
   let selection: ReplySelection | null = null;
   let disposed = false;
 
-  const notify = () => options.onSelectionChange?.(selection == null ? null : { ...selection, scope: cloneScope(selection.scope) });
+  const notify = () =>
+    options.onSelectionChange?.(
+      selection == null ? null : { ...selection, scope: cloneScope(selection.scope) },
+    );
   const currentResolution = (targetId: string): ReplyTargetResolution => {
     const entry = entries.get(targetId);
     return entry == null
@@ -116,16 +139,19 @@ export function createReplyThreadController(options: ReplyThreadControllerOption
 
   return {
     getScope: () => cloneScope(scope),
-    getSelection: () => selection == null ? null : { ...selection, scope: cloneScope(selection.scope) },
+    getSelection: () =>
+      selection == null ? null : { ...selection, scope: cloneScope(selection.scope) },
     replaceEntries,
     prependEntries: (nextEntries) => mergeEntries(nextEntries, true),
     appendEntries: (nextEntries) => mergeEntries(nextEntries, false),
     resolve(targetId) {
-      if (disposed || targetId.length === 0) return { targetId, preview: { kind: "missing" }, isInScope: false, status: "missing" };
+      if (disposed || targetId.length === 0)
+        return { targetId, preview: { kind: "missing" }, isInScope: false, status: "missing" };
       return currentResolution(targetId);
     },
     selectReply(targetId) {
-      if (disposed || scope.accountSlot == null || scope.agentId == null || targetId.length === 0) return false;
+      if (disposed || scope.accountSlot == null || scope.agentId == null || targetId.length === 0)
+        return false;
       const resolution = currentResolution(targetId);
       selection = { ...resolution, scope: cloneScope(scope) };
       notify();
@@ -139,9 +165,15 @@ export function createReplyThreadController(options: ReplyThreadControllerOption
       options.onRestoreFocus?.();
     },
     navigate(targetId) {
-      const resolution = disposed || targetId.length === 0
-        ? { targetId, preview: { kind: "missing" } as const, isInScope: false, status: "missing" as const }
-        : currentResolution(targetId);
+      const resolution =
+        disposed || targetId.length === 0
+          ? {
+              targetId,
+              preview: { kind: "missing" } as const,
+              isInScope: false,
+              status: "missing" as const,
+            }
+          : currentResolution(targetId);
       if (!disposed) {
         options.onNavigate?.(targetId, resolution.isInScope);
         options.onRestoreFocus?.();
@@ -158,7 +190,9 @@ export function createReplyThreadController(options: ReplyThreadControllerOption
     },
     projectSubmission(submission) {
       const { replyToId: _replyToId, ...withoutReply } = submission;
-      return selection != null && sameScope(selection.scope, scope) && submission.agentId === scope.agentId
+      return selection != null &&
+        sameScope(selection.scope, scope) &&
+        submission.agentId === scope.agentId
         ? { ...withoutReply, replyToId: selection.targetId }
         : withoutReply;
     },
@@ -174,6 +208,6 @@ export function createReplyThreadController(options: ReplyThreadControllerOption
       disposed = true;
       entries.clear();
       selection = null;
-    }
+    },
   };
 }

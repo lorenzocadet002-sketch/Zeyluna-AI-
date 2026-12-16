@@ -1,15 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { APPROVAL_RULES_CHANGED } from "@rakazo/contracts";
-import type { AppPermissionTool, AppToolPermissionChange } from "@rakazo/core";
+import { useQuery } from "@tanstack/react-query";
+import { APPROVAL_RULES_CHANGED } from "@zeyluna/contracts";
+import type { AppPermissionTool, AppToolPermissionChange } from "@zeyluna/core";
 import {
   appToolLabel,
   appToolPermissionChoices,
   appToolPermissionRequest,
   appToolRules,
   groupAppPermissionTools,
-} from "@rakazo/core";
-import { Disclosure, OptionSelect, SectionHeading } from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/core";
+import { Disclosure, OptionSelect, SectionHeading } from "@zeyluna/ui-web";
 import { Notice } from "../../components/Notice";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorCode, errorText } from "../../lib/query/user-error";

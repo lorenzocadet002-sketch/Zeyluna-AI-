@@ -1,16 +1,16 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { existsSync } from "node:fs";
-import type { ModelCatalogEntry } from "@rakazo/contracts";
-import { ConnectionSetupError } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
+import type { ModelCatalogEntry } from "@zeyluna/contracts";
+import { ConnectionSetupError } from "@zeyluna/contracts";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   assertModelProviderAllowed,
   modelProviderAllowed,
   modelProviderAllowlist,
 } from "../models/model-provider-allowlist.js";
 import type { ModelProviderDefinition } from "../models/model-provider-registry.js";
-import { assertZeylunaApiKeyOnly } from "../models/zeyluna-provider-policy.js";
 import { modelProviderDefinition } from "../models/model-provider-registry.js";
+import { assertZeylunaApiKeyOnly } from "../models/zeyluna-provider-policy.js";
 import type { AcpAgentDescriptor } from "../runtime/acp/acp-agent.js";
 import type { ProbedCliModels } from "../runtime/acp/acp-probe.js";
 import { probeAcpAgent, raceAbort } from "../runtime/acp/acp-probe.js";
@@ -47,7 +47,7 @@ export function isPersonalCliHostEligible(): boolean {
   return (
     !existsSync("/.dockerenv") &&
     !existsSync("/run/.containerenv") &&
-    process.env.RAKAZO_LOOPBACK_HOST !== "host.docker.internal"
+    process.env.ZEYLUNA_LOOPBACK_HOST !== "host.docker.internal"
   );
 }
 

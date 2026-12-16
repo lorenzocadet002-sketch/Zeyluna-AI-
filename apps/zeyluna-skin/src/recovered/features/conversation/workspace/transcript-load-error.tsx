@@ -6,7 +6,7 @@ export const TRANSCRIPT_LOAD_ERROR_COPY = {
   detail: "Couldn't load this conversation. Check your connection and try again.",
   retry: "Retry",
   titleId: "sand-transcript-error-title",
-  detailId: "sand-transcript-error-detail"
+  detailId: "sand-transcript-error-detail",
 } as const;
 
 export interface TranscriptLoadErrorSurfaceProps {
@@ -15,11 +15,25 @@ export interface TranscriptLoadErrorSurfaceProps {
 
 /** Parent-owned error surface for the transcript loader; it has no independent subscription or dismissal lifecycle. */
 export function TranscriptLoadErrorSurface({ onRetry }: TranscriptLoadErrorSurfaceProps) {
-  return <div aria-describedby={TRANSCRIPT_LOAD_ERROR_COPY.detailId} aria-labelledby={TRANSCRIPT_LOAD_ERROR_COPY.titleId} className="sand-chat-transcript-loading sand-78zum5 sand-dt5ytf sand-1iyjqo2 sand-s83m0k sand-1t1x2f9 sand-6s0dn4 sand-l56j7k sand-1v2ro7d sand-2lwn1j sand-h8yej3" role="alert">
-    <div className="sand-chat-transcript-error sand-78zum5 sand-dt5ytf sand-1v2ro7d sand-xc7z9f sand-4l9tsp sand-2b8uid">
-      <h2 id={TRANSCRIPT_LOAD_ERROR_COPY.titleId}>{TRANSCRIPT_LOAD_ERROR_COPY.title}</h2>
-      <p id={TRANSCRIPT_LOAD_ERROR_COPY.detailId}>{TRANSCRIPT_LOAD_ERROR_COPY.detail}</p>
-      <button onClick={() => { void onRetry(); }} type="button">{TRANSCRIPT_LOAD_ERROR_COPY.retry}</button>
+  return (
+    <div
+      aria-describedby={TRANSCRIPT_LOAD_ERROR_COPY.detailId}
+      aria-labelledby={TRANSCRIPT_LOAD_ERROR_COPY.titleId}
+      className="sand-chat-transcript-loading sand-78zum5 sand-dt5ytf sand-1iyjqo2 sand-s83m0k sand-1t1x2f9 sand-6s0dn4 sand-l56j7k sand-1v2ro7d sand-2lwn1j sand-h8yej3"
+      role="alert"
+    >
+      <div className="sand-chat-transcript-error sand-78zum5 sand-dt5ytf sand-1v2ro7d sand-xc7z9f sand-4l9tsp sand-2b8uid">
+        <h2 id={TRANSCRIPT_LOAD_ERROR_COPY.titleId}>{TRANSCRIPT_LOAD_ERROR_COPY.title}</h2>
+        <p id={TRANSCRIPT_LOAD_ERROR_COPY.detailId}>{TRANSCRIPT_LOAD_ERROR_COPY.detail}</p>
+        <button
+          onClick={() => {
+            void onRetry();
+          }}
+          type="button"
+        >
+          {TRANSCRIPT_LOAD_ERROR_COPY.retry}
+        </button>
+      </div>
     </div>
-  </div>;
+  );
 }

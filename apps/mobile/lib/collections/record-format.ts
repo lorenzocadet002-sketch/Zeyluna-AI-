@@ -1,4 +1,4 @@
-import type { CollectionField } from "@rakazo/contracts";
+import type { CollectionField } from "@zeyluna/contracts";
 
 function optionLabel(field: CollectionField, value: unknown): string {
   const id = String(value);

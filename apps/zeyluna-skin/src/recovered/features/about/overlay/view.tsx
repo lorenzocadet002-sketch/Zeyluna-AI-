@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { DesktopBridge, DesktopUpdateStatus } from "../../../contracts/desktop-bridge";
 import { rendererRuntimeAssetUrl } from "../../../../production/runtime-assets";
+import type { DesktopBridge, DesktopUpdateStatus } from "../../../contracts/desktop-bridge";
 import { SandButton, SandIconButton } from "../../../ui/sand-kit-primitives";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L537
@@ -45,7 +45,9 @@ export function AboutDialog({ bridge, labels, onClose, initialStatus = null }: A
   useEffect(() => {
     let active = true;
     void bridge.update.getStatus().then((next) => active && setStatus(next));
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [bridge]);
 
   useEffect(() => {
@@ -57,11 +59,13 @@ export function AboutDialog({ bridge, labels, onClose, initialStatus = null }: A
   const copyVersion = async () => {
     if (status == null) return;
     try {
-      await navigator.clipboard.writeText([
-        `Version: ${status.currentVersion}`,
-        `Release Track: ${status.currentTrack}`,
-        `OS: ${bridge.platform}`
-      ].join("\n"));
+      await navigator.clipboard.writeText(
+        [
+          `Version: ${status.currentVersion}`,
+          `Release Track: ${status.currentTrack}`,
+          `OS: ${bridge.platform}`,
+        ].join("\n"),
+      );
       setCopied(true);
       setCopyGeneration((generation) => generation + 1);
     } catch {
@@ -70,17 +74,33 @@ export function AboutDialog({ bridge, labels, onClose, initialStatus = null }: A
   };
 
   return (
-    <section aria-label={labels.title} aria-modal="true" className="sand-about-dialog" role="dialog">
+    <section
+      aria-label={labels.title}
+      aria-modal="true"
+      className="sand-about-dialog"
+      role="dialog"
+    >
       <SandIconButton aria-label="Close" icon="close" label="Close" onClick={onClose} size="sm" />
       <div>
-        <img alt="" className={ABOUT_ICON_CLASS} draggable={false} height={APP_ICON_SIZE_PX} src={APP_ICON_URL} width={APP_ICON_SIZE_PX} />
+        <img
+          alt=""
+          className={ABOUT_ICON_CLASS}
+          draggable={false}
+          height={APP_ICON_SIZE_PX}
+          src={APP_ICON_URL}
+          width={APP_ICON_SIZE_PX}
+        />
         <div className={ABOUT_HEADING_ROW_CLASS}>
           <h2>{labels.title}</h2>
           {status == null ? null : <p>{`Version ${status.currentVersion} (built by Bennett)`}</p>}
         </div>
         <small>{labels.copyright}</small>
       </div>
-      <footer><SandButton disabled={status == null} onClick={() => void copyVersion()} size="sm">{copied ? labels.copied : labels.copyVersionInfo}</SandButton></footer>
+      <footer>
+        <SandButton disabled={status == null} onClick={() => void copyVersion()} size="sm">
+          {copied ? labels.copied : labels.copyVersionInfo}
+        </SandButton>
+      </footer>
     </section>
   );
 }

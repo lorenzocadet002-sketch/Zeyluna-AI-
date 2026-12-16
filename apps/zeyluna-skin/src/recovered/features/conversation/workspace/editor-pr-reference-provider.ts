@@ -1,4 +1,8 @@
-import type { CloudAgentInfo, CloudAgentProvider, CloudAgentWatcher } from "../cards/transcript-card/cloud-agent-provider";
+import type {
+  CloudAgentInfo,
+  CloudAgentProvider,
+  CloudAgentWatcher,
+} from "../cards/transcript-card/cloud-agent-provider";
 import type { TranscriptCardEntry } from "../cards/transcript-card/protocol";
 import type { ConversationTranscriptEntry, TranscriptMessage } from "./model";
 import type { PromptEditorPrReference } from "./rich-text-editor";
@@ -51,7 +55,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function positiveNumber(value: unknown): number | null {
-  const number = typeof value === "number" ? value : typeof value === "string" && VALID_NUMBER.test(value) ? Number(value) : NaN;
+  const number =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && VALID_NUMBER.test(value)
+        ? Number(value)
+        : NaN;
   return Number.isInteger(number) && number > 0 ? number : null;
 }
 
@@ -68,9 +77,12 @@ function candidateFromUrl(value: string): { prNumber: number; url: string } | nu
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") return null;
   const hostname = url.hostname.toLowerCase();
-  const match = hostname === "github.com" || hostname === "www.github.com"
-    ? GITHUB_PULL_REQUEST_PATH.exec(url.pathname)
-    : hostname === "review.cursor.com" ? CURSOR_PULL_REQUEST_PATH.exec(url.pathname) : null;
+  const match =
+    hostname === "github.com" || hostname === "www.github.com"
+      ? GITHUB_PULL_REQUEST_PATH.exec(url.pathname)
+      : hostname === "review.cursor.com"
+        ? CURSOR_PULL_REQUEST_PATH.exec(url.pathname)
+        : null;
   const prNumber = match == null ? null : positiveNumber(match[1]);
   return prNumber == null ? null : { prNumber, url: value };
 }
@@ -99,12 +111,13 @@ function candidatesFromRichTextNode(node: unknown, output: EditorPrReferenceCand
   if (!isRecord(node)) return;
   if (node.type === "prReference" && isRecord(node.attrs)) {
     const prNumber = positiveNumber(node.attrs.prNumber);
-    if (prNumber != null) output.push({
-      prNumber,
-      title: optionalText(node.attrs.title),
-      url: optionalText(node.attrs.url),
-      source: "node",
-    });
+    if (prNumber != null)
+      output.push({
+        prNumber,
+        title: optionalText(node.attrs.title),
+        url: optionalText(node.attrs.url),
+        source: "node",
+      });
   } else if (node.type === "text") {
     const text = typeof node.text === "string" ? node.text : "";
     output.push(...candidatesFromText(text));
@@ -112,7 +125,8 @@ function candidatesFromRichTextNode(node: unknown, output: EditorPrReferenceCand
     const candidate = href == null ? null : candidateFromUrl(href);
     if (candidate != null) output.push({ ...candidate, title: null, source: "text" });
   }
-  if (Array.isArray(node.content)) for (const child of node.content) candidatesFromRichTextNode(child, output);
+  if (Array.isArray(node.content))
+    for (const child of node.content) candidatesFromRichTextNode(child, output);
 }
 
 function messageText(entry: TranscriptMessage | TranscriptCardEntry): string {
@@ -144,43 +158,75 @@ function candidatesFromEntry(entry: ConversationTranscriptEntry): EditorPrRefere
   return [];
 }
 
-function cloudCandidate(entry: TranscriptCardEntry, info: CloudAgentInfo | null): EditorPrReferenceCandidate[] {
-  if (entry.message.type !== "cursor-agent" || info?.prNumber == null || !Number.isInteger(info.prNumber) || info.prNumber <= 0) return [];
-  return [{
-    prNumber: info.prNumber,
-    title: optionalText(info.name) ?? optionalText(entry.message.title),
-    url: optionalText(info.prUrl),
-    ...(optionalText(info.prState) == null ? {} : { state: optionalText(info.prState) as string }),
-    source: "cloud",
-  }];
+function cloudCandidate(
+  entry: TranscriptCardEntry,
+  info: CloudAgentInfo | null,
+): EditorPrReferenceCandidate[] {
+  if (
+    entry.message.type !== "cursor-agent" ||
+    info?.prNumber == null ||
+    !Number.isInteger(info.prNumber) ||
+    info.prNumber <= 0
+  )
+    return [];
+  return [
+    {
+      prNumber: info.prNumber,
+      title: optionalText(info.name) ?? optionalText(entry.message.title),
+      url: optionalText(info.prUrl),
+      ...(optionalText(info.prState) == null
+        ? {}
+        : { state: optionalText(info.prState) as string }),
+      source: "cloud",
+    },
+  ];
 }
 
-function projectCandidates(entries: readonly ConversationTranscriptEntry[], cloudInfo: ReadonlyMap<string, CloudAgentInfo | null>): EditorPrReferenceCandidate[] {
-  const byNumber = new Map<number, { index: number; priority: number; candidate: EditorPrReferenceCandidate }>();
+function projectCandidates(
+  entries: readonly ConversationTranscriptEntry[],
+  cloudInfo: ReadonlyMap<string, CloudAgentInfo | null>,
+): EditorPrReferenceCandidate[] {
+  const byNumber = new Map<
+    number,
+    { index: number; priority: number; candidate: EditorPrReferenceCandidate }
+  >();
   const orderedNumbers: number[] = [];
   const priority: Record<CandidateSource, number> = { text: 0, cloud: 1, node: 2 };
   const add = (candidate: EditorPrReferenceCandidate) => {
     if (!Number.isInteger(candidate.prNumber) || candidate.prNumber <= 0) return;
     const existing = byNumber.get(candidate.prNumber);
     if (existing == null) {
-      byNumber.set(candidate.prNumber, { index: orderedNumbers.length, priority: priority[candidate.source], candidate });
+      byNumber.set(candidate.prNumber, {
+        index: orderedNumbers.length,
+        priority: priority[candidate.source],
+        candidate,
+      });
       orderedNumbers.push(candidate.prNumber);
       return;
     }
-    if (priority[candidate.source] > existing.priority) byNumber.set(candidate.prNumber, { ...existing, priority: priority[candidate.source], candidate });
+    if (priority[candidate.source] > existing.priority)
+      byNumber.set(candidate.prNumber, {
+        ...existing,
+        priority: priority[candidate.source],
+        candidate,
+      });
   };
   for (let index = entries.length - 1; index >= 0; index -= 1) {
     const entry = entries[index];
     if (entry == null) continue;
     for (const candidate of candidatesFromEntry(entry)) add(candidate);
     if (entry.kind === "send-message" && entry.message.type === "cursor-agent") {
-      for (const candidate of cloudCandidate(entry, cloudInfo.get(entry.message.bcId) ?? null)) add(candidate);
+      for (const candidate of cloudCandidate(entry, cloudInfo.get(entry.message.bcId) ?? null))
+        add(candidate);
     }
   }
   return orderedNumbers.flatMap((number) => byNumber.get(number)?.candidate ?? []);
 }
 
-export function projectEditorPrReferenceCandidates(entries: readonly ConversationTranscriptEntry[], cloudInfos: ReadonlyMap<string, CloudAgentInfo | null> = new Map()): readonly EditorPrReferenceCandidate[] {
+export function projectEditorPrReferenceCandidates(
+  entries: readonly ConversationTranscriptEntry[],
+  cloudInfos: ReadonlyMap<string, CloudAgentInfo | null> = new Map(),
+): readonly EditorPrReferenceCandidate[] {
   return projectCandidates(entries, cloudInfos);
 }
 
@@ -188,7 +234,9 @@ function sameScope(left: EditorPrReferenceScope, right: EditorPrReferenceScope):
   return left.accountKey === right.accountKey && left.agentId === right.agentId;
 }
 
-export function createEditorPrReferenceProvider(input: { readonly cloudAgents: EditorPrReferenceWatcherSource }): EditorPrReferenceProvider {
+export function createEditorPrReferenceProvider(input: {
+  readonly cloudAgents: EditorPrReferenceWatcherSource;
+}): EditorPrReferenceProvider {
   const listeners = new Set<() => void>();
   const watchers = new Map<string, { watcher: CloudAgentWatcher; unsubscribe: () => void }>();
   let scope: EditorPrReferenceScope = { accountKey: null, agentId: null };
@@ -196,9 +244,15 @@ export function createEditorPrReferenceProvider(input: { readonly cloudAgents: E
   let candidates: readonly EditorPrReferenceCandidate[] = [];
   let disposed = false;
 
-  const emit = () => { if (!disposed) for (const listener of [...listeners]) listener(); };
+  const emit = () => {
+    if (!disposed) for (const listener of [...listeners]) listener();
+  };
   const recompute = () => {
-    if (disposed || scope.accountKey == null || scope.agentId == null) { candidates = []; emit(); return; }
+    if (disposed || scope.accountKey == null || scope.agentId == null) {
+      candidates = [];
+      emit();
+      return;
+    }
     const cloudInfos = new Map<string, CloudAgentInfo | null>();
     for (const [bcId, record] of watchers) {
       const snapshot = record.watcher.getSnapshot();
@@ -208,25 +262,44 @@ export function createEditorPrReferenceProvider(input: { readonly cloudAgents: E
     emit();
   };
   const releaseWatchers = () => {
-    for (const record of watchers.values()) { record.unsubscribe(); record.watcher.release(); }
+    for (const record of watchers.values()) {
+      record.unsubscribe();
+      record.watcher.release();
+    }
     watchers.clear();
   };
   const reconcileWatchers = () => {
-    const needed = new Set(entries.flatMap((entry) => entry.kind === "send-message" && entry.message.type === "cursor-agent" ? [entry.message.bcId] : []));
-    for (const [bcId, record] of watchers) if (!needed.has(bcId)) { record.unsubscribe(); record.watcher.release(); watchers.delete(bcId); }
+    const needed = new Set(
+      entries.flatMap((entry) =>
+        entry.kind === "send-message" && entry.message.type === "cursor-agent"
+          ? [entry.message.bcId]
+          : [],
+      ),
+    );
+    for (const [bcId, record] of watchers)
+      if (!needed.has(bcId)) {
+        record.unsubscribe();
+        record.watcher.release();
+        watchers.delete(bcId);
+      }
     if (scope.accountKey == null || scope.agentId == null) return;
-    for (const bcId of needed) if (!watchers.has(bcId)) {
-      const watcher = input.cloudAgents.watchInfo(bcId);
-      const record = { watcher, unsubscribe: () => {} };
-      watchers.set(bcId, record);
-      const unsubscribe = watcher.subscribe(recompute);
-      record.unsubscribe = unsubscribe;
-    }
+    for (const bcId of needed)
+      if (!watchers.has(bcId)) {
+        const watcher = input.cloudAgents.watchInfo(bcId);
+        const record = { watcher, unsubscribe: () => {} };
+        watchers.set(bcId, record);
+        const unsubscribe = watcher.subscribe(recompute);
+        record.unsubscribe = unsubscribe;
+      }
   };
   const provider: EditorPrReferenceProvider = {
     getCandidates: () => candidates.map(({ source, state, ...candidate }) => candidate),
     getDetailedCandidates: () => candidates,
-    subscribe(listener) { if (disposed) return () => {}; listeners.add(listener); return () => listeners.delete(listener); },
+    subscribe(listener) {
+      if (disposed) return () => {};
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
     setScope(nextScope) {
       if (disposed || sameScope(scope, nextScope)) return;
       scope = { accountKey: nextScope.accountKey, agentId: nextScope.agentId };
@@ -240,8 +313,21 @@ export function createEditorPrReferenceProvider(input: { readonly cloudAgents: E
       reconcileWatchers();
       recompute();
     },
-    reset() { if (disposed) return; entries = []; releaseWatchers(); candidates = []; emit(); },
-    dispose() { if (disposed) return; disposed = true; releaseWatchers(); listeners.clear(); entries = []; candidates = []; },
+    reset() {
+      if (disposed) return;
+      entries = [];
+      releaseWatchers();
+      candidates = [];
+      emit();
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      releaseWatchers();
+      listeners.clear();
+      entries = [];
+      candidates = [];
+    },
   };
   return provider;
 }

@@ -7,7 +7,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 "Language: de\n"
-"Project-Id-Version: rakazo-web\n"
+"Project-Id-Version: zeyluna-web\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
@@ -12156,12 +12156,12 @@ msgid "Zeyluna AI credits"
 msgstr "Zeyluna AI-Guthaben"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Zeyluna AI is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "Zeyluna AI kann kostenlos selbst gehostet werden. Wenn du es unterstützen möchtest, erhalten Abonnenten Hilfe unter support@rakazo.com."
+msgid "Zeyluna AI is free to self-host. If you'd like to support it, subscribers can email support@zeyluna.com for help."
+msgstr "Zeyluna AI kann kostenlos selbst gehostet werden. Wenn du es unterstützen möchtest, erhalten Abonnenten Hilfe unter support@zeyluna.com."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "rakazo-shared and IDs starting with bot- are reserved for Zeyluna AI."
-msgstr "rakazo-shared und IDs, die mit bot- beginnen, sind für Zeyluna AI reserviert."
+msgid "zeyluna-shared and IDs starting with bot- are reserved for Zeyluna AI."
+msgstr "zeyluna-shared und IDs, die mit bot- beginnen, sind für Zeyluna AI reserviert."
 
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Rate Zeyluna AI"
@@ -12245,7 +12245,7 @@ msgstr "Aus Speichern abrufen"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall from this peer; save to Zeyluna AI’s own peers."
-msgstr "Aus diesem Peer abrufen; in Rakazos eigenen Peers speichern."
+msgstr "Aus diesem Peer abrufen; in Zeylunas eigenen Peers speichern."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall only"

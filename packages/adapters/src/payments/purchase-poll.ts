@@ -1,7 +1,7 @@
-import type { AdapterContext, PurchaseSnapshot, PurchaseStatus } from "@rakazo/adapter-kit";
-import { PaymentWalletDisconnected, PaymentWalletRequestRejected } from "@rakazo/adapter-kit";
-import type { Purchase } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { AdapterContext, PurchaseSnapshot, PurchaseStatus } from "@zeyluna/adapter-kit";
+import { PaymentWalletDisconnected, PaymentWalletRequestRejected } from "@zeyluna/adapter-kit";
+import type { Purchase } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { releaseUnpaidPurchase } from "../billing/spending-gate.js";
 import { wakeRun } from "../runs/wakeups/wake-run.js";
 import { purchaseWakePrompt } from "../runs/wakeups/wakes.prompt.js";

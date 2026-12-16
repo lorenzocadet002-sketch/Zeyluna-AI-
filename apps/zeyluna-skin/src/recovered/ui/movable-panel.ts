@@ -1,5 +1,5 @@
-import { useEffect, useMemo } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo } from "react";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#sha256=ef4e9831b65d39633f09c9ad0c083b98b7ebf52e3bb558182aee5bde31f876fa#byteOffset=2181468-2184585 (qCe/Ilt movable panel lifecycle)
 // @evidence recovered/frontend/app/assets/index-UbX-y3il.js#sha256=80464803b50f478598080bdc1b91da3996c6b74168e2351ea26f620f2ec62ba5#byteOffset=2774004-2778020 (qCe/Ilt movable panel lifecycle)
@@ -29,7 +29,12 @@ function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(Math.max(value, minimum), maximum);
 }
 
-function clampPanelPosition(panel: HTMLElement, left: number, top: number, marginPx: number): PanelPosition {
+function clampPanelPosition(
+  panel: HTMLElement,
+  left: number,
+  top: number,
+  marginPx: number,
+): PanelPosition {
   const rect = panel.getBoundingClientRect();
   return {
     left: clamp(left, marginPx, Math.max(marginPx, window.innerWidth - rect.width - marginPx)),
@@ -48,12 +53,20 @@ export interface MovablePanelController extends MovablePanelBindings {
   readonly dispose: () => void;
 }
 
-export function createMovablePanelController(options: MovablePanelOptions = {}): MovablePanelController {
+export function createMovablePanelController(
+  options: MovablePanelOptions = {},
+): MovablePanelController {
   const marginPx = options.marginPx ?? DEFAULT_MARGIN_PX;
   const cursor = options.cursor ?? "grabbing";
   let panel: HTMLElement | null = null;
   let position: PanelPosition | null = null;
-  let drag: { readonly pointerId: number; readonly pointerX: number; readonly pointerY: number; readonly startLeft: number; readonly startTop: number } | null = null;
+  let drag: {
+    readonly pointerId: number;
+    readonly pointerX: number;
+    readonly pointerY: number;
+    readonly startLeft: number;
+    readonly startTop: number;
+  } | null = null;
   let stopDrag: (() => void) | null = null;
   let stopPanel: (() => void) | null = null;
 
@@ -77,11 +90,22 @@ export function createMovablePanelController(options: MovablePanelOptions = {}):
     currentPanel.style.transform = "none";
     position = { left: rect.left, top: rect.top };
     applyPanelPosition(currentPanel, position);
-    drag = { pointerId: event.pointerId, pointerX: event.clientX, pointerY: event.clientY, startLeft: rect.left, startTop: rect.top };
+    drag = {
+      pointerId: event.pointerId,
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+      startLeft: rect.left,
+      startTop: rect.top,
+    };
 
     const onPointerMove = (moveEvent: globalThis.PointerEvent): void => {
       if (moveEvent.pointerId !== event.pointerId || panel == null || drag == null) return;
-      position = clampPanelPosition(panel, drag.startLeft + (moveEvent.clientX - drag.pointerX), drag.startTop + (moveEvent.clientY - drag.pointerY), marginPx);
+      position = clampPanelPosition(
+        panel,
+        drag.startLeft + (moveEvent.clientX - drag.pointerX),
+        drag.startTop + (moveEvent.clientY - drag.pointerY),
+        marginPx,
+      );
       applyPanelPosition(panel, position);
     };
     const onKeyDown = (keyEvent: globalThis.KeyboardEvent): void => {
@@ -97,7 +121,8 @@ export function createMovablePanelController(options: MovablePanelOptions = {}):
       window.removeEventListener("blur", stop);
       window.removeEventListener("keydown", onKeyDown);
       captureTarget.removeEventListener("lostpointercapture", stop);
-      if (captureTarget.hasPointerCapture(event.pointerId)) captureTarget.releasePointerCapture(event.pointerId);
+      if (captureTarget.hasPointerCapture(event.pointerId))
+        captureTarget.releasePointerCapture(event.pointerId);
       document.body.style.cursor = "";
       document.body.style.userSelect = "";
     };
@@ -143,7 +168,10 @@ export function createMovablePanelController(options: MovablePanelOptions = {}):
 }
 
 export function useMovablePanel(options: MovablePanelOptions = {}): MovablePanelBindings {
-  const controller = useMemo(() => createMovablePanelController(options), [options.cursor, options.marginPx]);
+  const controller = useMemo(
+    () => createMovablePanelController(options),
+    [options.cursor, options.marginPx],
+  );
   useEffect(() => () => controller.dispose(), [controller]);
   return controller;
 }

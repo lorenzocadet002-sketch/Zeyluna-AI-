@@ -1,7 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useLinkPrompt } from "@rakazo/chat-ui/web";
-import type { McpServer, MessageBlock } from "@rakazo/contracts";
-import { MCP_OAUTH_CLIENT_REQUIRED } from "@rakazo/contracts";
+import { useQuery } from "@tanstack/react-query";
+import { useLinkPrompt } from "@zeyluna/chat-ui/web";
+import type { McpServer, MessageBlock } from "@zeyluna/contracts";
+import { MCP_OAUTH_CLIENT_REQUIRED } from "@zeyluna/contracts";
 import {
   appConnectedInput,
   appConnectRequest,
@@ -12,10 +13,9 @@ import {
   mcpPresetInstallInput,
   waitForDeviceFlow,
   waitForSignIn,
-} from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
-import { Button, Dialog, DialogClose, DialogContent, DialogTitle, Input } from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging/best-effort";
+import { Button, Dialog, DialogClose, DialogContent, DialogTitle, Input } from "@zeyluna/ui-web";
 import { X } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { BuiCard, SuccessPop } from "../../../components/ai/primitives";
@@ -306,7 +306,7 @@ export function AppConnectCard({
           ? await rpc.connections.reconnectOrganization(request.input)
           : await rpc.connections.begin(request.input);
       if (started.authorizationUrl) {
-        window.open(started.authorizationUrl, "rakazo-app-connect", "popup,width=560,height=720");
+        window.open(started.authorizationUrl, "zeyluna-app-connect", "popup,width=560,height=720");
       }
       const result = await waitForSignIn(
         started.connectionId,
@@ -479,7 +479,7 @@ function ChartCanvas({
     void (async () => {
       try {
         const { buildPlotParts, interactivePlotSpec } = await importChunk(
-          () => import("@rakazo/core/plot"),
+          () => import("@zeyluna/core/plot"),
         );
         if (cancelled || !ref.current) return;
         const parts = buildPlotParts(interactivePlotSpec(spec), data, document, { width, height });

@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import type { ArtifactStore, MessagingInboundAttachment } from "@rakazo/adapter-kit";
-import { createAdapterContext } from "@rakazo/adapter-kit";
-import { inboundAttachmentMimeType, inboundAttachmentRefusal } from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
+import type { ArtifactStore, MessagingInboundAttachment } from "@zeyluna/adapter-kit";
+import { createAdapterContext } from "@zeyluna/adapter-kit";
+import { inboundAttachmentMimeType, inboundAttachmentRefusal } from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
 import {
   ARTIFACT_NAME_MAX_LENGTH,
   ATTACHMENT_MAX_BYTES,
@@ -12,7 +12,7 @@ import {
   isAttachmentAudioMimeType,
   isStepScreenshotMimeType,
   STEP_SCREENSHOT_MIME_TYPES,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   AttachmentValidationError,
   attachmentStoredName,
@@ -25,8 +25,8 @@ import {
   retry,
   validateAttachmentMimeType,
   withAbort,
-} from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   artifactVisibilityFilters,
   artifactVisibilitySql,
@@ -39,7 +39,7 @@ import {
   memberVisibleWhere,
   Prisma,
   withResolvedArtifactVersion,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { matchesIfNoneMatch } from "../http/conditional-request.js";
 import { InboundAttachmentUnavailableError } from "../messaging/inbound-attachments.js";
 import type { DownloadBudget } from "../messaging/intake/download-budget.js";

@@ -1,5 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { COMPUTER_ACTIVE_HOLD_MS, VNC_STATUS_TIMEOUT_MS, type ComputerReadState } from "./model";
+import { COMPUTER_ACTIVE_HOLD_MS, type ComputerReadState, VNC_STATUS_TIMEOUT_MS } from "./model";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L119598-L119876
 
@@ -90,22 +90,33 @@ function createSnapshotStore<Value>(initial: Value): MutableComputerSnapshotStor
       if (Object.is(next, value)) return;
       value = next;
       for (const listener of [...listeners]) listener();
-    }
+    },
   };
 }
 
-export function createComputerStatusDeadline(timeoutMs = VNC_STATUS_TIMEOUT_MS): ComputerStatusDeadline {
+export function createComputerStatusDeadline(
+  timeoutMs = VNC_STATUS_TIMEOUT_MS,
+): ComputerStatusDeadline {
   return {
     run<Value>(work: () => Promise<Value>): Promise<Value> {
       const request = work();
       return new Promise<Value>((resolve, reject) => {
-        const timeout = globalThis.setTimeout(() => reject(new ComputerStatusDeadlineExceededError()), timeoutMs);
+        const timeout = globalThis.setTimeout(
+          () => reject(new ComputerStatusDeadlineExceededError()),
+          timeoutMs,
+        );
         void request.then(
-          (value) => { globalThis.clearTimeout(timeout); resolve(value); },
-          (error) => { globalThis.clearTimeout(timeout); reject(error); }
+          (value) => {
+            globalThis.clearTimeout(timeout);
+            resolve(value);
+          },
+          (error) => {
+            globalThis.clearTimeout(timeout);
+            reject(error);
+          },
         );
       });
-    }
+    },
   };
 }
 
@@ -128,7 +139,8 @@ export function createComputerStatusStore(input: {
   const evictRecords = () => {
     if (records.size <= COMPUTER_STATUS_RECORD_LIMIT) return;
     for (const record of records.values()) {
-      if (record.watchers > 0 || record.pendingRead != null || record.pendingEnsure != null) continue;
+      if (record.watchers > 0 || record.pendingRead != null || record.pendingEnsure != null)
+        continue;
       records.delete(record.boxId);
       if (records.size <= COMPUTER_STATUS_RECORD_LIMIT) return;
     }
@@ -147,7 +159,7 @@ export function createComputerStatusStore(input: {
       isEnsureStarting: false,
       watchers: 0,
       snapshots: null,
-      publicSnapshots: null
+      publicSnapshots: null,
     };
     records.set(boxId, record);
     evictRecords();
@@ -155,13 +167,13 @@ export function createComputerStatusStore(input: {
   };
 
   const readStateFor = (record: ComputerStatusRecord): ComputerReadState =>
-    record.status != null ? "known" : record.settledReadState ?? "unknown";
+    record.status != null ? "known" : (record.settledReadState ?? "unknown");
 
   const publish = (record: ComputerStatusRecord) => {
     record.snapshots?.set({
       status: record.status,
       readState: readStateFor(record),
-      isEnsureStarting: record.isEnsureStarting
+      isEnsureStarting: record.isEnsureStarting,
     });
     versionSnapshots.set(versionSnapshots.get() + 1);
   };
@@ -177,7 +189,12 @@ export function createComputerStatusStore(input: {
   };
 
   const settleRead = (record: ComputerStatusRecord, attempt: number, state: ComputerReadState) => {
-    if (record.readAttempt !== attempt || record.status != null || record.settledReadState === state) return;
+    if (
+      record.readAttempt !== attempt ||
+      record.status != null ||
+      record.settledReadState === state
+    )
+      return;
     record.settledReadState = state;
     publish(record);
   };
@@ -197,32 +214,37 @@ export function createComputerStatusStore(input: {
       publish(record);
     }
     const sourceRequest = source.getForeverBoxStatus({ id: record.boxId });
-    const pending = statusFetchDeadline.run(() => sourceRequest).then(
-      (status) => ({ kind: "resolved" as const, status }),
-      (error) => error instanceof ComputerStatusDeadlineExceededError
-        ? ({ kind: "timed-out" as const })
-        : ({ kind: "failed" as const })
-    ).then((result) => {
-      if (record.pendingRead === pending) record.pendingRead = null;
-      if (disposed) return;
-      if (result.kind === "resolved") {
-        if (record.readAttempt === attempt && result.status != null) {
-          cacheStatus(result.status);
+    const pending = statusFetchDeadline
+      .run(() => sourceRequest)
+      .then(
+        (status) => ({ kind: "resolved" as const, status }),
+        (error) =>
+          error instanceof ComputerStatusDeadlineExceededError
+            ? { kind: "timed-out" as const }
+            : { kind: "failed" as const },
+      )
+      .then((result) => {
+        if (record.pendingRead === pending) record.pendingRead = null;
+        if (disposed) return;
+        if (result.kind === "resolved") {
+          if (record.readAttempt === attempt && result.status != null) {
+            cacheStatus(result.status);
+            return;
+          }
+          settleRead(record, attempt, "known");
           return;
         }
-        settleRead(record, attempt, "known");
-        return;
-      }
-      settleRead(record, attempt, "error");
-      if (result.kind === "timed-out") {
-        void sourceRequest.then(
-          (status) => {
-            if (!disposed && record.readAttempt === attempt && status != null) cacheStatus(status);
-          },
-          () => settleRead(record, attempt, "error")
-        );
-      }
-    });
+        settleRead(record, attempt, "error");
+        if (result.kind === "timed-out") {
+          void sourceRequest.then(
+            (status) => {
+              if (!disposed && record.readAttempt === attempt && status != null)
+                cacheStatus(status);
+            },
+            () => settleRead(record, attempt, "error"),
+          );
+        }
+      });
     record.pendingRead = pending;
     return pending;
   };
@@ -235,32 +257,37 @@ export function createComputerStatusStore(input: {
     record.isEnsureStarting = true;
     publish(record);
     const sourceRequest = source.ensureForeverBox({ id: record.boxId });
-    const pending = statusFetchDeadline.run(() => sourceRequest).then(
-      (status) => ({ kind: "resolved" as const, status }),
-      (error) => error instanceof ComputerStatusDeadlineExceededError
-        ? ({ kind: "timed-out" as const })
-        : ({ kind: "failed" as const })
-    ).then((result) => {
-      if (record.pendingEnsure === pending) {
-        record.pendingEnsure = null;
-        record.isEnsureStarting = false;
-        if (!disposed) publish(record);
-      }
-      if (disposed || generation !== ensureGeneration) return;
-      if (result.kind === "resolved") {
-        if (result.status != null) cacheStatus(result.status);
-        return;
-      }
-      recordFailure(record);
-      if (result.kind === "timed-out") {
-        void sourceRequest.then(
-          (status) => {
-            if (!disposed && generation === ensureGeneration && status != null) cacheStatus(status);
-          },
-          () => {}
-        );
-      }
-    });
+    const pending = statusFetchDeadline
+      .run(() => sourceRequest)
+      .then(
+        (status) => ({ kind: "resolved" as const, status }),
+        (error) =>
+          error instanceof ComputerStatusDeadlineExceededError
+            ? { kind: "timed-out" as const }
+            : { kind: "failed" as const },
+      )
+      .then((result) => {
+        if (record.pendingEnsure === pending) {
+          record.pendingEnsure = null;
+          record.isEnsureStarting = false;
+          if (!disposed) publish(record);
+        }
+        if (disposed || generation !== ensureGeneration) return;
+        if (result.kind === "resolved") {
+          if (result.status != null) cacheStatus(result.status);
+          return;
+        }
+        recordFailure(record);
+        if (result.kind === "timed-out") {
+          void sourceRequest.then(
+            (status) => {
+              if (!disposed && generation === ensureGeneration && status != null)
+                cacheStatus(status);
+            },
+            () => {},
+          );
+        }
+      });
     record.pendingEnsure = pending;
     return pending;
   };
@@ -277,11 +304,13 @@ export function createComputerStatusStore(input: {
     };
   };
 
-  const snapshotsFor = (record: ComputerStatusRecord): ComputerSnapshotStore<ComputerStatusSnapshot> => {
+  const snapshotsFor = (
+    record: ComputerStatusRecord,
+  ): ComputerSnapshotStore<ComputerStatusSnapshot> => {
     record.snapshots ??= createSnapshotStore({
       status: record.status,
       readState: readStateFor(record),
-      isEnsureStarting: record.isEnsureStarting
+      isEnsureStarting: record.isEnsureStarting,
     });
     const snapshots = record.snapshots;
     record.publicSnapshots ??= {
@@ -289,8 +318,11 @@ export function createComputerStatusStore(input: {
       subscribe(listener) {
         const release = retainRecord(record);
         const unsubscribe = snapshots.subscribe(listener);
-        return () => { unsubscribe(); release(); };
-      }
+        return () => {
+          unsubscribe();
+          release();
+        };
+      },
     };
     return record.publicSnapshots;
   };
@@ -301,7 +333,7 @@ export function createComputerStatusStore(input: {
     vncUserPresenceSnapshots,
     statusSnapshotsFor: (boxId) => snapshotsFor(recordFor(boxId)),
     retain: (boxId) => retainRecord(recordFor(boxId)),
-    getStatus: (boxId) => boxId == null ? null : records.get(boxId)?.status ?? null,
+    getStatus: (boxId) => (boxId == null ? null : (records.get(boxId)?.status ?? null)),
     getReadState: (boxId) => {
       if (boxId == null) return "unknown";
       const record = records.get(boxId);
@@ -316,7 +348,9 @@ export function createComputerStatusStore(input: {
     hasDemanded: (boxId) => boxId != null && demanded.has(boxId),
     ensure: (boxId) => ensureRecord(recordFor(boxId)),
     handBack: (boxId, trigger = "button") => source.handBackForeverBox({ id: boxId, trigger }),
-    recordReadFailure: (boxId) => { if (!disposed) recordFailure(recordFor(boxId)); },
+    recordReadFailure: (boxId) => {
+      if (!disposed) recordFailure(recordFor(boxId));
+    },
     subscribeComputerActions(listener) {
       if (disposed) return () => {};
       computerActionListeners.add(listener);
@@ -329,11 +363,15 @@ export function createComputerStatusStore(input: {
       record.pendingRead = null;
       cacheStatus(status);
     },
-    ingestBoxDiskPressure(value) { if (!disposed) diskPressureSnapshots.set(value); },
+    ingestBoxDiskPressure(value) {
+      if (!disposed) diskPressureSnapshots.set(value);
+    },
     ingestComputerAction(value) {
       if (!disposed) for (const listener of [...computerActionListeners]) listener(value);
     },
-    ingestVncUserPresence(value) { if (!disposed) vncUserPresenceSnapshots.set(value.isPresent); },
+    ingestVncUserPresence(value) {
+      if (!disposed) vncUserPresenceSnapshots.set(value.isPresent);
+    },
     connect() {
       if (connected || disposed) return;
       connected = true;
@@ -388,7 +426,7 @@ export function createComputerStatusStore(input: {
         record.pendingEnsure = null;
       }
       computerActionListeners.clear();
-    }
+    },
   };
 }
 
@@ -396,22 +434,31 @@ export interface ComputerActiveHoldDelay {
   wrap(callback: () => void): (() => void) & { dispose(): void };
 }
 
-export function createComputerActiveHoldDelay(delayMs = COMPUTER_ACTIVE_HOLD_MS): ComputerActiveHoldDelay {
+export function createComputerActiveHoldDelay(
+  delayMs = COMPUTER_ACTIVE_HOLD_MS,
+): ComputerActiveHoldDelay {
   return {
     wrap(callback) {
       let timeout: ReturnType<typeof globalThis.setTimeout> | null = null;
       const schedule = Object.assign(
-        () => { timeout = globalThis.setTimeout(callback, delayMs); },
-        { dispose: () => { if (timeout != null) globalThis.clearTimeout(timeout); timeout = null; } }
+        () => {
+          timeout = globalThis.setTimeout(callback, delayMs);
+        },
+        {
+          dispose: () => {
+            if (timeout != null) globalThis.clearTimeout(timeout);
+            timeout = null;
+          },
+        },
       );
       return schedule;
-    }
+    },
   };
 }
 
 export function createComputerActiveHoldStore(
   delay: ComputerActiveHoldDelay,
-  initial: { isActive: boolean; subjectId: string | null }
+  initial: { isActive: boolean; subjectId: string | null },
 ) {
   let isActive = initial.isActive;
   let subjectId = initial.subjectId;
@@ -420,40 +467,51 @@ export function createComputerActiveHoldStore(
       return (listener: () => void) => {
         if (next.subjectId !== subjectId) {
           subjectId = next.subjectId;
-          if (isActive !== next.isActive) { isActive = next.isActive; listener(); }
+          if (isActive !== next.isActive) {
+            isActive = next.isActive;
+            listener();
+          }
           return () => {};
         }
         if (next.isActive) {
-          if (!isActive) { isActive = true; listener(); }
+          if (!isActive) {
+            isActive = true;
+            listener();
+          }
           return () => {};
         }
         if (!isActive) return () => {};
-        const hold = delay.wrap(() => { isActive = false; listener(); });
+        const hold = delay.wrap(() => {
+          isActive = false;
+          listener();
+        });
         hold();
         return () => hold.dispose();
       };
     },
-    read: () => isActive
+    read: () => isActive,
   };
 }
 
 export function useComputerActiveHold(isActive: boolean, subjectId: string | null): boolean {
-  const [store] = useState(() => createComputerActiveHoldStore(
-    createComputerActiveHoldDelay(),
-    { isActive, subjectId }
-  ));
-  const subscribe = useMemo(() => store.subscribeFor({ isActive, subjectId }), [isActive, store, subjectId]);
+  const [store] = useState(() =>
+    createComputerActiveHoldStore(createComputerActiveHoldDelay(), { isActive, subjectId }),
+  );
+  const subscribe = useMemo(
+    () => store.subscribeFor({ isActive, subjectId }),
+    [isActive, store, subjectId],
+  );
   return useSyncExternalStore(subscribe, store.read, store.read);
 }
 
 export const EMPTY_COMPUTER_STATUS_SNAPSHOT: ComputerStatusSnapshot = {
   status: null,
   readState: "unknown",
-  isEnsureStarting: false
+  isEnsureStarting: false,
 };
 
 export function readComputerStatusSnapshot(
-  snapshots: ComputerSnapshotStore<ComputerStatusSnapshot> | null
+  snapshots: ComputerSnapshotStore<ComputerStatusSnapshot> | null,
 ): ComputerStatusSnapshot {
   return snapshots?.get() ?? EMPTY_COMPUTER_STATUS_SNAPSHOT;
 }

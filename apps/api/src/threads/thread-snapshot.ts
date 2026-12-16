@@ -1,4 +1,4 @@
-import type { ThreadSnapshot } from "@rakazo/contracts";
+import type { ThreadSnapshot } from "@zeyluna/contracts";
 import {
   ACTIVE_RUN_STATUSES,
   BACKGROUND_HELPER_TRIGGER,
@@ -6,15 +6,15 @@ import {
   groupRunHeadline,
   projectMessages,
   runFailureError,
-} from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   botRunStatuses,
   isPrivateBot,
   memberComputerScopeKey,
   Prisma,
   spaceIsShared,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { resolveComputerWork, toComputerStatus } from "../computers/computer-status.js";
 import { THREAD_INITIAL_PAGE_SIZE } from "../routes/shared.js";
 import { loadMessagePage } from "./thread-message-pages.js";

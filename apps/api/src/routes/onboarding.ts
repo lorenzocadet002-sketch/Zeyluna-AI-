@@ -1,11 +1,11 @@
 import { ORPCError } from "@orpc/server";
-import type { Actor, Bot } from "@rakazo/contracts";
+import type { Actor, Bot } from "@zeyluna/contracts";
 import {
   signupSurveyAnalyticsText,
   signupSurveyAsksTeamSize,
   signupSurveyPersonProperties,
-} from "@rakazo/contracts";
-import { assertThreadVisible } from "@rakazo/db";
+} from "@zeyluna/contracts";
+import { assertThreadVisible } from "@zeyluna/db";
 import { ensureFirstBot } from "../account/first-bot.js";
 import {
   chooseFocus,

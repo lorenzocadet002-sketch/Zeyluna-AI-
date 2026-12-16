@@ -1,11 +1,11 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button, buttonVariants, FormActions, toast } from "@rakazo/ui-web";
+import { Button, buttonVariants, FormActions, toast } from "@zeyluna/ui-web";
 import { Star } from "lucide-react";
 
 // Separate keys so a count written by another tab can never undo a dismissal.
-export const STAR_PROMPT_SENT_KEY = "rakazo.githubStarPrompt.sent";
-export const STAR_PROMPT_DISMISSED_KEY = "rakazo.githubStarPrompt.dismissed";
+export const STAR_PROMPT_SENT_KEY = "zeyluna.githubStarPrompt.sent";
+export const STAR_PROMPT_DISMISSED_KEY = "zeyluna.githubStarPrompt.dismissed";
 const REPOSITORY_URL = "https://github.com/lorenzocadet002-sketch/Zeyluna-AI-";
 const MESSAGES_BEFORE_ASKING = 5;
 const TOAST_ID = "github-star-prompt";

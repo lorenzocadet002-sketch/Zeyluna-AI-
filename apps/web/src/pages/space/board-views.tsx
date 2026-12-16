@@ -1,13 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { Bot, Ticket, TicketPriority, TicketStatus } from "@rakazo/contracts";
-import { isTicketCompletedStatus, TICKET_STATUSES } from "@rakazo/contracts";
-import { Badge, Button, SectionHeading, useColumnDrag } from "@rakazo/ui-web";
+import type { Bot, Ticket, TicketPriority, TicketStatus } from "@zeyluna/contracts";
+import { isTicketCompletedStatus, TICKET_STATUSES } from "@zeyluna/contracts";
+import { Badge, Button, SectionHeading, useColumnDrag } from "@zeyluna/ui-web";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@rakazo/ui-web/components/ui/dropdown-menu";
+} from "@zeyluna/ui-web/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -15,13 +15,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@rakazo/ui-web/components/ui/table";
+} from "@zeyluna/ui-web/components/ui/table";
 import { Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTicketPriorityLabels } from "./ticket-priority";
 import { useTicketStatusLabels } from "./ticket-status";
 
-const TICKET_DRAG_TYPE = "application/x-rakazo-ticket";
+const TICKET_DRAG_TYPE = "application/x-zeyluna-ticket";
 
 const badgeColors = {
   success: { surface: "bg-success/10", dot: "bg-success" },

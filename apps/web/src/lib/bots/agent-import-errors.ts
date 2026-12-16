@@ -1,8 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { t } from "@lingui/core/macro";
-import { agentImportErrorReason } from "@rakazo/contracts";
-import type { GrokBotExportErrorCode } from "@rakazo/core";
-import { translateRunError } from "@rakazo/i18n/run-error";
+import { agentImportErrorReason } from "@zeyluna/contracts";
+import type { GrokBotExportErrorCode } from "@zeyluna/core";
+import { translateRunError } from "@zeyluna/i18n/run-error";
 
 function errorProvider(error: unknown): string {
   const data = error && typeof error === "object" && "data" in error ? error.data : undefined;
@@ -63,12 +63,14 @@ export function grokBotErrorText(code: GrokBotExportErrorCode): string {
   }
 }
 
-export function rakazoExportErrorText(code: GrokBotExportErrorCode): string {
-  return code === "not_export" ? t`That isn't a bot export from Zeyluna AI.` : grokBotErrorText(code);
+export function zeylunaExportErrorText(code: GrokBotExportErrorCode): string {
+  return code === "not_export"
+    ? t`That isn't a bot export from Zeyluna AI.`
+    : grokBotErrorText(code);
 }
 
 /** A refused Zeyluna AI bot import, in words that fit its one block of instructions. */
-export function rakazoImportErrorText(error: unknown): string | undefined {
+export function zeylunaImportErrorText(error: unknown): string | undefined {
   return agentImportErrorReason(error) === "instructions_too_long"
     ? t`Its instructions are longer than a bot can have.`
     : agentImportErrorText(error);

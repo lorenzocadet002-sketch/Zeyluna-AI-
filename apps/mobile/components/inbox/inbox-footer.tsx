@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { connectedAppMarks } from "@rakazo/core";
 import { useQuery } from "@tanstack/react-query";
+import { connectedAppMarks } from "@zeyluna/core";
 import { usePathname, useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Pressable, StyleSheet, View } from "react-native";

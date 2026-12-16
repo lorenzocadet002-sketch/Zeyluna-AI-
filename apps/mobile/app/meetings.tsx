@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { canLeaveMeeting } from "@rakazo/contracts";
-import { showCalendarStatusRetry } from "@rakazo/core";
-import { meetingPlatformLabel, meetingStatusLabel, meetingTime } from "@rakazo/i18n/meeting";
+import { canLeaveMeeting } from "@zeyluna/contracts";
+import { showCalendarStatusRetry } from "@zeyluna/core";
+import { meetingPlatformLabel, meetingStatusLabel, meetingTime } from "@zeyluna/i18n/meeting";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text } from "react-native";

@@ -1,8 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { SANDBOXED_ARTIFACT_CSP } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging";
+import { SANDBOXED_ARTIFACT_CSP } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging";
 import type { MenuItemConstructorOptions, Rectangle } from "electron";
 import { app, BrowserWindow, Menu, nativeTheme, protocol, screen, session } from "electron";
 import { t } from "../../i18n.js";
@@ -143,8 +143,8 @@ export function pageAppMenu(
   input: {
     name: string;
     win: BrowserWindow;
-    canOpenInRakazo: boolean;
-    openInRakazo: () => void;
+    canOpenInZeyluna: boolean;
+    openInZeyluna: () => void;
     reload: () => void;
     uninstall: () => void;
   },
@@ -162,7 +162,11 @@ function macPageAppMenu(input: Parameters<typeof pageAppMenu>[0]): MenuItemConst
       submenu: [
         { role: "about", label: t("About {name}", { name }) },
         { type: "separator" },
-        { label: t("Open in Zeyluna AI"), enabled: input.canOpenInRakazo, click: input.openInRakazo },
+        {
+          label: t("Open in Zeyluna AI"),
+          enabled: input.canOpenInZeyluna,
+          click: input.openInZeyluna,
+        },
         { label: t("Uninstall…"), click: input.uninstall },
         { type: "separator" },
         { role: "hide", label: t("Hide {name}", { name }) },

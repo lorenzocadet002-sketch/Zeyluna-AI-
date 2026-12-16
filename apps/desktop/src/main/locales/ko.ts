@@ -50,7 +50,8 @@ export const KO_MESSAGES: Record<string, string> = {
   "Downloading Update…": "업데이트 다운로드 중…",
   "Restart to Update…": "재시작하여 업데이트…",
   "Downloading Zeyluna AI {version}…": "Zeyluna AI {version} 다운로드 중…",
-  "Zeyluna AI {version} is ready to install.": "Zeyluna AI {version}을(를) 설치할 준비가 되었습니다.",
+  "Zeyluna AI {version} is ready to install.":
+    "Zeyluna AI {version}을(를) 설치할 준비가 되었습니다.",
   Restart: "재시동",
   Later: "나중에",
   "Could not install the update.": "업데이트를 설치할 수 없습니다.",

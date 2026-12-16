@@ -1,6 +1,6 @@
-import type { RoutineHistory, RoutineRun, RoutineRunCursor } from "@rakazo/contracts";
-import { mergeRoutineRunPages, routineHistoryPage } from "@rakazo/core";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import type { RoutineHistory, RoutineRun, RoutineRunCursor } from "@zeyluna/contracts";
+import { mergeRoutineRunPages, routineHistoryPage } from "@zeyluna/core";
 import { useFocusEffect, useIsFocused } from "expo-router";
 import { useCallback } from "react";
 import { useSpaceChanges } from "../api/roster-signals";

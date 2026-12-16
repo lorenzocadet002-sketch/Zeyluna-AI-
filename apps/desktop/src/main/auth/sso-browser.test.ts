@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { ClientError } from "@rakazo/core";
+import { ClientError } from "@zeyluna/core";
 import type { WebContents } from "electron";
 import type { Mock } from "vitest";
 import { describe, expect, it, vi } from "vitest";
@@ -9,7 +9,7 @@ import type { ParsedSsoLink } from "../windows/deep-link.js";
 import type { SessionExchange } from "./sso-browser.js";
 import { cookieChangeFrom, createSsoHandlers, sessionExchange } from "./sso-browser.js";
 
-const ORIGIN = "https://rakazo.example";
+const ORIGIN = "https://zeyluna.example";
 const RETURN = `${ORIGIN}/app`;
 const AUTHORIZATION = "https://idp.example.com/authorize?state=s1&client_id=c";
 const STATE_CLEARED =
@@ -97,10 +97,10 @@ describe("cookieChangeFrom", () => {
     });
     expect(
       cookieChangeFrom(
-        "better-auth.session_token=v; Domain=rakazo.example; Expires=Fri, 01 Jan 2100 00:00:00 GMT",
+        "better-auth.session_token=v; Domain=zeyluna.example; Expires=Fri, 01 Jan 2100 00:00:00 GMT",
       ),
     ).toMatchObject({
-      set: { domain: "rakazo.example", secure: false, httpOnly: false, sameSite: "unspecified" },
+      set: { domain: "zeyluna.example", secure: false, httpOnly: false, sameSite: "unspecified" },
     });
     expect(cookieChangeFrom("better-auth.session_token=v")).toMatchObject({
       set: {

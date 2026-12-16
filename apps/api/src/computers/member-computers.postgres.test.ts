@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { createRouterClient } from "@orpc/server";
-import { memberComputerCleanupJob, memberComputerCleanupJobKey } from "@rakazo/adapter-kit";
+import { memberComputerCleanupJob, memberComputerCleanupJobKey } from "@zeyluna/adapter-kit";
 import {
   createBackgroundJobHandlers,
   FakeSandboxProvider,
@@ -11,13 +11,13 @@ import {
   runComputerTarget,
   taskCatalogFromTool,
   waitForRunComputerLease,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
+} from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
 import {
   addScreenProxyCapability,
   SCREEN_TARGET_ENDPOINT,
-} from "@rakazo/core/node/screen-capability";
-import type { PrismaClient } from "@rakazo/db";
+} from "@zeyluna/core/node/screen-capability";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   asSystem,
   createDb,
@@ -26,8 +26,8 @@ import {
   removeSpaceMember,
   runAsTenant,
   runsOnComputer,
-} from "@rakazo/db";
-import { MarkdownMemoryStore } from "@rakazo/memory";
+} from "@zeyluna/db";
+import { MarkdownMemoryStore } from "@zeyluna/memory";
 import { Hono } from "hono";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { teachingHoldsChat } from "../bots/taught-skills.js";
@@ -73,7 +73,7 @@ describe.skipIf(!enabled)("each member's own computer with a private bot (Postgr
   const actor = (userId: string): Actor => ({
     spaceId,
     userId,
-    email: `${userId}@rakazo.test`,
+    email: `${userId}@zeyluna.test`,
     isDeploymentOwner: false,
   });
   const deps = () =>
@@ -114,7 +114,7 @@ describe.skipIf(!enabled)("each member's own computer with a private bot (Postgr
       [dave, "member"],
     ] as const) {
       await system.user.create({
-        data: { id: userId, name: userId, email: `${userId}@rakazo.test`, emailVerified: true },
+        data: { id: userId, name: userId, email: `${userId}@zeyluna.test`, emailVerified: true },
       });
       await system.member.create({
         data: { id: `${userId}-member`, organizationId, userId, role, createdAt },

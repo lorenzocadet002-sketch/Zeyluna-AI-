@@ -1,8 +1,8 @@
-import type { JobPublisher, JobTransaction } from "@rakazo/adapter-kit";
-import { approvalExpireJob } from "@rakazo/adapter-kit";
-import { approvalCardExpires, unattendedApprovalExpireAfterMs } from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
-import { storedMessageBlocks } from "@rakazo/db";
+import type { JobPublisher, JobTransaction } from "@zeyluna/adapter-kit";
+import { approvalExpireJob } from "@zeyluna/adapter-kit";
+import { approvalCardExpires, unattendedApprovalExpireAfterMs } from "@zeyluna/core";
+import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
+import { storedMessageBlocks } from "@zeyluna/db";
 import { wakeRun } from "../runs/wakeups/wake-run.js";
 
 /**

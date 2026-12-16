@@ -1,5 +1,5 @@
 # Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
-appId: com.rakazo.app
+appId: com.zeyluna.app
 name: Onboarding pre-checkout
 ---
 - runFlow: ../subflows/launch-app.yaml
@@ -21,10 +21,10 @@ name: Onboarding pre-checkout
     visible: "Sign in to Zeyluna AI"
     timeout: 15000
 - tapOn: "Email"
-- inputText: ${RAKAZO_ONBOARDING_EMAIL}
+- inputText: ${ZEYLUNA_ONBOARDING_EMAIL}
 - tapOn: "Sign in to Zeyluna AI"
 - tapOn: "Password"
-- inputText: ${RAKAZO_ONBOARDING_PASSWORD}
+- inputText: ${ZEYLUNA_ONBOARDING_PASSWORD}
 - tapOn: "Sign in to Zeyluna AI"
 - tapOn: "Sign in"
 - tapOn:

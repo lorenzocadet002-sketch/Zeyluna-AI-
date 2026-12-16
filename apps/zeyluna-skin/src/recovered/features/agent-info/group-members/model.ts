@@ -24,12 +24,17 @@ export interface GroupRosterSourceSnapshot {
 export interface GroupRosterSource {
   getSnapshot(): GroupRosterSourceSnapshot;
   subscribe(listener: () => void): () => void;
-  setGroupMembers(args: { readonly id: string; readonly memberAgentIds: readonly string[] }): Promise<unknown>;
+  setGroupMembers(args: {
+    readonly id: string;
+    readonly memberAgentIds: readonly string[];
+  }): Promise<unknown>;
 }
 
-export type GroupMembersPending =
-  | { readonly kind: "add" | "remove"; readonly agentId: string; readonly generation: number }
-  | null;
+export type GroupMembersPending = {
+  readonly kind: "add" | "remove";
+  readonly agentId: string;
+  readonly generation: number;
+} | null;
 
 export interface GroupMembersSnapshot {
   readonly group: GroupMemberAgent | null;
@@ -62,14 +67,22 @@ function stringArray(value: unknown): value is string[] {
 
 /** Strictly projects roster rows; malformed or partial rows never enter the pane. */
 export function projectGroupMemberAgent(value: unknown): GroupMemberAgent | null {
-  if (!isRecord(value) || typeof value.id !== "string" || value.id.length === 0 || typeof value.name !== "string" || typeof value.isGroup !== "boolean" || !stringArray(value.memberIds)) return null;
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    value.id.length === 0 ||
+    typeof value.name !== "string" ||
+    typeof value.isGroup !== "boolean" ||
+    !stringArray(value.memberIds)
+  )
+    return null;
   if (value.isSharedRoom !== undefined && typeof value.isSharedRoom !== "boolean") return null;
   return {
     id: value.id,
     name: value.name,
     isGroup: value.isGroup,
     memberIds: [...value.memberIds],
-    ...(value.isSharedRoom === undefined ? {} : { isSharedRoom: value.isSharedRoom })
+    ...(value.isSharedRoom === undefined ? {} : { isSharedRoom: value.isSharedRoom }),
   };
 }
 
@@ -81,13 +94,10 @@ const EMPTY_SNAPSHOT: GroupMembersSnapshot = {
   canRemove: false,
   pending: null,
   failure: null,
-  accountGeneration: -1
+  accountGeneration: -1,
 };
 
-function removalRequest(
-  name: string,
-  removeMember: () => Promise<void>
-): AppAlertRequest {
+function removalRequest(name: string, removeMember: () => Promise<void>): AppAlertRequest {
   return {
     title: `Remove ${name} from this conversation?`,
     description: "",
@@ -102,21 +112,26 @@ function removalRequest(
       } catch {
         return "Removing failed. Check your connection and try again.";
       }
-    }
+    },
   };
 }
 
 function sameAgent(left: GroupMemberAgent | null, right: GroupMemberAgent | null): boolean {
   if (left === right) return true;
   if (left == null || right == null) return false;
-  return left.id === right.id && left.name === right.name && left.isGroup === right.isGroup
-    && left.isSharedRoom === right.isSharedRoom && left.memberIds.length === right.memberIds.length
-    && left.memberIds.every((id, index) => id === right.memberIds[index]);
+  return (
+    left.id === right.id &&
+    left.name === right.name &&
+    left.isGroup === right.isGroup &&
+    left.isSharedRoom === right.isSharedRoom &&
+    left.memberIds.length === right.memberIds.length &&
+    left.memberIds.every((id, index) => id === right.memberIds[index])
+  );
 }
 
 export function createGroupMembersProvider(
   source: GroupRosterSource,
-  alert: Pick<AppAlertController, "alert" | "reset">
+  alert: Pick<AppAlertController, "alert" | "reset">,
 ): GroupMembersProvider {
   let contextAgent: GroupMemberAgent | null = null;
   let contextGeneration = -1;
@@ -139,11 +154,17 @@ export function createGroupMembersProvider(
       return agent == null ? [] : [agent];
     });
     const context = contextAgent;
-    const group = context == null || !context.isGroup || context.isSharedRoom === true
-      ? null
-      : roster.find((agent) => agent.id === context.id) ?? context;
+    const group =
+      context == null || !context.isGroup || context.isSharedRoom === true
+        ? null
+        : (roster.find((agent) => agent.id === context.id) ?? context);
     if (group == null || sourceSnapshot.accountGeneration !== contextGeneration) {
-      return { ...EMPTY_SNAPSHOT, accountGeneration: sourceSnapshot.accountGeneration, pending, failure };
+      return {
+        ...EMPTY_SNAPSHOT,
+        accountGeneration: sourceSnapshot.accountGeneration,
+        pending,
+        failure,
+      };
     }
     const byId = new Map(roster.map((agent) => [agent.id, agent]));
     const members = group.memberIds.flatMap((id) => {
@@ -151,7 +172,9 @@ export function createGroupMembersProvider(
       return agent == null ? [] : [agent];
     });
     const memberIds = new Set(group.memberIds);
-    const candidates = roster.filter((agent) => !agent.isGroup && agent.id !== group.id && !memberIds.has(agent.id));
+    const candidates = roster.filter(
+      (agent) => !agent.isGroup && agent.id !== group.id && !memberIds.has(agent.id),
+    );
     return {
       group,
       members,
@@ -160,7 +183,7 @@ export function createGroupMembersProvider(
       canRemove: group.memberIds.length > 1 && pending == null,
       pending,
       failure,
-      accountGeneration: sourceSnapshot.accountGeneration
+      accountGeneration: sourceSnapshot.accountGeneration,
     };
   };
 
@@ -189,7 +212,7 @@ export function createGroupMembersProvider(
     agentId: string,
     memberIds: readonly string[],
     generation: number,
-    rethrow: boolean
+    rethrow: boolean,
   ): Promise<boolean> => {
     pending = { kind, agentId, generation };
     failure = null;
@@ -237,25 +260,54 @@ export function createGroupMembersProvider(
     async addMember(agentId) {
       const generation = actionGeneration;
       const group = currentContext(generation);
-      if (group == null || pending != null || group.memberIds.length >= GROUP_MAX_MEMBERS) return false;
+      if (group == null || pending != null || group.memberIds.length >= GROUP_MAX_MEMBERS)
+        return false;
       const sourceSnapshot = source.getSnapshot();
-      const candidate = sourceSnapshot.agents.flatMap((value) => {
-        const agent = projectGroupMemberAgent(value);
-        return agent == null ? [] : [agent];
-      }).find((agent) => agent.id === agentId);
-      if (candidate == null || candidate.isGroup || candidate.id === group.id || group.memberIds.includes(candidate.id)) return false;
-      return runMutation("add", group.id, candidate.id, [...group.memberIds, candidate.id], generation, false);
+      const candidate = sourceSnapshot.agents
+        .flatMap((value) => {
+          const agent = projectGroupMemberAgent(value);
+          return agent == null ? [] : [agent];
+        })
+        .find((agent) => agent.id === agentId);
+      if (
+        candidate == null ||
+        candidate.isGroup ||
+        candidate.id === group.id ||
+        group.memberIds.includes(candidate.id)
+      )
+        return false;
+      return runMutation(
+        "add",
+        group.id,
+        candidate.id,
+        [...group.memberIds, candidate.id],
+        generation,
+        false,
+      );
     },
     async requestRemoveMember(agent) {
       const generation = actionGeneration;
       const group = currentContext(generation);
-      if (group == null || pending != null || group.memberIds.length <= 1 || !group.memberIds.includes(agent.id)) return false;
-      const result = await alert.alert(removalRequest(agent.name, async () => {
-        const latest = currentContext(generation);
-        if (latest == null || latest.memberIds.length <= 1 || !latest.memberIds.includes(agent.id)) return;
-        const memberIds = latest.memberIds.filter((id) => id !== agent.id);
-        await runMutation("remove", latest.id, agent.id, memberIds, generation, true);
-      }));
+      if (
+        group == null ||
+        pending != null ||
+        group.memberIds.length <= 1 ||
+        !group.memberIds.includes(agent.id)
+      )
+        return false;
+      const result = await alert.alert(
+        removalRequest(agent.name, async () => {
+          const latest = currentContext(generation);
+          if (
+            latest == null ||
+            latest.memberIds.length <= 1 ||
+            !latest.memberIds.includes(agent.id)
+          )
+            return;
+          const memberIds = latest.memberIds.filter((id) => id !== agent.id);
+          await runMutation("remove", latest.id, agent.id, memberIds, generation, true);
+        }),
+      );
       return result;
     },
     reset() {
@@ -278,6 +330,6 @@ export function createGroupMembersProvider(
       subscription();
       alert.reset();
       listeners.clear();
-    }
+    },
   };
 }

@@ -13,7 +13,12 @@ export interface RosterStatusProps {
 
 const ROSTER_STATUS_COPY = { retry: "Retry", retrying: "Retrying…" };
 
-export function RosterStatus({ kind, isRetrying = false, onRetry, onShowHiddenBots }: RosterStatusProps) {
+export function RosterStatus({
+  kind,
+  isRetrying = false,
+  onRetry,
+  onShowHiddenBots,
+}: RosterStatusProps) {
   if (kind === "loading") {
     return (
       <div className="sand-agents-state sand-agents-state--connecting" role="status">
@@ -28,10 +33,14 @@ export function RosterStatus({ kind, isRetrying = false, onRetry, onShowHiddenBo
   if (kind === "empty") return <div className="sand-agents-empty">No saved agents yet.</div>;
 
   if (kind === "all-hidden") {
-    return <div className="sand-agents-empty">
-      <span>All bots are hidden</span>
-      <SandButton onClick={onShowHiddenBots} size="sm" variant="secondary">Show Hidden Bots</SandButton>
-    </div>;
+    return (
+      <div className="sand-agents-empty">
+        <span>All bots are hidden</span>
+        <SandButton onClick={onShowHiddenBots} size="sm" variant="secondary">
+          Show Hidden Bots
+        </SandButton>
+      </div>
+    );
   }
 
   return (
@@ -40,10 +49,16 @@ export function RosterStatus({ kind, isRetrying = false, onRetry, onShowHiddenBo
         <span aria-hidden="true" />
         <span className="sand-agents-state__label">Can’t reach your computer</span>
       </div>
-      <span className="sand-agents-state__body">Your agents are safe — they just can’t be loaded right now.</span>
+      <span className="sand-agents-state__body">
+        Your agents are safe — they just can’t be loaded right now.
+      </span>
       <div className="sand-agents-state__actions">
-        <SandButton disabled={isRetrying} onClick={onRetry} size="sm" variant="secondary">{ROSTER_STATUS_COPY.retry}</SandButton>
-        {isRetrying ? <span className="sand-agents-state__retrying">{ROSTER_STATUS_COPY.retrying}</span> : null}
+        <SandButton disabled={isRetrying} onClick={onRetry} size="sm" variant="secondary">
+          {ROSTER_STATUS_COPY.retry}
+        </SandButton>
+        {isRetrying ? (
+          <span className="sand-agents-state__retrying">{ROSTER_STATUS_COPY.retrying}</span>
+        ) : null}
       </div>
     </div>
   );

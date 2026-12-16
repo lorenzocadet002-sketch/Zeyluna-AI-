@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import type { AgentSkillCatalogEntry } from "@rakazo/contracts";
-import type { ComposerMention, SLASH_ACTIONS, SlashActionId } from "@rakazo/core";
-import { mentionChipKey, truncateSlashDescription } from "@rakazo/core";
-import { Button, Dialog, DialogContent, DialogTitle, DialogTrigger } from "@rakazo/ui-web";
+import type { AgentSkillCatalogEntry } from "@zeyluna/contracts";
+import type { ComposerMention, SLASH_ACTIONS, SlashActionId } from "@zeyluna/core";
+import { mentionChipKey, truncateSlashDescription } from "@zeyluna/core";
+import { Button, Dialog, DialogContent, DialogTitle, DialogTrigger } from "@zeyluna/ui-web";
 import { ArrowUp, AudioLines, Box, Paperclip, Settings, Square, X } from "lucide-react";
 import type { CSSProperties, ReactNode, RefObject } from "react";
 import { useState } from "react";

@@ -1,10 +1,10 @@
-import type { AdapterContext, ArtifactStore, JobPublisher } from "@rakazo/adapter-kit";
-import { mediaPollJob } from "@rakazo/adapter-kit";
-import type { MediaJobStatus } from "@rakazo/core";
-import { mediaJobStatusSources } from "@rakazo/core";
-import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
-import { chargeMedia } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { AdapterContext, ArtifactStore, JobPublisher } from "@zeyluna/adapter-kit";
+import { mediaPollJob } from "@zeyluna/adapter-kit";
+import type { MediaJobStatus } from "@zeyluna/core";
+import { mediaJobStatusSources } from "@zeyluna/core";
+import type { Prisma, PrismaClient, ThreadEvents } from "@zeyluna/db";
+import { chargeMedia } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { persistMessageInTransaction } from "../runs/assembly/run-messages.js";
 import { wakeRun } from "../runs/wakeups/wake-run.js";
 import { mediaVideoWakePrompt } from "../runs/wakeups/wakes.prompt.js";

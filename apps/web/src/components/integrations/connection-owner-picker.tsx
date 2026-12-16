@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { ConnectionOwnerChoice } from "@rakazo/core";
-import { OptionSelect } from "@rakazo/ui-web";
+import type { ConnectionOwnerChoice } from "@zeyluna/core";
+import { OptionSelect } from "@zeyluna/ui-web";
 import { useId } from "react";
 import { SettingsRow } from "../settings/SettingsRows";
 

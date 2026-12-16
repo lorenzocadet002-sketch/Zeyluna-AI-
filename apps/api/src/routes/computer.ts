@@ -5,8 +5,8 @@ import type {
   AgentHomeStore,
   ComputerRef,
   SandboxProvider,
-} from "@rakazo/adapter-kit";
-import { computerControlExpireJobKey, SandboxFileTooLargeError } from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
+import { computerControlExpireJobKey, SandboxFileTooLargeError } from "@zeyluna/adapter-kit";
 import {
   applyTeachingDesktopInput,
   ComputerScreenUnavailableError,
@@ -36,15 +36,15 @@ import {
   unwrapObjectAgentHomeStore,
   WorkspacePathError,
   wakeableComputerRef,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
+} from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
 import {
   attachmentMaxBytes,
   attachmentSizeLabel,
   ComputerCommandSchema,
   foldComputerCommands,
-} from "@rakazo/contracts";
-import { COMPUTER_SCREEN_PATH } from "@rakazo/contracts/content-security-policy";
+} from "@zeyluna/contracts";
+import { COMPUTER_SCREEN_PATH } from "@zeyluna/contracts/content-security-policy";
 import {
   ACTIVE_RUN_STATUSES,
   ClientError,
@@ -54,9 +54,9 @@ import {
   scrollDirection,
   stoppedComputer,
   withAbort,
-} from "@rakazo/core";
-import { addScreenProxyCapability } from "@rakazo/core/node/screen-capability";
-import type { Prisma, PrismaClient } from "@rakazo/db";
+} from "@zeyluna/core";
+import { addScreenProxyCapability } from "@zeyluna/core/node/screen-capability";
+import type { Prisma, PrismaClient } from "@zeyluna/db";
 import {
   expireComputerExecutionLeases,
   IsolationError,
@@ -66,8 +66,8 @@ import {
   parseComputerMode,
   recordComputerRunEnd,
   visibleBotWhere,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import {
   acquireBootLease,
   answerComputerRequest,

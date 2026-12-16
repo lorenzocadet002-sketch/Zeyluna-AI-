@@ -1,5 +1,5 @@
-import type { AdapterContext, ComputerRef, PageBrowserCommand } from "@rakazo/adapter-kit";
-import { getLogger } from "@rakazo/logging";
+import type { AdapterContext, ComputerRef, PageBrowserCommand } from "@zeyluna/adapter-kit";
+import { getLogger } from "@zeyluna/logging";
 import { z } from "zod";
 import {
   COMPUTER_SCREEN_UNAVAILABLE,

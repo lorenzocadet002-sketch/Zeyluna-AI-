@@ -4,11 +4,11 @@ import type {
   MediaGenerationInput,
   MediaGenerationProvider,
   MediaVideoJob,
-} from "@rakazo/adapter-kit";
-import { MediaGenerationError } from "@rakazo/adapter-kit";
-import { ATTACHMENT_MAX_BYTES } from "@rakazo/contracts";
-import { deadlineSignal, ResponseTooLargeError } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import { MediaGenerationError } from "@zeyluna/adapter-kit";
+import { ATTACHMENT_MAX_BYTES } from "@zeyluna/contracts";
+import { deadlineSignal, ResponseTooLargeError } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging";
 import { z } from "zod";
 import {
   checkMediaModelId,

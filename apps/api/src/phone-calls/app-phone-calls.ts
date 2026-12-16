@@ -1,9 +1,9 @@
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
-import type { JobPublisher, NotificationProvider, RealtimeFanout } from "@rakazo/adapter-kit";
-import { configuredPhoneCalls, PhoneCallBridge } from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import type { ThreadEvents } from "@rakazo/db";
+import type { JobPublisher, NotificationProvider, RealtimeFanout } from "@zeyluna/adapter-kit";
+import { configuredPhoneCalls, PhoneCallBridge } from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import type { ThreadEvents } from "@zeyluna/db";
 import type { Hono } from "hono";
 import { isTrustedOrigin } from "../auth/trusted-origins.js";
 import { apiLiveVoice } from "../calls/app-live-voice.js";

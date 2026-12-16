@@ -1,8 +1,8 @@
-import type { AdapterContext, ManagedConnectorProvider } from "@rakazo/adapter-kit";
-import { connectionOwnerWhere } from "@rakazo/adapters";
-import { mapConcurrent } from "@rakazo/core";
-import type { Prisma } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { AdapterContext, ManagedConnectorProvider } from "@zeyluna/adapter-kit";
+import { connectionOwnerWhere } from "@zeyluna/adapters";
+import { mapConcurrent } from "@zeyluna/core";
+import type { Prisma } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 
 export async function findDuplicateAccount(
   tx: Pick<Prisma.TransactionClient, "connection">,

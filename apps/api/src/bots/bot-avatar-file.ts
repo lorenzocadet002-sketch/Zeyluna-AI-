@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { BOT_AVATAR_FILE_PATH, botAvatarFileUrl, isBotAvatarValue } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { isSpaceOwner, runAsTenant, visibleBotWhere } from "@rakazo/db";
+import { BOT_AVATAR_FILE_PATH, botAvatarFileUrl, isBotAvatarValue } from "@zeyluna/contracts";
+import type { PrismaClient } from "@zeyluna/db";
+import { isSpaceOwner, runAsTenant, visibleBotWhere } from "@zeyluna/db";
 import type { Hono } from "hono";
 import { matchesIfNoneMatch } from "../http/conditional-request.js";
 
@@ -30,7 +30,7 @@ export function mountBotAvatarFiles(
     if (!userId)
       return c.body(null, 401, {
         "cache-control": "no-store",
-        "www-authenticate": 'Bearer realm="rakazo"',
+        "www-authenticate": 'Bearer realm="zeyluna"',
       });
     const bot = await runAsTenant({ spaceId, userId }, async () => {
       const spaceOwner = await isSpaceOwner(prisma, { spaceId, userId });

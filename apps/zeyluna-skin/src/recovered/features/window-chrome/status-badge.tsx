@@ -14,11 +14,24 @@ interface StatusBadgeState {
 const STATUS_BY_TRANSPORT: Record<Exclude<WindowTransportState, "browser">, StatusBadgeState> = {
   connecting: { dot: "working", label: "Connecting" },
   connected: { dot: "info", label: "Connected" },
-  down: { dot: "offline", label: "Disconnected" }
+  down: { dot: "offline", label: "Disconnected" },
 };
 
-export function WindowStatusBadge({ isFullscreen, transport }: { isFullscreen: boolean; transport: WindowTransportState }) {
+export function WindowStatusBadge({
+  isFullscreen,
+  transport,
+}: {
+  isFullscreen: boolean;
+  transport: WindowTransportState;
+}) {
   if (isFullscreen || transport === "browser") return null;
   const state = STATUS_BY_TRANSPORT[transport];
-  return <span aria-label={state.label} className="sand-kit-status-dot" data-status={state.dot} role="status" />;
+  return (
+    <span
+      aria-label={state.label}
+      className="sand-kit-status-dot"
+      data-status={state.dot}
+      role="status"
+    />
+  );
 }

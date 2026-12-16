@@ -27,7 +27,9 @@ export interface TranscriptHistoryRequest {
   beforeSeq: number;
 }
 
-export type TranscriptHistoryFetcher = (request: TranscriptHistoryRequest) => Promise<TranscriptHistoryPage>;
+export type TranscriptHistoryFetcher = (
+  request: TranscriptHistoryRequest,
+) => Promise<TranscriptHistoryPage>;
 
 export interface TranscriptViewport {
   scrollTop: number;
@@ -82,11 +84,16 @@ function cursorFromNextBeforeSeq(nextBeforeSeq: number | undefined): TranscriptH
 function isCapabilityUnavailableFailure(error: unknown): boolean {
   if (typeof error !== "object" || error == null) return false;
   const candidate = error as { code?: unknown; failure?: { code?: unknown } };
-  return candidate.code === "source/capability-unavailable"
-    || candidate.failure?.code === "source/capability-unavailable";
+  return (
+    candidate.code === "source/capability-unavailable" ||
+    candidate.failure?.code === "source/capability-unavailable"
+  );
 }
 
-function uniqueEntries(entries: readonly ConversationTranscriptEntry[], excludedIds = new Set<string>()): ConversationTranscriptEntry[] {
+function uniqueEntries(
+  entries: readonly ConversationTranscriptEntry[],
+  excludedIds = new Set<string>(),
+): ConversationTranscriptEntry[] {
   const seen = new Set(excludedIds);
   const result: ConversationTranscriptEntry[] = [];
   for (const entry of entries) {
@@ -99,19 +106,20 @@ function uniqueEntries(entries: readonly ConversationTranscriptEntry[], excluded
 
 export function mergeOlderTranscriptEntries(
   currentEntries: readonly ConversationTranscriptEntry[],
-  olderEntries: readonly ConversationTranscriptEntry[]
+  olderEntries: readonly ConversationTranscriptEntry[],
 ): ConversationTranscriptEntry[] {
   const currentIds = new Set(currentEntries.map((entry) => entry.id));
   return [...uniqueEntries(olderEntries, currentIds), ...uniqueEntries(currentEntries)];
 }
 
 export function createTranscriptPaginationController(
-  options: TranscriptPaginationControllerOptions
+  options: TranscriptPaginationControllerOptions,
 ): TranscriptPaginationRootHandoff {
   const listeners = new Set<() => void>();
-  const pageLimit = Number.isSafeInteger(options.pageLimit) && (options.pageLimit ?? 0) > 0
-    ? options.pageLimit as number
-    : DEFAULT_PAGE_LIMIT;
+  const pageLimit =
+    Number.isSafeInteger(options.pageLimit) && (options.pageLimit ?? 0) > 0
+      ? (options.pageLimit as number)
+      : DEFAULT_PAGE_LIMIT;
   let accountSlot = options.accountSlot ?? null;
   let agentId = options.agentId ?? null;
   let entries: readonly ConversationTranscriptEntry[] = [];
@@ -122,7 +130,12 @@ export function createTranscriptPaginationController(
   let requestGeneration = 0;
   let inFlight: Promise<void> | null = null;
   let viewport: TranscriptViewport | null = null;
-  let pendingAnchor: { generation: number; pageGeneration: number; scrollTop: number; scrollHeight: number } | null = null;
+  let pendingAnchor: {
+    generation: number;
+    pageGeneration: number;
+    scrollTop: number;
+    scrollHeight: number;
+  } | null = null;
   let disposed = false;
 
   const buildSnapshot = (): TranscriptPaginationSnapshot => ({
@@ -133,7 +146,7 @@ export function createTranscriptPaginationController(
     cursor,
     hasOlder: cursor.kind === "unprobed" || cursor.kind === "more",
     isLoadingOlder: inFlight != null,
-    olderFailure
+    olderFailure,
   });
   let cachedSnapshot = buildSnapshot();
 
@@ -143,12 +156,15 @@ export function createTranscriptPaginationController(
     for (const listener of [...listeners]) listener();
   };
 
-  const isCurrentRequest = (requestId: number, requestPageGeneration: number, requestAgentId: string | null): boolean => (
-    !disposed
-    && requestId === requestGeneration
-    && requestPageGeneration === pageGeneration
-    && requestAgentId === agentId
-  );
+  const isCurrentRequest = (
+    requestId: number,
+    requestPageGeneration: number,
+    requestAgentId: string | null,
+  ): boolean =>
+    !disposed &&
+    requestId === requestGeneration &&
+    requestPageGeneration === pageGeneration &&
+    requestAgentId === agentId;
 
   const clearPageState = () => {
     entries = [];
@@ -199,12 +215,16 @@ export function createTranscriptPaginationController(
       const requestPageGeneration = pageGeneration;
       const requestAgentId = agentId;
       const beforeSeq = cursor.beforeSeq;
-      if (viewport != null && Number.isFinite(viewport.scrollTop) && Number.isFinite(viewport.scrollHeight)) {
+      if (
+        viewport != null &&
+        Number.isFinite(viewport.scrollTop) &&
+        Number.isFinite(viewport.scrollHeight)
+      ) {
         pendingAnchor = {
           generation,
           pageGeneration,
           scrollTop: viewport.scrollTop,
-          scrollHeight: viewport.scrollHeight
+          scrollHeight: viewport.scrollHeight,
         };
       } else pendingAnchor = null;
       olderFailure = null;
@@ -247,8 +267,10 @@ export function createTranscriptPaginationController(
       if (disposed || pendingAnchor == null || viewport == null) return false;
       const anchor = pendingAnchor;
       pendingAnchor = null;
-      if (anchor.generation !== generation || anchor.pageGeneration !== pageGeneration) return false;
-      if (!Number.isFinite(viewport.scrollHeight) || !Number.isFinite(viewport.scrollTop)) return false;
+      if (anchor.generation !== generation || anchor.pageGeneration !== pageGeneration)
+        return false;
+      if (!Number.isFinite(viewport.scrollHeight) || !Number.isFinite(viewport.scrollTop))
+        return false;
       viewport.scrollTop = anchor.scrollTop + (viewport.scrollHeight - anchor.scrollHeight);
       return true;
     },
@@ -273,6 +295,6 @@ export function createTranscriptPaginationController(
       clearPageState();
       viewport = null;
       listeners.clear();
-    }
+    },
   };
 }

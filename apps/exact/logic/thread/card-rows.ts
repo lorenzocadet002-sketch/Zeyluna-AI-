@@ -1,12 +1,12 @@
-import type { MessageBlock } from "@rakazo/contracts";
-import { isImportSetupVerifiable } from "@rakazo/core/import-setup";
-import type { LiveThreadMessage } from "@rakazo/core/live-thread";
+import type { MessageBlock } from "@zeyluna/contracts";
+import { isImportSetupVerifiable } from "@zeyluna/core/import-setup";
+import type { LiveThreadMessage } from "@zeyluna/core/live-thread";
 import {
   cloudAgentHttpsUrl,
   helperCardState,
   isPendingTakeoverComputer,
   outgoingDraftPresentation,
-} from "@rakazo/core/thread-cards";
+} from "@zeyluna/core/thread-cards";
 import type { Result } from "../../app.contract.d.ts";
 import { need } from "../bots/import-status.ts";
 

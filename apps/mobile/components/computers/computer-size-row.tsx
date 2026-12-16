@@ -1,14 +1,14 @@
 import { MenuView } from "@expo/ui/community/menu";
 import { useLingui } from "@lingui/react/macro";
-import type { ComputerSize, ComputerSizeSetting } from "@rakazo/contracts";
+import type { ComputerSize, ComputerSizeSetting } from "@zeyluna/contracts";
 import {
   applySavedComputerSize,
   computerSizeOptions,
   pickComputerSize,
   SAME_AS_ACCOUNT_SIZE,
-} from "@rakazo/contracts";
-import { writeSaved } from "@rakazo/core/query";
-import { computerSizeLabel } from "@rakazo/i18n/computer-usage";
+} from "@zeyluna/contracts";
+import { writeSaved } from "@zeyluna/core/query";
+import { computerSizeLabel } from "@zeyluna/i18n/computer-usage";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";

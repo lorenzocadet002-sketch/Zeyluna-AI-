@@ -7,8 +7,8 @@ import type {
   CloudAgentReplyRequest,
   CloudAgentSnapshot,
   CloudAgentStatus,
-} from "@rakazo/adapter-kit";
-import { CloudAgentRequestRejected, CloudAgentRetryLater } from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
+import { CloudAgentRequestRejected, CloudAgentRetryLater } from "@zeyluna/adapter-kit";
 import { z } from "zod";
 import { readBodyCapped } from "../../../web/web-ssrf.js";
 

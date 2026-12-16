@@ -6,11 +6,11 @@ import {
   previewPluginInstall,
   skillReadFromTool,
   withSecretPersistence,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { buildSkillMd, pollUntil } from "@rakazo/core";
-import type { Prisma, PrismaClient } from "@rakazo/db";
-import { createDb, lockOwner, lockSpacePolicy, runAsSystem, runAsTenant } from "@rakazo/db";
+} from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import { buildSkillMd, pollUntil } from "@zeyluna/core";
+import type { Prisma, PrismaClient } from "@zeyluna/db";
+import { createDb, lockOwner, lockSpacePolicy, runAsSystem, runAsTenant } from "@zeyluna/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createAgentSkillsService } from "../bots/agent-skills.js";
 import type { RouterDeps } from "../router.js";

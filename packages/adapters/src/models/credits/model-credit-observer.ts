@@ -1,14 +1,14 @@
-import type { ModelCallObserver, ProductAnalytics } from "@rakazo/adapter-kit";
-import { HOSTED_MODEL_CREDITS_REQUIRED_ERROR } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
+import type { ModelCallObserver, ProductAnalytics } from "@zeyluna/adapter-kit";
+import { HOSTED_MODEL_CREDITS_REQUIRED_ERROR } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   claimFirstGrantSpend,
   creditAccount,
   organizationForMember,
   recordModelCreditReceipt,
   reserveModelCredits,
-} from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort } from "@zeyluna/logging";
 
 import { modelCreditOfferings, offeringUsage } from "../../model-credits/offerings.js";
 import { maximumModelCallCost } from "../../runtime/pi/usage/pi-usage.js";

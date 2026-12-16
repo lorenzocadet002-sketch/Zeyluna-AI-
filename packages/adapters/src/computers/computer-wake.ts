@@ -1,6 +1,6 @@
-import type { ComputerRef } from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
-import { planComputerStart } from "@rakazo/db";
+import type { ComputerRef } from "@zeyluna/adapter-kit";
+import type { PrismaClient } from "@zeyluna/db";
+import { planComputerStart } from "@zeyluna/db";
 import { toComputerRef } from "./screens/computer-support.js";
 
 /**

@@ -1,13 +1,13 @@
-import type { AdapterContext, AutoReviewRequest } from "@rakazo/adapter-kit";
-import type { connectorKindFromToolName, resolveActionApprovalForTools } from "@rakazo/core";
+import type { AdapterContext, AutoReviewRequest } from "@zeyluna/adapter-kit";
+import type { connectorKindFromToolName, resolveActionApprovalForTools } from "@zeyluna/core";
 import {
   applyJudgeDecision,
   BACKGROUND_HELPER_TRIGGER,
   HELPER_RESULT_TRIGGER,
   lastingWriteKind,
   redactSecrets,
-} from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging";
 import type { AutoReviewChecker } from "../../approvals/auto-review.js";
 import { ownComputerReviewArgs, redactToolArgsForReview } from "../../approvals/auto-review.js";
 import type { AutoReviewCandidate } from "../../approvals/auto-review-backups.js";

@@ -4,20 +4,20 @@ import type {
   NotificationProvider,
   ProductAnalytics,
   SandboxProvider,
-} from "@rakazo/adapter-kit";
-import { notifyMemberMessage } from "@rakazo/adapters";
+} from "@zeyluna/adapter-kit";
+import { notifyMemberMessage } from "@zeyluna/adapters";
 import type {
   Actor,
   GroupMember,
   MessageBlock,
   ReplyPreview,
   ReplyQuoteInput,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   GROUP_MEMBER_MIN,
   MessageBlock as MessageBlockSchema,
   resolveBotAvatarSet,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   ACTIVE_RUN_STATUSES,
   BACKGROUND_HELPER_TRIGGER,
@@ -30,9 +30,9 @@ import {
   QUEUE_HOLDING_RUN_STATUSES,
   resolveGroupTargets,
   runReadsThreadHistory,
-} from "@rakazo/core";
-import { messageReplyPreview } from "@rakazo/core/message-quote";
-import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@zeyluna/core";
+import { messageReplyPreview } from "@zeyluna/core/message-quote";
+import type { Prisma, PrismaClient, ThreadEvents } from "@zeyluna/db";
 import {
   answerWaitingRunWithTextInTransaction,
   appendEventInTransaction,
@@ -53,8 +53,8 @@ import {
   THREAD_LOCK_TRANSACTION_OPTIONS,
   touchGroupUpdatedAt,
   withTransactionRetry,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import {
   buildSendPrompt,
   buildUserMessageBlocks,

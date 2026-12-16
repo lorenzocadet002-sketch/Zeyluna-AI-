@@ -2,12 +2,12 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import type { AuthInteraction, Credential, OAuthCredential } from "@earendil-works/pi-ai";
 import { builtinModels } from "@earendil-works/pi-ai/providers/all";
-import type { SecretStore } from "@rakazo/adapter-kit";
-import type { ModelOAuthBegin, ModelSignInCancelReason, SettingsScope } from "@rakazo/contracts";
-import { retry } from "@rakazo/core";
-import type { Prisma, PrismaClient } from "@rakazo/db";
-import { runAsSystem, runAsTenant } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { SecretStore } from "@zeyluna/adapter-kit";
+import type { ModelOAuthBegin, ModelSignInCancelReason, SettingsScope } from "@zeyluna/contracts";
+import { retry } from "@zeyluna/core";
+import type { Prisma, PrismaClient } from "@zeyluna/db";
+import { runAsSystem, runAsTenant } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { ModelProviderNotAllowedError } from "../../../models/model-provider-allowlist.js";
 import type { ModelProviderDefinition } from "../../../models/model-provider-registry.js";
 import { modelProviders } from "../../../models/model-provider-registry.js";

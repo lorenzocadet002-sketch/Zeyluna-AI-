@@ -50,7 +50,8 @@ export const JA_MESSAGES: Record<string, string> = {
   "Downloading Update…": "アップデートをダウンロード中…",
   "Restart to Update…": "再起動してアップデート…",
   "Downloading Zeyluna AI {version}…": "Zeyluna AI {version}をダウンロード中…",
-  "Zeyluna AI {version} is ready to install.": "Zeyluna AI {version}をインストールする準備ができました。",
+  "Zeyluna AI {version} is ready to install.":
+    "Zeyluna AI {version}をインストールする準備ができました。",
   Restart: "再起動",
   Later: "あとで",
   "Could not install the update.": "アップデートをインストールできませんでした。",
@@ -92,7 +93,8 @@ export const JA_MESSAGES: Record<string, string> = {
     "ブラウザでのサインインを開けませんでした。ほかのサインインを閉じてからもう一度お試しください。",
   "Sign-in callback rejected. Return to Zeyluna AI to retry.":
     "サインインの応答が拒否されました。Zeyluna AIに戻ってもう一度お試しください。",
-  "You can close this tab and return to Zeyluna AI.": "このタブを閉じてZeyluna AIに戻ってください。",
+  "You can close this tab and return to Zeyluna AI.":
+    "このタブを閉じてZeyluna AIに戻ってください。",
   "Set up Zeyluna AI": "Zeyluna AIを設定",
   "Quit Zeyluna AI": "Zeyluna AIを終了",
   "Welcome to Zeyluna AI": "Zeyluna AIへようこそ",

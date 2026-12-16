@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
-import { MESSAGING_EMAIL_SUFFIX } from "@rakazo/core";
-import type { Db, Prisma } from "@rakazo/db";
-import { runAsSystem } from "@rakazo/db";
+import { MESSAGING_EMAIL_SUFFIX } from "@zeyluna/core";
+import type { Db, Prisma } from "@zeyluna/db";
+import { runAsSystem } from "@zeyluna/db";
 
-const verificationId = "rakazo:first-account";
+const verificationId = "zeyluna:first-account";
 const linkLifetimeMs = 15 * 60 * 1000;
 const availabilityTtlMs = 2_000;
 

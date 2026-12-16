@@ -1,10 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useQuery } from "@tanstack/react-query";
 import type {
   OrganizationInvitation,
   OrganizationMember,
   OrganizationMembers,
-} from "@rakazo/contracts";
-import { accountDisplay } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import { accountDisplay } from "@zeyluna/core";
 import {
   Badge,
   Button,
@@ -17,8 +18,7 @@ import {
   Input,
   SectionHeading,
   toast,
-} from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { MoreHorizontal, X } from "lucide-react";
 import { useId, useState } from "react";
 import { useQueryUserId, useSave } from "../../lib/query/query";

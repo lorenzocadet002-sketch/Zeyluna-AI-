@@ -19,7 +19,7 @@ export const recoveredEntrypoints = [
     originalEntrypointPath: "features/computer/overlay/entrypoint.ts",
     originalViewPath: "features/computer/overlay/view.tsx",
     productionChunk: "view-ChG-6rmU.js",
-    recovery: "exact-placeholder"
+    recovery: "exact-placeholder",
   },
   {
     id: "overlay:hidden-chats",
@@ -28,7 +28,7 @@ export const recoveredEntrypoints = [
     originalEntrypointPath: "features/hidden-chats/overlay/entrypoint.ts",
     originalViewPath: "features/hidden-chats/overlay/view.tsx",
     productionChunk: "view-Cbx1-ckK.js",
-    recovery: "semantic-model"
+    recovery: "semantic-model",
   },
   {
     id: "view:org-chart",
@@ -37,7 +37,7 @@ export const recoveredEntrypoints = [
     originalEntrypointPath: "features/org-chart/workspace/entrypoint.ts",
     originalViewPath: "features/org-chart/workspace/view.tsx",
     productionChunk: "view-D0otXpJy.js",
-    recovery: "semantic-model"
+    recovery: "semantic-model",
   },
   {
     id: "overlay:plugins",
@@ -46,7 +46,7 @@ export const recoveredEntrypoints = [
     originalEntrypointPath: "features/plugins/overlay/entrypoint.ts",
     originalViewPath: "features/plugins/overlay/view.tsx",
     productionChunk: "view-B5Ug8wEm.js",
-    recovery: "semantic-model"
+    recovery: "semantic-model",
   },
   {
     id: "overlay:settings",
@@ -55,6 +55,6 @@ export const recoveredEntrypoints = [
     originalEntrypointPath: "features/settings/overlay/entrypoint.ts",
     originalViewPath: "features/settings/overlay/view.tsx",
     productionChunk: "view-BRftG-LF.js",
-    recovery: "named-upstream-module"
-  }
+    recovery: "named-upstream-module",
+  },
 ] as const satisfies readonly RecoveredEntrypoint[];

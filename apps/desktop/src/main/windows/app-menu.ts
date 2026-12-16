@@ -1,5 +1,5 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { DesktopMenuCommand, DesktopSetup, DesktopUpdateState } from "@rakazo/contracts";
+import type { DesktopMenuCommand, DesktopSetup, DesktopUpdateState } from "@zeyluna/contracts";
 import type { BrowserWindow } from "electron";
 import { app, dialog, Menu } from "electron";
 import { desktop } from "../desktop-state.js";
@@ -156,10 +156,10 @@ function changeServerMenuItem(
     },
   };
   if (saved.length === 0) {
-    return { id: "change-rakazo-server", label: t("Change Zeyluna AI Server…"), ...openSetup };
+    return { id: "change-zeyluna-server", label: t("Change Zeyluna AI Server…"), ...openSetup };
   }
   return {
-    id: "change-rakazo-server",
+    id: "change-zeyluna-server",
     label: t("Switch Server"),
     submenu: [
       ...(current === null ? [] : [current]).map((server) => ({

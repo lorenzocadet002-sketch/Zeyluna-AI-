@@ -1,8 +1,8 @@
-import type { AdapterContext, ConnectorTool } from "@rakazo/adapter-kit";
-import { CloudAgentRequestRejected } from "@rakazo/adapter-kit";
-import type { McpServer, Prisma, PrismaClient } from "@rakazo/db";
-import { usableMcpServerIn } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { AdapterContext, ConnectorTool } from "@zeyluna/adapter-kit";
+import { CloudAgentRequestRejected } from "@zeyluna/adapter-kit";
+import type { McpServer, Prisma, PrismaClient } from "@zeyluna/db";
+import { usableMcpServerIn } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import type {
   CloudAgentActor,
   CloudAgentConnection,

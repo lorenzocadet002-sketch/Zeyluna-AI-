@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { deferred } from "@rakazo/core/test-async";
+
 import { notifyManager } from "@tanstack/react-query";
+import { deferred } from "@zeyluna/core/test-async";
 import type { ReactNode } from "react";
 import { act, useEffect } from "react";
 import type { Root } from "react-dom/client";
@@ -34,7 +35,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async (spaceId: string | null = mocks.selectedSpace) => ({
     apiBase: "https://app.example.test",
     sessionGeneration: 1,
-    headers: spaceId ? { "x-rakazo-space-id": spaceId } : {},
+    headers: spaceId ? { "x-zeyluna-space-id": spaceId } : {},
   }),
   rpc: (method: string) => {
     if (method === "me") return mocks.me();

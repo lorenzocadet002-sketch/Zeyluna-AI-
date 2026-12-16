@@ -10,18 +10,31 @@ export type ConversationOutlineMessage =
 export type ConversationOutlineItem =
   | { readonly kind: "user"; readonly id: string; readonly text: string; readonly hidden?: true }
   | { readonly kind: "assistant-text"; readonly id: string; readonly text: string }
-  | { readonly kind: "thinking"; readonly id: string; readonly text: string; readonly durationMs?: number }
-  | { readonly kind: "send-message"; readonly id: string; readonly message: ConversationOutlineMessage }
   | {
-    readonly kind: "tool-call";
-    readonly id: string;
-    readonly name: string;
-    readonly status: "pending" | "failed" | "done";
-    readonly summary?: string;
-  };
+      readonly kind: "thinking";
+      readonly id: string;
+      readonly text: string;
+      readonly durationMs?: number;
+    }
+  | {
+      readonly kind: "send-message";
+      readonly id: string;
+      readonly message: ConversationOutlineMessage;
+    }
+  | {
+      readonly kind: "tool-call";
+      readonly id: string;
+      readonly name: string;
+      readonly status: "pending" | "failed" | "done";
+      readonly summary?: string;
+    };
 
 export type ConversationOutlineEvent =
-  | { readonly type: "snapshot"; readonly agentId: string; readonly items: readonly ConversationOutlineItem[] }
+  | {
+      readonly type: "snapshot";
+      readonly agentId: string;
+      readonly items: readonly ConversationOutlineItem[];
+    }
   | { readonly type: "appended"; readonly agentId: string; readonly item: ConversationOutlineItem }
   | { readonly type: "updated"; readonly agentId: string; readonly item: ConversationOutlineItem };
 
@@ -42,7 +55,10 @@ export interface ConversationOutlineRequestOptions {
 
 /** The exact coordinator method seam: `{ id }` request, array reply, cancellable. */
 export interface ConversationOutlineCoordinator {
-  getConversationOutline(args: { readonly id: string }, options?: ConversationOutlineRequestOptions): Promise<unknown>;
+  getConversationOutline(
+    args: { readonly id: string },
+    options?: ConversationOutlineRequestOptions,
+  ): Promise<unknown>;
 }
 
 export interface ConversationOutlineSubscription {
@@ -50,8 +66,13 @@ export interface ConversationOutlineSubscription {
 }
 
 export interface ConversationOutlineEventSource {
-  subscribe(family: "outline", listener: (payload: unknown) => void): ConversationOutlineSubscription | (() => void);
-  subscribeTransportState(listener: (state: "connected" | "down") => void): ConversationOutlineSubscription | (() => void);
+  subscribe(
+    family: "outline",
+    listener: (payload: unknown) => void,
+  ): ConversationOutlineSubscription | (() => void);
+  subscribeTransportState(
+    listener: (state: "connected" | "down") => void,
+  ): ConversationOutlineSubscription | (() => void);
 }
 
 export interface ConversationOutlineScheduler {
@@ -101,7 +122,8 @@ function nonEmptyString(value: unknown): value is string {
 
 function parseMessage(value: unknown): ConversationOutlineMessage | null {
   if (!isRecord(value) || (value.type !== "text" && value.type !== "attachment")) return null;
-  if (value.type === "text") return typeof value.content === "string" ? { type: "text", content: value.content } : null;
+  if (value.type === "text")
+    return typeof value.content === "string" ? { type: "text", content: value.content } : null;
   if (typeof value.url !== "string" || value.url.length === 0) return null;
   return {
     type: "attachment",
@@ -114,22 +136,43 @@ function parseItem(value: unknown): ConversationOutlineItem | null {
   if (!isRecord(value) || !nonEmptyString(value.kind) || !nonEmptyString(value.id)) return null;
   switch (value.kind) {
     case "user":
-      return typeof value.text === "string" ? { kind: "user", id: value.id, text: value.text, ...(value.hidden === true ? { hidden: true } : {}) } : null;
+      return typeof value.text === "string"
+        ? {
+            kind: "user",
+            id: value.id,
+            text: value.text,
+            ...(value.hidden === true ? { hidden: true } : {}),
+          }
+        : null;
     case "assistant-text":
-      return typeof value.text === "string" ? { kind: "assistant-text", id: value.id, text: value.text } : null;
+      return typeof value.text === "string"
+        ? { kind: "assistant-text", id: value.id, text: value.text }
+        : null;
     case "thinking":
-      return typeof value.text === "string" && (value.durationMs === undefined || typeof value.durationMs === "number")
-        ? { kind: "thinking", id: value.id, text: value.text, ...(typeof value.durationMs === "number" ? { durationMs: value.durationMs } : {}) }
+      return typeof value.text === "string" &&
+        (value.durationMs === undefined || typeof value.durationMs === "number")
+        ? {
+            kind: "thinking",
+            id: value.id,
+            text: value.text,
+            ...(typeof value.durationMs === "number" ? { durationMs: value.durationMs } : {}),
+          }
         : null;
     case "send-message": {
       const message = parseMessage(value.message);
-      return message == null
-        ? null
-        : { kind: "send-message", id: value.id, message };
+      return message == null ? null : { kind: "send-message", id: value.id, message };
     }
     case "tool-call":
-      return nonEmptyString(value.name) && (value.status === "pending" || value.status === "failed" || value.status === "done") && (value.summary === undefined || typeof value.summary === "string")
-        ? { kind: "tool-call", id: value.id, name: value.name, status: value.status, ...(typeof value.summary === "string" ? { summary: value.summary } : {}) }
+      return nonEmptyString(value.name) &&
+        (value.status === "pending" || value.status === "failed" || value.status === "done") &&
+        (value.summary === undefined || typeof value.summary === "string")
+        ? {
+            kind: "tool-call",
+            id: value.id,
+            name: value.name,
+            status: value.status,
+            ...(typeof value.summary === "string" ? { summary: value.summary } : {}),
+          }
         : null;
     default:
       return null;
@@ -170,7 +213,11 @@ interface Entry {
   items: readonly ConversationOutlineItem[];
   error: unknown | null;
   requestGeneration: number;
-  request: { readonly generation: number; readonly controller: AbortController; readonly promise: Promise<ConversationOutlineSnapshot> } | null;
+  request: {
+    readonly generation: number;
+    readonly controller: AbortController;
+    readonly promise: Promise<ConversationOutlineSnapshot>;
+  } | null;
   retainCount: number;
   pollIntervalMs: number | null;
   pollHandle: unknown;
@@ -189,7 +236,9 @@ function makeSnapshot(entry: Entry): ConversationOutlineSnapshot {
   };
 }
 
-export function createConversationOutlineProvider(options: ConversationOutlineProviderOptions): ConversationOutlineProvider {
+export function createConversationOutlineProvider(
+  options: ConversationOutlineProviderOptions,
+): ConversationOutlineProvider {
   const scheduler = options.scheduler ?? DEFAULT_SCHEDULER;
   const entries = new Map<string, Entry>();
   let accountKey = options.accountKey ?? null;
@@ -244,7 +293,8 @@ export function createConversationOutlineProvider(options: ConversationOutlinePr
     notify(entry);
   };
   const refreshEntry = (entry: Entry): Promise<ConversationOutlineSnapshot> => {
-    if (disposed || entry.accountKey !== accountKey || entry.retainCount === 0) return Promise.resolve(entry.snapshot);
+    if (disposed || entry.accountKey !== accountKey || entry.retainCount === 0)
+      return Promise.resolve(entry.snapshot);
     if (entry.request != null) return entry.request.promise;
     const requestGeneration = ++entry.requestGeneration;
     const controller = new AbortController();
@@ -253,17 +303,32 @@ export function createConversationOutlineProvider(options: ConversationOutlinePr
     notify(entry);
     const promise = (async (): Promise<ConversationOutlineSnapshot> => {
       try {
-        const raw = await options.coordinator.getConversationOutline({ id: entry.agentId }, { signal: controller.signal });
+        const raw = await options.coordinator.getConversationOutline(
+          { id: entry.agentId },
+          { signal: controller.signal },
+        );
         const items = parseSnapshotItems(raw);
         if (items == null) throw new Error("malformed conversation outline reply");
-        if (disposed || entry.accountKey !== accountKey || entry.requestGeneration !== requestGeneration || entry.request?.controller !== controller) return entry.snapshot;
+        if (
+          disposed ||
+          entry.accountKey !== accountKey ||
+          entry.requestGeneration !== requestGeneration ||
+          entry.request?.controller !== controller
+        )
+          return entry.snapshot;
         entry.items = items;
         entry.status = "ready";
         entry.error = null;
         notify(entry);
         return entry.snapshot;
       } catch (error) {
-        if (disposed || entry.accountKey !== accountKey || entry.requestGeneration !== requestGeneration || entry.request?.controller !== controller) return entry.snapshot;
+        if (
+          disposed ||
+          entry.accountKey !== accountKey ||
+          entry.requestGeneration !== requestGeneration ||
+          entry.request?.controller !== controller
+        )
+          return entry.snapshot;
         if (controller.signal.aborted) return entry.snapshot;
         entry.status = "error";
         entry.error = error;
@@ -280,7 +345,8 @@ export function createConversationOutlineProvider(options: ConversationOutlinePr
     return promise;
   };
   const refreshRetained = (): void => {
-    for (const entry of entries.values()) if (entry.retainCount > 0) void refreshEntry(entry).catch(() => {});
+    for (const entry of entries.values())
+      if (entry.retainCount > 0) void refreshEntry(entry).catch(() => {});
   };
   const onEvent = (payload: unknown): void => {
     const event = parseEvent(payload);
@@ -296,9 +362,12 @@ export function createConversationOutlineProvider(options: ConversationOutlinePr
     }
     const item = event.item;
     const index = entry.items.findIndex((candidate) => candidate.id === item.id);
-    entry.items = index < 0
-      ? [...entry.items, item]
-      : entry.items.map((candidate, candidateIndex) => candidateIndex === index ? item : candidate);
+    entry.items =
+      index < 0
+        ? [...entry.items, item]
+        : entry.items.map((candidate, candidateIndex) =>
+            candidateIndex === index ? item : candidate,
+          );
     entry.status = "ready";
     entry.error = null;
     notify(entry);
@@ -306,12 +375,13 @@ export function createConversationOutlineProvider(options: ConversationOutlinePr
   const outlineSubscription = options.events.subscribe("outline", onEvent);
   const transportSubscription = options.events.subscribeTransportState((state) => {
     if (state === "connected") refreshRetained();
-    else for (const entry of entries.values()) {
-      if (entry.retainCount === 0) continue;
-      entry.status = "error";
-      entry.error = new Error("coordinator transport unavailable");
-      notify(entry);
-    }
+    else
+      for (const entry of entries.values()) {
+        if (entry.retainCount === 0) continue;
+        entry.status = "error";
+        entry.error = new Error("coordinator transport unavailable");
+        notify(entry);
+      }
   });
 
   return {
@@ -331,9 +401,15 @@ export function createConversationOutlineProvider(options: ConversationOutlinePr
       const entry = entryFor(agentId);
       entry.retainCount += 1;
       const pollIntervalMs = retainOptions?.pollIntervalMs;
-      if (entry.pollHandle == null && Number.isSafeInteger(pollIntervalMs) && (pollIntervalMs ?? 0) > 0) {
+      if (
+        entry.pollHandle == null &&
+        Number.isSafeInteger(pollIntervalMs) &&
+        (pollIntervalMs ?? 0) > 0
+      ) {
         entry.pollIntervalMs = pollIntervalMs as number;
-        entry.pollHandle = scheduler.setInterval(() => { void refreshEntry(entry).catch(() => {}); }, entry.pollIntervalMs);
+        entry.pollHandle = scheduler.setInterval(() => {
+          void refreshEntry(entry).catch(() => {});
+        }, entry.pollIntervalMs);
       }
       void refreshEntry(entry).catch(() => {});
       let released = false;

@@ -1,6 +1,6 @@
-import type { AutomationChangedTimelineEvent, TimelineEventData } from "./timeline-event-registry";
-import { TranscriptCardTimestamp } from "./timeline-event";
 import { SandButton } from "../../../ui/sand-kit-primitives";
+import { TranscriptCardTimestamp } from "./timeline-event";
+import type { AutomationChangedTimelineEvent, TimelineEventData } from "./timeline-event-registry";
 
 // @evidence src/app/dist/renderer/assets/view-BXS10NUs.js#sha256=8560a41d440edd9e51c60360967caf2a9738b02ae824492e0efb719e51320c97
 // @evidence src/app/dist/renderer/assets/view-BXS10NUs.js#props=entry.event.automationName,actionVerb,onOpenAutomation#copy=Open routine
@@ -33,15 +33,21 @@ export function AutomationChangedTimelineEventCard({
 }: AutomationChangedTimelineEventCardProps) {
   if (event.type !== "automation-changed") return null;
   const automationEvent = event as AutomationChangedTimelineEvent;
-  if (automationOpenId(automationEvent) == null || automationEvent.action.length === 0 || automationEvent.automationName.length === 0) return null;
+  if (
+    automationOpenId(automationEvent) == null ||
+    automationEvent.action.length === 0 ||
+    automationEvent.automationName.length === 0
+  )
+    return null;
   const openLabel = `Open routine ${automationEvent.automationName}`;
-  const resolvedDescription = description ?? `Changed automation "${automationEvent.automationName}"`;
+  const resolvedDescription =
+    description ?? `Changed automation "${automationEvent.automationName}"`;
   const copy = actionVerb == null ? resolvedDescription : `${actionVerb} routine`;
   const automationId = automationOpenId(automationEvent);
 
   return (
     <div className="sand-transcript-row" data-entry-id={id} role="note">
-        <span title={actionVerb == null ? resolvedDescription : undefined}>{copy}</span>
+      <span title={actionVerb == null ? resolvedDescription : undefined}>{copy}</span>
       <SandButton
         aria-label={openLabel}
         disabled={automationId == null || onOpenAutomation == null}

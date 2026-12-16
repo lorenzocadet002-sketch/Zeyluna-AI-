@@ -7,10 +7,10 @@ import type {
   PortableFile,
   RemoteDiskMount,
   RemoteDiskProvider,
-} from "@rakazo/adapter-kit";
-import { SandboxFileTooLargeError } from "@rakazo/adapter-kit";
-import { deferred } from "@rakazo/core/test-async";
-import type { PrismaClient } from "@rakazo/db";
+} from "@zeyluna/adapter-kit";
+import { SandboxFileTooLargeError } from "@zeyluna/adapter-kit";
+import { deferred } from "@zeyluna/core/test-async";
+import type { PrismaClient } from "@zeyluna/db";
 import { afterEach, describe, expect, it } from "vitest";
 import { normalizeWorkspacePath } from "../computers/screens/computer-support.js";
 import { LocalAgentHomeStore } from "./home.js";
@@ -235,7 +235,7 @@ afterEach(async () => {
 });
 
 async function makeTempDir() {
-  const dir = await mkdtemp(path.join(tmpdir(), "rakazo-remote-disk-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "zeyluna-remote-disk-"));
   tempDirs.push(dir);
   return dir;
 }

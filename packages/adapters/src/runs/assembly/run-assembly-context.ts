@@ -1,4 +1,4 @@
-import type { AgentRunRequest } from "@rakazo/adapter-kit";
+import type { AgentRunRequest } from "@zeyluna/adapter-kit";
 import {
   expandSkillReferencesInPrompt,
   formatSkillRunPrompt,
@@ -6,9 +6,9 @@ import {
   promptInvokesSkill,
   redactSecrets,
   renderBotDirectory,
-} from "@rakazo/core";
-import { readRoutineItems } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/core";
+import { readRoutineItems } from "@zeyluna/db";
+import { bestEffort } from "@zeyluna/logging";
 import { loadBotGroupDirectory } from "../../bots/group-handoff.js";
 import { parsePlaybook } from "../../bots/teaching-session.js";
 import type { RunMediaSources } from "../../media/media-sources.js";

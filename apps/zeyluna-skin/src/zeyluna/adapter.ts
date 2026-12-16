@@ -1,8 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-// Zeyluna AI adapter: visual design from the friend, Rakazo 0.30.0
+// Zeyluna AI adapter: visual design from the friend, Zeyluna 0.30.0
 // features. The renderer keeps its desktop/coordinator facade; behind it,
 // agents, conversations, sends and approvals go through the same-origin
-// Rakazo RPC (/rpc, session cookies, legacy Space header).
+// Zeyluna RPC (/rpc, session cookies, legacy Space header).
 // With no session and no reachable server (preview/screenshots), a clearly
 // flagged local demo mode (window.__zeyluna.mode === "demo") shows the interface
 // with sample data: no fake success is presented as real.
@@ -19,15 +19,21 @@ const link = new RPCLink({
   fetch: async (input: any, init: any) => {
     const headers = new Headers(init?.headers);
     try {
-      const spaceId = window.localStorage.getItem("rakazo:space-id");
-      if (spaceId) headers.set("x-rakazo-space-id", spaceId);
-    } catch { /* storage denied */ }
+      const spaceId = window.localStorage.getItem("zeyluna:space-id");
+      if (spaceId) headers.set("x-zeyluna-space-id", spaceId);
+    } catch {
+      /* storage denied */
+    }
     return fetch(input, { ...init, headers, credentials: "include" });
   },
 });
 const rpc: AnyRecord = createORPCClient(link as any);
 
-interface Entry extends AnyRecord { id: string; kind: string; timestampMs: number }
+interface Entry extends AnyRecord {
+  id: string;
+  kind: string;
+  timestampMs: number;
+}
 
 function mapBot(bot: AnyRecord): AnyRecord {
   return {
@@ -82,7 +88,7 @@ function mapMessage(message: AnyRecord, agentName: string): Entry {
     return {
       ...base,
       kind: "send-message",
-      permissionScope: "zeyluna-rakazo",
+      permissionScope: "zeyluna-zeyluna",
       permissionScopeRevision: 1,
       message: {
         type: "local-tool-permission",
@@ -100,7 +106,7 @@ function mapMessage(message: AnyRecord, agentName: string): Entry {
 }
 
 class ZeylunaCoordinator {
-  mode: "rakazo" | "demo" | "unknown" = "unknown";
+  mode: "zeyluna" | "demo" | "unknown" = "unknown";
   agents: AnyRecord[] = [];
   entriesByAgent = new Map<string, Entry[]>();
   activeAgentId: string | null = null;
@@ -125,7 +131,10 @@ class ZeylunaCoordinator {
       memberIds: [],
       conversationPartnerIds: [],
       awaitingUserResponse: null,
-      lastEntry: { kind: "text", text: "Local demo mode: connect your account for your real agents." },
+      lastEntry: {
+        kind: "text",
+        text: "Local demo mode: connect your account for your real agents.",
+      },
       lastMessagePreview: "Local demo mode",
     };
   }
@@ -134,19 +143,31 @@ class ZeylunaCoordinator {
     const t = now();
     return [
       {
-        id: "demo-1", kind: "message", role: "assistant", author: "Zeyluna AI",
+        id: "demo-1",
+        kind: "message",
+        role: "assistant",
+        author: "Zeyluna AI",
         text: "Hello, I am Zeyluna AI. Your infrastructure. Your models. Your intelligence.",
-        timestampMs: t - 120000, delivery: "sent",
+        timestampMs: t - 120000,
+        delivery: "sent",
       },
       {
-        id: "demo-2", kind: "message", role: "user", author: "You",
+        id: "demo-2",
+        kind: "message",
+        role: "user",
+        author: "You",
         text: "Sort my important emails and prepare a report on my recent project.",
-        timestampMs: t - 60000, delivery: "sent",
+        timestampMs: t - 60000,
+        delivery: "sent",
       },
       {
-        id: "demo-3", kind: "message", role: "assistant", author: "Zeyluna AI",
+        id: "demo-3",
+        kind: "message",
+        role: "assistant",
+        author: "Zeyluna AI",
         text: "I'll take care of it on your visible computer. You can open the report, check every action and take back control at any time.",
-        timestampMs: t - 30000, delivery: "sent",
+        timestampMs: t - 30000,
+        delivery: "sent",
       },
     ];
   }
@@ -166,11 +187,11 @@ class ZeylunaCoordinator {
     this.emit("agents", this.agents);
   }
 
-  async ensureMode(): Promise<"rakazo" | "demo"> {
+  async ensureMode(): Promise<"zeyluna" | "demo"> {
     if (this.mode !== "unknown") return this.mode;
     try {
       const bootstrap = await rpc.bootstrap({});
-      this.mode = "rakazo";
+      this.mode = "zeyluna";
       this.account = bootstrap?.me ?? null;
       const bots = Array.isArray(bootstrap?.bots) ? bootstrap.bots : await rpc.bots.list();
       this.agents = bots.map(mapBot);
@@ -276,13 +297,17 @@ class ZeylunaCoordinator {
           }
         }
         const agent = this.agents.find((a) => a.id === id) ?? this.agents[0];
-        if (agent && typeof args.name === "string" && args.name.trim()) agent.name = args.name.trim();
+        if (agent && typeof args.name === "string" && args.name.trim())
+          agent.name = args.name.trim();
         this.emit("agents", this.agents);
         return agent;
       }
       case "deleteAgents": {
-        const ids: string[] = Array.isArray(args.ids) ? args.ids.map(String) : [String(args.id ?? "")].filter(Boolean);
-        if (!demo) for (const id of ids) await rpc.bots.remove({ botId: id, deleteMemories: false });
+        const ids: string[] = Array.isArray(args.ids)
+          ? args.ids.map(String)
+          : [String(args.id ?? "")].filter(Boolean);
+        if (!demo)
+          for (const id of ids) await rpc.bots.remove({ botId: id, deleteMemories: false });
         this.agents = this.agents.filter((a) => !ids.includes(a.id));
         this.emit("agents", this.agents);
         return { deleted: ids };
@@ -290,7 +315,9 @@ class ZeylunaCoordinator {
       case "getAgentTranscriptTail":
       case "openAgentTail":
       case "getAgentTranscriptWindow": {
-        const agentId = String(args.id ?? args.agentId ?? this.activeAgentId ?? this.agents[0]?.id ?? "");
+        const agentId = String(
+          args.id ?? args.agentId ?? this.activeAgentId ?? this.agents[0]?.id ?? "",
+        );
         const entries = agentId ? await this.loadTranscript(agentId) : [];
         return { entries, threadCounts: {} };
       }
@@ -314,7 +341,10 @@ class ZeylunaCoordinator {
         return [];
       case "getForeverBoxStatus":
       case "ensureForeverBox":
-        return { agentId: String(args.agentId ?? this.activeAgentId ?? ""), state: demo ? "demo" : "local" };
+        return {
+          agentId: String(args.agentId ?? this.activeAgentId ?? ""),
+          state: demo ? "demo" : "local",
+        };
       case "isEgressTunnelAvailable":
       case "isAgentNetworkEnabled":
       case "isGlobalSearchEnabled":
@@ -330,20 +360,23 @@ class ZeylunaCoordinator {
       case "disconnectChannel":
       case "refreshChannel":
         return {
-          manifests: [{
-            platform: "local",
-            displayName: "Local chat",
-            blurb: "Channels are connected from Zeyluna AI settings, after explicit activation.",
-            credentialLabel: "No credentials required",
-            availability: "coming-soon",
-            connectGuide: "Open settings to connect a channel.",
-          }],
+          manifests: [
+            {
+              platform: "local",
+              displayName: "Local chat",
+              blurb: "Channels are connected from Zeyluna AI settings, after explicit activation.",
+              credentialLabel: "No credentials required",
+              availability: "coming-soon",
+              connectGuide: "Open settings to connect a channel.",
+            },
+          ],
           connections: [],
         };
       case "getCloudAgentInfo":
         return null;
       default:
-        if (/^(get|list|search)/.test(method)) return method.startsWith("list") || method.startsWith("search") ? [] : {};
+        if (/^(get|list|search)/.test(method))
+          return method.startsWith("list") || method.startsWith("search") ? [] : {};
         return {};
     }
   }
@@ -358,18 +391,28 @@ class ZeylunaCoordinator {
   private async sendPrompt(args: AnyRecord) {
     const prompt = String(args.prompt ?? args.text ?? "").trim();
     if (!prompt) throw new Error("Enter a message.");
-    const agentId = String(args.agentId ?? args.id ?? this.activeAgentId ?? this.agents[0]?.id ?? "");
+    const agentId = String(
+      args.agentId ?? args.id ?? this.activeAgentId ?? this.agents[0]?.id ?? "",
+    );
     this.append(agentId, {
       id: `user-${++this.seq}`,
-      kind: "message", role: "user", author: "You", text: prompt,
-      timestampMs: now(), clientNonce: args.clientNonce, delivery: "sent",
+      kind: "message",
+      role: "user",
+      author: "You",
+      text: prompt,
+      timestampMs: now(),
+      clientNonce: args.clientNonce,
+      delivery: "sent",
     });
     if (this.mode === "demo") {
       this.append(agentId, {
         id: `zeyluna-${++this.seq}`,
-        kind: "message", role: "assistant", author: "Zeyluna AI",
+        kind: "message",
+        role: "assistant",
+        author: "Zeyluna AI",
         text: "Local demo mode: this message was not sent to any model. Connect your account and your API keys for the real conversation.",
-        timestampMs: now(), delivery: "sent",
+        timestampMs: now(),
+        delivery: "sent",
       });
       return { accepted: true, demo: true };
     }
@@ -380,7 +423,11 @@ class ZeylunaCoordinator {
     });
     // The threads.subscribe stream refreshes the transcript; immediate
     // reread as a fallback if the stream is not open yet.
-    setTimeout(() => { void this.loadTranscript(agentId).then(() => this.snapshot(agentId)).catch(() => {}); }, 1200);
+    setTimeout(() => {
+      void this.loadTranscript(agentId)
+        .then(() => this.snapshot(agentId))
+        .catch(() => {});
+    }, 1200);
     return { accepted: true, runId: result?.runId, taskId: result?.taskId };
   }
 
@@ -422,12 +469,26 @@ class ZeylunaCoordinator {
           }
           if (frame.kind === "request") {
             try {
-              const value = await this.handle(String(frame.method), (frame.args ?? {}) as AnyRecord);
-              server.postMessage({ kind: "reply", requestId: frame.requestId, outcome: { status: "ok", value } });
+              const value = await this.handle(
+                String(frame.method),
+                (frame.args ?? {}) as AnyRecord,
+              );
+              server.postMessage({
+                kind: "reply",
+                requestId: frame.requestId,
+                outcome: { status: "ok", value },
+              });
             } catch (error) {
               server.postMessage({
-                kind: "reply", requestId: frame.requestId,
-                outcome: { status: "failed", failure: { code: "zeyluna/rakazo", message: error instanceof Error ? error.message : String(error) } },
+                kind: "reply",
+                requestId: frame.requestId,
+                outcome: {
+                  status: "failed",
+                  failure: {
+                    code: "zeyluna/zeyluna",
+                    message: error instanceof Error ? error.message : String(error),
+                  },
+                },
               });
             }
           }
@@ -435,7 +496,9 @@ class ZeylunaCoordinator {
         server.start();
         consumer.onPort(channel.port1);
       },
-      release: () => { released = true; },
+      release: () => {
+        released = true;
+      },
     };
   }
 }
@@ -445,14 +508,25 @@ function listenerStore<T>(initial: T) {
   let value = initial;
   return {
     get: () => value,
-    set: (next: T) => { value = next; for (const l of listeners) l(value); },
-    on: (listener: (value: T) => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    set: (next: T) => {
+      value = next;
+      for (const l of listeners) l(value);
+    },
+    on: (listener: (value: T) => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
   };
 }
 
 export function installZeylunaBridge() {
   const coordinator = new ZeylunaCoordinator();
-  const theme = listenerStore<{ preference: "system" | "light" | "dark"; resolved: "light" | "dark" }>({ preference: "dark", resolved: "dark" });
+  const theme = listenerStore<{
+    preference: "system" | "light" | "dark";
+    resolved: "light" | "dark";
+  }>({ preference: "dark", resolved: "dark" });
   const account = {
     kind: "logged-in" as const,
     authId: "zeyluna-local",
@@ -460,25 +534,36 @@ export function installZeylunaBridge() {
     email: "Local account",
   };
   const persistenceData = new Map<string, unknown>();
-  const clientPersistence = new Proxy({}, {
-    get: (_target, prop) => {
-      if (prop === "get") return async (key: string) => persistenceData.get(key) ?? null;
-      if (prop === "set") return async (key: string, value: unknown) => { persistenceData.set(key, value); };
-      if (prop === "delete") return async (key: string) => { persistenceData.delete(key); };
-      if (prop === "onChanged") return () => () => {};
-      return async (...args: unknown[]) => {
-        const key = String(prop);
-        if (args.length) persistenceData.set(key, args[0]);
-        return persistenceData.get(key) ?? null;
-      };
+  const clientPersistence = new Proxy(
+    {},
+    {
+      get: (_target, prop) => {
+        if (prop === "get") return async (key: string) => persistenceData.get(key) ?? null;
+        if (prop === "set")
+          return async (key: string, value: unknown) => {
+            persistenceData.set(key, value);
+          };
+        if (prop === "delete")
+          return async (key: string) => {
+            persistenceData.delete(key);
+          };
+        if (prop === "onChanged") return () => () => {};
+        return async (...args: unknown[]) => {
+          const key = String(prop);
+          if (args.length) persistenceData.set(key, args[0]);
+          return persistenceData.get(key) ?? null;
+        };
+      },
     },
-  });
+  );
 
   const mcpState = { servers: [], plugins: [] };
   const bridge: AnyRecord = {
     platform: "linux",
     isDev: false,
-    openExternal: async (url: string) => { window.open(url, "_blank", "noopener,noreferrer"); },
+    openExternal: async (url: string) => {
+      window.open(url, "_blank", "noopener,noreferrer");
+    },
     openCloudAgent: async () => {},
     resolveAttachmentMedia: async () => null,
     readAttachmentText: async () => null,
@@ -509,8 +594,11 @@ export function installZeylunaBridge() {
     getZoomFactor: () => 1,
     onZoomFactorEvent: () => () => {},
     windowControls: {
-      minimize: async () => {}, toggleMaximize: async () => {}, close: async () => {},
-      setTitleBarOverlayTone: async () => {}, resizeWidth: async () => 0,
+      minimize: async () => {},
+      toggleMaximize: async () => {},
+      close: async () => {},
+      setTitleBarOverlayTone: async () => {},
+      resizeWidth: async () => 0,
     },
     mcp: {
       list: async () => mcpState,
@@ -535,7 +623,12 @@ export function installZeylunaBridge() {
         await coordinator.ensureMode().catch(() => null);
         const me = coordinator.account;
         return me
-          ? { kind: "logged-in", authId: String(me.userId ?? "zeyluna"), displayName: String(me.name ?? "Zeyluna AI"), email: String(me.email ?? "") }
+          ? {
+              kind: "logged-in",
+              authId: String(me.userId ?? "zeyluna"),
+              displayName: String(me.name ?? "Zeyluna AI"),
+              email: String(me.email ?? ""),
+            }
           : account;
       },
       login: async () => account,
@@ -545,10 +638,16 @@ export function installZeylunaBridge() {
       getAvatar: async () => null,
       getWeeklyUsage: async () => null,
       getUsageSummary: async () => ({
-        isEnterprise: false, sandUsagePercent: 0, sandUsageResetTimestampMs: null,
-        hasAvailableUsage: true, isSandTrial: false, hasEndedSandTrial: false,
-        hasNonZeroIncludedLimit: false, canCancelSandTrial: false,
-        onDemand: null, upgradeCta: null,
+        isEnterprise: false,
+        sandUsagePercent: 0,
+        sandUsageResetTimestampMs: null,
+        hasAvailableUsage: true,
+        isSandTrial: false,
+        hasEndedSandTrial: false,
+        hasNonZeroIncludedLimit: false,
+        canCancelSandTrial: false,
+        onDemand: null,
+        upgradeCta: null,
       }),
       getPrReviewPreferences: async () => null,
       getPrivacyModeEnabled: async () => true,
@@ -572,29 +671,49 @@ export function installZeylunaBridge() {
       onVncUserPresence: () => () => {},
       onDevBoxPullProgress: () => () => {},
       egressTunnel: {
-        initial: false, initialStatus: null,
-        get: async () => false, set: async () => false,
-        onChanged: () => () => {}, getStatus: async () => null, onStatusChanged: () => () => {},
+        initial: false,
+        initialStatus: null,
+        get: async () => false,
+        set: async () => false,
+        onChanged: () => () => {},
+        getStatus: async () => null,
+        onStatusChanged: () => () => {},
       },
       webauthnProxy: {
-        initial: false, get: async () => false, set: async () => false, onChanged: () => () => {},
+        initial: false,
+        get: async () => false,
+        set: async () => false,
+        onChanged: () => () => {},
       },
     },
     onboarding: { getSeen: async () => true, setSeen: async () => {}, onSkip: () => () => {} },
     telemetry: {
-      reportAgentLoad: () => {}, reportBoxVisibility: () => {},
-      reportSendLatency: () => {}, reportHeapMetrics: () => {}, reportSendAck: () => {},
+      reportAgentLoad: () => {},
+      reportBoxVisibility: () => {},
+      reportSendLatency: () => {},
+      reportHeapMetrics: () => {},
+      reportSendAck: () => {},
     },
     timeZone: {
-      get: async () => ({ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, override: null }),
-      setOverride: async (tz: string | null) => ({ timeZone: tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone, override: tz }),
+      get: async () => ({
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        override: null,
+      }),
+      setOverride: async (tz: string | null) => ({
+        timeZone: tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+        override: tz,
+      }),
     },
     autoReviewInstructions: {
       get: async () => ({ isEnabled: false, allowInstructions: [], blockInstructions: [] }),
       set: async (value: any) => ({
         isEnabled: Boolean(value?.isEnabled),
-        allowInstructions: Array.isArray(value?.allowInstructions) ? value.allowInstructions.map(String) : [],
-        blockInstructions: Array.isArray(value?.blockInstructions) ? value.blockInstructions.map(String) : [],
+        allowInstructions: Array.isArray(value?.allowInstructions)
+          ? value.allowInstructions.map(String)
+          : [],
+        blockInstructions: Array.isArray(value?.blockInstructions)
+          ? value.blockInstructions.map(String)
+          : [],
       }),
     },
     localToolPermission: {
@@ -605,7 +724,9 @@ export function installZeylunaBridge() {
       clearApprovals: async () => {},
     },
     theme: {
-      get initial() { return theme.get(); },
+      get initial() {
+        return theme.get();
+      },
       get: async () => theme.get(),
       set: async (preference: "system" | "light" | "dark") => {
         const resolved = preference === "light" ? "light" : "dark";
@@ -630,10 +751,14 @@ export function installZeylunaBridge() {
     update: {
       getStatus: async () => ({
         state: { type: "disabled", reason: "not-packaged" },
-        currentVersion: "0.30.0", currentTrack: "stable",
-        trackOverride: null, buildDefaultTrack: "stable",
-        availableTracks: ["stable"], isTrackManagedByPolicy: false,
-        isBelowMinimumVersion: false, autoUpdateWhenIdleOptIn: false,
+        currentVersion: "0.30.0",
+        currentTrack: "stable",
+        trackOverride: null,
+        buildDefaultTrack: "stable",
+        availableTracks: ["stable"],
+        isTrackManagedByPolicy: false,
+        isBelowMinimumVersion: false,
+        autoUpdateWhenIdleOptIn: false,
         autoUpdateWhenIdleGateEnabled: false,
       }),
       check: async () => bridge.update.getStatus(),
@@ -662,18 +787,42 @@ export function installZeylunaBridge() {
 // Safe animation state shared by the visible avatars. No direct
 // access to the model: only interface sources publish a state.
 export type ZeylunaAnimationState =
-  | "idle" | "listening" | "thinking" | "searching" | "working"
-  | "streaming" | "approval" | "finished" | "failed" | "waking"
-  | "sleeping" | "diagnostic" | "waiting" | "downloading"
-  | "installing" | "install-success" | "install-failed" | "blocked"
+  | "idle"
+  | "listening"
+  | "thinking"
+  | "searching"
+  | "working"
+  | "streaming"
+  | "approval"
+  | "finished"
+  | "failed"
+  | "waking"
+  | "sleeping"
+  | "diagnostic"
+  | "waiting"
+  | "downloading"
+  | "installing"
+  | "install-success"
+  | "install-failed"
+  | "blocked"
   | "powering-down";
-export interface ZeylunaAnimationSnapshot { state: ZeylunaAnimationState; since: number; source: string }
+export interface ZeylunaAnimationSnapshot {
+  state: ZeylunaAnimationState;
+  since: number;
+  source: string;
+}
 const animationClaims = new Map<string, ZeylunaAnimationSnapshot>();
 const animationListeners = new Set<(snapshot: ZeylunaAnimationSnapshot) => void>();
-let animationSnapshot: ZeylunaAnimationSnapshot = { state: "idle", since: Date.now(), source: "application" };
+let animationSnapshot: ZeylunaAnimationSnapshot = {
+  state: "idle",
+  since: Date.now(),
+  source: "application",
+};
 function publishAnimation() {
   const claims = [...animationClaims.values()];
-  animationSnapshot = claims.length ? claims[claims.length - 1] : { state: "idle", since: Date.now(), source: "application" };
+  animationSnapshot = claims.length
+    ? claims[claims.length - 1]
+    : { state: "idle", since: Date.now(), source: "application" };
   for (const listener of animationListeners) listener(animationSnapshot);
 }
 export function setZeylunaAnimationState(state: ZeylunaAnimationState, source = "application") {
@@ -683,12 +832,20 @@ export function setZeylunaAnimationState(state: ZeylunaAnimationState, source = 
 export function clearZeylunaAnimationState(source = "application") {
   if (animationClaims.delete(source)) publishAnimation();
 }
-export function setZeylunaAnimationTransient(state: "finished" | "failed" | "streaming" | "waking", ms = 1800, source = "transient") {
+export function setZeylunaAnimationTransient(
+  state: "finished" | "failed" | "streaming" | "waking",
+  ms = 1800,
+  source = "transient",
+) {
   setZeylunaAnimationState(state, source);
   setTimeout(() => clearZeylunaAnimationState(source), ms);
 }
-export function subscribeZeylunaAnimationSnapshot(listener: (snapshot: ZeylunaAnimationSnapshot) => void) {
+export function subscribeZeylunaAnimationSnapshot(
+  listener: (snapshot: ZeylunaAnimationSnapshot) => void,
+) {
   animationListeners.add(listener);
   listener(animationSnapshot);
-  return () => { animationListeners.delete(listener); };
+  return () => {
+    animationListeners.delete(listener);
+  };
 }

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { replaceEqualDeep } from "@tanstack/react-query";
 import type {
   AppBootstrap,
   Bot,
@@ -9,11 +10,10 @@ import type {
   ReorderBotsInput,
   Space,
   ThreadSnapshot,
-} from "@rakazo/contracts";
-import { reorderBotTo } from "@rakazo/core";
-import type { RosterDropTarget } from "@rakazo/core/bot-sections";
-import { resolveRosterDrop } from "@rakazo/core/bot-sections";
-import { replaceEqualDeep } from "@tanstack/react-query";
+} from "@zeyluna/contracts";
+import { reorderBotTo } from "@zeyluna/core";
+import type { RosterDropTarget } from "@zeyluna/core/bot-sections";
+import { resolveRosterDrop } from "@zeyluna/core/bot-sections";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";

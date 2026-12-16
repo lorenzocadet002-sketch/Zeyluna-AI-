@@ -17,7 +17,8 @@ export const PL_MESSAGES: Record<string, string> = {
   "This link expires in one hour. If you did not request this, you can ignore this email.":
     "Ten link wygaśnie za godzinę. Jeśli to nie Ty prosisz o reset hasła, zignoruj tę wiadomość.",
   "Confirm Zeyluna AI account deletion": "Potwierdź usunięcie konta Zeyluna AI",
-  "Enter this code in Zeyluna AI to delete your account:": "Wpisz ten kod w Zeyluna AI, aby usunąć konto:",
+  "Enter this code in Zeyluna AI to delete your account:":
+    "Wpisz ten kod w Zeyluna AI, aby usunąć konto:",
   "This code expires in ten minutes. If you did not request deletion, ignore this email.":
     "Ten kod wygaśnie za dziesięć minut. Jeśli to nie Ty prosisz o usunięcie konta, zignoruj tę wiadomość.",
   "Your Zeyluna AI confirmation code": "Twój kod potwierdzający Zeyluna AI",
@@ -61,7 +62,8 @@ export const PL_MESSAGES: Record<string, string> = {
   "Join {organization}": "Dołącz do {organization}",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "To zaproszenie wygaśnie za 7 dni. Aby je przyjąć, zaloguj się tym adresem e-mail.",
-  "{inviter} invited you to {space} on Zeyluna AI": "{inviter} zaprasza Cię do {space} w Zeyluna AI",
+  "{inviter} invited you to {space} on Zeyluna AI":
+    "{inviter} zaprasza Cię do {space} w Zeyluna AI",
   "{inviter} invited you to join {space} on Zeyluna AI.":
     "{inviter} zaprasza Cię do dołączenia do {space} w Zeyluna AI.",
   "Join {space}": "Dołącz do {space}",

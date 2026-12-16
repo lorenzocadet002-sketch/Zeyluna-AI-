@@ -1,12 +1,12 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ChatMarkdown } from "@rakazo/chat-ui/web";
-import type { AskReceipt, LoginFieldInput, ThreadMessage } from "@rakazo/contracts";
+import { ChatMarkdown } from "@zeyluna/chat-ui/web";
+import type { AskReceipt, LoginFieldInput, ThreadMessage } from "@zeyluna/contracts";
 import {
   AGENT_IMPORT_ASK_ACTION_ID,
   ALLOW_ANY_SITE_ANSWER,
   BOT_INSTRUCTIONS_MAX_LENGTH,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   approvalMenuAnswers,
   askOptionLetter,
@@ -20,9 +20,9 @@ import {
   resolveAskChoice,
   selectedAskActionLabel,
   settledApprovalTitle,
-} from "@rakazo/core";
-import { allowEverySiteLabel, alwaysAllowActionLabel } from "@rakazo/i18n/approval-action";
-import { routineApprovalActionLabel } from "@rakazo/i18n/routine-approval";
+} from "@zeyluna/core";
+import { allowEverySiteLabel, alwaysAllowActionLabel } from "@zeyluna/i18n/approval-action";
+import { routineApprovalActionLabel } from "@zeyluna/i18n/routine-approval";
 import {
   Button,
   Collapsible,
@@ -35,7 +35,7 @@ import {
   DropdownMenuTrigger,
   Input,
   Textarea,
-} from "@rakazo/ui-web";
+} from "@zeyluna/ui-web";
 import { ArrowUp, Check, ChevronRight, MoreHorizontal, X } from "lucide-react";
 import { useState } from "react";
 import type { RpcClient } from "../../lib/query/rpc";

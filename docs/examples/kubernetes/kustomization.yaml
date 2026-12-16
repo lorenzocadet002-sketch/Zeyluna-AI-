@@ -13,53 +13,53 @@ resources:
   - network-policy.yaml
   - sandbox-policy.yaml
 configMapGenerator:
-  - name: rakazo-config
-    namespace: rakazo
+  - name: zeyluna-config
+    namespace: zeyluna
     envs:
       - config.env
-  - name: rakazo-installation
-    namespace: rakazo
+  - name: zeyluna-installation
+    namespace: zeyluna
     envs:
       - installation.env
-  - name: rakazo-migration-state
-    namespace: rakazo
+  - name: zeyluna-migration-state
+    namespace: zeyluna
     envs:
       - migration.env
 secretGenerator:
-  - name: rakazo-secrets
-    namespace: rakazo
+  - name: zeyluna-secrets
+    namespace: zeyluna
     envs:
       - secrets.env
 generatorOptions:
   disableNameSuffixHash: true
   labels:
-    rakazo.example/phase: foundation
+    zeyluna.example/phase: foundation
 replacements:
   - source:
       kind: ConfigMap
-      name: rakazo-installation
+      name: zeyluna-installation
       fieldPath: data.KUBERNETES_API_CIDR
     targets:
       - select:
           kind: NetworkPolicy
-          name: rakazo-api
+          name: zeyluna-api
         fieldPaths:
           - spec.egress.5.to.0.ipBlock.cidr
       - select:
           kind: NetworkPolicy
-          name: rakazo-worker
+          name: zeyluna-worker
         fieldPaths:
           - spec.egress.5.to.0.ipBlock.cidr
   # Render the image boundary from the same setting as API/worker; no runtime
   # admission parameter lookup or extra ConfigMap access is needed by the controller.
   - source:
       kind: ConfigMap
-      name: rakazo-config
+      name: zeyluna-config
       fieldPath: data.KUBERNETES_SANDBOX_COMPUTER_IMAGE
     targets:
       - select:
           kind: ValidatingAdmissionPolicy
-          name: rakazo-example-computers
+          name: zeyluna-example-computers
         fieldPaths:
           - spec.validations.0.expression
         options:
@@ -67,12 +67,12 @@ replacements:
           index: 1
   - source:
       kind: ConfigMap
-      name: rakazo-installation
+      name: zeyluna-installation
       fieldPath: data.PREVIOUS_COMPUTER_IMAGE
     targets:
       - select:
           kind: ValidatingAdmissionPolicy
-          name: rakazo-example-computers
+          name: zeyluna-example-computers
         fieldPaths:
           - spec.validations.0.expression
         options:

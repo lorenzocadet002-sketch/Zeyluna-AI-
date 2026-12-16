@@ -3,11 +3,11 @@
 
 import "../bots/avatar-animation.test-support";
 import "../composer/composer-disk.test-support";
-import type { AccountSecurity } from "@rakazo/contracts";
-import { deferred, flush } from "@rakazo/core/test-async";
-import { avatarSetRequest } from "@rakazo/i18n/avatar-set-request";
-import { tokensForAppearance } from "@rakazo/ui-tokens";
 import { notifyManager } from "@tanstack/react-query";
+import type { AccountSecurity } from "@zeyluna/contracts";
+import { deferred, flush } from "@zeyluna/core/test-async";
+import { avatarSetRequest } from "@zeyluna/i18n/avatar-set-request";
+import { tokensForAppearance } from "@zeyluna/ui-tokens";
 import * as SecureStore from "expo-secure-store";
 import type { ReactNode } from "react";
 import { act, createElement, useEffect } from "react";
@@ -321,7 +321,7 @@ vi.mock("../api/api", async (importOriginal) => ({
   captureApiRequestContext: async (spaceId: string | null = "space-1") => ({
     apiBase: "http://127.0.0.1:3100",
     sessionGeneration: currentSessionGeneration(),
-    headers: spaceId ? { "x-rakazo-space-id": spaceId } : {},
+    headers: spaceId ? { "x-zeyluna-space-id": spaceId } : {},
   }),
 }));
 vi.mock("../platform/app-foreground", () => ({ useAppForeground: () => true }));
@@ -722,7 +722,7 @@ it("saves an Original choice even when the saved style is absent", async () => {
 });
 
 it("puts the bot style back and releases it when the save fails", async () => {
-  account.me = { ...account.me, botAvatarSet: "rakazo" };
+  account.me = { ...account.me, botAvatarSet: "zeyluna" };
   const { screen } = await renderAccount(General);
   const { saving } = holdPreferenceSave();
   await act(async () => botStyleButton(screen).click());
@@ -733,7 +733,7 @@ it("puts the bot style back and releases it when the save fails", async () => {
   await act(async () => saving.reject(new Error("offline")));
   await act(flush);
   expect(Alert.alert).toHaveBeenCalledWith("Couldn't update bot style");
-  expect(botStyleButton(screen, "rakazo").dataset.state).toBe("on");
+  expect(botStyleButton(screen, "zeyluna").dataset.state).toBe("on");
   expect(String(botStyleButton(screen).disabled)).toBe("false");
 });
 
@@ -768,7 +768,7 @@ async function renderAccount(Screen: () => ReactNode = Account) {
 
 it("navigates to sign-in while a silent server still owes the sign-out delivery", async () => {
   const actual = await vi.importActual<typeof ApiAuth>("../auth/api-auth");
-  const store = new Map<string, string>([["rakazo.session_token", "session-token"]]);
+  const store = new Map<string, string>([["zeyluna.session_token", "session-token"]]);
   vi.mocked(SecureStore.getItemAsync).mockImplementation(async (key) => store.get(key) ?? null);
   vi.mocked(SecureStore.setItemAsync).mockImplementation(async (key, value) => {
     store.set(key, value);
@@ -789,8 +789,8 @@ it("navigates to sign-in while a silent server still owes the sign-out delivery"
 
     // The screen leaves before the request timeout fires; the device is signed out.
     expect(replaceWithSignIn).toHaveBeenCalled();
-    expect(store.has("rakazo.session_token")).toBe(false);
-    expect(JSON.parse(store.get("rakazo.pending_sign_out") ?? "[]")).toHaveLength(1);
+    expect(store.has("zeyluna.session_token")).toBe(false);
+    expect(JSON.parse(store.get("zeyluna.pending_sign_out") ?? "[]")).toHaveLength(1);
 
     // The delivery still runs: it times out and the record waits for retry.
     await vi.advanceTimersByTimeAsync(8_000);
@@ -798,7 +798,7 @@ it("navigates to sign-in while a silent server still owes the sign-out delivery"
       "http://127.0.0.1:3100/api/auth/sign-out",
       expect.anything(),
     );
-    expect(JSON.parse(store.get("rakazo.pending_sign_out") ?? "[]")).toHaveLength(1);
+    expect(JSON.parse(store.get("zeyluna.pending_sign_out") ?? "[]")).toHaveLength(1);
   } finally {
     vi.useRealTimers();
   }
@@ -820,7 +820,7 @@ it("offers rating the app only on store builds", async () => {
   expect(view.button("Rate Zeyluna AI")).toBeUndefined();
   act(() => root?.unmount());
 
-  storeReview.url = "https://apps.apple.com/app/rakazo/id6801531099?action=write-review";
+  storeReview.url = "https://apps.apple.com/app/zeyluna/id6801531099?action=write-review";
   const rateable = await renderAccount();
   await rateable.press("Rate Zeyluna AI");
   expect(storeReview.open).toHaveBeenCalled();

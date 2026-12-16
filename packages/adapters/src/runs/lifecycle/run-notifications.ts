@@ -1,5 +1,5 @@
-import type { NotificationMessage } from "@rakazo/adapter-kit";
-import type { MessageBlock } from "@rakazo/contracts";
+import type { NotificationMessage } from "@zeyluna/adapter-kit";
+import type { MessageBlock } from "@zeyluna/contracts";
 import {
   BACKGROUND_HELPER_TRIGGER,
   displayName,
@@ -8,8 +8,8 @@ import {
   redactSecrets,
   truncatedPlainText,
   truncatePlainText,
-} from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
 import {
   countUnreadInboxChats,
   ensureMemberThread,
@@ -18,8 +18,8 @@ import {
   membersSnoozing,
   memorySuggestionReviewerIds,
   runAsSystem,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import { memorySuggestionNotice } from "../../memory/memory-suggestions.prompt.js";
 import { notificationIdentity } from "../../notifications/notification-identity.js";
 import { messageBlocksText } from "../assembly/run-replies.prompt.js";

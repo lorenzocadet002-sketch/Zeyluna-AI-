@@ -4,7 +4,7 @@ import type {
   McpCatalogEntry,
   McpServerState,
   McpServerSummary,
-  Unsubscribe
+  Unsubscribe,
 } from "../../../../contracts/desktop-bridge";
 
 // @evidence src/app/dist/renderer/assets/view-DqTN67x_.js#L1
@@ -72,10 +72,17 @@ export interface ConnectorProvider {
   open(): void;
   close(): void;
   load(): Promise<ConnectorCardSnapshot | null>;
-  retry(connector?: string, accountKey?: string): Promise<ConnectorCardSnapshot | ConnectorActionResult | null>;
+  retry(
+    connector?: string,
+    accountKey?: string,
+  ): Promise<ConnectorCardSnapshot | ConnectorActionResult | null>;
   connect(connector: string, accountKey?: string): Promise<ConnectorActionResult>;
   install(connector: string): Promise<ConnectorActionResult>;
-  authenticate(serverId: string, accountKey?: string, connector?: string): Promise<ConnectorActionResult>;
+  authenticate(
+    serverId: string,
+    accountKey?: string,
+    connector?: string,
+  ): Promise<ConnectorActionResult>;
   reopen(connector: string, accountKey?: string): Promise<boolean>;
   dispose(): void;
 }
@@ -85,7 +92,13 @@ export interface ConnectorProviderOptions {
 }
 
 function connectorServerCandidates(server: McpServerSummary): string[] {
-  return [server.serverIdentifier, server.name, server.id, server.rowServerIdentifier, server.pluginId ?? ""];
+  return [
+    server.serverIdentifier,
+    server.name,
+    server.id,
+    server.rowServerIdentifier,
+    server.pluginId ?? "",
+  ];
 }
 
 function connectorCatalogCandidates(entry: McpCatalogEntry): string[] {
@@ -95,31 +108,48 @@ function connectorCatalogCandidates(entry: McpCatalogEntry): string[] {
 export function findConnectorServer(
   state: McpServerState | null,
   connector: string,
-  accountKey?: string
+  accountKey?: string,
 ): McpServerSummary | null {
   if (state == null) return null;
   const wanted = normalizeConnectorName(connector);
-  const matches = state.servers.filter((server) => connectorServerCandidates(server).some((candidate) => normalizeConnectorName(candidate) === wanted));
+  const matches = state.servers.filter((server) =>
+    connectorServerCandidates(server).some(
+      (candidate) => normalizeConnectorName(candidate) === wanted,
+    ),
+  );
   if (matches.length === 0) return null;
   if (accountKey != null) return matches.find((server) => server.accountKey === accountKey) ?? null;
   return matches.find((server) => server.accountKey === "default") ?? matches[0];
 }
 
-export function findConnectorCatalogEntry(catalog: readonly McpCatalogEntry[], connector: string): McpCatalogEntry | null {
+export function findConnectorCatalogEntry(
+  catalog: readonly McpCatalogEntry[],
+  connector: string,
+): McpCatalogEntry | null {
   const wanted = normalizeConnectorName(connector);
-  return catalog.find((entry) => connectorCatalogCandidates(entry).some((candidate) => normalizeConnectorName(candidate) === wanted)) ?? null;
+  return (
+    catalog.find((entry) =>
+      connectorCatalogCandidates(entry).some(
+        (candidate) => normalizeConnectorName(candidate) === wanted,
+      ),
+    ) ?? null
+  );
 }
 
 function connectorKey(connector: string, accountKey?: string): string {
   return `${normalizeConnectorName(connector)}:${accountKey ?? "default"}`;
 }
 
-function copyActions(actions: Readonly<Record<string, ConnectorActionState>>): Record<string, ConnectorActionState> {
+function copyActions(
+  actions: Readonly<Record<string, ConnectorActionState>>,
+): Record<string, ConnectorActionState> {
   return { ...actions };
 }
 
 function canAuthenticate(server: McpServerSummary): boolean {
-  return server.status === "needsAuth" || server.status === "disconnected" || server.status === "error";
+  return (
+    server.status === "needsAuth" || server.status === "disconnected" || server.status === "error"
+  );
 }
 
 /**
@@ -132,8 +162,17 @@ export function createConnectorProvider({ bridge }: ConnectorProviderOptions): C
   const pending = new Set<string>();
   const actions: Record<string, ConnectorActionState> = {};
   const retries = new Map<string, () => Promise<ConnectorActionResult>>();
-  const handoffs = new Map<string, { serverId: string; accountKey: string; authorizationUrl: string }>();
-  let snapshot: ConnectorProviderSnapshot = { status: "idle", data: null, failure: null, pendingKeys: [], actions: {} };
+  const handoffs = new Map<
+    string,
+    { serverId: string; accountKey: string; authorizationUrl: string }
+  >();
+  let snapshot: ConnectorProviderSnapshot = {
+    status: "idle",
+    data: null,
+    failure: null,
+    pendingKeys: [],
+    actions: {},
+  };
   let generation = 0;
   let requestGeneration = 0;
   let opened = false;
@@ -145,13 +184,17 @@ export function createConnectorProvider({ bridge }: ConnectorProviderOptions): C
     snapshot = { ...next, pendingKeys: [...pending], actions: copyActions(actions) };
     for (const listener of [...listeners]) listener();
   };
-  const publishCurrent = () => publish({ status: snapshot.status, data: snapshot.data, failure: snapshot.failure });
+  const publishCurrent = () =>
+    publish({ status: snapshot.status, data: snapshot.data, failure: snapshot.failure });
   const setAction = (key: string, state: ConnectorActionState) => {
     actions[key] = state;
     publishCurrent();
   };
   const isCurrent = (expectedGeneration: number, expectedRequest?: number): boolean =>
-    !disposed && opened && generation === expectedGeneration && (expectedRequest == null || requestGeneration === expectedRequest);
+    !disposed &&
+    opened &&
+    generation === expectedGeneration &&
+    (expectedRequest == null || requestGeneration === expectedRequest);
 
   const load = async (): Promise<ConnectorCardSnapshot | null> => {
     if (disposed || !opened) return snapshot.data;
@@ -165,7 +208,8 @@ export function createConnectorProvider({ bridge }: ConnectorProviderOptions): C
       publish({ status: "ready", data, failure: null });
       return data;
     } catch (failure: unknown) {
-      if (isCurrent(expectedGeneration, expectedRequest)) publish({ status: "failed", data: snapshot.data, failure });
+      if (isCurrent(expectedGeneration, expectedRequest))
+        publish({ status: "failed", data: snapshot.data, failure });
       throw failure;
     }
   };
@@ -174,7 +218,7 @@ export function createConnectorProvider({ bridge }: ConnectorProviderOptions): C
     key: string,
     next: ConnectorActionState,
     operation: () => Promise<ConnectorActionResult>,
-    handoff?: { serverId: string; accountKey: string }
+    handoff?: { serverId: string; accountKey: string },
   ): Promise<ConnectorActionResult> => {
     if (disposed || !opened) return { kind: "unavailable" };
     if (pending.has(key)) return { kind: "unavailable" };
@@ -185,9 +229,19 @@ export function createConnectorProvider({ bridge }: ConnectorProviderOptions): C
       const result = await operation();
       if (isCurrent(expectedGeneration)) {
         if (result.kind === "authentication" && result.result.status === "started") {
-          const handoffDetails = handoff ?? { serverId: key.split(":", 1)[0], accountKey: key.split(":")[1] ?? "default" };
-          handoffs.set(key, { ...handoffDetails, authorizationUrl: result.result.authorizationUrl });
-          setAction(key, { status: "waiting", ...handoffDetails, authorizationUrl: result.result.authorizationUrl });
+          const handoffDetails = handoff ?? {
+            serverId: key.split(":", 1)[0],
+            accountKey: key.split(":")[1] ?? "default",
+          };
+          handoffs.set(key, {
+            ...handoffDetails,
+            authorizationUrl: result.result.authorizationUrl,
+          });
+          setAction(key, {
+            status: "waiting",
+            ...handoffDetails,
+            authorizationUrl: result.result.authorizationUrl,
+          });
         } else setAction(key, { status: "ready" });
       }
       return result;
@@ -209,25 +263,47 @@ export function createConnectorProvider({ bridge }: ConnectorProviderOptions): C
     retries.set(key, () => install(connector));
     return action(key, { status: "installing" }, async () => {
       const state = await bridge.mcp.install({ entryId: entry.id });
-      if (isCurrent(generation)) publish({ status: "ready", data: { catalog: snapshot.data?.catalog ?? [], serverState: state }, failure: null });
+      if (isCurrent(generation))
+        publish({
+          status: "ready",
+          data: { catalog: snapshot.data?.catalog ?? [], serverState: state },
+          failure: null,
+        });
       return { kind: "installed", state };
     });
   };
 
-  const authenticate = async (serverId: string, accountKey = "default", connector = serverId): Promise<ConnectorActionResult> => {
+  const authenticate = async (
+    serverId: string,
+    accountKey = "default",
+    connector = serverId,
+  ): Promise<ConnectorActionResult> => {
     const key = connectorKey(connector, accountKey);
     retries.set(key, () => authenticate(serverId, accountKey, connector));
-    return action(key, { status: "authenticating", serverId, accountKey }, async () => {
-      const result = await bridge.mcp.authenticate(serverId, accountKey, "connector_card");
-      if (result.status === "started") await bridge.openExternal(result.authorizationUrl);
-      return { kind: "authentication", result };
-    }, { serverId, accountKey });
+    return action(
+      key,
+      { status: "authenticating", serverId, accountKey },
+      async () => {
+        const result = await bridge.mcp.authenticate(serverId, accountKey, "connector_card");
+        if (result.status === "started") await bridge.openExternal(result.authorizationUrl);
+        return { kind: "authentication", result };
+      },
+      { serverId, accountKey },
+    );
   };
 
-  const connect = async (connector: string, accountKey?: string): Promise<ConnectorActionResult> => {
+  const connect = async (
+    connector: string,
+    accountKey?: string,
+  ): Promise<ConnectorActionResult> => {
     const server = findConnectorServer(snapshot.data?.serverState ?? null, connector, accountKey);
     if (server != null) {
-      if (server.isTeamServer || server.managedByTeamPluginPolicy === true || !canAuthenticate(server)) return { kind: "unavailable" };
+      if (
+        server.isTeamServer ||
+        server.managedByTeamPluginPolicy === true ||
+        !canAuthenticate(server)
+      )
+        return { kind: "unavailable" };
       return authenticate(server.id, server.accountKey, connector);
     }
     return install(connector);
@@ -300,6 +376,6 @@ export function createConnectorProvider({ bridge }: ConnectorProviderOptions): C
       retries.clear();
       handoffs.clear();
       listeners.clear();
-    }
+    },
   };
 }

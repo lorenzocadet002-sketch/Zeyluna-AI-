@@ -4,8 +4,8 @@ import type {
   ConnectorCall,
   ConnectorEvent,
   ConnectorTool,
-} from "@rakazo/adapter-kit";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import { getLogger } from "@zeyluna/logging";
 import { catalogToolPrefix } from "../../../approvals/approval-effect.js";
 import {
   connectorAccountGroup,

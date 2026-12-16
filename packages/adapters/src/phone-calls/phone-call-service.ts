@@ -5,25 +5,25 @@ import type {
   PhoneCallObservation,
   RealtimeFanout,
   TelephonyProvider,
-} from "@rakazo/adapter-kit";
-import { phoneCallRecoverJob, phoneCallRecoverJobKey } from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
+import { phoneCallRecoverJob, phoneCallRecoverJobKey } from "@zeyluna/adapter-kit";
 import type {
   MessageBlock,
   PhoneCallEndReason,
   PhoneCallLine,
   PhoneCallStatus,
   PhoneCallTranscript,
-} from "@rakazo/contracts";
-import { PhoneCallFact as PhoneCallFactSchema } from "@rakazo/contracts";
-import { ClientError, callableNumber, displayPhoneNumber, sliceWellFormed } from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@zeyluna/contracts";
+import { PhoneCallFact as PhoneCallFactSchema } from "@zeyluna/contracts";
+import { ClientError, callableNumber, displayPhoneNumber, sliceWellFormed } from "@zeyluna/core";
+import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
 import {
   appendEventInTransaction,
   createThreadMessageInTransaction,
   runAsSystem,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import { z } from "zod";
 import { advisoryLock } from "../locks/advisory-lock.js";
 import { runLeaseFor } from "../runs/assembly/run-messages.js";

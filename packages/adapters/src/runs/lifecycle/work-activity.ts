@@ -6,10 +6,10 @@ import {
   isBackgroundRunTrigger,
   isRunWaitingOnUser,
   truncatePlainText,
-} from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { runAsSystem } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
+import { runAsSystem } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { credentialDigest } from "../../secrets/credential-digest.js";
 import { EncryptedSecretStore } from "../../secrets/secrets.js";
 

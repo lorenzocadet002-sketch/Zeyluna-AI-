@@ -1,5 +1,5 @@
-import type { Run, RunStatus, RunTrigger, ThreadMessage, ThreadSnapshot } from "@rakazo/contracts";
-import { RUN_TRIGGERS } from "@rakazo/contracts";
+import type { Run, RunStatus, RunTrigger, ThreadMessage, ThreadSnapshot } from "@zeyluna/contracts";
+import { RUN_TRIGGERS } from "@zeyluna/contracts";
 import {
   isRunTerminalEvent,
   progressMessageId,

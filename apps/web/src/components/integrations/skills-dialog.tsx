@@ -1,7 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@rakazo/chat-ui/hooks";
-import type { CapabilityInstall, PluginMarketplaceEntry } from "@rakazo/contracts";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTimeout } from "@zeyluna/chat-ui/hooks";
+import type { CapabilityInstall, PluginMarketplaceEntry } from "@zeyluna/contracts";
 import {
   BUILD_A_PLUGIN_DOCS_URL,
   browseSkillPacks,
@@ -11,7 +12,7 @@ import {
   SKILL_DIRECTORY_DEBOUNCE_MS,
   skillDirectoryQuery,
   skillPacks,
-} from "@rakazo/core";
+} from "@zeyluna/core";
 import {
   Badge,
   Button,
@@ -26,8 +27,7 @@ import {
   Input,
   SectionHeading,
   Spinner,
-} from "@rakazo/ui-web";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { ArrowLeft, LayoutTemplate, Plus, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useSpaceQueries } from "../../lib/query/query";

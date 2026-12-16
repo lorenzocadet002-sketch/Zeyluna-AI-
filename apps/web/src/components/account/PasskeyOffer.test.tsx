@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { passkeyOfferDismissedKey } from "@rakazo/core";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { passkeyOfferDismissedKey } from "@zeyluna/core";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot as createReactRoot } from "react-dom/client";
@@ -11,7 +12,7 @@ import { passkeysChanged, usePasskeysSupported } from "../../lib/auth/passkeys";
 import { PasskeyOffer } from "./PasskeyOffer";
 
 const toastError = vi.hoisted(() => vi.fn());
-vi.mock("@rakazo/ui-web", () => ({
+vi.mock("@zeyluna/ui-web", () => ({
   toast: { error: toastError },
   Button: ({
     variant: _variant,

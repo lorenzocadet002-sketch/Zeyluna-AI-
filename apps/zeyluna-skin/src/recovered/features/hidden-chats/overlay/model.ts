@@ -21,7 +21,11 @@ export function hiddenChatsEmptyLabel(hiddenAgents: readonly HiddenAgentSummary[
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js bytes 5485420-5487146
 // bRn/B: selecting a hidden bot closes the overlay before opening that agent.
-export function openHiddenChat(onClose: () => void, onOpenAgent: (agentId: string) => void, agentId: string): void {
+export function openHiddenChat(
+  onClose: () => void,
+  onOpenAgent: (agentId: string) => void,
+  agentId: string,
+): void {
   onClose();
   onOpenAgent(agentId);
 }

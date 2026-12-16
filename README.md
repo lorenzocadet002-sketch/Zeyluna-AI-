@@ -29,7 +29,7 @@ Full guide: [Self-hosting Zeyluna AI](./docs/self-host.md).
 
 ![Zeyluna AI channels](./docs/screenshots/zeyluna/04-channels.png)
 
-Real screenshots of the main Zeyluna AI interface (`apps/zeyluna-skin`), rendered locally in clearly labelled demo mode: example agents and messages, no real model or container. With a valid session, the same interface connects to the Rakazo 0.30.0 features via `/rpc` (agents, conversations, sending, approvals).
+Real screenshots of the main Zeyluna AI interface (`apps/zeyluna-skin`), rendered locally in clearly labelled demo mode: example agents and messages, no real model or container. With a valid session, the same interface connects to the Zeyluna 0.30.0 features via `/rpc` (agents, conversations, sending, approvals).
 
 ## Principles
 
@@ -42,7 +42,7 @@ Real screenshots of the main Zeyluna AI interface (`apps/zeyluna-skin`), rendere
 
 ## Status
 
-Version 0.30.1. Published Docker images provide the supported installation path above. The exact public installation commands are exercised end to end on a clean GitHub Linux runner by the [Installation test workflow](https://github.com/lorenzocadet002-sketch/Zeyluna-AI-/actions/workflows/installation-test.yml), including an interface reachability check. Native desktop installers and a full installation on a representative user machine remain **NOT TESTED**; report installation problems through GitHub Issues.
+Version 0.31.0. Published Docker images provide the supported installation path above. The exact public installation commands are exercised end to end on a clean GitHub Linux runner by the [Installation test workflow](https://github.com/lorenzocadet002-sketch/Zeyluna-AI-/actions/workflows/installation-test.yml), including an interface reachability check. Native desktop installers and a full installation on a representative user machine remain **NOT TESTED**; report installation problems through GitHub Issues.
 
 ## Origin and licence
 

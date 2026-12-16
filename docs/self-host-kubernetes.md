@@ -71,7 +71,7 @@ the first account without opening it temporarily.
 Account email is off by default (`EMAIL_PROVIDER=none`). If you enable SMTP using
 [sign-in and accounts](./self-host-accounts.md), credentials alone are not enough:
 the API and worker external egress rules do not allow SMTP. Before enabling it,
-append a separate egress rule to both `rakazo-api` and `rakazo-worker` in `network-policy.yaml` for your mail
+append a separate egress rule to both `zeyluna-api` and `zeyluna-worker` in `network-policy.yaml` for your mail
 server's destination IP/CIDR and the TCP port in `SMTP_URL` (for example, 465).
 Append after all existing rules so the cluster-API replacement at `spec.egress.5`
 keeps its position. Keep the destination and port in the same rule; do not remove the existing private
@@ -117,8 +117,8 @@ owner = secrets.token_hex(24)
 runtime = secrets.token_hex(24)
 values = {
     "POSTGRES_PASSWORD": owner,
-    "DATABASE_MIGRATION_URL": f"postgres://rakazo:{owner}@rakazo-postgres:5432/rakazo",
-    "DATABASE_URL": f"postgres://rakazo_app:{runtime}@rakazo-postgres:5432/rakazo",
+    "DATABASE_MIGRATION_URL": f"postgres://zeyluna:{owner}@zeyluna-postgres:5432/zeyluna",
+    "DATABASE_URL": f"postgres://rakazo_app:{runtime}@zeyluna-postgres:5432/zeyluna",
     "ENCRYPTION_KEY": secrets.token_hex(32),
     "BETTER_AUTH_SECRET": secrets.token_hex(32),
     "SCREEN_PROXY_SECRET": secrets.token_hex(32),
@@ -143,22 +143,22 @@ without a label selector: migration, account creation and app startup have depen
 
 ```sh
 # Namespaces, storage, credentials, policies, internal Services, and database.
-kubectl apply -k . -l rakazo.example/phase=foundation
-kubectl -n rakazo rollout status deployment/rakazo-postgres --timeout=300s
+kubectl apply -k . -l zeyluna.example/phase=foundation
+kubectl -n zeyluna rollout status deployment/zeyluna-postgres --timeout=300s
 
 # Create schema, queue tables, and the restricted runtime database role.
-kubectl apply -k . -l rakazo.example/phase=migrate
-kubectl -n rakazo wait --for=condition=complete job/rakazo-migrate --timeout=300s
+kubectl apply -k . -l zeyluna.example/phase=migrate
+kubectl -n zeyluna wait --for=condition=complete job/zeyluna-migrate --timeout=300s
 
 # Start the application against the prepared database.
-kubectl apply -k . -l rakazo.example/phase=app
-kubectl -n rakazo rollout status deployment/rakazo-api --timeout=300s
-kubectl -n rakazo rollout status deployment/rakazo-worker --timeout=300s
-kubectl -n rakazo rollout status deployment/rakazo-web --timeout=300s
+kubectl apply -k . -l zeyluna.example/phase=app
+kubectl -n zeyluna rollout status deployment/zeyluna-api --timeout=300s
+kubectl -n zeyluna rollout status deployment/zeyluna-worker --timeout=300s
+kubectl -n zeyluna rollout status deployment/zeyluna-web --timeout=300s
 
 # Create the private owner account and leave public signup closed.
-kubectl apply -k . -l rakazo.example/phase=bootstrap
-kubectl -n rakazo wait --for=condition=complete job/rakazo-bootstrap --timeout=300s
+kubectl apply -k . -l zeyluna.example/phase=bootstrap
+kubectl -n zeyluna wait --for=condition=complete job/zeyluna-bootstrap --timeout=300s
 ```
 
 A completed migration Job means the database is prepared; it does not mean the
@@ -167,7 +167,7 @@ continuing. First image pulls can take minutes. Increasing the rollout timeout
 helps a slow download; it will not fix `ImagePullBackOff` or a denied Pod.
 
 No public Ingress is included deliberately. First arrange a **private** route from
-your edge to the `rakazo-web` Service on port 5173 through Traefik. Enforce that only
+your edge to the `zeyluna-web` Service on port 5173 through Traefik. Enforce that only
 the edge can reach that ingress (private tunnel/firewall or an authenticated origin
 gateway). A hostname check alone is not an access control. Never expose PostgreSQL,
 the API Service, Kubernetes API, or computer Pod ports on the internet.
@@ -290,7 +290,7 @@ option in [sign-in and accounts](./self-host-accounts.md).
 
 | What you observe                                         | What to inspect                                             | What to do next                                                                                         |
 | -------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Computer Pod is Pending                                  | `kubectl -n rakazo-sandboxes get pods` and Pod events       | Check image pulls, quota, scheduling and disk. Wait while progress continues.                           |
+| Computer Pod is Pending                                  | `kubectl -n zeyluna-sandboxes get pods` and Pod events      | Check image pulls, quota, scheduling and disk. Wait while progress continues.                           |
 | No computer Pod appears                                  | API/worker logs and admission events                        | Check scoped RBAC, API endpoint policy and image admission rule. Do not grant cluster-admin to the app. |
 | Pod runs, but no internal screen                         | Pod logs, ports 6080 and 6100–6199, web egress policy       | Check gateway startup and cross-namespace reachability. Pod Running alone is insufficient.              |
 | Internal screen works, public screen redirects to Google | Browser Network tab, without sharing the capability URL     | Correct only the `/novnc/session/*` edge route.                                                         |
@@ -308,10 +308,10 @@ Also verify a stopped/expired session cannot be reused. Avoid recording real tok
 ## Keep the bot's computer inside its boundary
 
 The example gives API and worker permission to create/get/delete Pods and execute
-commands only in `rakazo-sandboxes`. A separate admission policy limits what those
+commands only in `zeyluna-sandboxes`. A separate admission policy limits what those
 credentials can create: the pinned computer image, no host mounts, no extra
 containers, no service-account token, and no Secret-based environment variables.
-Kustomize renders the allowed image from the same `rakazo-config` setting used by the
+Kustomize renders the allowed image from the same `zeyluna-config` setting used by the
 API and worker. Admission does not need a runtime ConfigMap parameter lookup or extra
 ConfigMap permissions for the computer controller. Apply the rendered installation,
 not the standalone policy template.
@@ -349,7 +349,7 @@ drop. Therefore the next attempt must know the **last fully deployed release**,
 not just which migrations have run.
 
 The migration Job always reads `ZEYLUNA_DEPLOYED_MIGRATIONS` from the dedicated
-`rakazo-migration-state` ConfigMap, generated from `migration.env`. The initial empty
+`zeyluna-migration-state` ConfigMap, generated from `migration.env`. The initial empty
 value is explicit: on a nonempty database it conservatively keeps deferred drops
 held back. A missing ConfigMap/key stops the Job instead of omitting the safeguard.
 Do not replace this file with the empty example on each upgrade.
@@ -367,7 +367,7 @@ script = ('const fs=require("node:fs");'
           '{withFileTypes:true}).filter(e=>e.isDirectory())'
           '.map(e=>e.name).sort().join(","))')
 inventory = subprocess.check_output([
-    "kubectl", "-n", "rakazo", "exec", "deployment/rakazo-api", "--", "node", "-e", script
+    "kubectl", "-n", "zeyluna", "exec", "deployment/zeyluna-api", "--", "node", "-e", script
 ], text=True).strip()
 if not inventory or "\n" in inventory:
     raise SystemExit("No valid deployed inventory; existing migration.env was preserved")
@@ -410,15 +410,15 @@ migration records.
 (
   set -eu
   # Proceed only when the Job is terminal; never delete a running Job.
-  complete=$(kubectl -n rakazo get job rakazo-migrate -o jsonpath='{.status.conditions[?(@.type=="Complete")].status}')
+  complete=$(kubectl -n zeyluna get job zeyluna-migrate -o jsonpath='{.status.conditions[?(@.type=="Complete")].status}')
   case "$complete" in
     True) ;;
     *) echo "Stop: inspect and recover the migration before replacing this Job."; exit 1 ;;
   esac
-  kubectl -n rakazo logs job/rakazo-migrate > migration-previous.log
-  kubectl -n rakazo delete job rakazo-migrate
-  kubectl apply -k . -l rakazo.example/phase=migrate
-  kubectl -n rakazo wait --for=condition=complete job/rakazo-migrate --timeout=300s
+  kubectl -n zeyluna logs job/zeyluna-migrate > migration-previous.log
+  kubectl -n zeyluna delete job zeyluna-migrate
+  kubectl apply -k . -l zeyluna.example/phase=migrate
+  kubectl -n zeyluna wait --for=condition=complete job/zeyluna-migrate --timeout=300s
 )
 ```
 

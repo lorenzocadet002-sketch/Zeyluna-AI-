@@ -132,7 +132,8 @@ export const HI_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "कस्टम हेडर अमान्य हैं",
   "That address redirects elsewhere. Enter the final Zeyluna AI server address.":
     "वह पता कहीं और रीडायरेक्ट करता है। Zeyluna AI सर्वर का अंतिम पता डालें।",
-  "That address did not respond like a Zeyluna AI server.": "उस पते ने Zeyluna AI सर्वर की तरह जवाब नहीं दिया।",
+  "That address did not respond like a Zeyluna AI server.":
+    "उस पते ने Zeyluna AI सर्वर की तरह जवाब नहीं दिया।",
   "The server answered with HTTP {status}.": "सर्वर ने HTTP {status} के साथ जवाब दिया।",
   "Timed out reaching that address.": "उस पते तक पहुँचने में समय सीमा खत्म हो गई।",
   "Nothing is listening at that address yet.": "उस पते पर अभी कुछ भी सुन नहीं रहा है।",
@@ -225,7 +226,8 @@ export const HI_MESSAGES: Record<string, string> = {
     "उस सर्वर से कनेक्ट करें जिसे आप या आपकी टीम पहले से चलाते हैं।",
   "Zeyluna AI needs Docker Desktop to run on this computer.":
     "इस कंप्यूटर पर चलने के लिए Zeyluna AI को Docker Desktop चाहिए।",
-  "Zeyluna AI needs Docker to run on this computer.": "इस कंप्यूटर पर चलने के लिए Zeyluna AI को Docker चाहिए।",
+  "Zeyluna AI needs Docker to run on this computer.":
+    "इस कंप्यूटर पर चलने के लिए Zeyluna AI को Docker चाहिए।",
   "Docker Desktop is a free app that runs Zeyluna AI in the background. Install it and open it once.":
     "Docker Desktop एक मुफ़्त ऐप है जो Zeyluna AI को बैकग्राउंड में चलाता है। इसे इंस्टॉल करें और एक बार खोलें।",
   "Install Docker Engine and start it.": "Docker Engine इंस्टॉल करके शुरू करें।",

@@ -21,7 +21,7 @@ const browserScheduler: AsyncTasksClockScheduler = {
   start(listener, intervalMs) {
     const handle = setInterval(listener, intervalMs);
     return { dispose: () => clearInterval(handle) };
-  }
+  },
 };
 
 /**
@@ -31,7 +31,7 @@ const browserScheduler: AsyncTasksClockScheduler = {
  */
 export function createStableAsyncTasksClock(
   input: AsyncTasksClockInput,
-  scheduler: AsyncTasksClockScheduler = browserScheduler
+  scheduler: AsyncTasksClockScheduler = browserScheduler,
 ): AsyncTasksClock {
   let valueMs = input.now();
   const listeners = new Set<() => void>();
@@ -64,9 +64,11 @@ export function createStableAsyncTasksClock(
         listeners.delete(listener);
         if (listeners.size === 0) stop();
       };
-    }
+    },
   };
 }
 
 /** The mounted panel's default clock is a shared, cached snapshot owner. */
-export const DEFAULT_ASYNC_TASKS_CLOCK: AsyncTasksClock = createStableAsyncTasksClock({ now: () => Date.now() });
+export const DEFAULT_ASYNC_TASKS_CLOCK: AsyncTasksClock = createStableAsyncTasksClock({
+  now: () => Date.now(),
+});

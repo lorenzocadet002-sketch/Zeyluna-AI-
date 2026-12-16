@@ -6,10 +6,10 @@ import {
   MAX_SKILL_FILES_BYTES,
   renameSkillInRoutines,
   signalRenamedRoutines,
-} from "@rakazo/adapters";
-import type { Actor, AgentSkill, AgentSkillSource } from "@rakazo/contracts";
-import { UpdateAgentSkillInput } from "@rakazo/contracts";
-import type { SkillSource } from "@rakazo/core";
+} from "@zeyluna/adapters";
+import type { Actor, AgentSkill, AgentSkillSource } from "@zeyluna/contracts";
+import { UpdateAgentSkillInput } from "@zeyluna/contracts";
+import type { SkillSource } from "@zeyluna/core";
 import {
   buildSkillMd,
   ClientError,
@@ -17,8 +17,8 @@ import {
   isSkillReadOnly,
   mergeBuiltinSkills,
   parseSkillMd,
-} from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
 import {
   AVAILABILITY_SELECT,
   assertNameFreeWhereAvailable,
@@ -37,7 +37,7 @@ import {
   spaceAvailability,
   TransactionConflictError,
   withTransactionRetry,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { z } from "zod";
 import { userAddedAvailability } from "../spaces/name-claims.js";
 import {

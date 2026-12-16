@@ -1,12 +1,12 @@
-import type { ComputerRef, SandboxProvider } from "@rakazo/adapter-kit";
+import type { ComputerRef, SandboxProvider } from "@zeyluna/adapter-kit";
 import {
   DEV_SANDBOX_SIZE_HOURLY_COST_MICROS,
   DevSandboxSizeSchema,
   SANDBOX_HOURLY_COST_MICROS,
   SANDBOX_SIZE_HOURLY_COST_MICROS,
-} from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { MICROS_PER_DOLLAR, sandboxAllowancePlan, sandboxRunHours } from "@rakazo/db";
+} from "@zeyluna/contracts";
+import type { PrismaClient } from "@zeyluna/db";
+import { MICROS_PER_DOLLAR, sandboxAllowancePlan, sandboxRunHours } from "@zeyluna/db";
 import { sandboxKindCapabilities } from "./sandbox-kind-capabilities.js";
 
 type AllowanceDeps = { prisma: PrismaClient; sandbox: SandboxProvider };

@@ -5,14 +5,14 @@ import type {
   PartnerProgram,
   ProductAnalytics,
   TransactionalEmailProvider,
-} from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
 import {
   AnalyticsVisitorId,
   EXACT_SIGN_IN_CALLBACK_URL,
   LAST_SIGN_IN_COOKIE,
   PartnerClickId,
   SignupAttribution,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   analyticsVisitorIdFromHeaders,
   ClientError,
@@ -25,15 +25,15 @@ import {
   partnerClickFromHeaders,
   signupAttributionFromHeaders,
   signupPolicyFromEnv,
-} from "@rakazo/core";
-import type { PrismaClient, SecurityEventType } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { PrismaClient, SecurityEventType } from "@zeyluna/db";
 import {
   bootstrapUserSpace,
   clearAccountIdentity,
   recordSecurityEvent,
   runAsSystem,
-} from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort } from "@zeyluna/logging";
 import type { BetterAuthOptions, BetterAuthPlugin } from "better-auth";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
@@ -191,7 +191,7 @@ function isUnusedEmailCodePath(path: string, body: { type?: unknown } | undefine
  * The only header Better Auth reads a client IP from. The API sets it from the socket peer and its
  * trusted proxies and drops any client-supplied copy, so a caller cannot choose its own address.
  */
-export const CLIENT_IP_HEADER = "x-rakazo-client-ip";
+export const CLIENT_IP_HEADER = "x-zeyluna-client-ip";
 
 /** Routes that end sessions other than the caller's own sign-out. Recorded per deleted session. */
 const REVOCATION_PATHS = new Set([
@@ -334,6 +334,8 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
         extraOrigins: env.extraOrigins,
       }),
       APP_SCHEME_ORIGIN,
+      // compat-shim(after v0.31.0): native builds from before the rename send rakazo://.
+      "rakazo://",
       EXACT_SCHEME_ORIGIN,
       ...socialTrustedOrigins(env.social, request),
     ],
@@ -1217,7 +1219,7 @@ export function buildTrustedOrigins({
   return [...new Set([...listed, ...extraOrigins, ...variants])];
 }
 
-const APP_SCHEME_ORIGIN = "rakazo://";
+const APP_SCHEME_ORIGIN = "zeyluna://";
 const EXACT_SCHEME_ORIGIN = `${new URL(EXACT_SIGN_IN_CALLBACK_URL).protocol}//`;
 
 function requestOriginVariants(origin: string): string[] {

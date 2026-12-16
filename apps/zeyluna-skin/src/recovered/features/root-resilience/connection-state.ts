@@ -1,8 +1,8 @@
 import { createElement, useSyncExternalStore } from "react";
+import type { ProductionCoordinatorClient } from "../../../production/coordinator-client";
+import type { CursorAuthStatus, DesktopBridge } from "../../contracts/desktop-bridge";
 import { RosterReconnectNotice } from "../roster/reconnect-notice";
 import { RosterStatus } from "../roster/status";
-import type { CursorAuthStatus, DesktopBridge } from "../../contracts/desktop-bridge";
-import type { ProductionCoordinatorClient } from "../../../production/coordinator-client";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=2553043 (reconnect host)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5577358 (account status fencing)
@@ -10,7 +10,12 @@ import type { ProductionCoordinatorClient } from "../../../production/coordinato
 // The root host reuses the shipped RosterStatus sand-agents-state projection.
 
 export type CoordinatorTransportState = "connecting" | "connected" | "down";
-export type CoordinatorConnectionPhase = "hidden" | "loading" | "connected" | "reconnecting" | "unreachable";
+export type CoordinatorConnectionPhase =
+  | "hidden"
+  | "loading"
+  | "connected"
+  | "reconnecting"
+  | "unreachable";
 
 export interface CoordinatorConnectionReadiness {
   readonly hasReachedBox: boolean;
@@ -38,14 +43,14 @@ export interface CoordinatorConnectionSource {
 export function createCoordinatorConnectionSource(
   client: Pick<ProductionCoordinatorClient, "ready" | "subscribeTransport">,
   bridge: Pick<DesktopBridge, "cursorAccount">,
-  retry: () => Promise<unknown>
+  retry: () => Promise<unknown>,
 ): CoordinatorConnectionSource {
   return {
     ready: client.ready,
     getAccountStatus: () => bridge.cursorAccount.getStatus(),
     subscribeAccount: (listener) => bridge.cursorAccount.onStatusChanged(listener),
     subscribeTransport: (listener) => client.subscribeTransport(listener),
-    retry
+    retry,
   };
 }
 
@@ -68,14 +73,22 @@ export function CoordinatorConnectionHost({ controller }: CoordinatorConnectionH
   const snapshot = useSyncExternalStore(controller.subscribe, controller.get, controller.get);
   if (snapshot.phase === "hidden" || snapshot.phase === "connected") return null;
   if (snapshot.phase === "loading") return createElement(RosterStatus, { kind: "loading" });
-  if (snapshot.phase === "unreachable") return createElement(RosterStatus, { isRetrying: snapshot.isRetrying, kind: "error", onRetry: () => void controller.retry() });
-  return createElement(RosterReconnectNotice, { isRetrying: snapshot.isRetrying, onRetry: () => void controller.retry() });
+  if (snapshot.phase === "unreachable")
+    return createElement(RosterStatus, {
+      isRetrying: snapshot.isRetrying,
+      kind: "error",
+      onRetry: () => void controller.retry(),
+    });
+  return createElement(RosterReconnectNotice, {
+    isRetrying: snapshot.isRetrying,
+    onRetry: () => void controller.retry(),
+  });
 }
 
 const INITIAL_READINESS: CoordinatorConnectionReadiness = {
   hasReachedBox: false,
   isPrivacyBlocked: false,
-  failureCode: null
+  failureCode: null,
 };
 
 const INITIAL_SNAPSHOT: CoordinatorConnectionSnapshot = {
@@ -84,7 +97,7 @@ const INITIAL_SNAPSHOT: CoordinatorConnectionSnapshot = {
   accountKind: "logged-out",
   transport: "connecting",
   phase: "hidden",
-  isRetrying: false
+  isRetrying: false,
 };
 
 function accountIdentity(status: CursorAuthStatus): string {
@@ -93,7 +106,9 @@ function accountIdentity(status: CursorAuthStatus): string {
     : status.kind;
 }
 
-function phaseFor(snapshot: Omit<CoordinatorConnectionSnapshot, "phase">): CoordinatorConnectionPhase {
+function phaseFor(
+  snapshot: Omit<CoordinatorConnectionSnapshot, "phase">,
+): CoordinatorConnectionPhase {
   if (snapshot.accountKind !== "logged-in" || snapshot.isPrivacyBlocked) return "hidden";
   if (snapshot.transport === "connecting") return "loading";
   if (snapshot.transport === "connected" && snapshot.failureCode == null) return "connected";
@@ -101,11 +116,20 @@ function phaseFor(snapshot: Omit<CoordinatorConnectionSnapshot, "phase">): Coord
 }
 
 function failureCode(reason: unknown): string {
-  if (typeof reason === "object" && reason !== null && "code" in reason && typeof reason.code === "string" && reason.code.length > 0) return reason.code;
+  if (
+    typeof reason === "object" &&
+    reason !== null &&
+    "code" in reason &&
+    typeof reason.code === "string" &&
+    reason.code.length > 0
+  )
+    return reason.code;
   return "roster-load-failed";
 }
 
-function projectSnapshot(snapshot: Omit<CoordinatorConnectionSnapshot, "phase">): CoordinatorConnectionSnapshot {
+function projectSnapshot(
+  snapshot: Omit<CoordinatorConnectionSnapshot, "phase">,
+): CoordinatorConnectionSnapshot {
   return { ...snapshot, phase: phaseFor(snapshot) };
 }
 
@@ -117,7 +141,7 @@ interface RetryWaiter {
 
 export function createCoordinatorConnectionController(
   source: CoordinatorConnectionSource,
-  initialReadiness: CoordinatorConnectionReadiness = INITIAL_READINESS
+  initialReadiness: CoordinatorConnectionReadiness = INITIAL_READINESS,
 ): CoordinatorConnectionController {
   let snapshot = projectSnapshot({ ...INITIAL_SNAPSHOT, ...initialReadiness });
   let generation = 0;
@@ -129,7 +153,9 @@ export function createCoordinatorConnectionController(
   let stopAccount: (() => void) | null = null;
   let stopTransport: (() => void) | null = null;
 
-  const notify = () => { for (const listener of [...listeners]) listener(); };
+  const notify = () => {
+    for (const listener of [...listeners]) listener();
+  };
   const isCurrent = (expectedGeneration: number) => !disposed && expectedGeneration === generation;
   const setSnapshot = (next: Omit<CoordinatorConnectionSnapshot, "phase">) => {
     if (disposed) return;
@@ -144,7 +170,9 @@ export function createCoordinatorConnectionController(
   const queueRetry = (): Promise<boolean> => {
     if (retryWaiter != null && retryWaiter.generation === generation) return retryWaiter.promise;
     let resolve!: (value: boolean) => void;
-    const promise = new Promise<boolean>((nextResolve) => { resolve = nextResolve; });
+    const promise = new Promise<boolean>((nextResolve) => {
+      resolve = nextResolve;
+    });
     retryWaiter = { generation, promise, resolve };
     return promise;
   };
@@ -153,29 +181,35 @@ export function createCoordinatorConnectionController(
     if (retryInFlight != null) return retryInFlight;
     const expectedGeneration = generation;
     setSnapshot({ ...snapshot, isRetrying: true });
-    const request = source.retry().then(() => {
-      if (!isCurrent(expectedGeneration)) return false;
-      setSnapshot({ ...snapshot, failureCode: null, isRetrying: false });
-      resolveQueuedRetry(true);
-      return true;
-    }, (reason: unknown) => {
-      if (!isCurrent(expectedGeneration)) return false;
-      // A replacement can reject the current call before the new session is
-      // ready. Keep the user's retry queued for the connected event.
-      if (snapshot.transport !== "connected") {
-        queueRetry();
-        setSnapshot({ ...snapshot, isRetrying: true, failureCode: null });
-        return false;
-      }
-      setSnapshot({ ...snapshot, failureCode: failureCode(reason), isRetrying: false });
-      resolveQueuedRetry(false);
-      return false;
-    }).finally(() => {
-      if (retryInFlight === request) {
-        retryInFlight = null;
-        if (retryWaiter != null && snapshot.transport === "connected") void runRetry();
-      }
-    });
+    const request = source
+      .retry()
+      .then(
+        () => {
+          if (!isCurrent(expectedGeneration)) return false;
+          setSnapshot({ ...snapshot, failureCode: null, isRetrying: false });
+          resolveQueuedRetry(true);
+          return true;
+        },
+        (reason: unknown) => {
+          if (!isCurrent(expectedGeneration)) return false;
+          // A replacement can reject the current call before the new session is
+          // ready. Keep the user's retry queued for the connected event.
+          if (snapshot.transport !== "connected") {
+            queueRetry();
+            setSnapshot({ ...snapshot, isRetrying: true, failureCode: null });
+            return false;
+          }
+          setSnapshot({ ...snapshot, failureCode: failureCode(reason), isRetrying: false });
+          resolveQueuedRetry(false);
+          return false;
+        },
+      )
+      .finally(() => {
+        if (retryInFlight === request) {
+          retryInFlight = null;
+          if (retryWaiter != null && snapshot.transport === "connected") void runRetry();
+        }
+      });
     retryInFlight = request;
     return request;
   };
@@ -187,7 +221,8 @@ export function createCoordinatorConnectionController(
   const onAccount = (status: CursorAuthStatus) => {
     if (disposed) return;
     const nextIdentity = accountIdentity(status);
-    const identityChanged = snapshot.accountIdentity != null && snapshot.accountIdentity !== nextIdentity;
+    const identityChanged =
+      snapshot.accountIdentity != null && snapshot.accountIdentity !== nextIdentity;
     if (identityChanged) {
       generation += 1;
       retryWaiter?.resolve(false);
@@ -197,10 +232,22 @@ export function createCoordinatorConnectionController(
       generation += 1;
       retryWaiter?.resolve(false);
       retryWaiter = null;
-      setSnapshot({ ...snapshot, accountIdentity: nextIdentity, accountKind: status.kind, failureCode: null, isRetrying: false });
+      setSnapshot({
+        ...snapshot,
+        accountIdentity: nextIdentity,
+        accountKind: status.kind,
+        failureCode: null,
+        isRetrying: false,
+      });
       return;
     }
-    setSnapshot({ ...snapshot, accountIdentity: nextIdentity, accountKind: status.kind, failureCode: identityChanged ? null : snapshot.failureCode, isRetrying: identityChanged ? false : snapshot.isRetrying });
+    setSnapshot({
+      ...snapshot,
+      accountIdentity: nextIdentity,
+      accountKind: status.kind,
+      failureCode: identityChanged ? null : snapshot.failureCode,
+      isRetrying: identityChanged ? false : snapshot.isRetrying,
+    });
   };
 
   return {
@@ -216,14 +263,20 @@ export function createCoordinatorConnectionController(
       stopAccount = source.subscribeAccount(onAccount);
       stopTransport = source.subscribeTransport(onTransport);
       const expectedGeneration = generation;
-      void source.getAccountStatus().then((status) => {
-        if (isCurrent(expectedGeneration)) onAccount(status);
-      }, () => {});
-      source.ready.then(() => {
-        if (isCurrent(expectedGeneration)) onTransport("connected");
-      }, () => {
-        if (isCurrent(expectedGeneration)) onTransport("down");
-      });
+      void source.getAccountStatus().then(
+        (status) => {
+          if (isCurrent(expectedGeneration)) onAccount(status);
+        },
+        () => {},
+      );
+      source.ready.then(
+        () => {
+          if (isCurrent(expectedGeneration)) onTransport("connected");
+        },
+        () => {
+          if (isCurrent(expectedGeneration)) onTransport("down");
+        },
+      );
     },
     ingestAccount: onAccount,
     setReadiness(readiness) {
@@ -250,6 +303,6 @@ export function createCoordinatorConnectionController(
       retryWaiter?.resolve(false);
       retryWaiter = null;
       listeners.clear();
-    }
+    },
   };
 }

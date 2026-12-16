@@ -1,14 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { ListedBot, Routine, SettingsScope, ThinkingLevel } from "@rakazo/contracts";
-import { backupChoiceKey, ROUTINE_MENTION_BATCH_MAX } from "@rakazo/contracts";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { ListedBot, Routine, SettingsScope, ThinkingLevel } from "@zeyluna/contracts";
+import { backupChoiceKey, ROUTINE_MENTION_BATCH_MAX } from "@zeyluna/contracts";
 import {
   catalogEntryFor,
   connectedModelChoices,
   credentialForModel,
   modelThinkingLevels,
-} from "@rakazo/core";
-import { localizeModelEntry } from "@rakazo/i18n/model-provider";
-import { thinkingLevelLabel } from "@rakazo/i18n/thinking-level";
+} from "@zeyluna/core";
+import { localizeModelEntry } from "@zeyluna/i18n/model-provider";
+import { thinkingLevelLabel } from "@zeyluna/i18n/thinking-level";
 import {
   Button,
   Disclosure,
@@ -21,8 +22,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   Spinner,
-} from "@rakazo/ui-web";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { MoreHorizontal, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { Notice } from "../../components/Notice";

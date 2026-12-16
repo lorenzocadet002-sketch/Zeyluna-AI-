@@ -14,15 +14,15 @@ import {
   FakeSandboxProvider,
   UserDevices,
   userDeviceForwardSecret,
-} from "@rakazo/adapters";
-import { startUserDeviceClient } from "@rakazo/adapters/user-device-client";
-import type { AppHandles } from "@rakazo/api/app";
-import { createApp } from "@rakazo/api/app";
-import type { UserDevicePairResponse } from "@rakazo/contracts/user-devices";
-import { USER_DEVICE_PAIR_PATH } from "@rakazo/contracts/user-devices";
-import { withAbort } from "@rakazo/core";
-import { deferred } from "@rakazo/core/test-async";
-import { runAsSystem } from "@rakazo/db";
+} from "@zeyluna/adapters";
+import { startUserDeviceClient } from "@zeyluna/adapters/user-device-client";
+import type { AppHandles } from "@zeyluna/api/app";
+import { createApp } from "@zeyluna/api/app";
+import type { UserDevicePairResponse } from "@zeyluna/contracts/user-devices";
+import { USER_DEVICE_PAIR_PATH } from "@zeyluna/contracts/user-devices";
+import { withAbort } from "@zeyluna/core";
+import { deferred } from "@zeyluna/core/test-async";
+import { runAsSystem } from "@zeyluna/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionCookieHeader } from "../index.js";
 
@@ -32,7 +32,7 @@ const encryptionKey = "test-desktop-forwarding-encryption-key";
 type ForwardingApi = { handles: AppHandles; server: Server; url: string; dataDir: string };
 
 async function startForwardingApi(forwardHost?: string): Promise<ForwardingApi> {
-  const dataDir = await mkdtemp(join(tmpdir(), "rakazo-desktop-forward-"));
+  const dataDir = await mkdtemp(join(tmpdir(), "zeyluna-desktop-forward-"));
   let handles: AppHandles | undefined;
   const server = serve({
     hostname: "127.0.0.1",

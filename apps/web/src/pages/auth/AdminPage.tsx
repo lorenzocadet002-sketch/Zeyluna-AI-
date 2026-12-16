@@ -1,7 +1,7 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { Button, buttonVariants } from "@rakazo/ui-web";
-import { cn } from "@rakazo/ui-web/lib/utils";
 import { useQuery } from "@tanstack/react-query";
+import { Button, buttonVariants } from "@zeyluna/ui-web";
+import { cn } from "@zeyluna/ui-web/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 import { ErrorNotice } from "../../components/ErrorNotice";
@@ -111,7 +111,7 @@ function ReleaseFreshnessNotice({
       />{" "}
       <a
         className="underline underline-offset-2"
-        href="https://rakazo.com/docs/self-host-upgrading/"
+        href="https://zeyluna.com/docs/self-host-upgrading/"
         target="_blank"
         rel="noreferrer"
       >

@@ -11,6 +11,8 @@ on:
     paths:
       - .github/workflows/installation-test.yml
       - infra/compose/zeyluna-install.sh
+      - infra/compose/docker-compose.images.yml
+      - apps/api/src/env.ts
       - apps/web/public/zeyluna-logo.svg
       - apps/web/src/pages/auth/Auth.tsx
       - README.md
@@ -64,6 +66,46 @@ jobs:
           name: zeyluna-installed-interface
           path: zeyluna-installed.png
           if-no-files-found: error
+
+      # Account creation behind a forwarded/proxied https address (the GitHub
+      # Codespaces case): the public origins name that address, the browser
+      # sends it as Origin, and sign-up must not be refused as invalid origin.
+      - name: Prove account creation behind a proxy origin
+        working-directory: zeyluna-ai
+        run: |
+          host="my-space-5173.app.github.dev"
+          sed -i \
+            -e "s|^BETTER_AUTH_URL=.*|BETTER_AUTH_URL=https://${host}|" \
+            -e "s|^WEB_ORIGIN=.*|WEB_ORIGIN=https://${host}|" \
+            -e "s|^API_URL=.*|API_URL=https://${host}|" \
+            -e "s|^ZEYLUNA_HOST=.*|ZEYLUNA_HOST=${host}|" .env
+          docker compose --env-file .env -f docker-compose.images.yml up -d --wait --wait-timeout 300 api web
+          code=$(curl -sS -o /tmp/zeyluna-signup.json -w '%{http_code}' \
+            -H "Host: ${host}" -H "Origin: https://${host}" \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"Install Test","email":"install-test@example.com","password":"install-test-password-1"}' \
+            http://127.0.0.1:5173/api/auth/sign-up/email)
+          echo "sign-up HTTP ${code}"
+          cat /tmp/zeyluna-signup.json
+          echo
+          test "$code" = "200"
+          ! grep -qi 'invalid origin' /tmp/zeyluna-signup.json
+          echo "Account creation accepted behind https://${host}"
+
+      # The installer itself writes that address in Codespaces, with no manual
+      # .env editing: prepare-only in a clean directory, with the Codespaces
+      # environment present, must produce the forwarded origin lines.
+      - name: Prove the installer detects the Codespaces address
+        run: |
+          mkdir -p /tmp/zeyluna-codespaces && cd /tmp/zeyluna-codespaces
+          curl -fsSLO https://raw.githubusercontent.com/lorenzocadet002-sketch/Zeyluna-AI-/main/infra/compose/zeyluna-install.sh
+          CODESPACE_NAME="my-space" GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN="app.github.dev" \
+            bash zeyluna-install.sh --prepare-only
+          grep -qx 'BETTER_AUTH_URL=https://my-space-5173.app.github.dev' .env
+          grep -qx 'WEB_ORIGIN=https://my-space-5173.app.github.dev' .env
+          grep -qx 'API_URL=https://my-space-5173.app.github.dev' .env
+          grep -qx 'ZEYLUNA_HOST=my-space-5173.app.github.dev' .env
+          echo 'Installer wrote the Codespaces public address into .env'
 
       - name: Show service logs on failure
         if: failure()

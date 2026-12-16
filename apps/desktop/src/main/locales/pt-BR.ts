@@ -50,7 +50,8 @@ export const PT_BR_MESSAGES: Record<string, string> = {
   "Downloading Update…": "Baixando Atualização…",
   "Restart to Update…": "Reiniciar para Atualizar…",
   "Downloading Zeyluna AI {version}…": "Baixando o Zeyluna AI {version}…",
-  "Zeyluna AI {version} is ready to install.": "O Zeyluna AI {version} está pronto para ser instalado.",
+  "Zeyluna AI {version} is ready to install.":
+    "O Zeyluna AI {version} está pronto para ser instalado.",
   Restart: "Reiniciar",
   Later: "Mais tarde",
   "Could not install the update.": "Não foi possível instalar a atualização.",
@@ -91,7 +92,8 @@ export const PT_BR_MESSAGES: Record<string, string> = {
     "Não foi possível abrir o login no navegador. Feche as outras tentativas de login e tente novamente.",
   "Sign-in callback rejected. Return to Zeyluna AI to retry.":
     "A resposta do login foi recusada. Volte ao Zeyluna AI para tentar novamente.",
-  "You can close this tab and return to Zeyluna AI.": "Você pode fechar esta aba e voltar ao Zeyluna AI.",
+  "You can close this tab and return to Zeyluna AI.":
+    "Você pode fechar esta aba e voltar ao Zeyluna AI.",
   "Set up Zeyluna AI": "Configurar o Zeyluna AI",
   "Quit Zeyluna AI": "Encerrar o Zeyluna AI",
   "Welcome to Zeyluna AI": "Boas-vindas ao Zeyluna AI",

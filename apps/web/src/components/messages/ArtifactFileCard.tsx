@@ -1,10 +1,10 @@
 import { i18n } from "@lingui/core";
 import { ph, t as translate } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { ChatMarkdown } from "@rakazo/chat-ui/web";
-import { artifactPreviewKind, isAttachmentAudioMimeType } from "@rakazo/contracts";
-import { fileSizeParts } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
+import { ChatMarkdown } from "@zeyluna/chat-ui/web";
+import { artifactPreviewKind, isAttachmentAudioMimeType } from "@zeyluna/contracts";
+import { fileSizeParts } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import {
   Button,
   CopyTextFallback,
@@ -13,7 +13,7 @@ import {
   DialogContent,
   DialogTitle,
   Spinner,
-} from "@rakazo/ui-web";
+} from "@zeyluna/ui-web";
 import { Check, Code2, Copy, Download, FileText, Play, X } from "lucide-react";
 import type { RefObject } from "react";
 import { useContext, useEffect, useEffectEvent, useRef, useState } from "react";

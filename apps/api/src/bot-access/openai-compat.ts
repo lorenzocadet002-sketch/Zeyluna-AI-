@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { PublicBot, PublicTask } from "@rakazo/contracts";
-import { THREAD_MESSAGE_TEXT_MAX_LENGTH, taskSettled } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
+import type { PublicBot, PublicTask } from "@zeyluna/contracts";
+import { THREAD_MESSAGE_TEXT_MAX_LENGTH, taskSettled } from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
 import * as z from "zod";
 
 const ContentPart = z.looseObject({ type: z.string(), text: z.string().optional() });

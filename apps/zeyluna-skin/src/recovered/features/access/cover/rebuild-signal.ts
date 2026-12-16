@@ -19,7 +19,7 @@ export interface DevBoxRebuildSignalStore {
 const EMPTY_SNAPSHOT: DevBoxRebuildSnapshot = { generation: 0, isPending: false };
 
 export function createDevBoxRebuildSignalStore(
-  bridge: Pick<DesktopBridge, "onDevBoxRebuild">
+  bridge: Pick<DesktopBridge, "onDevBoxRebuild">,
 ): DevBoxRebuildSignalStore {
   let snapshot = EMPTY_SNAPSHOT;
   let disposed = false;
@@ -27,7 +27,11 @@ export function createDevBoxRebuildSignalStore(
   let stopBridge: Unsubscribe | null = null;
 
   const publish = (next: DevBoxRebuildSnapshot) => {
-    if (disposed || (next.generation === snapshot.generation && next.isPending === snapshot.isPending)) return;
+    if (
+      disposed ||
+      (next.generation === snapshot.generation && next.isPending === snapshot.isPending)
+    )
+      return;
     snapshot = next;
     for (const listener of [...listeners]) listener();
   };
@@ -41,7 +45,9 @@ export function createDevBoxRebuildSignalStore(
     subscribe(listener) {
       if (disposed) return () => {};
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     acknowledge(generation) {
       if (disposed || !snapshot.isPending || generation !== snapshot.generation) return;
@@ -53,6 +59,6 @@ export function createDevBoxRebuildSignalStore(
       stopBridge?.();
       stopBridge = null;
       listeners.clear();
-    }
+    },
   };
 }

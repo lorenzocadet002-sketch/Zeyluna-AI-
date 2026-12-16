@@ -1,5 +1,5 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { PAGE_KIT_GUIDE } from "@rakazo/page-kit/validate";
+import { PAGE_KIT_GUIDE } from "@zeyluna/page-kit/validate";
 
 export const PAGE_REVISION_INSTRUCTIONS = `Revise the one supplied Zeyluna AI page.
 The JSON payload contains the page source, reviewed section and a comment from a reviewer.

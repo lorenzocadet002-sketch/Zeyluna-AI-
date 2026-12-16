@@ -1,12 +1,12 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { McpAppCsp } from "@rakazo/contracts";
+import type { McpAppCsp } from "@zeyluna/contracts";
 import {
   ipVersion,
   isCloudMetadataHost,
   isInternalHostname,
   MCP_APP_DOMAINS_MAX,
   MCP_APP_PROTOCOL_VERSION,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 
 /**
  * MCP Apps (SEP-1865) on the host side: the content policy an app runs under, the document the
@@ -125,11 +125,11 @@ const SHELL_CSP =
  * The shell passes JSON-RPC both ways and marks a view's message with the latest gesture, if
  * it is still fresh.
  */
-export const MCP_APP_SHELL_HTML = `<!DOCTYPE html><meta http-equiv="Content-Security-Policy" content="${SHELL_CSP}"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;background:transparent}iframe{display:block;width:100%;height:100%;border:0;background:transparent}html,body{height:100%}</style><iframe id="app" title="App" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe><!--rakazo-app-boot--><script>
+export const MCP_APP_SHELL_HTML = `<!DOCTYPE html><meta http-equiv="Content-Security-Policy" content="${SHELL_CSP}"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;background:transparent}iframe{display:block;width:100%;height:100%;border:0;background:transparent}html,body{height:100%}</style><iframe id="app" title="App" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe><!--zeyluna-app-boot--><script>
 (() => {
   const frame = document.getElementById("app");
   const native = Boolean(window.ReactNativeWebView);
-  const exact = window.__rakazoExactBridge === true;
+  const exact = window.__zeylunaExactBridge === true;
   const up = (message) => native ? window.ReactNativeWebView.postMessage(JSON.stringify(message)) : parent.postMessage(message, "*");
   const GESTURE_WINDOW_MS = 1000;
   let key = "", documentId = "", gesture = 0, gestureAt = 0;
@@ -137,22 +137,22 @@ export const MCP_APP_SHELL_HTML = `<!DOCTYPE html><meta http-equiv="Content-Secu
   const dispose = () => {
     if (!ready) return;
     ready = false;
-    frame.contentWindow.postMessage({ jsonrpc: "2.0", id: "rakazo-teardown-exact", method: "ui/resource-teardown", params: {} }, "*");
+    frame.contentWindow.postMessage({ jsonrpc: "2.0", id: "zeyluna-teardown-exact", method: "ui/resource-teardown", params: {} }, "*");
   };
   const guard = () => {
     key = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(36)).join("");
-    return \`<script>(() => { const up = parent, key = "\${key}"; document.currentScript.remove(); const apply = Reflect.apply, repeat = Object.getOwnPropertyDescriptor(KeyboardEvent.prototype, "repeat").get; const tell = () => up.postMessage({ type: "rakazo-app:gesture", key }, "*"); addEventListener("pointerup", (event) => { if (event.isTrusted) tell(); }, true); addEventListener("keydown", (event) => { if (event.isTrusted && !apply(repeat, event, [])) tell(); }, true); })();</\${"script"}>\`;
+    return \`<script>(() => { const up = parent, key = "\${key}"; document.currentScript.remove(); const apply = Reflect.apply, repeat = Object.getOwnPropertyDescriptor(KeyboardEvent.prototype, "repeat").get; const tell = () => up.postMessage({ type: "zeyluna-app:gesture", key }, "*"); addEventListener("pointerup", (event) => { if (event.isTrusted) tell(); }, true); addEventListener("keydown", (event) => { if (event.isTrusted && !apply(repeat, event, [])) tell(); }, true); })();</\${"script"}>\`;
   };
   const load = (app) => {
     if (!app || typeof app.head !== "string" || typeof app.body !== "string") return;
     documentId = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(36)).join("-");
     gesture = 0;
     ready = false;
-    if (exact) up({ type: "rakazo-app:document", documentId });
+    if (exact) up({ type: "zeyluna-app:document", documentId });
     frame.srcdoc = app.head + guard() + app.body;
     clearTimeout(startupTimer);
     if (exact) {
-      startupTimer = setTimeout(() => up({ type: "rakazo-app:timeout", documentId }), 15000);
+      startupTimer = setTimeout(() => up({ type: "zeyluna-app:timeout", documentId }), 15000);
     }
   };
   const rpc = (data) => Boolean(data) && typeof data === "object" && data.jsonrpc === "2.0";
@@ -160,7 +160,7 @@ export const MCP_APP_SHELL_HTML = `<!DOCTYPE html><meta http-equiv="Content-Secu
     let data = event.data;
     if (event.source === frame.contentWindow) {
       const active = navigator.userActivation ? navigator.userActivation.isActive : false;
-      if (data && data.type === "rakazo-app:gesture") {
+      if (data && data.type === "zeyluna-app:gesture") {
         if (key && data.key === key && active) { gesture += 1; gestureAt = Date.now(); }
         return;
       }
@@ -168,7 +168,7 @@ export const MCP_APP_SHELL_HTML = `<!DOCTYPE html><meta http-equiv="Content-Secu
       if (data.method === "ui/initialize" && (typeof data.id === "string" || typeof data.id === "number") && JSON.stringify(data).length <= 64000) clearTimeout(startupTimer);
       if (exact && data.method === "ui/notifications/initialized" && typeof data.id !== "string" && typeof data.id !== "number") ready = true;
       const fresh = active && gesture > 0 && Date.now() - gestureAt <= GESTURE_WINDOW_MS ? key + ":" + gesture : null;
-      up({ type: "rakazo-app:view", documentId, message: data, gesture: fresh });
+      up({ type: "zeyluna-app:view", documentId, message: data, gesture: fresh });
       return;
     }
     // Exact’s local Apple frames are the top-level WebView document.
@@ -178,14 +178,14 @@ export const MCP_APP_SHELL_HTML = `<!DOCTYPE html><meta http-equiv="Content-Secu
     // The Exact host sends strings through its iframe bridge.
     if (typeof data === "string") { try { data = JSON.parse(data); } catch { return; } }
     if (!data || typeof data !== "object") return;
-    if (data.type === "rakazo-app:load") load(data);
-    else if (exact && data.type === "rakazo-app:dispose") dispose();
-    else if (data.type === "rakazo-app:host" && rpc(data.message)) frame.contentWindow.postMessage(data.message, "*");
-    else if (data.type === "rakazo-app:host-batch" && Array.isArray(data.messages)) {
+    if (data.type === "zeyluna-app:load") load(data);
+    else if (exact && data.type === "zeyluna-app:dispose") dispose();
+    else if (data.type === "zeyluna-app:host" && rpc(data.message)) frame.contentWindow.postMessage(data.message, "*");
+    else if (data.type === "zeyluna-app:host-batch" && Array.isArray(data.messages)) {
       for (const message of data.messages) if (rpc(message)) frame.contentWindow.postMessage(message, "*");
     }
   });
-  if (window.__rakazoApp) load(window.__rakazoApp);
+  if (window.__zeylunaApp) load(window.__zeylunaApp);
 })();
 </script>`;
 
@@ -200,9 +200,9 @@ export function mcpAppShellDocument(
     .replace(/\u2029/g, "\\u2029");
   // A function, so `$&` and the like in the app's own code are not read as replacement patterns.
   return MCP_APP_SHELL_HTML.replace(
-    "<!--rakazo-app-boot-->",
+    "<!--zeyluna-app-boot-->",
     () =>
-      `<script>window.__rakazoApp=${boot};${exactBridge ? "window.__rakazoExactBridge=true;" : ""}</script>`,
+      `<script>window.__zeylunaApp=${boot};${exactBridge ? "window.__zeylunaExactBridge=true;" : ""}</script>`,
   );
 }
 
@@ -279,7 +279,7 @@ export function createMcpAppHost(options: McpAppHostOptions) {
         sentContext = hostContext;
         return reply(id, {
           protocolVersion: MCP_APP_PROTOCOL_VERSION,
-          hostInfo: { name: "rakazo", version: "1.0.0" },
+          hostInfo: { name: "zeyluna", version: "1.0.0" },
           hostCapabilities: {
             openLinks: {},
             message: { text: {} },
@@ -351,7 +351,7 @@ export function createMcpAppHost(options: McpAppHostOptions) {
       teardowns += 1;
       options.send({
         jsonrpc: "2.0",
-        id: `rakazo-teardown-${teardowns}`,
+        id: `zeyluna-teardown-${teardowns}`,
         method: "ui/resource-teardown",
         params: {},
       });

@@ -31,6 +31,6 @@ export function createSnapshotStore<Value>(initial: Value): SnapshotStore<Value>
     set: publish,
     update(updater) {
       publish(updater(current));
-    }
+    },
   };
 }

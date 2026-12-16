@@ -1,13 +1,13 @@
 import type { MenuAction } from "@expo/ui/community/menu";
 import { t } from "@lingui/core/macro";
-import type { OrganizationList } from "@rakazo/contracts";
+import { useQuery } from "@tanstack/react-query";
+import type { OrganizationList } from "@zeyluna/contracts";
 import {
   activeOrganizationForSpace,
   organizationLandingSpaceId,
   organizationOfSpace,
-} from "@rakazo/core";
-import { tokens } from "@rakazo/ui-tokens";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/core";
+import { tokens } from "@zeyluna/ui-tokens";
 import { router } from "expo-router";
 import { selectedSpaceId } from "../api/api";
 import {

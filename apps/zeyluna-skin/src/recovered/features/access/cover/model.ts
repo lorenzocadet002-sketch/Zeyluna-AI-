@@ -38,7 +38,7 @@ const ACCESS_REASONS: ReadonlySet<string> = new Set([
   "paywallIndividual",
   "paywallTeamMember",
   "paywallTeamAdmin",
-  "unspecified"
+  "unspecified",
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -46,9 +46,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function isSandAccess(value: unknown): value is SandAccess {
-  if (!isRecord(value) || typeof value.state !== "string" || typeof value.reason !== "string") return false;
-  return ["checking", "granted", "unavailable", "paymentRequired", "unknown"].includes(value.state)
-    && ACCESS_REASONS.has(value.reason);
+  if (!isRecord(value) || typeof value.state !== "string" || typeof value.reason !== "string")
+    return false;
+  return (
+    ["checking", "granted", "unavailable", "paymentRequired", "unknown"].includes(value.state) &&
+    ACCESS_REASONS.has(value.reason)
+  );
 }
 
 export function projectSandAccess(value: unknown): SandAccess {
@@ -63,59 +66,90 @@ export interface AccessCoverCopy {
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=4734556
 export function accessNoticeCopy(access: SandAccess): AccessCoverCopy | null {
-  if (access.state === "checking" || access.state === "unknown" || access.state === "granted") return null;
+  if (access.state === "checking" || access.state === "unknown" || access.state === "granted")
+    return null;
   if (access.reason === "teamPrivacyMode") {
     return {
       title: "Your team's privacy mode blocks Zeyluna AI",
       body: "Zeyluna AI can't run under Privacy Mode (Legacy). Ask a team admin to move the team off it.",
-      action: "See Details"
+      action: "See Details",
     };
   }
   if (access.reason === "teamSetupRequired") {
     return {
       title: "Your team hasn't set up Zeyluna AI yet",
       body: "A team admin has to finish Zeyluna AI setup before members can send messages.",
-      action: "See Details"
+      action: "See Details",
     };
   }
   if (access.reason === "teamAccessRequired") {
     return {
       title: "Your team hasn't given this account Zeyluna AI",
       body: "Your team's settings withhold Zeyluna AI. A team admin can grant it.",
-      action: "Request Access"
+      action: "Request Access",
     };
   }
   if (access.reason === "notOffered") {
-    return { title: "Zeyluna AI is not available for this account", body: "There's nothing to set up or purchase here.", action: null };
+    return {
+      title: "Zeyluna AI is not available for this account",
+      body: "There's nothing to set up or purchase here.",
+      action: null,
+    };
   }
   if (access.reason === "freeTrialAvailable") {
-    return { title: "Start a Zeyluna AI trial to send messages", body: "This account can try Zeyluna AI now.", action: "Start Trial" };
+    return {
+      title: "Start a Zeyluna AI trial to send messages",
+      body: "This account can try Zeyluna AI now.",
+      action: "Start Trial",
+    };
   }
   if (access.reason === "paywallIndividual") {
-    return { title: "Zeyluna AI needs an Ultra plan", body: "Upgrade to Ultra to send messages with Zeyluna AI.", action: "Get Ultra" };
+    return {
+      title: "Zeyluna AI needs an Ultra plan",
+      body: "Upgrade to Ultra to send messages with Zeyluna AI.",
+      action: "Get Ultra",
+    };
   }
   if (access.reason === "paywallTeamMember") {
-    return { title: "Zeyluna AI needs a Premium seat", body: "Ask a team admin to move this account to a Premium seat.", action: "Request Access" };
+    return {
+      title: "Zeyluna AI needs a Premium seat",
+      body: "Ask a team admin to move this account to a Premium seat.",
+      action: "Request Access",
+    };
   }
   if (access.reason === "paywallTeamAdmin") {
-    return { title: "Zeyluna AI needs a Premium seat", body: "Move this account to a Premium seat to send messages.", action: "Manage Seats" };
+    return {
+      title: "Zeyluna AI needs a Premium seat",
+      body: "Move this account to a Premium seat to send messages.",
+      action: "Manage Seats",
+    };
   }
   if (access.state === "unavailable") {
-    return { title: "Zeyluna AI is not available for this account", body: "Sending is off until this account is given access. Check what it needs on the web.", action: "Check Access" };
+    return {
+      title: "Zeyluna AI is not available for this account",
+      body: "Sending is off until this account is given access. Check what it needs on the web.",
+      action: "Check Access",
+    };
   }
   if (access.state === "paymentRequired") {
-    return { title: "Zeyluna AI is not included in this plan", body: "Sending is off until this account has Zeyluna AI. Check the options on the web.", action: "Check Access" };
+    return {
+      title: "Zeyluna AI is not included in this plan",
+      body: "Sending is off until this account has Zeyluna AI. Check the options on the web.",
+      action: "Check Access",
+    };
   }
   return null;
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5544115
 export function accessCoverCopy(access: SandAccess): AccessCoverCopy {
-  return accessNoticeCopy(access) ?? {
-    title: "Zeyluna AI isn’t available on this account yet",
-    body: "Check what this account needs on the web.",
-    action: "Check Access"
-  };
+  return (
+    accessNoticeCopy(access) ?? {
+      title: "Zeyluna AI isn’t available on this account yet",
+      body: "Check what this account needs on the web.",
+      action: "Check Access",
+    }
+  );
 }
 
 export interface AccessCoverGateInput {
@@ -127,14 +161,16 @@ export interface AccessCoverGateInput {
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5543963
 export function shouldShowAccessCover(input: AccessCoverGateInput): boolean {
-  return input.rosterFailureCode === ACCESS_BLOCKED_FAILURE_CODE
-    && !input.hasReachedBox
-    && !input.isShowingRestoredRoster
-    && !input.isComputerRebuildLocked;
+  return (
+    input.rosterFailureCode === ACCESS_BLOCKED_FAILURE_CODE &&
+    !input.hasReachedBox &&
+    !input.isShowingRestoredRoster &&
+    !input.isComputerRebuildLocked
+  );
 }
 
 export async function readFreshSandAccess(
-  bridge: Pick<CursorAccountDesktopBridge, "getSandAccessFresh">
+  bridge: Pick<CursorAccountDesktopBridge, "getSandAccessFresh">,
 ): Promise<SandAccess> {
   return projectSandAccess(await bridge.getSandAccessFresh());
 }

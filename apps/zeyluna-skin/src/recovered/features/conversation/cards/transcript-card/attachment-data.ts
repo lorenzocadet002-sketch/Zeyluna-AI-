@@ -33,9 +33,23 @@ export interface AttachmentCardEntry {
 }
 
 export type AttachmentCardProjection =
-  | { readonly kind: "box"; readonly url: string; readonly instruction?: string; readonly request?: string; readonly requestId?: string; readonly resolution?: string | null; readonly screenshotDataUrl?: string; readonly timestampMs?: number }
+  | {
+      readonly kind: "box";
+      readonly url: string;
+      readonly instruction?: string;
+      readonly request?: string;
+      readonly requestId?: string;
+      readonly resolution?: string | null;
+      readonly screenshotDataUrl?: string;
+      readonly timestampMs?: number;
+    }
   | { readonly kind: "legacy-link"; readonly url: string; readonly timestampMs?: number }
-  | { readonly kind: "media"; readonly url: string; readonly alt?: string; readonly timestampMs?: number }
+  | {
+      readonly kind: "media";
+      readonly url: string;
+      readonly alt?: string;
+      readonly timestampMs?: number;
+    }
   | { readonly kind: "file"; readonly url: string; readonly timestampMs?: number };
 
 export interface AttachmentCardDataAdapter {
@@ -83,7 +97,17 @@ export interface UserAttachmentGalleryProjection {
   readonly clientNonce?: string;
 }
 
-const imageExtensions = new Set([".avif", ".bmp", ".gif", ".ico", ".jpeg", ".jpg", ".png", ".svg", ".webp"]);
+const imageExtensions = new Set([
+  ".avif",
+  ".bmp",
+  ".gif",
+  ".ico",
+  ".jpeg",
+  ".jpg",
+  ".png",
+  ".svg",
+  ".webp",
+]);
 const videoExtensions = new Set([".m4v", ".mov", ".mp4", ".ogv", ".webm"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -134,8 +158,20 @@ function optionalTimestamp(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
-function projectEntry(value: unknown, classify: (url: string) => AttachmentCardKind): AttachmentCardProjection | null {
-  if (!isRecord(value) || value.kind !== "send-message" || typeof value.id !== "string" || value.id.length === 0 || !isRecord(value.message) || value.message.type !== "attachment" || typeof value.message.url !== "string") return null;
+function projectEntry(
+  value: unknown,
+  classify: (url: string) => AttachmentCardKind,
+): AttachmentCardProjection | null {
+  if (
+    !isRecord(value) ||
+    value.kind !== "send-message" ||
+    typeof value.id !== "string" ||
+    value.id.length === 0 ||
+    !isRecord(value.message) ||
+    value.message.type !== "attachment" ||
+    typeof value.message.url !== "string"
+  )
+    return null;
   const url = value.message.url;
   const timestampMs = optionalTimestamp(value.timestampMs);
   const kind = classify(url);
@@ -143,16 +179,39 @@ function projectEntry(value: unknown, classify: (url: string) => AttachmentCardK
     return {
       kind,
       url,
-      ...(optionalString(value.boxInstruction) == null ? {} : { instruction: optionalString(value.boxInstruction) }),
-      ...(optionalString(value.boxRequest) == null ? {} : { request: optionalString(value.boxRequest) }),
-      ...(optionalString(value.boxRequestId) == null ? {} : { requestId: optionalString(value.boxRequestId) }),
-      ...(value.boxResolution === null || typeof value.boxResolution === "string" ? { resolution: value.boxResolution ?? null } : {}),
-      ...(optionalString(value.boxSnapshot) == null ? {} : { screenshotDataUrl: optionalString(value.boxSnapshot) }),
+      ...(optionalString(value.boxInstruction) == null
+        ? {}
+        : { instruction: optionalString(value.boxInstruction) }),
+      ...(optionalString(value.boxRequest) == null
+        ? {}
+        : { request: optionalString(value.boxRequest) }),
+      ...(optionalString(value.boxRequestId) == null
+        ? {}
+        : { requestId: optionalString(value.boxRequestId) }),
+      ...(value.boxResolution === null || typeof value.boxResolution === "string"
+        ? { resolution: value.boxResolution ?? null }
+        : {}),
+      ...(optionalString(value.boxSnapshot) == null
+        ? {}
+        : { screenshotDataUrl: optionalString(value.boxSnapshot) }),
       ...(timestampMs === undefined ? {} : { timestampMs }),
     };
   }
-  if (kind === "legacy-link") return { kind, url: normalizedHttpUrl(url) ?? url, ...(timestampMs === undefined ? {} : { timestampMs }) };
-  if (kind === "media") return { kind, url, ...(optionalString(value.message.alt) == null ? {} : { alt: optionalString(value.message.alt) }), ...(timestampMs === undefined ? {} : { timestampMs }) };
+  if (kind === "legacy-link")
+    return {
+      kind,
+      url: normalizedHttpUrl(url) ?? url,
+      ...(timestampMs === undefined ? {} : { timestampMs }),
+    };
+  if (kind === "media")
+    return {
+      kind,
+      url,
+      ...(optionalString(value.message.alt) == null
+        ? {}
+        : { alt: optionalString(value.message.alt) }),
+      ...(timestampMs === undefined ? {} : { timestampMs }),
+    };
   return { kind, url, ...(timestampMs === undefined ? {} : { timestampMs }) };
 }
 
@@ -185,8 +244,17 @@ function basename(filePath: string): string {
   return leaf.length > 0 ? leaf : "Attachment";
 }
 
-function projectUserAttachment(value: Record<string, unknown>): UserAttachmentGalleryProjection | null {
-  if (value.kind !== "user-attachment" || typeof value.id !== "string" || value.id.trim().length === 0 || typeof value.file_path !== "string" || value.file_path.trim().length === 0) return null;
+function projectUserAttachment(
+  value: Record<string, unknown>,
+): UserAttachmentGalleryProjection | null {
+  if (
+    value.kind !== "user-attachment" ||
+    typeof value.id !== "string" ||
+    value.id.trim().length === 0 ||
+    typeof value.file_path !== "string" ||
+    value.file_path.trim().length === 0
+  )
+    return null;
 
   const fileName = value.file_name;
   if (fileName !== undefined && typeof fileName !== "string") return null;
@@ -197,9 +265,19 @@ function projectUserAttachment(value: Record<string, unknown>): UserAttachmentGa
   const batchId = optionalNonEmptyMetadata(value.batchId);
   const replyTo = optionalNonEmptyMetadata(value.replyTo);
   const clientNonce = optionalNonEmptyMetadata(value.clientNonce);
-  if (byteSize === null || width === null || height === null || timestampMs === null || batchId === null || replyTo === null || clientNonce === null) return null;
+  if (
+    byteSize === null ||
+    width === null ||
+    height === null ||
+    timestampMs === null ||
+    batchId === null ||
+    replyTo === null ||
+    clientNonce === null
+  )
+    return null;
 
-  const name = fileName === undefined || fileName.length === 0 ? basename(value.file_path) : fileName;
+  const name =
+    fileName === undefined || fileName.length === 0 ? basename(value.file_path) : fileName;
   return {
     kind: classifyUserAttachmentPath(value.file_path),
     id: value.id,
@@ -223,7 +301,9 @@ export function projectUserAttachmentEvent(value: unknown): UserAttachmentGaller
 
 export const projectUserAttachmentServerEvent = projectUserAttachmentEvent;
 
-export function createAttachmentCardDataAdapter(options: AttachmentCardDataAdapterOptions): AttachmentCardDataAdapter {
+export function createAttachmentCardDataAdapter(
+  options: AttachmentCardDataAdapterOptions,
+): AttachmentCardDataAdapter {
   return {
     classify: classifyAttachmentUrl,
     project: projectAttachmentCardEntry,

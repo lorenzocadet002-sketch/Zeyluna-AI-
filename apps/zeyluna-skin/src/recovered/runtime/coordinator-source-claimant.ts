@@ -2,14 +2,14 @@
 
 import type {
   CoordinatorPortBridge,
-  TransferredCoordinatorPort
+  TransferredCoordinatorPort,
 } from "../contracts/desktop-bridge";
 import {
   createPrePortCoordinatorSource,
   createRawPortCoordinatorSession,
   createStableCoordinatorSource,
   type RawPortCoordinatorSession,
-  type RawPortCoordinatorSource
+  type RawPortCoordinatorSource,
 } from "./coordinator-source";
 
 type IdentityState =
@@ -27,7 +27,7 @@ export interface CoordinatorSourceClaimant {
 }
 
 export function createCoordinatorSourceClaimant(
-  portBridge: CoordinatorPortBridge
+  portBridge: CoordinatorPortBridge,
 ): CoordinatorSourceClaimant {
   let prePort = createPrePortCoordinatorSource();
   const stable = createStableCoordinatorSource(prePort.source);
@@ -39,7 +39,7 @@ export function createCoordinatorSourceClaimant(
     active?.dispose();
     const session = createRawPortCoordinatorSession({
       post: (frame) => port.postMessage(frame),
-      close: () => port.close()
+      close: () => port.close(),
     });
     port.addEventListener("message", (event) => session.handleMessage(event.data));
     port.addEventListener("close", () => session.handlePortClosed());
@@ -101,7 +101,7 @@ export function createCoordinatorSourceClaimant(
       }
       port.close();
     },
-    activeRoute: () => active === null ? "pending" : "coordinator",
+    activeRoute: () => (active === null ? "pending" : "coordinator"),
     dispose() {
       if (disposed) return;
       disposed = true;
@@ -110,6 +110,6 @@ export function createCoordinatorSourceClaimant(
       if (identity.kind === "restoring") identity.port?.close();
       identity = { kind: "failed" };
       prePort.settle();
-    }
+    },
   };
 }

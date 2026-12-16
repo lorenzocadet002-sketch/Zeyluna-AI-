@@ -1,15 +1,15 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { MediaGenerationProvider, SecretStore } from "@rakazo/adapter-kit";
-import type { MediaModelRole, ModelRoleSettings } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
+import type { MediaGenerationProvider, SecretStore } from "@zeyluna/adapter-kit";
+import type { MediaModelRole, ModelRoleSettings } from "@zeyluna/contracts";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   appliedModelRole,
   JsonColumnMismatchError,
   newestModelCredentialOrder,
   readJsonColumn,
   reportJsonColumnOnce,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { z } from "zod";
 import { aiRecipient } from "../models/ai-consent.js";
 import { declinedAiRecipientKeys } from "../models/model-ai-recipient.js";

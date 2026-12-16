@@ -30,7 +30,16 @@ export const AVATAR_COLORS = [
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=22691 (Ij character shapes; SHA256 ef4e9831b65d39633f09c9ad0c083b98b7ebf52e3bb558182aee5bde31f876fa)
 // @evidence recovered/frontend/app/assets/index-UbX-y3il.js#byteOffset=22691 (Ij character shapes; SHA256 80464803b50f478598080bdc1b91da3996c6b74168e2351ea26f620f2ec62ba5)
-export const AVATAR_SHAPES = ["blob", "pebble", "squircle", "tablet", "wedge", "hex", "cloud", "teardrop"] as const;
+export const AVATAR_SHAPES = [
+  "blob",
+  "pebble",
+  "squircle",
+  "tablet",
+  "wedge",
+  "hex",
+  "cloud",
+  "teardrop",
+] as const;
 
 export interface AvatarCharacter {
   readonly avatarShape: string | null;
@@ -60,14 +69,22 @@ export function initialAvatarCrop(width: number, height: number): AvatarCrop {
 }
 
 export function clampAvatarZoom(value: number): number {
-  return Number.isFinite(value) ? Math.min(AVATAR_MAX_ZOOM, Math.max(AVATAR_MIN_ZOOM, value)) : AVATAR_MIN_ZOOM;
+  return Number.isFinite(value)
+    ? Math.min(AVATAR_MAX_ZOOM, Math.max(AVATAR_MIN_ZOOM, value))
+    : AVATAR_MIN_ZOOM;
 }
 
-export function visibleAvatarSide(source: Pick<AvatarImage, "width" | "height">, zoom: number): number {
+export function visibleAvatarSide(
+  source: Pick<AvatarImage, "width" | "height">,
+  zoom: number,
+): number {
   return Math.min(source.width, source.height) / clampAvatarZoom(zoom);
 }
 
-export function clampAvatarCrop(source: Pick<AvatarImage, "width" | "height">, crop: AvatarCrop): AvatarCrop {
+export function clampAvatarCrop(
+  source: Pick<AvatarImage, "width" | "height">,
+  crop: AvatarCrop,
+): AvatarCrop {
   const zoom = clampAvatarZoom(crop.zoom);
   const side = visibleAvatarSide(source, zoom) / 2;
   return {
@@ -77,9 +94,14 @@ export function clampAvatarCrop(source: Pick<AvatarImage, "width" | "height">, c
   };
 }
 
-export function panAvatarCrop(source: AvatarImage, crop: AvatarCrop, deltaX: number, deltaY: number): AvatarCrop {
+export function panAvatarCrop(
+  source: AvatarImage,
+  crop: AvatarCrop,
+  deltaX: number,
+  deltaY: number,
+): AvatarCrop {
   const zoom = clampAvatarZoom(crop.zoom);
-  const scale = AVATAR_STAGE_SIZE / Math.min(source.width, source.height) * zoom;
+  const scale = (AVATAR_STAGE_SIZE / Math.min(source.width, source.height)) * zoom;
   return clampAvatarCrop(source, {
     zoom,
     centerX: crop.centerX - deltaX / scale,
@@ -87,22 +109,36 @@ export function panAvatarCrop(source: AvatarImage, crop: AvatarCrop, deltaX: num
   });
 }
 
-export function avatarCropRect(source: AvatarImage, crop: AvatarCrop): { readonly x: number; readonly y: number; readonly width: number; readonly height: number } {
+export function avatarCropRect(
+  source: AvatarImage,
+  crop: AvatarCrop,
+): { readonly x: number; readonly y: number; readonly width: number; readonly height: number } {
   const bounded = clampAvatarCrop(source, crop);
   const side = visibleAvatarSide(source, bounded.zoom);
-  return { x: bounded.centerX - side / 2, y: bounded.centerY - side / 2, width: side, height: side };
+  return {
+    x: bounded.centerX - side / 2,
+    y: bounded.centerY - side / 2,
+    width: side,
+    height: side,
+  };
 }
 
 function loadImage(dataUrl: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => image.naturalWidth > 0 && image.naturalHeight > 0 ? resolve(image) : reject(new Error("That image could not be loaded."));
+    image.onload = () =>
+      image.naturalWidth > 0 && image.naturalHeight > 0
+        ? resolve(image)
+        : reject(new Error("That image could not be loaded."));
     image.onerror = () => reject(new Error("That image could not be loaded."));
     image.src = dataUrl;
   });
 }
 
-function canvasContext(canvas: HTMLCanvasElement, message = "Could not export the avatar."): CanvasRenderingContext2D {
+function canvasContext(
+  canvas: HTMLCanvasElement,
+  message = "Could not export the avatar.",
+): CanvasRenderingContext2D {
   const context = canvas.getContext("2d");
   if (context == null) throw new Error(message);
   context.imageSmoothingEnabled = true;
@@ -113,7 +149,8 @@ function canvasContext(canvas: HTMLCanvasElement, message = "Could not export th
 async function normalizeDataUrl(dataUrl: string): Promise<AvatarImage> {
   const image = await loadImage(dataUrl);
   const longest = Math.max(image.naturalWidth, image.naturalHeight);
-  if (longest <= AVATAR_SOURCE_MAX_DIMENSION) return { dataUrl, width: image.naturalWidth, height: image.naturalHeight };
+  if (longest <= AVATAR_SOURCE_MAX_DIMENSION)
+    return { dataUrl, width: image.naturalWidth, height: image.naturalHeight };
   const scale = AVATAR_SOURCE_MAX_DIMENSION / longest;
   const width = Math.max(1, Math.round(image.naturalWidth * scale));
   const height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -125,10 +162,14 @@ async function normalizeDataUrl(dataUrl: string): Promise<AvatarImage> {
 }
 
 function readFile(file: File): Promise<string> {
-  if (file.size > AVATAR_SOURCE_MAX_BYTES) return Promise.reject(new Error("Choose an image smaller than 25 MB."));
+  if (file.size > AVATAR_SOURCE_MAX_BYTES)
+    return Promise.reject(new Error("Choose an image smaller than 25 MB."));
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("That file could not be read."));
+    reader.onload = () =>
+      typeof reader.result === "string"
+        ? resolve(reader.result)
+        : reject(new Error("That file could not be read."));
     reader.onerror = () => reject(new Error("That file could not be read."));
     reader.readAsDataURL(file);
   });
@@ -140,7 +181,17 @@ async function encodePng(source: AvatarImage, crop: AvatarCrop): Promise<string>
   canvas.width = AVATAR_OUTPUT_SIZE;
   canvas.height = AVATAR_OUTPUT_SIZE;
   const rect = avatarCropRect(source, crop);
-  canvasContext(canvas).drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, AVATAR_OUTPUT_SIZE, AVATAR_OUTPUT_SIZE);
+  canvasContext(canvas).drawImage(
+    image,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    0,
+    0,
+    AVATAR_OUTPUT_SIZE,
+    AVATAR_OUTPUT_SIZE,
+  );
   const dataUrl = canvas.toDataURL("image/png");
   const comma = dataUrl.indexOf(",");
   const base64 = comma < 0 ? "" : dataUrl.slice(comma + 1);

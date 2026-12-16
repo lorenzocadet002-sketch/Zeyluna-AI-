@@ -17,7 +17,7 @@ Zeyluna AI เป็น AI agent โอเพนซอร์สสำหรั�
 ต้องมี Docker Engine, Compose plugin, curl และ OpenSSL ไม่ต้อง clone หรือติดตั้ง Node
 
 ```bash
-mkdir -p rakazo && cd rakazo &&
+mkdir -p zeyluna && cd zeyluna &&
 curl -fsSLO https://github.com/lorenzocadet002-sketch/zeyluna-ai &&
 bash install-images.sh
 ```
@@ -34,7 +34,7 @@ bot ทำงานต่อเมื่อ backend รันบนเซิร�
 
 ```bash
 bash install-images.sh --prepare-only
-# edit .env: SANDBOX_PROVIDER=boat (or e2b / daytona / createos) with its API key, RAKAZO_HOST=your.domain
+# edit .env: SANDBOX_PROVIDER=boat (or e2b / daytona / createos) with its API key, ZEYLUNA_HOST=your.domain
 bash install-images.sh
 ```
 

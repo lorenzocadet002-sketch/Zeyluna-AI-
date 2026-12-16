@@ -6,5 +6,5 @@ export interface SettingsOverlayParams {
 
 export default defineEntrypoint<SettingsOverlayParams>({
   availability: alwaysAvailable,
-  loadView: () => import("./view")
+  loadView: () => import("./view"),
 });

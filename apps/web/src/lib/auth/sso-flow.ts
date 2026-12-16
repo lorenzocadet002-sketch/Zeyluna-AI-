@@ -1,8 +1,8 @@
 import { t } from "@lingui/core/macro";
-import type { DesktopSsoEvent, RakazoDesktop } from "@rakazo/contracts";
-import { DESKTOP_SSO_EVENT_PATH, DESKTOP_SSO_RETURN_URL } from "@rakazo/contracts";
-import { newClientId } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
+import type { DesktopSsoEvent, ZeylunaDesktop } from "@zeyluna/contracts";
+import { DESKTOP_SSO_EVENT_PATH, DESKTOP_SSO_RETURN_URL } from "@zeyluna/contracts";
+import { newClientId } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import { CLIENT_BUILD_HEADERS } from "../platform/client-build";
 import { desktopBridge } from "../platform/desktop";
 
@@ -13,7 +13,7 @@ type SsoResult = {
 type Begin = (disableRedirect: boolean, callbackURL: (url: string) => string) => Promise<SsoResult>;
 
 export const SSO_CALLBACK_PATH = "/sso/callback";
-const SSO_CHANNEL = "rakazo-sso-oauth";
+const SSO_CHANNEL = "zeyluna-sso-oauth";
 const SSO_TIMEOUT_MS = 5 * 60_000;
 /** How Electron words a handler's rejection for the renderer, around the handler's own message. */
 const IPC_WRAPPER = /^Error invoking remote method '[^']+': (?:Error: )?/;
@@ -189,7 +189,7 @@ async function reportSso(attempt: string, name: DesktopSsoEvent, at: number) {
  * counts, so a late one from another cannot sign this page in.
  */
 async function signInThroughBrowser(
-  sso: NonNullable<RakazoDesktop["sso"]>,
+  sso: NonNullable<ZeylunaDesktop["sso"]>,
   begin: Begin,
   callbacks: readonly URL[],
 ): Promise<SsoResult> {

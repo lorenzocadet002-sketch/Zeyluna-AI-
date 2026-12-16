@@ -12,13 +12,13 @@ export const SIDEBAR_SECTIONS_SLICE = {
   slice: "sidebar.last-sections",
   schemaVersion: 1,
   scope: "host-durable",
-  accountSensitive: true
+  accountSensitive: true,
 } as const;
 
 export const SIDEBAR_SECTIONS_WRITE_FAILURE = {
   code: "client/sidebar-sections-write-failed",
   boundary: "client",
-  retry: null
+  retry: null,
 } as const;
 
 export const SIDEBAR_SYNTHETIC_SECTION_ID = "__agents__";
@@ -65,7 +65,10 @@ export interface SidebarSectionsStateStore {
   dispose(): void;
 }
 
-export function sidebarSectionActionState(sections: readonly Pick<SidebarSection, "id">[], sectionId: string): SidebarSectionActionState {
+export function sidebarSectionActionState(
+  sections: readonly Pick<SidebarSection, "id">[],
+  sectionId: string,
+): SidebarSectionActionState {
   const index = sections.findIndex((section) => section.id === sectionId);
   const isSynthetic = sectionId === SIDEBAR_SYNTHETIC_SECTION_ID;
   // Keep the shipped findLastIndex(section => !section.isSynthetic) behavior
@@ -83,44 +86,77 @@ export function sidebarSectionActionState(sections: readonly Pick<SidebarSection
     isSynthetic,
     canMoveUp,
     canMoveDown,
-    moveUpTargetId: canMoveUp ? sections[index - 1]?.id ?? null : null,
-    moveDownTargetId: canMoveDown ? sections[index + 1]?.id ?? null : null
+    moveUpTargetId: canMoveUp ? (sections[index - 1]?.id ?? null) : null,
+    moveDownTargetId: canMoveDown ? (sections[index + 1]?.id ?? null) : null,
   };
 }
 
-export function renameSidebarSection(sections: readonly SidebarSection[], sectionId: string, name: string): SidebarSection[] {
+export function renameSidebarSection(
+  sections: readonly SidebarSection[],
+  sectionId: string,
+  name: string,
+): SidebarSection[] {
   if (sectionId === SIDEBAR_SYNTHETIC_SECTION_ID) return [...sections];
-  return sections.map((section) => section.id === sectionId ? { ...section, name } : { ...section, agentIds: [...section.agentIds] });
+  return sections.map((section) =>
+    section.id === sectionId
+      ? { ...section, name }
+      : { ...section, agentIds: [...section.agentIds] },
+  );
 }
 
-export function removeSidebarSection(sections: readonly SidebarSection[], sectionId: string): SidebarSection[] {
-  if (sectionId === SIDEBAR_SYNTHETIC_SECTION_ID) return sections.map((section) => ({ ...section, agentIds: [...section.agentIds] }));
-  return sections.filter((section) => section.id !== sectionId).map((section) => ({ ...section, agentIds: [...section.agentIds] }));
+export function removeSidebarSection(
+  sections: readonly SidebarSection[],
+  sectionId: string,
+): SidebarSection[] {
+  if (sectionId === SIDEBAR_SYNTHETIC_SECTION_ID)
+    return sections.map((section) => ({ ...section, agentIds: [...section.agentIds] }));
+  return sections
+    .filter((section) => section.id !== sectionId)
+    .map((section) => ({ ...section, agentIds: [...section.agentIds] }));
 }
 
-export function moveSidebarSection(sections: readonly SidebarSection[], sectionId: string, targetId: string, position: SidebarSectionMovePosition): SidebarSection[] {
-  if (sectionId === SIDEBAR_SYNTHETIC_SECTION_ID || targetId === SIDEBAR_SYNTHETIC_SECTION_ID || sectionId === targetId) return sections.map((section) => ({ ...section, agentIds: [...section.agentIds] }));
+export function moveSidebarSection(
+  sections: readonly SidebarSection[],
+  sectionId: string,
+  targetId: string,
+  position: SidebarSectionMovePosition,
+): SidebarSection[] {
+  if (
+    sectionId === SIDEBAR_SYNTHETIC_SECTION_ID ||
+    targetId === SIDEBAR_SYNTHETIC_SECTION_ID ||
+    sectionId === targetId
+  )
+    return sections.map((section) => ({ ...section, agentIds: [...section.agentIds] }));
   const section = sections.find((candidate) => candidate.id === sectionId);
-  if (section == null || !sections.some((candidate) => candidate.id === targetId)) return sections.map((candidate) => ({ ...candidate, agentIds: [...candidate.agentIds] }));
+  if (section == null || !sections.some((candidate) => candidate.id === targetId))
+    return sections.map((candidate) => ({ ...candidate, agentIds: [...candidate.agentIds] }));
   const remaining = sections.filter((candidate) => candidate.id !== sectionId);
   const targetIndex = remaining.findIndex((candidate) => candidate.id === targetId);
   const insertAt = targetIndex + (position === "before" ? 0 : 1);
-  return [...remaining.slice(0, insertAt), { ...section, agentIds: [...section.agentIds] }, ...remaining.slice(insertAt)];
+  return [
+    ...remaining.slice(0, insertAt),
+    { ...section, agentIds: [...section.agentIds] },
+    ...remaining.slice(insertAt),
+  ];
 }
 
 // jHn.assignAgents: exact bulk membership projection. The synthetic section is
 // the unassigned bucket, so assigning there removes the IDs from editable
 // sections without adding a durable membership record.
-export function assignSidebarAgents(sections: readonly SidebarSection[], agentIds: readonly string[], sectionId: string): SidebarSection[] {
+export function assignSidebarAgents(
+  sections: readonly SidebarSection[],
+  agentIds: readonly string[],
+  sectionId: string,
+): SidebarSection[] {
   const moved = new Set(agentIds);
   const unassigned = sections.map((section) => ({
     ...section,
-    agentIds: section.agentIds.filter((agentId) => !moved.has(agentId))
+    agentIds: section.agentIds.filter((agentId) => !moved.has(agentId)),
   }));
   if (sectionId === SIDEBAR_SYNTHETIC_SECTION_ID) return unassigned;
-  return unassigned.map((section) => section.id === sectionId
-    ? { ...section, agentIds: [...section.agentIds, ...moved] }
-    : section);
+  return unassigned.map((section) =>
+    section.id === sectionId ? { ...section, agentIds: [...section.agentIds, ...moved] } : section,
+  );
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js bytes 2783470-2783850
@@ -131,15 +167,20 @@ export function sidebarSectionDeleteConfirmation(name: string): SidebarSectionDe
     description: ["Its agents move to ", "Unassigned", ". No agents are deleted."].join(""),
     confirmLabel: "Delete",
     cancelLabel: "Cancel",
-    destructive: true
+    destructive: true,
   };
 }
 
-type SidebarSectionsBridge = Pick<AgentDesktopBridge, "getSidebarSections" | "setSidebarSections" | "clientPersistence">;
+type SidebarSectionsBridge = Pick<
+  AgentDesktopBridge,
+  "getSidebarSections" | "setSidebarSections" | "clientPersistence"
+>;
 
 interface SidebarSectionsStateOptions {
   readonly bridge: SidebarSectionsBridge;
-  readonly subscribeHostSettings: (listener: (event: SidebarSectionsHostSettingsEvent) => void) => () => void;
+  readonly subscribeHostSettings: (
+    listener: (event: SidebarSectionsHostSettingsEvent) => void,
+  ) => () => void;
   readonly wait?: (delayMs: number) => Promise<void>;
 }
 
@@ -148,9 +189,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isSidebarSection(value: unknown): value is SidebarSection {
-  if (!isRecord(value) || typeof value.id !== "string" || typeof value.name !== "string" || !Array.isArray(value.agentIds)) return false;
-  return value.agentIds.every((agentId) => typeof agentId === "string")
-    && (value.isCollapsed === undefined || typeof value.isCollapsed === "boolean");
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    typeof value.name !== "string" ||
+    !Array.isArray(value.agentIds)
+  )
+    return false;
+  return (
+    value.agentIds.every((agentId) => typeof agentId === "string") &&
+    (value.isCollapsed === undefined || typeof value.isCollapsed === "boolean")
+  );
 }
 
 function normalizeSidebarSections(sections: readonly unknown[]): SidebarSection[] {
@@ -189,7 +238,13 @@ function parseDurable(value: string | null): SidebarSection[] | null {
   if (value == null) return null;
   try {
     const parsed: unknown = JSON.parse(value);
-    if (!isRecord(parsed) || parsed.schemaVersion !== SIDEBAR_SECTIONS_SLICE.schemaVersion || !isRecord(parsed.value) || !Array.isArray(parsed.value.sections)) return null;
+    if (
+      !isRecord(parsed) ||
+      parsed.schemaVersion !== SIDEBAR_SECTIONS_SLICE.schemaVersion ||
+      !isRecord(parsed.value) ||
+      !Array.isArray(parsed.value.sections)
+    )
+      return null;
     return normalizeSidebarSections(parsed.value.sections);
   } catch {
     return null;
@@ -197,7 +252,10 @@ function parseDurable(value: string | null): SidebarSection[] | null {
 }
 
 function serializeDurable(sections: readonly SidebarSection[]): string {
-  return JSON.stringify({ schemaVersion: SIDEBAR_SECTIONS_SLICE.schemaVersion, value: { sections } });
+  return JSON.stringify({
+    schemaVersion: SIDEBAR_SECTIONS_SLICE.schemaVersion,
+    value: { sections },
+  });
 }
 
 function isCurrentHostSettingsEvent(event: SidebarSectionsHostSettingsEvent): boolean {
@@ -208,7 +266,10 @@ async function defaultWait(delayMs: number): Promise<void> {
   await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
 }
 
-async function runWithRetry<T>(operation: () => Promise<T>, wait: (delayMs: number) => Promise<void>): Promise<T> {
+async function runWithRetry<T>(
+  operation: () => Promise<T>,
+  wait: (delayMs: number) => Promise<void>,
+): Promise<T> {
   let lastError: unknown;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
@@ -221,7 +282,9 @@ async function runWithRetry<T>(operation: () => Promise<T>, wait: (delayMs: numb
   throw lastError;
 }
 
-export function createSidebarSectionsStateStore(options: SidebarSectionsStateOptions): SidebarSectionsStateStore {
+export function createSidebarSectionsStateStore(
+  options: SidebarSectionsStateOptions,
+): SidebarSectionsStateStore {
   let accountSlot: string | null = null;
   let generation = 0;
   let disposed = false;
@@ -238,7 +301,8 @@ export function createSidebarSectionsStateStore(options: SidebarSectionsStateOpt
   const notify = (): void => {
     for (const listener of [...listeners]) listener();
   };
-  const isCurrent = (expectedGeneration: number): boolean => !disposed && generation === expectedGeneration;
+  const isCurrent = (expectedGeneration: number): boolean =>
+    !disposed && generation === expectedGeneration;
   const persist = (sections: readonly SidebarSection[] | null): void => {
     if (accountSlot == null) return;
     const expectedGeneration = generation;
@@ -247,14 +311,26 @@ export function createSidebarSectionsStateStore(options: SidebarSectionsStateOpt
       if (durableJson == null) return;
       const slot = accountSlot;
       durableJson = null;
-      operations = operations.then(() => isLive() && accountSlot === slot ? options.bridge.clientPersistence.remove(accountKey(slot)) : undefined).catch(() => {});
+      operations = operations
+        .then(() =>
+          isLive() && accountSlot === slot
+            ? options.bridge.clientPersistence.remove(accountKey(slot))
+            : undefined,
+        )
+        .catch(() => {});
       return;
     }
     const slot = accountSlot;
     const serialized = serializeDurable(sections);
     if (serialized === durableJson) return;
     durableJson = serialized;
-    operations = operations.then(() => isLive() && accountSlot === slot ? options.bridge.clientPersistence.write(accountKey(slot), serialized) : undefined).catch(() => {});
+    operations = operations
+      .then(() =>
+        isLive() && accountSlot === slot
+          ? options.bridge.clientPersistence.write(accountKey(slot), serialized)
+          : undefined,
+      )
+      .catch(() => {});
   };
   const apply = (sections: SidebarSection[] | null): void => {
     answer = copySections(sections);
@@ -265,7 +341,7 @@ export function createSidebarSectionsStateStore(options: SidebarSectionsStateOpt
   const enqueue = (operation: (isLive: () => boolean) => Promise<void>): Promise<void> => {
     const expectedGeneration = generation;
     const isLive = (): boolean => isCurrent(expectedGeneration);
-    operations = operations.then(() => isLive() ? operation(isLive).catch(() => {}) : undefined);
+    operations = operations.then(() => (isLive() ? operation(isLive).catch(() => {}) : undefined));
     return operations;
   };
   const loadFromBridge = (): Promise<void> => {
@@ -307,7 +383,10 @@ export function createSidebarSectionsStateStore(options: SidebarSectionsStateOpt
       if (disposed || answer == null || current == null) return null;
       idSeed += 1;
       const sectionId = `section-${Date.now().toString(36)}-${idSeed.toString(36)}`;
-      setSections([{ id: sectionId, name: "New section", agentIds: [...agentIds], isCollapsed: false }, ...current]);
+      setSections([
+        { id: sectionId, name: "New section", agentIds: [...agentIds], isCollapsed: false },
+        ...current,
+      ]);
       return sectionId;
     },
     assignAgents(agentIds, sectionId) {
@@ -320,8 +399,9 @@ export function createSidebarSectionsStateStore(options: SidebarSectionsStateOpt
       if (snapshot != null) setSections(removeSidebarSection(snapshot, sectionId));
     },
     move(sectionId, targetId, position) {
-      if (snapshot != null) setSections(moveSidebarSection(snapshot, sectionId, targetId, position));
-    }
+      if (snapshot != null)
+        setSections(moveSidebarSection(snapshot, sectionId, targetId, position));
+    },
   };
 
   return {
@@ -337,7 +417,9 @@ export function createSidebarSectionsStateStore(options: SidebarSectionsStateOpt
       const expectedGeneration = generation;
       await operations;
       if (!isCurrent(expectedGeneration) || accountSlot !== nextAccountSlot) return;
-      const stored = parseDurable(await options.bridge.clientPersistence.read(accountKey(nextAccountSlot)));
+      const stored = parseDurable(
+        await options.bridge.clientPersistence.read(accountKey(nextAccountSlot)),
+      );
       if (!isCurrent(expectedGeneration) || accountSlot !== nextAccountSlot) return;
       if (stored == null) {
         durableJson = null;
@@ -368,6 +450,6 @@ export function createSidebarSectionsStateStore(options: SidebarSectionsStateOpt
       generation += 1;
       stopHostSettings();
       listeners.clear();
-    }
+    },
   };
 }

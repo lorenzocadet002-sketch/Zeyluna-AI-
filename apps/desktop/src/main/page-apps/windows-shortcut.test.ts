@@ -6,15 +6,15 @@ describe("pageAppShortcut", () => {
   it("starts Zeyluna AI as the app under the app's own identity and icon", () => {
     expect(
       pageAppShortcut({
-        executable: "C:\\Programs\\rakazo\\Zeyluna AI.exe",
+        executable: "C:\\Programs\\zeyluna\\Zeyluna AI.exe",
         appId: "App_1",
         icon: "C:\\Data\\Zeyluna AI Apps\\App_1\\icon.ico",
         title: "Deal Tracker",
       }),
     ).toEqual({
-      target: "C:\\Programs\\rakazo\\Zeyluna AI.exe",
+      target: "C:\\Programs\\zeyluna\\Zeyluna AI.exe",
       args: "--page-app=App_1",
-      appUserModelId: "dev.rakazo.page-app.app-1",
+      appUserModelId: "dev.zeyluna.page-app.app-1",
       icon: "C:\\Data\\Zeyluna AI Apps\\App_1\\icon.ico",
       iconIndex: 0,
       description: "Deal Tracker",

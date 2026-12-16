@@ -5,7 +5,7 @@ import type {
   PageAskEvent,
   PageSourceTick,
   PageState,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   knownPageAbilities,
   PAGE_APP_API_PATH,
@@ -15,13 +15,13 @@ import {
   PageIconColorSchema,
   PageImageSourceSchema,
   PageSourceTickSchema,
-} from "@rakazo/contracts";
-import { deadlineSignal, PAGE_RUNTIME_PATH } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import { deadlineSignal, PAGE_RUNTIME_PATH } from "@zeyluna/core";
 
 const REVOKE_DEADLINE_MS = 15_000;
 const CHANGES_SILENCE_MS = 60_000;
 
-import { getLogger } from "@rakazo/logging";
+import { getLogger } from "@zeyluna/logging";
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];

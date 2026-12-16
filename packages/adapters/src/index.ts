@@ -1,5 +1,5 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-export { botMemoryMaxBytes } from "@rakazo/core/node/bot-memory-limit";
+export { botMemoryMaxBytes } from "@zeyluna/core/node/bot-memory-limit";
 export * from "./analytics/experiments.js";
 export * from "./analytics/product-analytics.js";
 export * from "./approvals/auto-review.js";
@@ -200,12 +200,12 @@ export * from "./models/model-credential-refresh.js";
 export { modelDisplay } from "./models/model-display.js";
 export * from "./models/model-provider-allowlist.js";
 export * from "./models/model-roles.js";
-export * from "./models/zeyluna-provider-policy.js";
 export * from "./models/model-secret.js";
 export * from "./models/model-selection.js";
 export * from "./models/model-settings.js";
 export * from "./models/model-vision.js";
 export { MODEL_CANNOT_SEE_MESSAGE } from "./models/model-vision.prompt.js";
+export * from "./models/zeyluna-provider-policy.js";
 export { dispatcherFetch } from "./network/undici-fetch.js";
 export * from "./notifications/expo-push.js";
 export * from "./notifications/push-token-store.js";

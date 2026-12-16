@@ -1,7 +1,8 @@
 import { t } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import type { BotMcpServer, McpServer } from "@rakazo/contracts";
-import { MCP_OAUTH_CLIENT_REQUIRED } from "@rakazo/contracts";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { BotMcpServer, McpServer } from "@zeyluna/contracts";
+import { MCP_OAUTH_CLIENT_REQUIRED } from "@zeyluna/contracts";
 import {
   connectionSharingOrganization,
   isRetryableError,
@@ -9,8 +10,8 @@ import {
   mcpServerTakesAccounts,
   organizationOfSpace,
   sameMcpServerAccess,
-} from "@rakazo/core";
-import { fetchFresh, writeSaved } from "@rakazo/core/query";
+} from "@zeyluna/core";
+import { fetchFresh, writeSaved } from "@zeyluna/core/query";
 import {
   Button,
   DropdownMenu,
@@ -22,8 +23,7 @@ import {
   EmptyDescription,
   Spinner,
   toast,
-} from "@rakazo/ui-web";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { ArrowLeft, Ellipsis, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";

@@ -86,7 +86,9 @@ export function createAppAlertController(): AppAlertController {
     settle(result);
   };
 
-  const run = (select: (request: AppAlertRequest) => (() => Promise<AppAlertCompletion>) | undefined): void => {
+  const run = (
+    select: (request: AppAlertRequest) => (() => Promise<AppAlertCompletion>) | undefined,
+  ): void => {
     const current = state;
     if (current == null || current.isPerforming) return;
     const perform = select(current.request);
@@ -153,7 +155,7 @@ export function createAppAlertController(): AppAlertController {
       pending?.settle(false);
       close(false);
       listeners.clear();
-    }
+    },
   };
 
   return controller;

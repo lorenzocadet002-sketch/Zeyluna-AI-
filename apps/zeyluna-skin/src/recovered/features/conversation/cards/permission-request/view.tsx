@@ -34,9 +34,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * Typed handoff for a later transcript wrapper. It intentionally reads only
  * permission.title and the wrapper-provided timestamp/group-start fields.
  */
-export function projectPermissionRequestLeaf(
-  value: unknown,
-): PermissionRequestLeafProps | null {
+export function projectPermissionRequestLeaf(value: unknown): PermissionRequestLeafProps | null {
   if (!isRecord(value) || !isRecord(value.permission)) return null;
 
   const title = value.permission.title;

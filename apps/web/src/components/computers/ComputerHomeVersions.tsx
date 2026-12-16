@@ -1,8 +1,8 @@
 import { i18n } from "@lingui/core";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { homeVersionChoices } from "@rakazo/core";
-import { Button, RadioGroup, RadioGroupItem } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
+import { homeVersionChoices } from "@zeyluna/core";
+import { Button, RadioGroup, RadioGroupItem } from "@zeyluna/ui-web";
 import { useId, useState } from "react";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";

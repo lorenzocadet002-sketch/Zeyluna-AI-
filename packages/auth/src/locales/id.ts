@@ -62,7 +62,8 @@ export const ID_MESSAGES: Record<string, string> = {
   "Join {organization}": "Gabung ke {organization}",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "Undangan ini kedaluwarsa dalam 7 hari. Masuk dengan alamat email ini untuk menerimanya.",
-  "{inviter} invited you to {space} on Zeyluna AI": "{inviter} mengundang Anda ke {space} di Zeyluna AI",
+  "{inviter} invited you to {space} on Zeyluna AI":
+    "{inviter} mengundang Anda ke {space} di Zeyluna AI",
   "{inviter} invited you to join {space} on Zeyluna AI.":
     "{inviter} mengundang Anda untuk bergabung dengan {space} di Zeyluna AI.",
   "Join {space}": "Gabung ke {space}",

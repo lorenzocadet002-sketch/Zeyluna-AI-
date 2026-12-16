@@ -3,15 +3,15 @@ import type {
   ConnectorCall,
   ConnectorEvent,
   ConnectorTool,
-} from "@rakazo/adapter-kit";
-import { InstalledConnectorProvider } from "@rakazo/adapters";
-import type { PageLiveBinding } from "@rakazo/contracts";
-import { PAGE_LIVE_RESULT_MAX_BYTES, PAGE_SOURCE_ERROR_CODES } from "@rakazo/contracts";
-import type { ActionApprovalRule } from "@rakazo/core";
-import { ClientError } from "@rakazo/core";
-import type { Deferred } from "@rakazo/core/test-async";
-import { deferred, flush } from "@rakazo/core/test-async";
-import { IsolationError } from "@rakazo/db";
+} from "@zeyluna/adapter-kit";
+import { InstalledConnectorProvider } from "@zeyluna/adapters";
+import type { PageLiveBinding } from "@zeyluna/contracts";
+import { PAGE_LIVE_RESULT_MAX_BYTES, PAGE_SOURCE_ERROR_CODES } from "@zeyluna/contracts";
+import type { ActionApprovalRule } from "@zeyluna/core";
+import { ClientError } from "@zeyluna/core";
+import type { Deferred } from "@zeyluna/core/test-async";
+import { deferred, flush } from "@zeyluna/core/test-async";
+import { IsolationError } from "@zeyluna/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   createPageSourceReader,

@@ -1,7 +1,9 @@
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L520
-import { forwardRef, useCallback, type Ref, type RefAttributes } from "react";
+import { forwardRef, type Ref, type RefAttributes, useCallback } from "react";
 import type { DesktopBridge } from "../../../contracts/desktop-bridge";
 import {
+  parseVncLiveness,
+  parseVncSession,
   VNC_CRASH_LIMIT,
   VNC_CRASH_WINDOW_MS,
   VNC_HOST_KEY_CHANNEL,
@@ -10,10 +12,8 @@ import {
   VNC_SESSION_CHANNEL,
   VNC_VIEWER_VISIBLE_CHANNEL,
   VNC_WEB_PREFERENCES,
-  parseVncLiveness,
-  parseVncSession,
   vncIdentity,
-  vncViewerUrl
+  vncViewerUrl,
 } from "./model";
 
 export interface VncWebviewElement extends HTMLElement {
@@ -79,9 +79,21 @@ function assignRef<T>(ref: Ref<T> | undefined, value: T | null): void {
   else if (ref != null) ref.current = value;
 }
 
-export function bindVncWebviewLifecycle(element: VncWebviewElement, options: Pick<VncWebviewProps,
-  "bridge" | "src" | "isInteractive" | "isViewerVisible" | "openedAtMs" | "onReadyChange" |
-  "onConnectedChange" | "onCrashedChange" | "onHostKey">): () => void {
+export function bindVncWebviewLifecycle(
+  element: VncWebviewElement,
+  options: Pick<
+    VncWebviewProps,
+    | "bridge"
+    | "src"
+    | "isInteractive"
+    | "isViewerVisible"
+    | "openedAtMs"
+    | "onReadyChange"
+    | "onConnectedChange"
+    | "onCrashedChange"
+    | "onHostKey"
+  >,
+): () => void {
   const {
     bridge,
     src,
@@ -91,7 +103,7 @@ export function bindVncWebviewLifecycle(element: VncWebviewElement, options: Pic
     onReadyChange,
     onConnectedChange,
     onCrashedChange,
-    onHostKey
+    onHostKey,
   } = options;
   let lifecycle = lifecycleByWebview.get(element);
   const didNavigate = lifecycle == null || lifecycle.src !== src;
@@ -105,7 +117,7 @@ export function bindVncWebviewLifecycle(element: VncWebviewElement, options: Pic
       crashCount: 0,
       lastCrashAtMs: null,
       hasCrashedOut: false,
-      wasViewerVisible: false
+      wasViewerVisible: false,
     };
     lifecycleByWebview.set(element, lifecycle);
   }
@@ -113,15 +125,21 @@ export function bindVncWebviewLifecycle(element: VncWebviewElement, options: Pic
   const identity = vncIdentity(src);
   const surface = isInteractive ? "interactive" : "preview";
   const report = (phase: string, extra: { failCode?: string; clean?: boolean } = {}) => {
-    settle(bridge.telemetry.reportVncSession({
-      surface,
-      phase,
-      ...(identity.host == null ? {} : { vncHost: identity.host }),
-      ...(identity.display == null ? {} : { display: identity.display }),
-      ...(phase === "navigate" ? {} : { durationMs: Math.max(0, performance.now() - state.startedAtMs) }),
-      ...(surface === "interactive" && openedAtMs != null ? { sinceOpenMs: Math.max(0, performance.now() - openedAtMs) } : {}),
-      ...extra
-    }));
+    settle(
+      bridge.telemetry.reportVncSession({
+        surface,
+        phase,
+        ...(identity.host == null ? {} : { vncHost: identity.host }),
+        ...(identity.display == null ? {} : { display: identity.display }),
+        ...(phase === "navigate"
+          ? {}
+          : { durationMs: Math.max(0, performance.now() - state.startedAtMs) }),
+        ...(surface === "interactive" && openedAtMs != null
+          ? { sinceOpenMs: Math.max(0, performance.now() - openedAtMs) }
+          : {}),
+        ...extra,
+      }),
+    );
   };
   const sendVisibility = () => {
     if (isViewerVisible != null && state.isReady) sendViewerVisibility(element, isViewerVisible);
@@ -160,10 +178,12 @@ export function bindVncWebviewLifecycle(element: VncWebviewElement, options: Pic
   };
   const onDidFailLoad = (event: Event) => {
     const errorCode = (event as Event & { errorCode?: number }).errorCode;
-    if (errorCode !== -3) report("load_fail", errorCode == null ? {} : { failCode: String(errorCode) });
+    if (errorCode !== -3)
+      report("load_fail", errorCode == null ? {} : { failCode: String(errorCode) });
   };
   const onRenderProcessGone = (event: Event) => {
-    if ((event as Event & { details?: { reason?: string } }).details?.reason === "clean-exit") return;
+    if ((event as Event & { details?: { reason?: string } }).details?.reason === "clean-exit")
+      return;
     state.isReady = false;
     state.hasConnected = false;
     onReadyChange?.(false);
@@ -217,42 +237,69 @@ export function bindVncWebviewLifecycle(element: VncWebviewElement, options: Pic
   };
 }
 
-export const VncWebview = forwardRef<VncWebviewElement, VncWebviewProps>(function VncWebview(props, forwardedRef) {
-  const {
-    bridge,
-    src,
-    className,
-    isInteractive = false,
-    isViewerVisible,
-    openedAtMs,
-    onReadyChange,
-    onConnectedChange,
-    onCrashedChange,
-    onHostKey
-  } = props;
+export const VncWebview = forwardRef<VncWebviewElement, VncWebviewProps>(
+  function VncWebview(props, forwardedRef) {
+    const {
+      bridge,
+      src,
+      className,
+      isInteractive = false,
+      isViewerVisible,
+      openedAtMs,
+      onReadyChange,
+      onConnectedChange,
+      onCrashedChange,
+      onHostKey,
+    } = props;
 
-  const attach = useCallback((element: VncWebviewElement | null) => {
-    assignRef(forwardedRef, element);
-    if (element == null) return;
-    const detach = bindVncWebviewLifecycle(element, {
-      bridge, src, isInteractive, isViewerVisible, openedAtMs,
-      onReadyChange, onConnectedChange, onCrashedChange, onHostKey
-    });
-    return () => {
-      detach();
-      assignRef(forwardedRef, null);
-    };
-  }, [bridge, forwardedRef, isInteractive, isViewerVisible, onConnectedChange, onCrashedChange, onHostKey, onReadyChange, openedAtMs, src]);
+    const attach = useCallback(
+      (element: VncWebviewElement | null) => {
+        assignRef(forwardedRef, element);
+        if (element == null) return;
+        const detach = bindVncWebviewLifecycle(element, {
+          bridge,
+          src,
+          isInteractive,
+          isViewerVisible,
+          openedAtMs,
+          onReadyChange,
+          onConnectedChange,
+          onCrashedChange,
+          onHostKey,
+        });
+        return () => {
+          detach();
+          assignRef(forwardedRef, null);
+        };
+      },
+      [
+        bridge,
+        forwardedRef,
+        isInteractive,
+        isViewerVisible,
+        onConnectedChange,
+        onCrashedChange,
+        onHostKey,
+        onReadyChange,
+        openedAtMs,
+        src,
+      ],
+    );
 
-  return <WebviewTag
-    aria-hidden={isInteractive ? undefined : true}
-    className={className == null
-      ? "sand-box-vnc sand-3nfvp2 sand-h8yej3 sand-5yr21d sand-ng3xce"
-      : `sand-box-vnc sand-3nfvp2 sand-h8yej3 sand-5yr21d sand-ng3xce ${className}`}
-    partition={VNC_PARTITION}
-    ref={attach}
-    src={vncViewerUrl(src, isInteractive)}
-    tabIndex={isInteractive ? undefined : -1}
-    webpreferences={VNC_WEB_PREFERENCES}
-  />;
-});
+    return (
+      <WebviewTag
+        aria-hidden={isInteractive ? undefined : true}
+        className={
+          className == null
+            ? "sand-box-vnc sand-3nfvp2 sand-h8yej3 sand-5yr21d sand-ng3xce"
+            : `sand-box-vnc sand-3nfvp2 sand-h8yej3 sand-5yr21d sand-ng3xce ${className}`
+        }
+        partition={VNC_PARTITION}
+        ref={attach}
+        src={vncViewerUrl(src, isInteractive)}
+        tabIndex={isInteractive ? undefined : -1}
+        webpreferences={VNC_WEB_PREFERENCES}
+      />
+    );
+  },
+);

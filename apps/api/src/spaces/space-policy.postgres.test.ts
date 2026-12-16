@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import type { JobPublisher } from "@rakazo/adapter-kit";
+import type { JobPublisher } from "@zeyluna/adapter-kit";
 import {
   EncryptedSecretStore,
   McpOAuthBroker,
   previewPluginInstall,
   spawnBot,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { SPACE_ALLOWED_TOOLS_MAX } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
+} from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import { SPACE_ALLOWED_TOOLS_MAX } from "@zeyluna/contracts";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   allowedCapabilityInstallWhere,
   asSystem,
@@ -22,7 +22,7 @@ import {
   ModelLockedError,
   runAsTenant,
   usableMcpServerIn,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";
@@ -161,7 +161,7 @@ describePostgres("Space policies (PostgreSQL)", () => {
         screenProxySecret: "fake-test-secret",
         sandboxProvider: "fake",
       },
-      dataDir: "/tmp/rakazo-space-policy-test",
+      dataDir: "/tmp/zeyluna-space-policy-test",
     } as unknown as RouterDeps;
     handler = new RPCHandler(createRouter(deps), {
       clientInterceptors: [

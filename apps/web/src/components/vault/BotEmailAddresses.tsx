@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { SectionHeading } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
+import { SectionHeading } from "@zeyluna/ui-web";
 import { Mail } from "lucide-react";
 import { useSpaceQueries } from "../../lib/query/query";
 import { CopyButton } from "../CopyButton";

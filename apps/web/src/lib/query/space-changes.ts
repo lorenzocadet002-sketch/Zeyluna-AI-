@@ -1,7 +1,7 @@
-import type { OnboardingChecklist, SpaceChangeKind } from "@rakazo/contracts";
-import { affectsAvatarGeneration, CAPABILITY_READ_PATHS } from "@rakazo/contracts";
-import { refreshQueriesAfterInFlight, refreshQueriesAfterSignal } from "@rakazo/core";
 import type { QueryFilters } from "@tanstack/react-query";
+import type { OnboardingChecklist, SpaceChangeKind } from "@zeyluna/contracts";
+import { affectsAvatarGeneration, CAPABILITY_READ_PATHS } from "@zeyluna/contracts";
+import { refreshQueriesAfterInFlight, refreshQueriesAfterSignal } from "@zeyluna/core";
 import { queryClient } from "./query";
 import type { RpcClient } from "./rpc";
 

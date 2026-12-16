@@ -1,11 +1,11 @@
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   CredentialProviderConnection,
   CredentialProvidersStatus,
   ProviderLogin,
   SettingsScope,
-} from "@rakazo/contracts";
-import { writeSaved } from "@rakazo/core/query";
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+} from "@zeyluna/contracts";
+import { writeSaved } from "@zeyluna/core/query";
 import { useSpaceQueries } from "../../lib/query/query";
 import { useSpaceRpc } from "../../lib/query/space-rpc";
 

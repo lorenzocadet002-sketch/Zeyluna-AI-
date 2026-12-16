@@ -1,10 +1,35 @@
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
-import type { McpServerSummary, McpToolSummary, PluginVariableField } from "../../../contracts/desktop-bridge";
-import { createPluginServerToolsController, type PluginServerToolsController } from "./server-tools";
-import { createPluginPrivateSkillCopyController, pluginPrivateSkillMarketplaceUrl } from "./desktop";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type {
+  McpServerSummary,
+  McpToolSummary,
+  PluginVariableField,
+} from "../../../contracts/desktop-bridge";
+import {
+  createPluginPrivateSkillCopyController,
+  pluginPrivateSkillMarketplaceUrl,
+} from "./desktop";
 import { PluginGitHubAuthBanner, type PluginGitHubAuthBannerProps } from "./github-auth-banner";
-import { canRenamePluginAccount, canUpdatePrivateSkill, missingRequiredPluginFields, normalizePluginSetupValues, pluginAccountAction, pluginAccountLabel, pluginPrivateSkillSourceLabel, pluginPrivateSkillSubtitle, pluginTeamPolicyActions, pluginTeamPolicyLabel, togglePluginTool, type PluginInstallMode, type PluginPrivateSkill, type PluginSkillPublishTargets } from "./model";
+import {
+  canRenamePluginAccount,
+  canUpdatePrivateSkill,
+  missingRequiredPluginFields,
+  normalizePluginSetupValues,
+  type PluginInstallMode,
+  type PluginPrivateSkill,
+  type PluginSkillPublishTargets,
+  pluginAccountAction,
+  pluginAccountLabel,
+  pluginPrivateSkillSourceLabel,
+  pluginPrivateSkillSubtitle,
+  pluginTeamPolicyActions,
+  pluginTeamPolicyLabel,
+  togglePluginTool,
+} from "./model";
+import {
+  createPluginServerToolsController,
+  type PluginServerToolsController,
+} from "./server-tools";
 import "./browser.css";
 
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#L802
@@ -41,7 +66,13 @@ export type PluginBrowserItem =
       accountSlots?: McpServerSummary[];
       policy?: PluginInstallMode;
       url?: string;
-      status: "connected" | "authentication-required" | "initializing" | "disconnected" | "disabled-by-team-admin-policy" | "failed";
+      status:
+        | "connected"
+        | "authentication-required"
+        | "initializing"
+        | "disconnected"
+        | "disabled-by-team-admin-policy"
+        | "failed";
       busy?: boolean;
     }
   | {
@@ -59,14 +90,17 @@ export type PluginBrowserItem =
 export function filterPluginPrivateSkills(
   skills: readonly PluginPrivateSkill[],
   filter: PluginFilterState,
-  query: string
+  query: string,
 ): PluginPrivateSkill[] {
   const needle = query.trim().toLocaleLowerCase();
   return skills.filter((skill) => {
     if (filter.type === "connectors") return false;
     if (filter.ownership === "team" && skill.source !== "plugin") return false;
     if (filter.ownership === "public" && skill.source === "plugin") return false;
-    return needle.length === 0 || `${skill.name} ${skill.description}`.toLocaleLowerCase().includes(needle);
+    return (
+      needle.length === 0 ||
+      `${skill.name} ${skill.description}`.toLocaleLowerCase().includes(needle)
+    );
   });
 }
 
@@ -85,7 +119,16 @@ export interface PluginsBrowserProps {
   privateSkillsLoading?: boolean;
   privateSkillsError?: string | null;
   onDeletePrivateSkill?(workflowId: string): Promise<void>;
-  onUpdatePrivateSkill?(workflowId: string, spec: { name: string; description: string; body: string; trigger: PluginPrivateSkill["trigger"]; sourceRef: PluginPrivateSkill["sourceRef"] }): Promise<void>;
+  onUpdatePrivateSkill?(
+    workflowId: string,
+    spec: {
+      name: string;
+      description: string;
+      body: string;
+      trigger: PluginPrivateSkill["trigger"];
+      sourceRef: PluginPrivateSkill["sourceRef"];
+    },
+  ): Promise<void>;
   onLoadPublishTargets?(): Promise<PluginSkillPublishTargets>;
   onPublishPrivateSkill?(workflowId: string, teamId: string): Promise<void>;
   onResyncPrivateSkill?(workflowId: string): Promise<void>;
@@ -100,7 +143,11 @@ export interface PluginsBrowserProps {
   onAddAccount?(serverId: string, label: string): void;
   onRenameAccount?(args: { serverId: string; accountKey: string; newAccountKey: string }): void;
   onRemoveAccount?(args: { serverId: string; accountKey: string }): void;
-  onInstall?(pluginId: string, values?: Record<string, string>, hasTeamConfiguredVariables?: boolean): Promise<void> | void;
+  onInstall?(
+    pluginId: string,
+    values?: Record<string, string>,
+    hasTeamConfiguredVariables?: boolean,
+  ): Promise<void> | void;
   onEditSetup?(pluginId: string, values: Record<string, string>): Promise<void> | void;
   onRemove?(item: PluginBrowserItem): void;
   onToggleWorkflow?(workflowId: string, enabled: boolean): void;
@@ -112,15 +159,24 @@ export function filterPluginItems(
   items: readonly PluginBrowserItem[],
   tab: PluginBrowserTab,
   filter: PluginFilter,
-  query: string
+  query: string,
 ): PluginBrowserItem[] {
   const needle = query.trim().toLocaleLowerCase();
   return items.filter((item) => {
-    const belongsToTab = tab === "marketplace" ? item.kind === "plugin" : item.kind !== "plugin" || item.installed;
+    const belongsToTab =
+      tab === "marketplace" ? item.kind === "plugin" : item.kind !== "plugin" || item.installed;
     if (!belongsToTab) return false;
-    if (filter === "installed" && !((item.kind === "plugin" && item.installed) || item.kind !== "plugin")) return false;
-    if (filter === "needs-attention" && !(item.kind === "server" && item.status !== "connected")) return false;
-    return needle.length === 0 || `${item.displayName} ${item.description}`.toLocaleLowerCase().includes(needle);
+    if (
+      filter === "installed" &&
+      !((item.kind === "plugin" && item.installed) || item.kind !== "plugin")
+    )
+      return false;
+    if (filter === "needs-attention" && !(item.kind === "server" && item.status !== "connected"))
+      return false;
+    return (
+      needle.length === 0 ||
+      `${item.displayName} ${item.description}`.toLocaleLowerCase().includes(needle)
+    );
   });
 }
 
@@ -151,11 +207,17 @@ export function PluginsBrowser({
   onResyncPrivateSkill,
   onUnpublishPrivateSkill,
   onTogglePrivateSkill,
-  privateSkillsTogglePendingId = null
+  privateSkillsTogglePendingId = null,
 }: PluginsBrowserProps) {
   const [tab, setTab] = useState<PluginBrowserTab>(initialTab);
-  const [marketplaceFilter, setMarketplaceFilter] = useState<PluginFilterState>({ type: "all", ownership: "all" });
-  const [yoursFilter, setYoursFilter] = useState<PluginFilterState>({ type: "all", ownership: "all" });
+  const [marketplaceFilter, setMarketplaceFilter] = useState<PluginFilterState>({
+    type: "all",
+    ownership: "all",
+  });
+  const [yoursFilter, setYoursFilter] = useState<PluginFilterState>({
+    type: "all",
+    ownership: "all",
+  });
   const [query, setQuery] = useState(initialQuery);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedPrivateSkillId, setSelectedPrivateSkillId] = useState<string | null>(null);
@@ -164,20 +226,53 @@ export function PluginsBrowser({
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
     return items.filter((item) => {
-      const belongsToTab = tab === "marketplace" ? item.kind === "plugin" : item.kind !== "plugin" || item.installed;
+      const belongsToTab =
+        tab === "marketplace" ? item.kind === "plugin" : item.kind !== "plugin" || item.installed;
       if (!belongsToTab) return false;
       const facts = item.kind === "plugin" ? catalog.find((entry) => entry.id === item.id) : null;
-      if (item.kind === "plugin" && activeFilter.type === "connectors" && (facts?.connectors.length ?? 0) === 0) return false;
-      if (item.kind === "plugin" && activeFilter.type === "skills" && (facts?.skills.length ?? 0) === 0) return false;
-      if (item.kind === "plugin" && activeFilter.ownership === "team" && facts?.marketplace?.ownership !== "team") return false;
-      if (item.kind === "plugin" && activeFilter.ownership === "public" && facts?.marketplace?.ownership === "team") return false;
-      return needle.length === 0 || `${item.displayName} ${item.description}`.toLocaleLowerCase().includes(needle);
+      if (
+        item.kind === "plugin" &&
+        activeFilter.type === "connectors" &&
+        (facts?.connectors.length ?? 0) === 0
+      )
+        return false;
+      if (
+        item.kind === "plugin" &&
+        activeFilter.type === "skills" &&
+        (facts?.skills.length ?? 0) === 0
+      )
+        return false;
+      if (
+        item.kind === "plugin" &&
+        activeFilter.ownership === "team" &&
+        facts?.marketplace?.ownership !== "team"
+      )
+        return false;
+      if (
+        item.kind === "plugin" &&
+        activeFilter.ownership === "public" &&
+        facts?.marketplace?.ownership === "team"
+      )
+        return false;
+      return (
+        needle.length === 0 ||
+        `${item.displayName} ${item.description}`.toLocaleLowerCase().includes(needle)
+      );
     });
   }, [activeFilter, catalog, items, query, tab]);
-  const selected = selectedId == null ? null : items.find((item) => `${item.kind}:${item.id}` === selectedId) ?? null;
-  const visiblePrivateSkills = useMemo(() => filterPluginPrivateSkills(privateSkills, activeFilter, query), [activeFilter, privateSkills, query]);
+  const selected =
+    selectedId == null
+      ? null
+      : (items.find((item) => `${item.kind}:${item.id}` === selectedId) ?? null);
+  const visiblePrivateSkills = useMemo(
+    () => filterPluginPrivateSkills(privateSkills, activeFilter, query),
+    [activeFilter, privateSkills, query],
+  );
   const privateFilterActive = activeFilter.type !== "all" || activeFilter.ownership !== "all";
-  const selectedPrivateSkill = selectedPrivateSkillId == null ? null : privateSkills.find((skill) => skill.id === selectedPrivateSkillId) ?? null;
+  const selectedPrivateSkill =
+    selectedPrivateSkillId == null
+      ? null
+      : (privateSkills.find((skill) => skill.id === selectedPrivateSkillId) ?? null);
 
   if (selected != null) {
     return (
@@ -198,7 +293,48 @@ export function PluginsBrowser({
     );
   }
   if (selectedPrivateSkill != null) {
-    return <PluginSkillDetail onBack={() => setSelectedPrivateSkillId(null)} onDelete={selectedPrivateSkill.source === "workflow" && onDeletePrivateSkill != null ? () => onDeletePrivateSkill(selectedPrivateSkill.id) : undefined} onLoadPublishTargets={selectedPrivateSkill.source === "workflow" ? onLoadPublishTargets : undefined} onPublish={selectedPrivateSkill.source === "workflow" && onPublishPrivateSkill != null ? (teamId) => onPublishPrivateSkill(selectedPrivateSkill.id, teamId) : undefined} onResync={selectedPrivateSkill.source === "plugin" && selectedPrivateSkill.pluginId != null && onResyncPrivateSkill != null ? () => onResyncPrivateSkill(selectedPrivateSkill.id) : undefined} onUnpublish={selectedPrivateSkill.source === "plugin" && selectedPrivateSkill.pluginId != null && onUnpublishPrivateSkill != null ? async () => { const restoredWorkflowId = await onUnpublishPrivateSkill(selectedPrivateSkill.id); setSelectedPrivateSkillId(restoredWorkflowId); return restoredWorkflowId; } : undefined} onUpdate={selectedPrivateSkill.source === "workflow" && onUpdatePrivateSkill != null ? (spec) => onUpdatePrivateSkill(selectedPrivateSkill.id, spec) : undefined} skill={selectedPrivateSkill} />;
+    return (
+      <PluginSkillDetail
+        onBack={() => setSelectedPrivateSkillId(null)}
+        onDelete={
+          selectedPrivateSkill.source === "workflow" && onDeletePrivateSkill != null
+            ? () => onDeletePrivateSkill(selectedPrivateSkill.id)
+            : undefined
+        }
+        onLoadPublishTargets={
+          selectedPrivateSkill.source === "workflow" ? onLoadPublishTargets : undefined
+        }
+        onPublish={
+          selectedPrivateSkill.source === "workflow" && onPublishPrivateSkill != null
+            ? (teamId) => onPublishPrivateSkill(selectedPrivateSkill.id, teamId)
+            : undefined
+        }
+        onResync={
+          selectedPrivateSkill.source === "plugin" &&
+          selectedPrivateSkill.pluginId != null &&
+          onResyncPrivateSkill != null
+            ? () => onResyncPrivateSkill(selectedPrivateSkill.id)
+            : undefined
+        }
+        onUnpublish={
+          selectedPrivateSkill.source === "plugin" &&
+          selectedPrivateSkill.pluginId != null &&
+          onUnpublishPrivateSkill != null
+            ? async () => {
+                const restoredWorkflowId = await onUnpublishPrivateSkill(selectedPrivateSkill.id);
+                setSelectedPrivateSkillId(restoredWorkflowId);
+                return restoredWorkflowId;
+              }
+            : undefined
+        }
+        onUpdate={
+          selectedPrivateSkill.source === "workflow" && onUpdatePrivateSkill != null
+            ? (spec) => onUpdatePrivateSkill(selectedPrivateSkill.id, spec)
+            : undefined
+        }
+        skill={selectedPrivateSkill}
+      />
+    );
   }
 
   return (
@@ -206,8 +342,22 @@ export function PluginsBrowser({
       <header>
         <h2 id="sand-plugins-modal-heading">Extensions</h2>
         <div aria-label="Extensions" role="tablist">
-          <button aria-selected={tab === "marketplace"} onClick={() => setTab("marketplace")} role="tab" type="button">Local</button>
-          <button aria-selected={tab === "yours"} onClick={() => setTab("yours")} role="tab" type="button">Installed</button>
+          <button
+            aria-selected={tab === "marketplace"}
+            onClick={() => setTab("marketplace")}
+            role="tab"
+            type="button"
+          >
+            Local
+          </button>
+          <button
+            aria-selected={tab === "yours"}
+            onClick={() => setTab("yours")}
+            role="tab"
+            type="button"
+          >
+            Installed
+          </button>
         </div>
       </header>
 
@@ -215,45 +365,105 @@ export function PluginsBrowser({
         <PluginFilterMenu filter={activeFilter} onChange={setActiveFilter} />
         <label className="sand-plugins__search">
           <span aria-hidden="true">⌕</span>
-          <input aria-label="Search extensions" onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Search" spellCheck={false} type="search" value={query} />
+          <input
+            aria-label="Search extensions"
+            onChange={(event) => setQuery(event.currentTarget.value)}
+            placeholder="Search"
+            spellCheck={false}
+            type="search"
+            value={query}
+          />
         </label>
       </div>
 
       {githubAuth == null ? null : <PluginGitHubAuthBanner {...githubAuth} />}
 
       <div className="sand-plugins__grid">
-        {visible.length === 0 ? <p>{emptyPluginsMessage(tab, query, activeFilter.type !== "all" || activeFilter.ownership !== "all")}</p> : visible.map((item) => (
-          <button className="sand-plugins-row sand-plugins-row__open" key={`${item.kind}:${item.id}`} onClick={() => setSelectedId(`${item.kind}:${item.id}`)} type="button">
-            <span aria-hidden="true">{item.kind === "plugin" ? "◇" : item.kind === "server" ? "⌁" : "⚡"}</span>
-            <span className="sand-plugins-row__main">
-              <strong className="sand-plugins-row__name">{item.displayName}</strong>
-              <span className="sand-plugins-row__subtitle">{item.description}</span>
-              <small>{pluginItemStatus(item)}</small>
-            </span>
-            <span aria-hidden="true">›</span>
-          </button>
-        ))}
-      </div>
-      {tab === "yours" && (!privateFilterActive || privateSkillsAgentId == null || visiblePrivateSkills.length > 0) ? <section aria-label="Private">
-        <h3>Private</h3>
-        {privateSkillsError != null ? <p role="alert">{privateSkillsError}</p> : privateSkillsAgentId == null ? <p>Open a chat to show its private extensions.</p> : privateSkillsLoading ? <p role="status" /> : visiblePrivateSkills.length === 0 ? <p>{query.trim().length > 0 ? `No results for "${query.trim()}".` : "No private extensions."}</p> : <div>
-          {visiblePrivateSkills.map((skill) => <div className="sand-plugins-row" key={`private:${skill.id}`}>
-            <span aria-hidden="true">▤</span>
-            <button className="sand-plugins-row__open" onClick={() => setSelectedPrivateSkillId(skill.id)} type="button">
-              <span className="sand-plugins-row__main"><strong className="sand-plugins-row__name">{skill.name}</strong><span className="sand-plugins-row__subtitle">{pluginPrivateSkillSubtitle(skill)}</span></span>
+        {visible.length === 0 ? (
+          <p>
+            {emptyPluginsMessage(
+              tab,
+              query,
+              activeFilter.type !== "all" || activeFilter.ownership !== "all",
+            )}
+          </p>
+        ) : (
+          visible.map((item) => (
+            <button
+              className="sand-plugins-row sand-plugins-row__open"
+              key={`${item.kind}:${item.id}`}
+              onClick={() => setSelectedId(`${item.kind}:${item.id}`)}
+              type="button"
+            >
+              <span aria-hidden="true">
+                {item.kind === "plugin" ? "◇" : item.kind === "server" ? "⌁" : "⚡"}
+              </span>
+              <span className="sand-plugins-row__main">
+                <strong className="sand-plugins-row__name">{item.displayName}</strong>
+                <span className="sand-plugins-row__subtitle">{item.description}</span>
+                <small>{pluginItemStatus(item)}</small>
+              </span>
               <span aria-hidden="true">›</span>
             </button>
-            {skill.source === "workflow" && onTogglePrivateSkill != null ? <button
-              aria-checked={skill.isEnabledForAgent}
-              aria-label={`Enable ${skill.name}`}
-              disabled={privateSkillsTogglePendingId === skill.id}
-              onClick={() => { void onTogglePrivateSkill(skill.id, !skill.isEnabledForAgent).catch(() => {}); }}
-              role="switch"
-              type="button"
-            >{skill.isEnabledForAgent ? "On" : "Off"}</button> : null}
-          </div>)}
-        </div>}
-      </section> : null}
+          ))
+        )}
+      </div>
+      {tab === "yours" &&
+      (!privateFilterActive || privateSkillsAgentId == null || visiblePrivateSkills.length > 0) ? (
+        <section aria-label="Private">
+          <h3>Private</h3>
+          {privateSkillsError != null ? (
+            <p role="alert">{privateSkillsError}</p>
+          ) : privateSkillsAgentId == null ? (
+            <p>Open a chat to show its private extensions.</p>
+          ) : privateSkillsLoading ? (
+            <p role="status" />
+          ) : visiblePrivateSkills.length === 0 ? (
+            <p>
+              {query.trim().length > 0
+                ? `No results for "${query.trim()}".`
+                : "No private extensions."}
+            </p>
+          ) : (
+            <div>
+              {visiblePrivateSkills.map((skill) => (
+                <div className="sand-plugins-row" key={`private:${skill.id}`}>
+                  <span aria-hidden="true">▤</span>
+                  <button
+                    className="sand-plugins-row__open"
+                    onClick={() => setSelectedPrivateSkillId(skill.id)}
+                    type="button"
+                  >
+                    <span className="sand-plugins-row__main">
+                      <strong className="sand-plugins-row__name">{skill.name}</strong>
+                      <span className="sand-plugins-row__subtitle">
+                        {pluginPrivateSkillSubtitle(skill)}
+                      </span>
+                    </span>
+                    <span aria-hidden="true">›</span>
+                  </button>
+                  {skill.source === "workflow" && onTogglePrivateSkill != null ? (
+                    <button
+                      aria-checked={skill.isEnabledForAgent}
+                      aria-label={`Enable ${skill.name}`}
+                      disabled={privateSkillsTogglePendingId === skill.id}
+                      onClick={() => {
+                        void onTogglePrivateSkill(skill.id, !skill.isEnabledForAgent).catch(
+                          () => {},
+                        );
+                      }}
+                      role="switch"
+                      type="button"
+                    >
+                      {skill.isEnabledForAgent ? "On" : "Off"}
+                    </button>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -263,7 +473,31 @@ export function PluginsBrowser({
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#L1389
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#L1248
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#L1317
-export function PluginSkillDetail({ skill, onBack, onDelete, onUpdate, onLoadPublishTargets, onPublish, onResync, onUnpublish }: { skill: PluginPrivateSkill; onBack(): void; onDelete?(): Promise<void>; onUpdate?(spec: { name: string; description: string; body: string; trigger: PluginPrivateSkill["trigger"]; sourceRef: PluginPrivateSkill["sourceRef"] }): Promise<void>; onLoadPublishTargets?(): Promise<PluginSkillPublishTargets>; onPublish?(teamId: string): Promise<void>; onResync?(): Promise<void>; onUnpublish?(): Promise<string | null> }) {
+export function PluginSkillDetail({
+  skill,
+  onBack,
+  onDelete,
+  onUpdate,
+  onLoadPublishTargets,
+  onPublish,
+  onResync,
+  onUnpublish,
+}: {
+  skill: PluginPrivateSkill;
+  onBack(): void;
+  onDelete?(): Promise<void>;
+  onUpdate?(spec: {
+    name: string;
+    description: string;
+    body: string;
+    trigger: PluginPrivateSkill["trigger"];
+    sourceRef: PluginPrivateSkill["sourceRef"];
+  }): Promise<void>;
+  onLoadPublishTargets?(): Promise<PluginSkillPublishTargets>;
+  onPublish?(teamId: string): Promise<void>;
+  onResync?(): Promise<void>;
+  onUnpublish?(): Promise<string | null>;
+}) {
   const [name, setName] = useState(skill.name);
   const [description, setDescription] = useState(skill.description);
   const [body, setBody] = useState(skill.body);
@@ -279,12 +513,24 @@ export function PluginSkillDetail({ skill, onBack, onDelete, onUpdate, onLoadPub
   const [syncConfirmed, setSyncConfirmed] = useState(false);
   const [unpublishPending, setUnpublishPending] = useState(false);
   const [unpublishError, setUnpublishError] = useState<string | null>(null);
-  const [copyController] = useState(() => createPluginPrivateSkillCopyController({
-    writeText: (value: string) => globalThis.navigator?.clipboard?.writeText(value) ?? Promise.reject(new Error("Clipboard unavailable"))
-  }));
-  const copyStatus = useSyncExternalStore(copyController.subscribe, copyController.getSnapshot, copyController.getSnapshot);
+  const [copyController] = useState(() =>
+    createPluginPrivateSkillCopyController({
+      writeText: (value: string) =>
+        globalThis.navigator?.clipboard?.writeText(value) ??
+        Promise.reject(new Error("Clipboard unavailable")),
+    }),
+  );
+  const copyStatus = useSyncExternalStore(
+    copyController.subscribe,
+    copyController.getSnapshot,
+    copyController.getSnapshot,
+  );
   const editable = skill.source === "workflow" && onUpdate != null;
-  const canSave = editable && canUpdatePrivateSkill(skill, { name, description, body }) && !savePending && !deletePending;
+  const canSave =
+    editable &&
+    canUpdatePrivateSkill(skill, { name, description, body }) &&
+    !savePending &&
+    !deletePending;
   useEffect(() => {
     setName(skill.name);
     setDescription(skill.description);
@@ -308,7 +554,13 @@ export function PluginSkillDetail({ skill, onBack, onDelete, onUpdate, onLoadPub
     setSaveError(null);
     setSavePending(true);
     try {
-      await onUpdate({ name: name.trim(), description: description.trim(), body, trigger: skill.trigger, sourceRef: skill.sourceRef });
+      await onUpdate({
+        name: name.trim(),
+        description: description.trim(),
+        body,
+        trigger: skill.trigger,
+        sourceRef: skill.sourceRef,
+      });
     } catch (reason) {
       setSaveError(reason instanceof Error ? reason.message : String(reason));
     } finally {
@@ -340,7 +592,10 @@ export function PluginSkillDetail({ skill, onBack, onDelete, onUpdate, onLoadPub
     try {
       setPublishTargets(await onLoadPublishTargets());
     } catch (reason) {
-      setPublishTargets({ kind: "unavailable", reason: reason instanceof Error ? reason.message : String(reason) });
+      setPublishTargets({
+        kind: "unavailable",
+        reason: reason instanceof Error ? reason.message : String(reason),
+      });
     } finally {
       setPublishPending(false);
     }
@@ -388,33 +643,153 @@ export function PluginSkillDetail({ skill, onBack, onDelete, onUpdate, onLoadPub
     if (skill.source !== "plugin" || skill.pluginId == null) return;
     void copyController.copy(pluginPrivateSkillMarketplaceUrl(skill.pluginId));
   };
-  const copyLabel = copyStatus === "copied" ? "Copied" : copyStatus === "error" ? "Copy failed" : "Copy link";
-  return <article className="sand-plugins-skill-detail">
-    <header>
-      <button aria-label="Back" onClick={onBack} type="button">←</button>
-      <div><h2>{skill.name}</h2><span>{pluginPrivateSkillSourceLabel(skill)}</span></div>
-    </header>
-    {skill.description.length > 0 ? <p>{skill.description}</p> : null}
-    {onResync != null || onUnpublish != null || skill.source === "plugin" && skill.pluginId != null ? <div>{onResync != null ? <button disabled={savePending || deletePending || publishPending || syncPending || unpublishPending} onClick={() => void sync()} type="button">{syncPending ? "Syncing…" : syncConfirmed ? "Synced" : "Sync"}</button> : null}{skill.source === "plugin" && skill.pluginId != null ? <button onClick={copyLink} type="button">{copyLabel}</button> : null}{onUnpublish != null ? <button disabled={savePending || deletePending || publishPending || syncPending || unpublishPending} onClick={() => void unpublish()} type="button">{unpublishPending ? "Unpublishing…" : "Unpublish"}</button> : null}{syncError != null ? <p role="alert">{syncError}</p> : null}{unpublishError != null ? <p role="alert">{unpublishError}</p> : null}</div> : null}
-    <div>
-      <label>Name<input onChange={(event) => setName(event.currentTarget.value)} readOnly={!editable} spellCheck={false} type="text" value={name} /></label>
-      <label>Description<input onChange={(event) => setDescription(event.currentTarget.value)} placeholder="Use when…" readOnly={!editable} spellCheck={false} type="text" value={description} /></label>
-      <label>Instructions<textarea onChange={(event) => setBody(event.currentTarget.value)} placeholder="Markdown instructions the agent follows when it runs this skill" readOnly={!editable} spellCheck={false} value={body} /></label>
-    </div>
-    {saveError != null ? <p role="alert">{saveError}</p> : null}
-    {editable ? <button disabled={!canSave} onClick={() => void saveSkill()} type="button">Save</button> : null}
-    {onPublish != null ? <div>
-      <button disabled={savePending || deletePending || publishPending} onClick={() => void openPublish()} type="button">Publish</button>
-      {publishTargets?.kind === "unavailable" ? <p role="alert">{publishTargets.reason}</p> : publishTargets?.kind === "ready" ? publishTargets.teams.length === 1 ? <div><p>All team members can view</p><button disabled={publishPending} onClick={() => void publish(publishTargets.teams[0].teamId)} type="button">Publish</button></div> : <div><h3>Publish to</h3>{publishTargets.teams.map((team) => <button disabled={publishPending} key={team.teamId} onClick={() => void publish(team.teamId)} type="button">{team.name}</button>)}</div> : publishPending ? <p role="status" /> : null}
-      {publishError != null ? <p role="alert">{publishError}</p> : null}
-    </div> : null}
-    {deleteError != null ? <p role="alert">{deleteError}</p> : null}
-    {onDelete != null ? <button disabled={deletePending} onClick={() => void deleteSkill()} type="button">Delete skill</button> : null}
-  </article>;
+  const copyLabel =
+    copyStatus === "copied" ? "Copied" : copyStatus === "error" ? "Copy failed" : "Copy link";
+  return (
+    <article className="sand-plugins-skill-detail">
+      <header>
+        <button aria-label="Back" onClick={onBack} type="button">
+          ←
+        </button>
+        <div>
+          <h2>{skill.name}</h2>
+          <span>{pluginPrivateSkillSourceLabel(skill)}</span>
+        </div>
+      </header>
+      {skill.description.length > 0 ? <p>{skill.description}</p> : null}
+      {onResync != null ||
+      onUnpublish != null ||
+      (skill.source === "plugin" && skill.pluginId != null) ? (
+        <div>
+          {onResync != null ? (
+            <button
+              disabled={
+                savePending || deletePending || publishPending || syncPending || unpublishPending
+              }
+              onClick={() => void sync()}
+              type="button"
+            >
+              {syncPending ? "Syncing…" : syncConfirmed ? "Synced" : "Sync"}
+            </button>
+          ) : null}
+          {skill.source === "plugin" && skill.pluginId != null ? (
+            <button onClick={copyLink} type="button">
+              {copyLabel}
+            </button>
+          ) : null}
+          {onUnpublish != null ? (
+            <button
+              disabled={
+                savePending || deletePending || publishPending || syncPending || unpublishPending
+              }
+              onClick={() => void unpublish()}
+              type="button"
+            >
+              {unpublishPending ? "Unpublishing…" : "Unpublish"}
+            </button>
+          ) : null}
+          {syncError != null ? <p role="alert">{syncError}</p> : null}
+          {unpublishError != null ? <p role="alert">{unpublishError}</p> : null}
+        </div>
+      ) : null}
+      <div>
+        <label>
+          Name
+          <input
+            onChange={(event) => setName(event.currentTarget.value)}
+            readOnly={!editable}
+            spellCheck={false}
+            type="text"
+            value={name}
+          />
+        </label>
+        <label>
+          Description
+          <input
+            onChange={(event) => setDescription(event.currentTarget.value)}
+            placeholder="Use when…"
+            readOnly={!editable}
+            spellCheck={false}
+            type="text"
+            value={description}
+          />
+        </label>
+        <label>
+          Instructions
+          <textarea
+            onChange={(event) => setBody(event.currentTarget.value)}
+            placeholder="Markdown instructions the agent follows when it runs this skill"
+            readOnly={!editable}
+            spellCheck={false}
+            value={body}
+          />
+        </label>
+      </div>
+      {saveError != null ? <p role="alert">{saveError}</p> : null}
+      {editable ? (
+        <button disabled={!canSave} onClick={() => void saveSkill()} type="button">
+          Save
+        </button>
+      ) : null}
+      {onPublish != null ? (
+        <div>
+          <button
+            disabled={savePending || deletePending || publishPending}
+            onClick={() => void openPublish()}
+            type="button"
+          >
+            Publish
+          </button>
+          {publishTargets?.kind === "unavailable" ? (
+            <p role="alert">{publishTargets.reason}</p>
+          ) : publishTargets?.kind === "ready" ? (
+            publishTargets.teams.length === 1 ? (
+              <div>
+                <p>All team members can view</p>
+                <button
+                  disabled={publishPending}
+                  onClick={() => void publish(publishTargets.teams[0].teamId)}
+                  type="button"
+                >
+                  Publish
+                </button>
+              </div>
+            ) : (
+              <div>
+                <h3>Publish to</h3>
+                {publishTargets.teams.map((team) => (
+                  <button
+                    disabled={publishPending}
+                    key={team.teamId}
+                    onClick={() => void publish(team.teamId)}
+                    type="button"
+                  >
+                    {team.name}
+                  </button>
+                ))}
+              </div>
+            )
+          ) : publishPending ? (
+            <p role="status" />
+          ) : null}
+          {publishError != null ? <p role="alert">{publishError}</p> : null}
+        </div>
+      ) : null}
+      {deleteError != null ? <p role="alert">{deleteError}</p> : null}
+      {onDelete != null ? (
+        <button disabled={deletePending} onClick={() => void deleteSkill()} type="button">
+          Delete skill
+        </button>
+      ) : null}
+    </article>
+  );
 }
 
 function pluginItemStatus(item: PluginBrowserItem): string {
-  if (item.kind === "plugin") return item.installed ? pluginTeamPolicyLabel(item.installMode ?? "user") ?? "Installed" : item.publisher ?? "";
+  if (item.kind === "plugin")
+    return item.installed
+      ? (pluginTeamPolicyLabel(item.installMode ?? "user") ?? "Installed")
+      : (item.publisher ?? "");
   if (item.kind === "workflow") return item.enabled ? "Enabled" : "Disabled";
   // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L130049
   if (item.status === "disabled-by-team-admin-policy") return "Disabled by the administrator";
@@ -425,19 +800,35 @@ function pluginItemStatus(item: PluginBrowserItem): string {
   if (item.status === "initializing") return "Starting";
   if (item.status === "disconnected") return "Disconnected";
   if (item.status === "failed") return "Error";
-  return pluginTeamPolicyLabel(item.policy ?? "user") ?? (item.status === "connected" ? item.accountLabel ?? "Connected"  : "Action required");
+  return (
+    pluginTeamPolicyLabel(item.policy ?? "user") ??
+    (item.status === "connected" ? (item.accountLabel ?? "Connected") : "Action required")
+  );
 }
 
-function emptyPluginsMessage(tab: PluginBrowserTab, query: string, isFilterActive: boolean): string {
+function emptyPluginsMessage(
+  tab: PluginBrowserTab,
+  query: string,
+  isFilterActive: boolean,
+): string {
   if (isFilterActive) return "No plugins match the current filters";
   const trimmed = query.trim();
-  if (tab === "marketplace") return trimmed.length > 0 ? `No plugins match "${trimmed}"` : "No cloud plugins: local MCP is off by default, enable it explicitly in Settings > Local.";
+  if (tab === "marketplace")
+    return trimmed.length > 0
+      ? `No plugins match "${trimmed}"`
+      : "No cloud plugins: local MCP is off by default, enable it explicitly in Settings > Local.";
   return trimmed.length > 0 ? `No results for "${trimmed}".` : "No extensions installed.";
 }
 
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#L510
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#L525
-export function PluginFilterMenu({ filter, onChange }: { filter: PluginFilterState; onChange(next: PluginFilterState): void }) {
+export function PluginFilterMenu({
+  filter,
+  onChange,
+}: {
+  filter: PluginFilterState;
+  onChange(next: PluginFilterState): void;
+}) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const active = filter.type !== "all" || filter.ownership !== "all";
@@ -452,31 +843,91 @@ export function PluginFilterMenu({ filter, onChange }: { filter: PluginFilterSta
       close();
       return;
     }
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
-    const options: HTMLButtonElement[] = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("[role=menuitemradio]"));
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp" &&
+      event.key !== "Home" &&
+      event.key !== "End"
+    )
+      return;
+    const options: HTMLButtonElement[] = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>("[role=menuitemradio]"),
+    );
     if (options.length === 0) return;
     event.preventDefault();
     const current = options.indexOf(document.activeElement as HTMLButtonElement);
-    const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : Math.max(0, Math.min(options.length - 1, current + (event.key === "ArrowDown" ? 1 : -1)));
+    const next =
+      event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? options.length - 1
+          : Math.max(
+              0,
+              Math.min(options.length - 1, current + (event.key === "ArrowDown" ? 1 : -1)),
+            );
     options[next]?.focus();
   };
-  return <div>
-    <button aria-expanded={open} aria-haspopup="menu" aria-label="Filter extensions" aria-pressed={active} onClick={() => setOpen((value) => !value)} ref={triggerRef} type="button">Filter</button>
-    {open ? <div aria-label="Filter extensions" onKeyDown={onMenuKeyDown} role="menu">
-      <div role="group">
-        <h3>Type</h3>
-        {([[
-          "all", "All types"
-        ], ["connectors", "Connectors"], ["skills", "Skills"]] as const).map(([value, label]) => <button aria-checked={filter.type === value} onClick={() => select({ type: value })} role="menuitemradio" key={value} type="button">{filter.type === value ? "✓ " : ""}{label}</button>)}
-      </div>
-      <div role="group">
-        <h3>Ownership</h3>
-        {([[
-          "all", "All"
-        ], ["team", "Team"], ["public", "Public"]] as const).map(([value, label]) => <button aria-checked={filter.ownership === value} onClick={() => select({ ownership: value })} role="menuitemradio" key={value} type="button">{filter.ownership === value ? "✓ " : ""}{label}</button>)}
-      </div>
-    </div> : null}
-  </div>;
+  return (
+    <div>
+      <button
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Filter extensions"
+        aria-pressed={active}
+        onClick={() => setOpen((value) => !value)}
+        ref={triggerRef}
+        type="button"
+      >
+        Filter
+      </button>
+      {open ? (
+        <div aria-label="Filter extensions" onKeyDown={onMenuKeyDown} role="menu">
+          <div role="group">
+            <h3>Type</h3>
+            {(
+              [
+                ["all", "All types"],
+                ["connectors", "Connectors"],
+                ["skills", "Skills"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                aria-checked={filter.type === value}
+                onClick={() => select({ type: value })}
+                role="menuitemradio"
+                key={value}
+                type="button"
+              >
+                {filter.type === value ? "✓ " : ""}
+                {label}
+              </button>
+            ))}
+          </div>
+          <div role="group">
+            <h3>Ownership</h3>
+            {(
+              [
+                ["all", "All"],
+                ["team", "Team"],
+                ["public", "Public"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                aria-checked={filter.ownership === value}
+                onClick={() => select({ ownership: value })}
+                role="menuitemradio"
+                key={value}
+                type="button"
+              >
+                {filter.ownership === value ? "✓ " : ""}
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function PluginDetail({
@@ -491,7 +942,7 @@ function PluginDetail({
   onRemove,
   onToggleWorkflow,
   onLoadServerTools,
-  onToggleServerTool
+  onToggleServerTool,
 }: {
   item: PluginBrowserItem;
   onBack(): void;
@@ -507,38 +958,111 @@ function PluginDetail({
   onToggleServerTool?: PluginsBrowserProps["onToggleServerTool"];
 }) {
   const [setupOpen, setSetupOpen] = useState(false);
-  const fields = item.kind === "plugin" ? item.fields ?? [] : [];
+  const fields = item.kind === "plugin" ? (item.fields ?? []) : [];
   if (setupOpen && item.kind === "plugin") {
-    return <PluginSetupForm
-      fields={fields}
-      initialValues={{}}
-      intro={item.installed ? "Saving replaces all of this plugin's setup values and applies them to its connectors. Current values aren't shown; a field left blank is cleared." : `${item.displayName} needs a few values before it can be added`}
-      isBusy={item.busy === true}
-      onSubmit={async (values) => {
-        if (item.installed) await onEditSetup?.(item.id, values);
-        else await onInstall?.(item.id, values);
-        setSetupOpen(false);
-      }}
-      submitLabel={item.installed ? "Save" : `Install ${item.displayName}`}
-    />;
+    return (
+      <PluginSetupForm
+        fields={fields}
+        initialValues={{}}
+        intro={
+          item.installed
+            ? "Saving replaces all of this plugin's setup values and applies them to its connectors. Current values aren't shown; a field left blank is cleared."
+            : `${item.displayName} needs a few values before it can be added`
+        }
+        isBusy={item.busy === true}
+        onSubmit={async (values) => {
+          if (item.installed) await onEditSetup?.(item.id, values);
+          else await onInstall?.(item.id, values);
+          setSetupOpen(false);
+        }}
+        submitLabel={item.installed ? "Save" : `Install ${item.displayName}`}
+      />
+    );
   }
   return (
     <article className="sand-plugins-detail">
       <header>
-        <button aria-label="Back" onClick={onBack} type="button">←</button>
-        <div><h2>{item.displayName}</h2><small>{pluginItemStatus(item)}</small></div>
+        <button aria-label="Back" onClick={onBack} type="button">
+          ←
+        </button>
+        <div>
+          <h2>{item.displayName}</h2>
+          <small>{pluginItemStatus(item)}</small>
+        </div>
       </header>
       <p>{item.description}</p>
       <div>
-        {item.kind === "plugin" && !item.installed ? <button disabled={item.busy} onClick={() => fields.length > 0 && item.hasTeamConfiguredVariables !== true ? setSetupOpen(true) : onInstall?.(item.id, undefined, item.hasTeamConfiguredVariables)} type="button">Install</button> : null}
-        {item.kind === "server" && item.status === "authentication-required" ? <button disabled={item.busy} onClick={() => onAuthenticate?.(item.id, item.accountSlots?.[0]?.accountKey ?? item.accountLabel)} type="button">Authenticate</button> : null}
-        {item.kind === "workflow" && onToggleWorkflow != null ? <button disabled={item.busy} onClick={() => onToggleWorkflow(item.id, !item.enabled)} type="button">{item.enabled ? "Disable" : "Enable"}</button> : null}
-        {item.kind === "plugin" && item.installed && pluginTeamPolicyActions(item.installMode ?? "user").length > 0 ? <button disabled={item.busy} onClick={() => onRemove?.(item)} type="button">{item.installMode === "team-default" ? "Remove" : "Uninstall"}</button> : null}
-        {item.kind === "server" && item.status !== "disabled-by-team-admin-policy" && pluginTeamPolicyActions(item.policy ?? "user").length > 0 ? <button disabled={item.busy} onClick={() => onRemove?.(item)} type="button">Remove</button> : null}
+        {item.kind === "plugin" && !item.installed ? (
+          <button
+            disabled={item.busy}
+            onClick={() =>
+              fields.length > 0 && item.hasTeamConfiguredVariables !== true
+                ? setSetupOpen(true)
+                : onInstall?.(item.id, undefined, item.hasTeamConfiguredVariables)
+            }
+            type="button"
+          >
+            Install
+          </button>
+        ) : null}
+        {item.kind === "server" && item.status === "authentication-required" ? (
+          <button
+            disabled={item.busy}
+            onClick={() =>
+              onAuthenticate?.(item.id, item.accountSlots?.[0]?.accountKey ?? item.accountLabel)
+            }
+            type="button"
+          >
+            Authenticate
+          </button>
+        ) : null}
+        {item.kind === "workflow" && onToggleWorkflow != null ? (
+          <button
+            disabled={item.busy}
+            onClick={() => onToggleWorkflow(item.id, !item.enabled)}
+            type="button"
+          >
+            {item.enabled ? "Disable" : "Enable"}
+          </button>
+        ) : null}
+        {item.kind === "plugin" &&
+        item.installed &&
+        pluginTeamPolicyActions(item.installMode ?? "user").length > 0 ? (
+          <button disabled={item.busy} onClick={() => onRemove?.(item)} type="button">
+            {item.installMode === "team-default" ? "Remove" : "Uninstall"}
+          </button>
+        ) : null}
+        {item.kind === "server" &&
+        item.status !== "disabled-by-team-admin-policy" &&
+        pluginTeamPolicyActions(item.policy ?? "user").length > 0 ? (
+          <button disabled={item.busy} onClick={() => onRemove?.(item)} type="button">
+            Remove
+          </button>
+        ) : null}
       </div>
-      {item.kind === "plugin" && item.installed && fields.length > 0 ? <button disabled={item.busy} onClick={() => setSetupOpen(true)} type="button">Edit Values</button> : null}
-      {item.kind === "server" ? <AccountManager item={item} disabled={item.busy === true} onAuthenticate={onAuthenticate} onAddAccount={onAddAccount} onRenameAccount={onRenameAccount} onRemoveAccount={onRemoveAccount} /> : null}
-      {item.kind === "server" && onLoadServerTools != null && onToggleServerTool != null ? <PluginServerTools key={item.id} serverId={item.id} onLoad={onLoadServerTools} onToggle={onToggleServerTool} /> : null}
+      {item.kind === "plugin" && item.installed && fields.length > 0 ? (
+        <button disabled={item.busy} onClick={() => setSetupOpen(true)} type="button">
+          Edit Values
+        </button>
+      ) : null}
+      {item.kind === "server" ? (
+        <AccountManager
+          item={item}
+          disabled={item.busy === true}
+          onAuthenticate={onAuthenticate}
+          onAddAccount={onAddAccount}
+          onRenameAccount={onRenameAccount}
+          onRemoveAccount={onRemoveAccount}
+        />
+      ) : null}
+      {item.kind === "server" && onLoadServerTools != null && onToggleServerTool != null ? (
+        <PluginServerTools
+          key={item.id}
+          serverId={item.id}
+          onLoad={onLoadServerTools}
+          onToggle={onToggleServerTool}
+        />
+      ) : null}
     </article>
   );
 }
@@ -554,26 +1078,50 @@ export function pluginToolSummary(enabledCount: number, totalCount: number): str
 // @evidence recovered/frontend/app/assets/view-B5Ug8wEm.js#byteOffset=39211 (Windows status badge projection)
 export function PluginAccountStatus({ account }: { account: McpServerSummary }) {
   const label = pluginAccountStatusLabel(account.status);
-  return <span data-status={account.status} role="status" title={account.statusDetail ?? undefined}>{label}</span>;
+  return (
+    <span data-status={account.status} role="status" title={account.statusDetail ?? undefined}>
+      {label}
+    </span>
+  );
 }
 
 export function pluginAccountStatusLabel(status: McpServerSummary["status"]): string {
   switch (status) {
-    case "connected": return "Connected";
-    case "needsAuth": return "Authentication required";
-    case "initializing": return "Starting";
-    case "disconnected": return "Disconnected";
-    case "disabledByTeamAdminPolicy": return "Disabled by the administrator";
-    case "error": return "Error";
+    case "connected":
+      return "Connected";
+    case "needsAuth":
+      return "Authentication required";
+    case "initializing":
+      return "Starting";
+    case "disconnected":
+      return "Disconnected";
+    case "disabledByTeamAdminPolicy":
+      return "Disabled by the administrator";
+    case "error":
+      return "Error";
   }
 }
 
-export function PluginServerTools({ serverId, onLoad, onToggle }: { serverId: string; onLoad(serverId: string): Promise<McpToolSummary[]>; onToggle(serverId: string, toolName: string): Promise<McpToolSummary[]> }) {
-  const [controller] = useState<PluginServerToolsController>(() => createPluginServerToolsController(
-    () => onLoad(serverId),
-    (toolName) => onToggle(serverId, toolName)
-  ));
-  const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
+export function PluginServerTools({
+  serverId,
+  onLoad,
+  onToggle,
+}: {
+  serverId: string;
+  onLoad(serverId: string): Promise<McpToolSummary[]>;
+  onToggle(serverId: string, toolName: string): Promise<McpToolSummary[]>;
+}) {
+  const [controller] = useState<PluginServerToolsController>(() =>
+    createPluginServerToolsController(
+      () => onLoad(serverId),
+      (toolName) => onToggle(serverId, toolName),
+    ),
+  );
+  const snapshot = useSyncExternalStore(
+    controller.subscribe,
+    controller.getSnapshot,
+    controller.getSnapshot,
+  );
   const tools = snapshot.tools;
   const [expanded, setExpanded] = useState(false);
   const detailsId = useId();
@@ -587,23 +1135,58 @@ export function PluginServerTools({ serverId, onLoad, onToggle }: { serverId: st
 
   const enabledTools = tools.filter((tool) => !tool.isDisabled);
   const summary = pluginToolSummary(enabledTools.length, tools.length);
-  return <section aria-label="Tools">
-    <button aria-controls={detailsId} aria-expanded={expanded} onClick={() => setExpanded((value) => !value)} type="button">Tools <span>{summary}</span>⌄</button>
-    {expanded ? <div id={detailsId}>
-      {snapshot.status === "loading" ? <p role="status" /> : null}
-      {snapshot.failure != null ? <p role="alert">{snapshot.failure instanceof Error ? snapshot.failure.message : String(snapshot.failure)}</p> : null}
-      {tools.map((tool) => {
-        const label = tool.title ?? tool.name;
-        const action = tool.isDisabled ? "Enable" : "Disable";
-        return <button aria-label={`${action} ${label}`} disabled={snapshot.pendingTool != null} key={tool.name} onClick={() => void controller.toggle(tool.name).catch(() => {})} title={tool.description ?? undefined} type="button">{action} {label}</button>;
-      })}
-    </div> : null}
-  </section>;
+  return (
+    <section aria-label="Tools">
+      <button
+        aria-controls={detailsId}
+        aria-expanded={expanded}
+        onClick={() => setExpanded((value) => !value)}
+        type="button"
+      >
+        Tools <span>{summary}</span>⌄
+      </button>
+      {expanded ? (
+        <div id={detailsId}>
+          {snapshot.status === "loading" ? <p role="status" /> : null}
+          {snapshot.failure != null ? (
+            <p role="alert">
+              {snapshot.failure instanceof Error
+                ? snapshot.failure.message
+                : String(snapshot.failure)}
+            </p>
+          ) : null}
+          {tools.map((tool) => {
+            const label = tool.title ?? tool.name;
+            const action = tool.isDisabled ? "Enable" : "Disable";
+            return (
+              <button
+                aria-label={`${action} ${label}`}
+                disabled={snapshot.pendingTool != null}
+                key={tool.name}
+                onClick={() => void controller.toggle(tool.name).catch(() => {})}
+                title={tool.description ?? undefined}
+                type="button"
+              >
+                {action} {label}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+    </section>
+  );
 }
 
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#L1205
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#L1614
-export function PluginSetupForm({ intro, fields, initialValues, submitLabel, isBusy, onSubmit }: {
+export function PluginSetupForm({
+  intro,
+  fields,
+  initialValues,
+  submitLabel,
+  isBusy,
+  onSubmit,
+}: {
   intro: string;
   fields: readonly PluginVariableField[];
   initialValues: Record<string, string>;
@@ -611,35 +1194,73 @@ export function PluginSetupForm({ intro, fields, initialValues, submitLabel, isB
   isBusy: boolean;
   onSubmit(values: Record<string, string>): Promise<void>;
 }) {
-  const [values, setValues] = useState(() => Object.fromEntries(fields.map((field) => [field.key, initialValues[field.key] ?? field.defaultValue ?? ""])));
+  const [values, setValues] = useState(() =>
+    Object.fromEntries(
+      fields.map((field) => [field.key, initialValues[field.key] ?? field.defaultValue ?? ""]),
+    ),
+  );
   const [submitted, setSubmitted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const missing = missingRequiredPluginFields(fields, values);
-  return <form className="sand-plugin-setup" onSubmit={(event) => {
-    event.preventDefault();
-    if (missing.length > 0) { setSubmitted(true); return; }
-    setError(null);
-    setPending(true);
-    void onSubmit(normalizePluginSetupValues(fields, values)).catch((reason) => {
-      setError(reason instanceof Error ? reason.message : String(reason));
-    }).finally(() => setPending(false));
-  }}>
-    <p>{intro}</p>
-    <div>
-      {fields.map((field) => {
-        const invalid = submitted && missing.some((missingField) => missingField.key === field.key);
-        return <div key={field.key}>
-          <label htmlFor={`plugin-${field.key}`}>{field.label}{field.isRequired ? null : " (optional)"}</label>
-          <input aria-invalid={invalid || undefined} id={`plugin-${field.key}`} onChange={(event) => { const nextValue = event.currentTarget.value; setValues((current) => ({ ...current, [field.key]: nextValue })); }} placeholder={field.placeholder ?? field.key} type={field.isSecret ? "password" : "text"} value={values[field.key] ?? ""} />
-          {invalid ? <p>{field.label} is required</p> : !invalid && field.hint != null ? <p>{field.hint}</p> : null}
-        </div>;
-      })}
-    </div>
-    {missing.length > 0 && submitted ? <span>Fill in the required {missing.length === 1 ? "field" : "fields"} to continue</span> : null}
-    {error != null ? <p role="alert">{error}</p> : null}
-    <button disabled={isBusy || pending} type="submit">{submitLabel}</button>
-  </form>;
+  return (
+    <form
+      className="sand-plugin-setup"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (missing.length > 0) {
+          setSubmitted(true);
+          return;
+        }
+        setError(null);
+        setPending(true);
+        void onSubmit(normalizePluginSetupValues(fields, values))
+          .catch((reason) => {
+            setError(reason instanceof Error ? reason.message : String(reason));
+          })
+          .finally(() => setPending(false));
+      }}
+    >
+      <p>{intro}</p>
+      <div>
+        {fields.map((field) => {
+          const invalid =
+            submitted && missing.some((missingField) => missingField.key === field.key);
+          return (
+            <div key={field.key}>
+              <label htmlFor={`plugin-${field.key}`}>
+                {field.label}
+                {field.isRequired ? null : " (optional)"}
+              </label>
+              <input
+                aria-invalid={invalid || undefined}
+                id={`plugin-${field.key}`}
+                onChange={(event) => {
+                  const nextValue = event.currentTarget.value;
+                  setValues((current) => ({ ...current, [field.key]: nextValue }));
+                }}
+                placeholder={field.placeholder ?? field.key}
+                type={field.isSecret ? "password" : "text"}
+                value={values[field.key] ?? ""}
+              />
+              {invalid ? (
+                <p>{field.label} is required</p>
+              ) : !invalid && field.hint != null ? (
+                <p>{field.hint}</p>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+      {missing.length > 0 && submitted ? (
+        <span>Fill in the required {missing.length === 1 ? "field" : "fields"} to continue</span>
+      ) : null}
+      {error != null ? <p role="alert">{error}</p> : null}
+      <button disabled={isBusy || pending} type="submit">
+        {submitLabel}
+      </button>
+    </form>
+  );
 }
 
 function AccountManager({
@@ -648,7 +1269,7 @@ function AccountManager({
   onAuthenticate,
   onAddAccount,
   onRenameAccount,
-  onRemoveAccount
+  onRemoveAccount,
 }: {
   item: Extract<PluginBrowserItem, { kind: "server" }>;
   disabled: boolean;
@@ -657,25 +1278,37 @@ function AccountManager({
   onRenameAccount?: PluginsBrowserProps["onRenameAccount"];
   onRemoveAccount?: PluginsBrowserProps["onRemoveAccount"];
 }) {
-  const accounts: readonly McpServerSummary[] = item.accountSlots ?? [{
-    id: item.id,
-    name: item.displayName,
-    serverIdentifier: item.id,
-    accountKey: item.accountLabel ?? "default",
-    rowServerIdentifier: item.id,
-    transport: "http",
-    toolCount: 0,
-    customInstructions: "",
-    isTeamServer: false,
-    status: item.status === "authentication-required" ? "needsAuth" : item.status === "connected" ? "connected" : "error"
-  }];
-  const [editing, setEditing] = useState<{ accountKey: string; draft: string; confirming: boolean } | null>(null);
+  const accounts: readonly McpServerSummary[] = item.accountSlots ?? [
+    {
+      id: item.id,
+      name: item.displayName,
+      serverIdentifier: item.id,
+      accountKey: item.accountLabel ?? "default",
+      rowServerIdentifier: item.id,
+      transport: "http",
+      toolCount: 0,
+      customInstructions: "",
+      isTeamServer: false,
+      status:
+        item.status === "authentication-required"
+          ? "needsAuth"
+          : item.status === "connected"
+            ? "connected"
+            : "error",
+    },
+  ];
+  const [editing, setEditing] = useState<{
+    accountKey: string;
+    draft: string;
+    confirming: boolean;
+  } | null>(null);
   const [newLabel, setNewLabel] = useState<string | null>(null);
   const submitRename = () => {
     if (editing == null) return;
     const next = editing.draft.trim();
     setEditing(null);
-    if (next.length > 0 && next !== editing.accountKey) onRenameAccount?.({ serverId: item.id, accountKey: editing.accountKey, newAccountKey: next });
+    if (next.length > 0 && next !== editing.accountKey)
+      onRenameAccount?.({ serverId: item.id, accountKey: editing.accountKey, newAccountKey: next });
   };
   const submitAdd = () => {
     const label = newLabel?.trim() ?? "";
@@ -691,16 +1324,119 @@ function AccountManager({
       {accounts.map((account) => {
         const canRename = canRenamePluginAccount(account, account);
         const active = editing?.accountKey === account.accountKey;
-        return <div key={account.serverIdentifier}>
-          {active ? <input aria-label={`Rename ${pluginAccountLabel(account.accountKey)} account`} onChange={(event) => { const nextDraft = event.currentTarget.value; setEditing((current) => current == null ? current : { ...current, draft: nextDraft }); }} onKeyDown={(event) => { if (event.key === "Enter") submitRename(); if (event.key === "Escape") setEditing(null); }} type="text" value={editing?.draft ?? ""} /> : <span>{pluginAccountLabel(account.accountKey)}</span>}
-          {canRename ? <button aria-label={active ? `Save ${pluginAccountLabel(account.accountKey)} account` : `Edit ${pluginAccountLabel(account.accountKey)} account`} disabled={disabled} onClick={() => active ? submitRename() : setEditing({ accountKey: account.accountKey, draft: account.accountKey, confirming: false })} type="button">{active ? "✓" : "Edit"}</button> : null}
-          <PluginAccountStatus account={account} />
-          {account.status === "error" && account.statusDetail != null ? <span role="alert">{account.statusDetail}</span> : null}
-          {account.status === "needsAuth" ? <button disabled={disabled} onClick={() => onAuthenticate?.(account.id, account.accountKey)} type="button">Authenticate</button> : null}
-          {canRename && account.accountKey !== "default" ? editing?.accountKey === account.accountKey && editing.confirming ? <button disabled={disabled} onClick={() => { setEditing(null); onRemoveAccount?.({ serverId: account.id, accountKey: account.accountKey }); }} type="button">Confirm Remove</button> : <button disabled={disabled} onClick={() => setEditing({ accountKey: account.accountKey, draft: account.accountKey, confirming: true })} type="button">Remove</button> : null}
-        </div>;
+        return (
+          <div key={account.serverIdentifier}>
+            {active ? (
+              <input
+                aria-label={`Rename ${pluginAccountLabel(account.accountKey)} account`}
+                onChange={(event) => {
+                  const nextDraft = event.currentTarget.value;
+                  setEditing((current) =>
+                    current == null ? current : { ...current, draft: nextDraft },
+                  );
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") submitRename();
+                  if (event.key === "Escape") setEditing(null);
+                }}
+                type="text"
+                value={editing?.draft ?? ""}
+              />
+            ) : (
+              <span>{pluginAccountLabel(account.accountKey)}</span>
+            )}
+            {canRename ? (
+              <button
+                aria-label={
+                  active
+                    ? `Save ${pluginAccountLabel(account.accountKey)} account`
+                    : `Edit ${pluginAccountLabel(account.accountKey)} account`
+                }
+                disabled={disabled}
+                onClick={() =>
+                  active
+                    ? submitRename()
+                    : setEditing({
+                        accountKey: account.accountKey,
+                        draft: account.accountKey,
+                        confirming: false,
+                      })
+                }
+                type="button"
+              >
+                {active ? "✓" : "Edit"}
+              </button>
+            ) : null}
+            <PluginAccountStatus account={account} />
+            {account.status === "error" && account.statusDetail != null ? (
+              <span role="alert">{account.statusDetail}</span>
+            ) : null}
+            {account.status === "needsAuth" ? (
+              <button
+                disabled={disabled}
+                onClick={() => onAuthenticate?.(account.id, account.accountKey)}
+                type="button"
+              >
+                Authenticate
+              </button>
+            ) : null}
+            {canRename && account.accountKey !== "default" ? (
+              editing?.accountKey === account.accountKey && editing.confirming ? (
+                <button
+                  disabled={disabled}
+                  onClick={() => {
+                    setEditing(null);
+                    onRemoveAccount?.({ serverId: account.id, accountKey: account.accountKey });
+                  }}
+                  type="button"
+                >
+                  Confirm Remove
+                </button>
+              ) : (
+                <button
+                  disabled={disabled}
+                  onClick={() =>
+                    setEditing({
+                      accountKey: account.accountKey,
+                      draft: account.accountKey,
+                      confirming: true,
+                    })
+                  }
+                  type="button"
+                >
+                  Remove
+                </button>
+              )
+            ) : null}
+          </div>
+        );
       })}
-      {item.url == null ? null : newLabel == null ? <button disabled={disabled} onClick={() => setNewLabel("")} type="button">Add an account</button> : <div><input aria-label="Account name" autoFocus onChange={(event) => setNewLabel(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter") submitAdd(); if (event.key === "Escape") setNewLabel(null); }} placeholder="Account name" type="text" value={newLabel} /><button disabled={disabled} onClick={submitAdd} type="button">Allow</button><button onClick={() => setNewLabel(null)} type="button">Cancel</button></div>}
+      {item.url == null ? null : newLabel == null ? (
+        <button disabled={disabled} onClick={() => setNewLabel("")} type="button">
+          Add an account
+        </button>
+      ) : (
+        <div>
+          <input
+            aria-label="Account name"
+            autoFocus
+            onChange={(event) => setNewLabel(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") submitAdd();
+              if (event.key === "Escape") setNewLabel(null);
+            }}
+            placeholder="Account name"
+            type="text"
+            value={newLabel}
+          />
+          <button disabled={disabled} onClick={submitAdd} type="button">
+            Allow
+          </button>
+          <button onClick={() => setNewLabel(null)} type="button">
+            Cancel
+          </button>
+        </div>
+      )}
     </section>
   );
 }

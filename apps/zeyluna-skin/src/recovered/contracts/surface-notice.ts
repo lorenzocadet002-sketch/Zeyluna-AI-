@@ -52,7 +52,7 @@ export type LegacyNoticeSink = (message: string) => void;
 export function publishSurfaceNotice<TOperation extends string>(
   event: SurfaceNoticeEvent<TOperation>,
   onNotice?: (event: SurfaceNoticeEvent<TOperation>) => void,
-  onStatus?: LegacyNoticeSink
+  onStatus?: LegacyNoticeSink,
 ): void {
   onNotice?.(event);
   onStatus?.(event.message);

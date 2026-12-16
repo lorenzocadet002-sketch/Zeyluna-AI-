@@ -1,6 +1,6 @@
-import type { OrganizationList } from "@rakazo/contracts";
-import { organizationLandingSpaceId, organizationOfSpace } from "@rakazo/core";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import type { OrganizationList } from "@zeyluna/contracts";
+import { organizationLandingSpaceId, organizationOfSpace } from "@zeyluna/core";
 import { queryClient, spaceQueries, useQueryUserId } from "../query/query";
 import { ORGANIZATION_SPACES_STORAGE_KEY, rpc, selectedSpaceId, selectSpace } from "../query/rpc";
 

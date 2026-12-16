@@ -1,6 +1,6 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { Deferred } from "@rakazo/core/test-async";
-import { deferred } from "@rakazo/core/test-async";
+import type { Deferred } from "@zeyluna/core/test-async";
+import { deferred } from "@zeyluna/core/test-async";
 import { describe, expect, it, vi } from "vitest";
 import { reportDesktopError } from "../system/monitoring.js";
 import type { ElectronAutoUpdater, UpdaterEvent } from "./auto-update.js";
@@ -133,7 +133,10 @@ describe("classifyUpdaterFailure", () => {
       classifyUpdaterFailure(
         new Error("Cannot update while running on a read-only volume. The application is on a…"),
       ),
-    ).toEqual({ kind: "read-only", message: "Move Zeyluna AI to Applications to install updates." });
+    ).toEqual({
+      kind: "read-only",
+      message: "Move Zeyluna AI to Applications to install updates.",
+    });
     for (const message of [
       "ditto: /private/update/Zeyluna AI.app/x.js.map: No space left on device\nditto: Couldn't read pkzip signature.",
       "未能完成该操作。设备上无剩余空间: 设备上无剩余空间",

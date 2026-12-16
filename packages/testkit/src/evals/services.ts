@@ -5,13 +5,13 @@ import type {
   ConnectorCall,
   ConnectorEvent,
   ConnectorTool,
-} from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
 import {
   ComposioConnector,
   FakeComposioClient,
   FakeWebProvider,
-  RAKAZO_DOCS_URLS,
-} from "@rakazo/adapters";
+  ZEYLUNA_DOCS_URLS,
+} from "@zeyluna/adapters";
 import { CUSTOMER_SUPPORT_PROVIDERS, CUSTOMER_SUPPORT_TOOLS } from "./service-contract.js";
 
 export const INBOX = [
@@ -42,8 +42,8 @@ export type ServiceCall = {
 export function evalWeb(): FakeWebProvider {
   const web = new FakeWebProvider();
   const docs = new URL("../../../../docs/", import.meta.url);
-  for (const url of RAKAZO_DOCS_URLS) {
-    if (url === "https://rakazo.com/changelog.md") {
+  for (const url of ZEYLUNA_DOCS_URLS) {
+    if (url === "https://zeyluna.com/changelog.md") {
       web.pages[url] = readFileSync(new URL("../../../../CHANGELOG.md", import.meta.url), "utf8");
       continue;
     }

@@ -21,15 +21,15 @@ export const GROK_BOT_EXPORT_PATH = "grok-bot-export.json";
 /** A Bot with many full-text skills writes more than one Markdown file may hold. */
 export const GROK_BOT_EXPORT_MAX_LENGTH = 1_000_000;
 /** The one path a Zeyluna AI bot import sends: the chosen export, without what stays behind. */
-export const RAKAZO_BOT_EXPORT_PATH = "rakazo-bot-export.json";
-export const RAKAZO_EXPORT_MAX_BYTES = 16 * 1024 * 1024;
-const EXPORT_PATHS: ReadonlySet<string> = new Set([GROK_BOT_EXPORT_PATH, RAKAZO_BOT_EXPORT_PATH]);
+export const ZEYLUNA_BOT_EXPORT_PATH = "zeyluna-bot-export.json";
+export const ZEYLUNA_EXPORT_MAX_BYTES = 16 * 1024 * 1024;
+const EXPORT_PATHS: ReadonlySet<string> = new Set([GROK_BOT_EXPORT_PATH, ZEYLUNA_BOT_EXPORT_PATH]);
 
 /**
  * A bot's Export as an import sends it. Its workspace files and chat history never leave the
  * device; `leftOut` names which of them the export had.
  */
-export const RakazoBotImportSchema = ExportManifestSchema.pick({ version: true }).extend({
+export const ZeylunaBotImportSchema = ExportManifestSchema.pick({ version: true }).extend({
   // As many as a create may tick.
   memory: ExportManifestSchema.shape.memory.max(AGENT_IMPORT_MAX_FILES),
   routines: ExportManifestSchema.shape.routines.max(AGENT_IMPORT_MAX_FILES),
@@ -39,7 +39,7 @@ export const RakazoBotImportSchema = ExportManifestSchema.pick({ version: true }
   }),
   leftOut: z.array(z.enum(["files", "history"])).max(2),
 });
-export type RakazoBotImport = z.infer<typeof RakazoBotImportSchema>;
+export type ZeylunaBotImport = z.infer<typeof ZeylunaBotImportSchema>;
 
 /** The only non-Markdown files an import may send, optionally under the chosen folder's name. */
 const AGENT_IMPORT_CONFIG_PATH =
@@ -97,7 +97,7 @@ export const AgentImportSourceSchema = z.enum([
   "document",
   "template",
   "grok_bot",
-  "rakazo",
+  "zeyluna",
 ]);
 export type AgentImportSource = z.infer<typeof AgentImportSourceSchema>;
 

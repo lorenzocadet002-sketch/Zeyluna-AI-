@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { mcpServerAccountInput } from "@rakazo/core";
+import { mcpServerAccountInput } from "@zeyluna/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";

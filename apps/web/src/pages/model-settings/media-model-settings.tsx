@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { MediaModelOption, MediaModelRole, SettingsScope } from "@rakazo/contracts";
 import { useQuery } from "@tanstack/react-query";
+import type { MediaModelOption, MediaModelRole, SettingsScope } from "@zeyluna/contracts";
 import { SettingsGroup } from "../../components/settings/SettingsRows";
 import { spaceQueries, useSave } from "../../lib/query/query";
 import { useSpaceRpc } from "../../lib/query/space-rpc";

@@ -42,7 +42,7 @@
 [role="switch"]:disabled,
 [role="tab"]:disabled {
   cursor: not-allowed;
-  opacity: .56;
+  opacity: 0.56;
 }
 
 .ui-input-group__textarea {
@@ -68,7 +68,7 @@ label:has([role="switch"]) {
 label:has(.ui-checkbox):has(input:disabled),
 label:has([role="switch"]):has(button:disabled) {
   cursor: not-allowed;
-  opacity: .56;
+  opacity: 0.56;
 }
 
 .ui-checkbox,

@@ -9,9 +9,9 @@ import type {
   VoiceSynthesizeRequest,
   VoiceTranscribeRequest,
   VoiceVerifyResult,
-} from "@rakazo/adapter-kit";
-import { deadlineSignal, ResponseTooLargeError } from "@rakazo/core";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import { deadlineSignal, ResponseTooLargeError } from "@zeyluna/core";
+import { getLogger } from "@zeyluna/logging";
 import {
   isSpeechModelId,
   readVoiceAudio,

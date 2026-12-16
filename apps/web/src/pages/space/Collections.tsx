@@ -1,7 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { Collection, CollectionViewType } from "@rakazo/contracts";
-import { CALENDAR_COLLECTION_KIND } from "@rakazo/contracts";
-import { followStream } from "@rakazo/core";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Collection, CollectionViewType } from "@zeyluna/contracts";
+import { CALENDAR_COLLECTION_KIND } from "@zeyluna/contracts";
+import { followStream } from "@zeyluna/core";
 import {
   Button,
   buttonVariants,
@@ -23,8 +24,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   toast,
-} from "@rakazo/ui-web";
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import {
   Calendar as CalendarIcon,
   ChevronDown,
@@ -60,7 +60,7 @@ import {
   RecordDetailSheet,
 } from "./collection-dialogs";
 
-const LAST_COLLECTION_STORAGE_PREFIX = "rakazo:collections:last:";
+const LAST_COLLECTION_STORAGE_PREFIX = "zeyluna:collections:last:";
 
 function lastCollectionStorageKey(userId: string | null, spaceId: string): string {
   return `${LAST_COLLECTION_STORAGE_PREFIX}${userId ?? ""}:${spaceId}`;

@@ -1,8 +1,16 @@
 import type { OrgChartEdge } from "./model";
 
-export interface Point { x: number; y: number }
-export interface Size { width: number; height: number }
-export interface Viewport extends Point { scale: number }
+export interface Point {
+  x: number;
+  y: number;
+}
+export interface Size {
+  width: number;
+  height: number;
+}
+export interface Viewport extends Point {
+  scale: number;
+}
 
 const LAYOUT_PADDING = 64;
 const DEFAULT_ITERATIONS = 300;
@@ -25,7 +33,7 @@ export function layoutOrgChart({
   edges,
   width,
   height,
-  iterations = DEFAULT_ITERATIONS
+  iterations = DEFAULT_ITERATIONS,
 }: {
   nodeIds: readonly string[];
   edges: readonly OrgChartEdge[];
@@ -91,15 +99,18 @@ export function layoutOrgChart({
     for (let edgeIndex = 0; edgeIndex < sources.length; edgeIndex += 1) {
       const source = sources[edgeIndex] ?? 0;
       const target = targets[edgeIndex] ?? 0;
-      let deltaX = (x[target] ?? 0) + (velocityX[target] ?? 0) - (x[source] ?? 0) - (velocityX[source] ?? 0);
-      let deltaY = (y[target] ?? 0) + (velocityY[target] ?? 0) - (y[source] ?? 0) - (velocityY[source] ?? 0);
+      let deltaX =
+        (x[target] ?? 0) + (velocityX[target] ?? 0) - (x[source] ?? 0) - (velocityX[source] ?? 0);
+      let deltaY =
+        (y[target] ?? 0) + (velocityY[target] ?? 0) - (y[source] ?? 0) - (velocityY[source] ?? 0);
       if (deltaX === 0 && deltaY === 0) {
         const angle = deterministicAngle(source, target);
         deltaX = Math.cos(angle) * 1e-6;
         deltaY = Math.sin(angle) * 1e-6;
       }
       const distance = Math.hypot(deltaX, deltaY);
-      const strength = (distance - LINK_DISTANCE) / distance * alpha * (linkStrength[edgeIndex] ?? 1);
+      const strength =
+        ((distance - LINK_DISTANCE) / distance) * alpha * (linkStrength[edgeIndex] ?? 1);
       const forceX = deltaX * strength;
       const forceY = deltaY * strength;
       const bias = sourceBias[edgeIndex] ?? 0.5;
@@ -109,49 +120,54 @@ export function layoutOrgChart({
       velocityY[source] = (velocityY[source] ?? 0) + forceY * (1 - bias);
     }
 
-    for (let left = 0; left < count; left += 1) for (let right = left + 1; right < count; right += 1) {
-      let deltaX = (x[right] ?? 0) - (x[left] ?? 0);
-      let deltaY = (y[right] ?? 0) - (y[left] ?? 0);
-      if (deltaX === 0 && deltaY === 0) {
-        const angle = deterministicAngle(left, right);
-        deltaX = Math.cos(angle) * 1e-6;
-        deltaY = Math.sin(angle) * 1e-6;
+    for (let left = 0; left < count; left += 1)
+      for (let right = left + 1; right < count; right += 1) {
+        let deltaX = (x[right] ?? 0) - (x[left] ?? 0);
+        let deltaY = (y[right] ?? 0) - (y[left] ?? 0);
+        if (deltaX === 0 && deltaY === 0) {
+          const angle = deterministicAngle(left, right);
+          deltaX = Math.cos(angle) * 1e-6;
+          deltaY = Math.sin(angle) * 1e-6;
+        }
+        const squaredDistance = Math.max(1, deltaX * deltaX + deltaY * deltaY);
+        if (squaredDistance >= REPULSION_RADIUS * REPULSION_RADIUS) continue;
+        const force = (REPULSION * alpha) / squaredDistance;
+        velocityX[left] = (velocityX[left] ?? 0) + deltaX * force;
+        velocityY[left] = (velocityY[left] ?? 0) + deltaY * force;
+        velocityX[right] = (velocityX[right] ?? 0) - deltaX * force;
+        velocityY[right] = (velocityY[right] ?? 0) - deltaY * force;
       }
-      const squaredDistance = Math.max(1, deltaX * deltaX + deltaY * deltaY);
-      if (squaredDistance >= REPULSION_RADIUS * REPULSION_RADIUS) continue;
-      const force = REPULSION * alpha / squaredDistance;
-      velocityX[left] = (velocityX[left] ?? 0) + deltaX * force;
-      velocityY[left] = (velocityY[left] ?? 0) + deltaY * force;
-      velocityX[right] = (velocityX[right] ?? 0) - deltaX * force;
-      velocityY[right] = (velocityY[right] ?? 0) - deltaY * force;
-    }
 
     for (let index = 0; index < count; index += 1) {
       velocityX[index] = (velocityX[index] ?? 0) - (x[index] ?? 0) * centerXStrength * alpha;
       velocityY[index] = (velocityY[index] ?? 0) - (y[index] ?? 0) * centerYStrength * alpha;
     }
 
-    for (let pass = 0; pass < COLLISION_PASSES; pass += 1) for (let left = 0; left < count; left += 1) for (let right = left + 1; right < count; right += 1) {
-      let deltaX = (x[left] ?? 0) + (velocityX[left] ?? 0) - (x[right] ?? 0) - (velocityX[right] ?? 0);
-      let deltaY = (y[left] ?? 0) + (velocityY[left] ?? 0) - (y[right] ?? 0) - (velocityY[right] ?? 0);
-      const diameter = NODE_RADIUS * 2;
-      let squaredDistance = deltaX * deltaX + deltaY * deltaY;
-      if (squaredDistance >= diameter * diameter) continue;
-      if (squaredDistance === 0) {
-        const angle = deterministicAngle(left, right);
-        deltaX = Math.cos(angle) * 1e-6;
-        deltaY = Math.sin(angle) * 1e-6;
-        squaredDistance = deltaX * deltaX + deltaY * deltaY;
-      }
-      const distance = Math.sqrt(squaredDistance);
-      const strength = (diameter - distance) / distance;
-      const forceX = deltaX * strength * 0.5;
-      const forceY = deltaY * strength * 0.5;
-      velocityX[left] = (velocityX[left] ?? 0) + forceX;
-      velocityY[left] = (velocityY[left] ?? 0) + forceY;
-      velocityX[right] = (velocityX[right] ?? 0) - forceX;
-      velocityY[right] = (velocityY[right] ?? 0) - forceY;
-    }
+    for (let pass = 0; pass < COLLISION_PASSES; pass += 1)
+      for (let left = 0; left < count; left += 1)
+        for (let right = left + 1; right < count; right += 1) {
+          let deltaX =
+            (x[left] ?? 0) + (velocityX[left] ?? 0) - (x[right] ?? 0) - (velocityX[right] ?? 0);
+          let deltaY =
+            (y[left] ?? 0) + (velocityY[left] ?? 0) - (y[right] ?? 0) - (velocityY[right] ?? 0);
+          const diameter = NODE_RADIUS * 2;
+          let squaredDistance = deltaX * deltaX + deltaY * deltaY;
+          if (squaredDistance >= diameter * diameter) continue;
+          if (squaredDistance === 0) {
+            const angle = deterministicAngle(left, right);
+            deltaX = Math.cos(angle) * 1e-6;
+            deltaY = Math.sin(angle) * 1e-6;
+            squaredDistance = deltaX * deltaX + deltaY * deltaY;
+          }
+          const distance = Math.sqrt(squaredDistance);
+          const strength = (diameter - distance) / distance;
+          const forceX = deltaX * strength * 0.5;
+          const forceY = deltaY * strength * 0.5;
+          velocityX[left] = (velocityX[left] ?? 0) + forceX;
+          velocityY[left] = (velocityY[left] ?? 0) + forceY;
+          velocityX[right] = (velocityX[right] ?? 0) - forceX;
+          velocityY[right] = (velocityY[right] ?? 0) - forceY;
+        }
 
     for (let index = 0; index < count; index += 1) {
       velocityX[index] = (velocityX[index] ?? 0) * VELOCITY_DECAY;
@@ -161,20 +177,31 @@ export function layoutOrgChart({
     }
   }
 
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  let minX = Infinity,
+    maxX = -Infinity,
+    minY = Infinity,
+    maxY = -Infinity;
   for (let index = 0; index < count; index += 1) {
-    minX = Math.min(minX, x[index] ?? 0); maxX = Math.max(maxX, x[index] ?? 0);
-    minY = Math.min(minY, y[index] ?? 0); maxY = Math.max(maxY, y[index] ?? 0);
+    minX = Math.min(minX, x[index] ?? 0);
+    maxX = Math.max(maxX, x[index] ?? 0);
+    minY = Math.min(minY, y[index] ?? 0);
+    maxY = Math.max(maxY, y[index] ?? 0);
   }
   const availableWidth = Math.max(1, width - LAYOUT_PADDING * 2);
   const availableHeight = Math.max(1, height - LAYOUT_PADDING * 2);
-  const scale = Math.min(1, availableWidth / Math.max(1, maxX - minX), availableHeight / Math.max(1, maxY - minY));
+  const scale = Math.min(
+    1,
+    availableWidth / Math.max(1, maxX - minX),
+    availableHeight / Math.max(1, maxY - minY),
+  );
   const midpointX = (minX + maxX) / 2;
   const midpointY = (minY + maxY) / 2;
-  nodeIds.forEach((id, index) => points.set(id, {
-    x: centerX + ((x[index] ?? 0) - midpointX) * scale,
-    y: centerY + ((y[index] ?? 0) - midpointY) * scale
-  }));
+  nodeIds.forEach((id, index) =>
+    points.set(id, {
+      x: centerX + ((x[index] ?? 0) - midpointX) * scale,
+      y: centerY + ((y[index] ?? 0) - midpointY) * scale,
+    }),
+  );
   return points;
 }
 
@@ -189,18 +216,39 @@ export function normalizeViewport(viewport: Viewport, size: Size, overscroll = 0
   return {
     scale,
     x: clamp(viewport.x, size.width * (1 - scale) - extraX, extraX),
-    y: clamp(viewport.y, size.height * (1 - scale) - extraY, extraY)
+    y: clamp(viewport.y, size.height * (1 - scale) - extraY, extraY),
   };
 }
 
-export function panViewport(viewport: Viewport, delta: Point, size: Size, overscroll = 0): Viewport {
-  return normalizeViewport({ scale: viewport.scale, x: viewport.x + delta.x, y: viewport.y + delta.y }, size, overscroll);
+export function panViewport(
+  viewport: Viewport,
+  delta: Point,
+  size: Size,
+  overscroll = 0,
+): Viewport {
+  return normalizeViewport(
+    { scale: viewport.scale, x: viewport.x + delta.x, y: viewport.y + delta.y },
+    size,
+    overscroll,
+  );
 }
 
-export function zoomViewport(viewport: Viewport, multiplier: number, origin: Point, size: Size): Viewport {
+export function zoomViewport(
+  viewport: Viewport,
+  multiplier: number,
+  origin: Point,
+  size: Size,
+): Viewport {
   const scale = clamp(viewport.scale * multiplier, 1, 3);
   const ratio = scale / viewport.scale;
-  return normalizeViewport({ scale, x: origin.x - (origin.x - viewport.x) * ratio, y: origin.y - (origin.y - viewport.y) * ratio }, size);
+  return normalizeViewport(
+    {
+      scale,
+      x: origin.x - (origin.x - viewport.x) * ratio,
+      y: origin.y - (origin.y - viewport.y) * ratio,
+    },
+    size,
+  );
 }
 
 export function wheelZoomFactor(deltaY: number, deltaMode: number, isPinch: boolean): number {

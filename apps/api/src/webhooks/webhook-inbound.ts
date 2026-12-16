@@ -1,6 +1,6 @@
-import type { JobPublisher, SecretStore } from "@rakazo/adapter-kit";
-import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
-import type { InboundSource } from "@rakazo/adapters";
+import type { JobPublisher, SecretStore } from "@zeyluna/adapter-kit";
+import { SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
+import type { InboundSource } from "@zeyluna/adapters";
 import {
   inboundDeliveryClientNonce,
   inboundRoutineModelPin,
@@ -11,17 +11,17 @@ import {
   OwnerChatMovedError,
   ownerChatThreadId,
   wakeRun,
-} from "@rakazo/adapters";
-import type { MessageBlock } from "@rakazo/contracts";
-import type { RoutineEvent } from "@rakazo/core";
-import { inboundRoutineBlock, jsonEventField } from "@rakazo/core";
-import type { Prisma, PrismaClient, SendUserMessageInput } from "@rakazo/db";
+} from "@zeyluna/adapters";
+import type { MessageBlock } from "@zeyluna/contracts";
+import type { RoutineEvent } from "@zeyluna/core";
+import { inboundRoutineBlock, jsonEventField } from "@zeyluna/core";
+import type { Prisma, PrismaClient, SendUserMessageInput } from "@zeyluna/db";
 import {
   accountDeactivated,
   ChatMovedError,
   isPrivateBot,
   SpaceDeletionInProgressError,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import type { Context } from "hono";
 
 export const WEBHOOK_MAX_BODY_BYTES = 64 * 1024;

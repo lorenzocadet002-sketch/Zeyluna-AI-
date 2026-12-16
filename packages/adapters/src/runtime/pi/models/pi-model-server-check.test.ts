@@ -2,9 +2,9 @@
 import { createServer } from "node:http";
 import type { AddressInfo, Server, Socket } from "node:net";
 import { createServer as createTcpServer } from "node:net";
-import { isTransientModelError } from "@rakazo/adapter-kit";
-import { normalizeRunError } from "@rakazo/core";
-import { deferred } from "@rakazo/core/test-async";
+import { isTransientModelError } from "@zeyluna/adapter-kit";
+import { normalizeRunError } from "@zeyluna/core";
+import { deferred } from "@zeyluna/core/test-async";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withModelServerCheck } from "./pi-model-server-check.js";
 
@@ -13,7 +13,7 @@ const closers: Array<() => void> = [];
 afterEach(() => {
   for (const close of closers.splice(0)) close();
   vi.restoreAllMocks();
-  delete process.env.RAKAZO_LOCAL_MODELS_URL;
+  delete process.env.ZEYLUNA_LOCAL_MODELS_URL;
 });
 
 async function listen(server: Server): Promise<string> {
@@ -131,7 +131,7 @@ describe("model server check", () => {
     const { host, paths } = await answeringServer(302, {
       location: `http://${elsewhere.host}/v1/models`,
     });
-    process.env.RAKAZO_LOCAL_MODELS_URL = `http://${host}/v1`;
+    process.env.ZEYLUNA_LOCAL_MODELS_URL = `http://${host}/v1`;
     expect(
       await withModelServerCheck(
         connectTimeout(host),

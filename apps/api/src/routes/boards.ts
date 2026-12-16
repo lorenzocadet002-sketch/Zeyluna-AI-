@@ -1,8 +1,8 @@
 import { ORPCError } from "@orpc/server";
-import { commentTicket, createTicket, updateTicket } from "@rakazo/adapters";
-import { parseTicketRef, TICKET_COMPLETED_STATUSES } from "@rakazo/contracts";
-import { escapeSearchWildcards } from "@rakazo/core";
-import type { Board as BoardRow, Prisma, PrismaClient } from "@rakazo/db";
+import { commentTicket, createTicket, updateTicket } from "@zeyluna/adapters";
+import { parseTicketRef, TICKET_COMPLETED_STATUSES } from "@zeyluna/contracts";
+import { escapeSearchWildcards } from "@zeyluna/core";
+import type { Board as BoardRow, Prisma, PrismaClient } from "@zeyluna/db";
 import {
   ensureBoard,
   findTicket,
@@ -12,7 +12,7 @@ import {
   toBoardDto,
   toTicketCommentDto,
   toTicketDto,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import type { RouterContext } from "./context.js";
 
 async function resolveSpaceBoard(

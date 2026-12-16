@@ -21,8 +21,13 @@ export interface PluginServerToolsController {
   dispose(): void;
 }
 
-export function togglePluginServerToolOptimistically(tools: readonly McpToolSummary[], toolName: string): McpToolSummary[] {
-  return tools.map((tool) => tool.name === toolName ? { ...tool, isDisabled: !tool.isDisabled } : { ...tool });
+export function togglePluginServerToolOptimistically(
+  tools: readonly McpToolSummary[],
+  toolName: string,
+): McpToolSummary[] {
+  return tools.map((tool) =>
+    tool.name === toolName ? { ...tool, isDisabled: !tool.isDisabled } : { ...tool },
+  );
 }
 
 export function createPluginServerToolsController(
@@ -30,7 +35,12 @@ export function createPluginServerToolsController(
   toggle: (toolName: string) => Promise<readonly McpToolSummary[]>,
 ): PluginServerToolsController {
   const listeners = new Set<() => void>();
-  let snapshot: PluginServerToolsSnapshot = { status: "loading", tools: [], failure: null, pendingTool: null };
+  let snapshot: PluginServerToolsSnapshot = {
+    status: "loading",
+    tools: [],
+    failure: null,
+    pendingTool: null,
+  };
   let generation = 0;
   let request = 0;
   let opened = false;
@@ -51,9 +61,15 @@ export function createPluginServerToolsController(
     try {
       const tools = await load();
       if (!isCurrent(runGeneration) || runRequest !== request) return;
-      publish({ status: "ready", tools: tools.map((tool) => ({ ...tool })), failure: null, pendingTool: snapshot.pendingTool });
+      publish({
+        status: "ready",
+        tools: tools.map((tool) => ({ ...tool })),
+        failure: null,
+        pendingTool: snapshot.pendingTool,
+      });
     } catch (failure: unknown) {
-      if (isCurrent(runGeneration) && runRequest === request) publish({ ...snapshot, status: "failed", failure });
+      if (isCurrent(runGeneration) && runRequest === request)
+        publish({ ...snapshot, status: "failed", failure });
       throw failure;
     }
   };
@@ -78,14 +94,27 @@ export function createPluginServerToolsController(
       if (disposed || !opened || snapshot.pendingTool != null) return;
       const runGeneration = generation;
       const previous = snapshot.tools;
-      publish({ ...snapshot, status: "ready", failure: null, tools: togglePluginServerToolOptimistically(previous, toolName), pendingTool: toolName });
+      publish({
+        ...snapshot,
+        status: "ready",
+        failure: null,
+        tools: togglePluginServerToolOptimistically(previous, toolName),
+        pendingTool: toolName,
+      });
       try {
         const tools = await toggle(toolName);
-        if (isCurrent(runGeneration)) publish({ status: "ready", tools: tools.map((tool) => ({ ...tool })), failure: null, pendingTool: null });
+        if (isCurrent(runGeneration))
+          publish({
+            status: "ready",
+            tools: tools.map((tool) => ({ ...tool })),
+            failure: null,
+            pendingTool: null,
+          });
       } catch (failure: unknown) {
         // The shipped Ci/ht path retains its optimistic projection and exposes
         // the failure; it does not roll back the toggle locally.
-        if (isCurrent(runGeneration)) publish({ ...snapshot, status: "ready", failure, pendingTool: null });
+        if (isCurrent(runGeneration))
+          publish({ ...snapshot, status: "ready", failure, pendingTool: null });
         throw failure;
       }
     },

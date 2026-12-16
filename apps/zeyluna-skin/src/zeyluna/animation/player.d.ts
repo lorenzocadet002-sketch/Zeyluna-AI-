@@ -9,5 +9,5 @@ export interface ZeylunaBotHandle {
 }
 export function createZeylunaBot(
   container: HTMLElement,
-  options?: Record<string, unknown>
+  options?: Record<string, unknown>,
 ): ZeylunaBotHandle;

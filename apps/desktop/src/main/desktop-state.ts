@@ -1,4 +1,4 @@
-import type { DesktopSetup } from "@rakazo/contracts";
+import type { DesktopSetup } from "@zeyluna/contracts";
 import type { WebContents } from "electron";
 import { BrowserWindow } from "electron";
 import type { UserDeviceAccess } from "./devices/user-device.js";

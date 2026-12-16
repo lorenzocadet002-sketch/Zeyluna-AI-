@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ChatMarkdown } from "@rakazo/chat-ui/web";
-import type { BotAvatarSet } from "@rakazo/contracts";
+import { useQuery } from "@tanstack/react-query";
+import { ChatMarkdown } from "@zeyluna/chat-ui/web";
+import type { BotAvatarSet } from "@zeyluna/contracts";
 import {
   botNameColor,
   loadPeerHistory,
@@ -8,8 +9,8 @@ import {
   pageCardSuperseded,
   peerConversations,
   resolvePersonaColorDef,
-} from "@rakazo/core";
-import { webTokensForAppearance } from "@rakazo/ui-tokens";
+} from "@zeyluna/core";
+import { webTokensForAppearance } from "@zeyluna/ui-tokens";
 import {
   BotAvatar,
   Button,
@@ -18,8 +19,7 @@ import {
   DialogContent,
   DialogTitle,
   Spinner,
-} from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { XIcon } from "lucide-react";
 import { useCallback, useMemo, useRef } from "react";
 import { ArtifactFileCard } from "../../components/messages/ArtifactFileCard";

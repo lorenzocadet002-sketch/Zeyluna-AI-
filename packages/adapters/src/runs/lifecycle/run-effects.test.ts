@@ -1,10 +1,10 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { expectLinearTime } from "@rakazo/contracts/test-timing";
+import { expectLinearTime } from "@zeyluna/contracts/test-timing";
 import {
   legacyScopedToolEffectIdempotencyKey,
   toolEffectIdempotencyKey,
-} from "@rakazo/core/node/approval-effect-key";
-import { RunHistoryWriteError } from "@rakazo/db";
+} from "@zeyluna/core/node/approval-effect-key";
+import { RunHistoryWriteError } from "@zeyluna/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildApprovalContinuation,

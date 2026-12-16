@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import { deferred, flush } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { deferred, flush } from "@zeyluna/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
@@ -13,7 +13,7 @@ const { organizations, openOrganizationSpace } = vi.hoisted(() => ({
   openOrganizationSpace: vi.fn(),
 }));
 
-vi.mock("@rakazo/ui-web", () => {
+vi.mock("@zeyluna/ui-web", () => {
   const Box = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   return {
     Button: (props: ComponentProps<"button">) => <button {...props} />,

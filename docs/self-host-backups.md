@@ -50,7 +50,7 @@ A failure after the SQL commit cannot roll back the database automatically. Leav
 application stopped, preserve both trees, and recover a matching database before moving the
 rollback tree back to `data/`. Keep a separate database backup from before recovery if you
 need that rollback. This script does not consume the production snapshot's custom-format
-`rakazo.dump` or `appdata.tgz`.
+`zeyluna.dump` or `appdata.tgz`.
 
 ```bash
 ./scripts/restore.sh backups/<stamp>
@@ -59,8 +59,8 @@ need that rollback. This script does not consume the production snapshot's custo
 ## Production backups
 
 For the single-VM production layout, install `infra/compose/backup-prod.sh` as
-`/usr/local/sbin/rakazo-backup` and enable the supplied `rakazo-backup.timer`. It creates a verified
-Postgres custom-format dump plus an application-data archive under `/var/backups/rakazo`, with mode
+`/usr/local/sbin/zeyluna-backup` and enable the supplied `zeyluna-backup.timer`. It creates a verified
+Postgres custom-format dump plus an application-data archive under `/var/backups/zeyluna`, with mode
 `0600`. It keeps up to `ZEYLUNA_BACKUP_KEEP` verified snapshots (default `3`), bounded by
 `ZEYLUNA_BACKUP_MAX_GB` (default `50` GiB), and reserves `ZEYLUNA_BACKUP_MIN_FREE_GB` (default `5`
 GiB) of free disk space. Before starting, it removes abandoned partial snapshots and excess history,
@@ -94,23 +94,23 @@ Fetch the script and units for the release you run, then enable the timer:
 
 ```bash
 base=https://github.com/lorenzocadet002-sketch/zeyluna-ai
-sudo curl -fsSL "$base/compose/backup-prod.sh" -o /usr/local/sbin/rakazo-backup
-sudo chmod 755 /usr/local/sbin/rakazo-backup
-for unit in rakazo-backup.service rakazo-backup.timer; do
+sudo curl -fsSL "$base/compose/backup-prod.sh" -o /usr/local/sbin/zeyluna-backup
+sudo chmod 755 /usr/local/sbin/zeyluna-backup
+for unit in zeyluna-backup.service zeyluna-backup.timer; do
   sudo curl -fsSL "$base/systemd/$unit" -o "/etc/systemd/system/$unit"
 done
 sudo install -d -m 700 /etc/zeyluna
 printf '\nZEYLUNA_DEPLOY_DIR=%s\n' "$PWD" | sudo tee -a /etc/zeyluna/backup.env >/dev/null
 sudo chmod 600 /etc/zeyluna/backup.env
 sudo systemctl daemon-reload
-sudo systemctl enable --now rakazo-backup.timer
-sudo systemctl start rakazo-backup.service
+sudo systemctl enable --now zeyluna-backup.timer
+sudo systemctl start zeyluna-backup.service
 ```
 
 Run it from the deployment directory. The deployment directory is added to
 `/etc/zeyluna/backup.env` on a line of its own, without replacing settings already there. The
 last command takes the first backup now, so a misconfiguration shows at once in
-`journalctl -u rakazo-backup.service`. [Restoring](#restoring-an-encrypted-backup) says what to
+`journalctl -u zeyluna-backup.service`. [Restoring](#restoring-an-encrypted-backup) says what to
 change for this install. That first backup is plaintext until you set recipients as described under
 [encrypted and off-site backups](#encrypted-and-off-site-backups); the drill reads encrypted
 snapshots only. Its script is not part of this install. Where you keep the identity file, fetch
@@ -118,7 +118,7 @@ it and run it on an encrypted snapshot you copied there:
 
 ```bash
 curl -fsSLO https://github.com/lorenzocadet002-sketch/zeyluna-ai
-bash backup-drill.sh ./<stamp> rakazo-backup.key
+bash backup-drill.sh ./<stamp> zeyluna-backup.key
 ```
 
 This stack runs Postgres 16, so the drill needs `pg_restore` 16 or newer. A file list in `.env`
@@ -139,7 +139,7 @@ and keep the identity file (the private key) offline, ideally with a second reci
 another operator:
 
 ```bash
-age-keygen -pq -o rakazo-backup.key   # prints "Public key: age1pq1..."
+age-keygen -pq -o zeyluna-backup.key   # prints "Public key: age1pq1..."
 ```
 
 `-pq` makes a hybrid post-quantum key, so backups copied today stay private if quantum computers
@@ -155,7 +155,7 @@ ZEYLUNA_BACKUP_AGE_RECIPIENTS=age1pq1exampleprimaryrecipient age1pq1examplerecov
 # or: ZEYLUNA_BACKUP_AGE_RECIPIENTS_FILE=/etc/zeyluna/backup-recipients.txt
 ```
 
-With recipients set, each snapshot holds `rakazo.dump.age`, `appdata.tgz.age`, `SOURCE_SIZE_KB`,
+With recipients set, each snapshot holds `zeyluna.dump.age`, `appdata.tgz.age`, `SOURCE_SIZE_KB`,
 and `SHA256SUMS`. `pg_dump` and `tar` stream straight into age, so plaintext never touches disk.
 Verification needs no private key: `pg_restore --list` and `tar -t` read the same plaintext stream
 while it is encrypted, each file must carry an age header, and the checksums cover the encrypted
@@ -171,7 +171,7 @@ For an off-site copy, install `rclone` and set `ZEYLUNA_BACKUP_OFFSITE_REMOTE` t
 server. Configure the remote with rclone's own settings in the same file, for example:
 
 ```env
-ZEYLUNA_BACKUP_OFFSITE_REMOTE=offsite:rakazo-backups
+ZEYLUNA_BACKUP_OFFSITE_REMOTE=offsite:zeyluna-backups
 ZEYLUNA_BACKUP_OFFSITE_KEEP=14
 RCLONE_CONFIG_OFFSITE_TYPE=s3
 RCLONE_CONFIG_OFFSITE_PROVIDER=Other
@@ -190,13 +190,13 @@ local snapshot but fails the service, so the backup alert fires.
 ## Restoring an encrypted backup
 
 Run these where the identity file lives, never leaving it on the server. Fetch a snapshot with
-`rclone copy offsite:rakazo-backups/<stamp> ./<stamp>` or `scp`, then run the drill, which checks the
+`rclone copy offsite:zeyluna-backups/<stamp> ./<stamp>` or `scp`, then run the drill, which checks the
 checksums and decrypts each file into `pg_restore --list` and `tar -t` without writing plaintext
 (it needs `age`, `pg_restore` of the server's major version or newer, which is 18 for the
 production Compose file, and `tar`):
 
 ```bash
-bash infra/compose/backup-drill.sh ./<stamp> rakazo-backup.key
+bash infra/compose/backup-drill.sh ./<stamp> zeyluna-backup.key
 ```
 
 **Never extract appdata over the active volume.** Files created after the snapshot would survive
@@ -219,7 +219,7 @@ volume, so stop and start `api worker web supervisor` wherever the steps name `a
 set -euo pipefail
 umask 077
 COMPOSE="sudo docker compose --env-file .env -f infra/compose/docker-compose.prod.yml"
-VOLUME=rakazo-prod_appdata
+VOLUME=zeyluna-prod_appdata
 
 ssh deploy@app.example.com "cd /srv/zeyluna && $COMPOSE stop api worker web"
 ROLLBACK_DUMP="$(mktemp "$PWD/before-restore.dump.XXXXXX")"
@@ -231,14 +231,14 @@ if ! ssh deploy@app.example.com \
 fi
 
 APPDATA="$(ssh deploy@app.example.com "sudo docker volume inspect -f '{{.Mountpoint}}' '$VOLUME'")"
-RESTORE="$(ssh deploy@app.example.com "sudo mktemp -d '${APPDATA%/*}/rakazo-restore.XXXXXX'")"
+RESTORE="$(ssh deploy@app.example.com "sudo mktemp -d '${APPDATA%/*}/zeyluna-restore.XXXXXX'")"
 ssh deploy@app.example.com "sudo mkdir '$RESTORE/staged'"
 printf 'Record this rollback pair:\nDatabase dump: %s\nData tree on deploy@app.example.com: %s/previous\n' \
   "$ROLLBACK_DUMP" "$RESTORE"
-age -d -i rakazo-backup.key <stamp>/appdata.tgz.age | ssh deploy@app.example.com \
+age -d -i zeyluna-backup.key <stamp>/appdata.tgz.age | ssh deploy@app.example.com \
   "sudo tar -xzf - --numeric-owner -C '$RESTORE/staged'"
 
-age -d -i rakazo-backup.key <stamp>/rakazo.dump.age | ssh deploy@app.example.com \
+age -d -i zeyluna-backup.key <stamp>/zeyluna.dump.age | ssh deploy@app.example.com \
   "cd /srv/zeyluna && $COMPOSE exec -T postgres sh -c 'pg_restore --clean --if-exists --no-owner --exit-on-error --single-transaction -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\"'"
 
 ssh deploy@app.example.com \
@@ -269,7 +269,7 @@ recorded `$RESTORE/previous` tree back to `$APPDATA` and recreate the applicatio
 If the first directory move failed, the old tree is still at `$APPDATA`. Inspect both paths
 before moving anything. Switching the tree alone does not roll back the database.
 
-Plaintext snapshots use `cat` in place of `age -d` and the filenames `rakazo.dump` and
+Plaintext snapshots use `cat` in place of `age -d` and the filenames `zeyluna.dump` and
 `appdata.tgz`. Use the same clean-directory procedure.
 
 To restore into a new stack, create the `rakazo_app` role before the procedure above. The dump
@@ -311,7 +311,7 @@ deleted, so no delete permission is needed and the bucket's lifecycle rules hand
 ```env
 COMPOSE_PROFILES=pitr
 PITR_DATABASE_PASSWORD=replace-with-openssl-rand-hex-24
-PITR_BUCKET=example-rakazo-pitr
+PITR_BUCKET=example-zeyluna-pitr
 PITR_ENDPOINT=https://s3.example.com
 PITR_REGION=example-region
 PITR_ACCESS_KEY_ID=replace-me
@@ -328,7 +328,7 @@ unset for AWS S3. Then turn it on from the checkout:
 sudo infra/compose/pitr.sh enable
 ```
 
-This creates the `rakazo_pitr` replication login, allows it in `pg_hba.conf`, sets
+This creates the `zeyluna_pitr` replication login, allows it in `pg_hba.conf`, sets
 `archive_timeout` and `max_slot_wal_keep_size`, and reloads Postgres without restarting it. The
 sidecar then takes its first base backup. Run `enable` again after changing `PITR_DATABASE_PASSWORD`
 or `PITR_MAX_WAL_GB`, or after moving Postgres to a new cluster. Uploads are grouped by the
@@ -339,7 +339,7 @@ nothing is streaming from the slot, or the last base backup is over 30 hours old
 `ZEYLUNA_MONITOR_COMPOSE_PROJECT` set, the host check alerts on it. For details:
 
 ```bash
-sudo docker compose --env-file .env -f infra/compose/docker-compose.prod.yml exec pitr rakazo-pitr health
+sudo docker compose --env-file .env -f infra/compose/docker-compose.prod.yml exec pitr zeyluna-pitr health
 ```
 
 Restores run on any machine with Docker and this checkout. The identity comes on stdin and stays in
@@ -347,7 +347,7 @@ memory inside the restore container. Prove the latest point restores, into a scr
 removed afterwards. Run it after enabling, after changing the PITR scripts, and periodically:
 
 ```bash
-sudo infra/compose/pitr.sh drill < rakazo-backup.key
+sudo infra/compose/pitr.sh drill < zeyluna-backup.key
 ```
 
 Away from the server, set `PITR_ENV_FILE` to a file holding only the `PITR_` storage settings. To
@@ -359,8 +359,8 @@ unless it names a zone:
 COMPOSE="sudo docker compose --env-file .env -f infra/compose/docker-compose.prod.yml"
 ssh deploy@app.example.com "cd /srv/zeyluna && $COMPOSE stop api worker web pitr postgres"
 ssh deploy@app.example.com \
-  "cd /srv/zeyluna && sudo infra/compose/pitr.sh restore '2026-01-31 09:41:00+00' rakazo-prod_postgres" \
-  < rakazo-backup.key
+  "cd /srv/zeyluna && sudo infra/compose/pitr.sh restore '2026-01-31 09:41:00+00' zeyluna-prod_postgres" \
+  < zeyluna-backup.key
 ssh deploy@app.example.com "cd /srv/zeyluna && $COMPOSE up -d --wait"
 ```
 

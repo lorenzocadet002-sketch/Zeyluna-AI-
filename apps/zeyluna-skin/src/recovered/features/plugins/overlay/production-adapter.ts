@@ -14,7 +14,10 @@ export interface PluginAuthProductionScope {
 }
 
 export interface PluginAuthProductionAdapterOptions {
-  readonly coordinator: Pick<RawPortCoordinatorSource, "getPluginSyncStatus" | "createAgent" | "sendPrompt">;
+  readonly coordinator: Pick<
+    RawPortCoordinatorSource,
+    "getPluginSyncStatus" | "createAgent" | "sendPrompt"
+  >;
   selectAgent(agentId: string): void | Promise<unknown>;
 }
 
@@ -41,14 +44,19 @@ function validScope(scope: PluginAuthProductionScope): boolean {
   return typeof scope.accountKey === "string" && scope.accountKey.length > 0;
 }
 
-export function createPluginAuthProductionAdapter(options: PluginAuthProductionAdapterOptions): PluginAuthProductionAdapter {
+export function createPluginAuthProductionAdapter(
+  options: PluginAuthProductionAdapterOptions,
+): PluginAuthProductionAdapter {
   let scope: PluginAuthProductionScope = { accountKey: null, agents: [], isRosterComplete: false };
   let generation = 0;
   let disposed = false;
   let controller: PluginAuthController | null = null;
   let unsubscribeController: (() => void) | null = null;
   const listeners = new Set<() => void>();
-  let rosterSnapshot: { readonly agents: readonly PluginAuthRosterAgent[]; readonly isRosterComplete: boolean } = {
+  let rosterSnapshot: {
+    readonly agents: readonly PluginAuthRosterAgent[];
+    readonly isRosterComplete: boolean;
+  } = {
     agents: [],
     isRosterComplete: false,
   };
@@ -61,7 +69,10 @@ export function createPluginAuthProductionAdapter(options: PluginAuthProductionA
   };
 
   const refreshSnapshots = (): void => {
-    if (rosterSnapshot.agents !== scope.agents || rosterSnapshot.isRosterComplete !== scope.isRosterComplete) {
+    if (
+      rosterSnapshot.agents !== scope.agents ||
+      rosterSnapshot.isRosterComplete !== scope.isRosterComplete
+    ) {
       rosterSnapshot = { agents: scope.agents, isRosterComplete: scope.isRosterComplete };
     }
     snapshot = {
@@ -94,7 +105,9 @@ export function createPluginAuthProductionAdapter(options: PluginAuthProductionA
         coordinator: options.coordinator,
         roster: {
           getSnapshot: () => rosterSnapshot,
-          selectAgent: (agentId) => { void options.selectAgent(agentId); },
+          selectAgent: (agentId) => {
+            void options.selectAgent(agentId);
+          },
         },
       };
       controller = createPluginAuthController(source);

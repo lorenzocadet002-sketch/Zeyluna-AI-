@@ -1,18 +1,29 @@
 import { useEffect, useState } from "react";
-import type { CursorUsageSummary, CursorUsageUpgradeAction, DesktopTimeZoneState } from "../../../contracts/desktop-bridge";
-import { egressTunnelStatusDescription, type EgressTunnelStatus, type UpdateStatus, type UpdateTrack } from "./updates";
-// @evidence src/app/dist/renderer/assets/index-BlqerJhg.js#L1
-import { INTERNAL_RELEASE_TRACK_CONFIG_URL, UPDATE_TRACK_LABELS, updateStatusMessage } from "./updates";
-import { AutoReviewRulesPanel, type AutoReviewSettings } from "./auto-review";
-import { SettingsComputerPanel } from "./computer-view";
-import type { SettingsComputerMount } from "./computer";
+import type {
+  CursorUsageSummary,
+  CursorUsageUpgradeAction,
+  DesktopTimeZoneState,
+} from "../../../contracts/desktop-bridge";
 import { useAsyncAction } from "../../../runtime/async-action";
-import { SandButton, SandIconButton } from "../../../ui/sand-kit-primitives";
-import type { SandIconPlatform } from "../../../ui/sand-icon-registry";
+import { OverlayDialog } from "../../../ui/overlay-primitives";
 import { SandSelect } from "../../../ui/sand-floating-primitives";
 import { SandSwitch } from "../../../ui/sand-form-primitives";
-import { OverlayDialog } from "../../../ui/overlay-primitives";
-import { ROUTER_PROVIDERS, routerProviderById, type RouterProviderId } from "./router";
+import type { SandIconPlatform } from "../../../ui/sand-icon-registry";
+import { SandButton, SandIconButton } from "../../../ui/sand-kit-primitives";
+import { AutoReviewRulesPanel, type AutoReviewSettings } from "./auto-review";
+import type { SettingsComputerMount } from "./computer";
+import { SettingsComputerPanel } from "./computer-view";
+import { ROUTER_PROVIDERS, type RouterProviderId, routerProviderById } from "./router";
+// @evidence src/app/dist/renderer/assets/index-BlqerJhg.js#L1
+import {
+  type EgressTunnelStatus,
+  egressTunnelStatusDescription,
+  INTERNAL_RELEASE_TRACK_CONFIG_URL,
+  UPDATE_TRACK_LABELS,
+  type UpdateStatus,
+  type UpdateTrack,
+  updateStatusMessage,
+} from "./updates";
 
 export type AccountState =
   | { kind: "logged-out"; errorMessage?: string }
@@ -26,20 +37,36 @@ export interface GeneralSettingsPanelProps {
   theme: "system" | "light" | "dark";
   onAccountAction(): void;
   onThemeChange(theme: "system" | "light" | "dark"): void | Promise<unknown>;
-  timeZone?: { state: DesktopTimeZoneState; onChange(timeZone: string | null): void | Promise<DesktopTimeZoneState> };
-  localToolPermission?: { state: LocalToolPermissionState; onChange(permission: LocalToolPermission): void | Promise<LocalToolPermission> };
-  securityKey?: { enabled: boolean; platform: NodeJS.Platform; onChange(enabled: boolean): void | Promise<boolean> };
-  autoReview?: { settings: AutoReviewSettings; onChange(settings: AutoReviewSettings): void | Promise<unknown> };
+  timeZone?: {
+    state: DesktopTimeZoneState;
+    onChange(timeZone: string | null): void | Promise<DesktopTimeZoneState>;
+  };
+  localToolPermission?: {
+    state: LocalToolPermissionState;
+    onChange(permission: LocalToolPermission): void | Promise<LocalToolPermission>;
+  };
+  securityKey?: {
+    enabled: boolean;
+    platform: NodeJS.Platform;
+    onChange(enabled: boolean): void | Promise<boolean>;
+  };
+  autoReview?: {
+    settings: AutoReviewSettings;
+    onChange(settings: AutoReviewSettings): void | Promise<unknown>;
+  };
   platform?: SandIconPlatform;
 }
 
 export type LocalToolPermission = "always" | "ask" | "never";
 
-export const THEME_PREFERENCE_OPTIONS: readonly { value: GeneralSettingsPanelProps["theme"]; label: string }[] = [
+export const THEME_PREFERENCE_OPTIONS: readonly {
+  value: GeneralSettingsPanelProps["theme"];
+  label: string;
+}[] = [
   // @evidence recovered/frontend/app/assets/index-BlqerJhg.js#byteOffset=37830 (immutable theme option map)
   { value: "system", label: "System" },
   { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" }
+  { value: "dark", label: "Dark" },
 ];
 
 export interface LocalToolPermissionState {
@@ -61,13 +88,22 @@ export function accountCopyIconCodePoint(copied: boolean): number {
 const LOCAL_TOOL_PERMISSION_OPTIONS: readonly { value: LocalToolPermission; label: string }[] = [
   { value: "always", label: "Always allow" },
   { value: "ask", label: "Ask every time" },
-  { value: "never", label: "Never allow" }
+  { value: "never", label: "Never allow" },
 ];
 
-const LOCAL_TOOL_PERMISSION_RANK: Record<LocalToolPermission, number> = { never: 0, ask: 1, always: 2 };
+const LOCAL_TOOL_PERMISSION_RANK: Record<LocalToolPermission, number> = {
+  never: 0,
+  ask: 1,
+  always: 2,
+};
 
-function localToolPermissionExceedsCeiling(permission: LocalToolPermission, ceiling: LocalToolPermission | null): boolean {
-  return ceiling != null && LOCAL_TOOL_PERMISSION_RANK[permission] > LOCAL_TOOL_PERMISSION_RANK[ceiling];
+function localToolPermissionExceedsCeiling(
+  permission: LocalToolPermission,
+  ceiling: LocalToolPermission | null,
+): boolean {
+  return (
+    ceiling != null && LOCAL_TOOL_PERMISSION_RANK[permission] > LOCAL_TOOL_PERMISSION_RANK[ceiling]
+  );
 }
 
 export interface ThemePreferencePickerProps {
@@ -76,36 +112,65 @@ export interface ThemePreferencePickerProps {
   onChange(value: GeneralSettingsPanelProps["theme"]): void;
 }
 
-export function ThemePreferencePicker({ value, disabled = false, onChange }: ThemePreferencePickerProps) {
-  return <SandSelect
-    ariaLabel="Theme"
-    className="ui-select-trigger"
-    disabled={disabled}
-    menuSize="md"
-    onValueChange={onChange}
-    options={THEME_PREFERENCE_OPTIONS}
-    placement="bottom-end"
-    value={value}
-  />;
+export function ThemePreferencePicker({
+  value,
+  disabled = false,
+  onChange,
+}: ThemePreferencePickerProps) {
+  return (
+    <SandSelect
+      ariaLabel="Theme"
+      className="ui-select-trigger"
+      disabled={disabled}
+      menuSize="md"
+      onValueChange={onChange}
+      options={THEME_PREFERENCE_OPTIONS}
+      placement="bottom-end"
+      value={value}
+    />
+  );
 }
 
-export function GeneralSettingsPanel({ account, accountPending = false, accountError = null, theme, onAccountAction, onThemeChange, timeZone, localToolPermission, securityKey, autoReview, platform }: GeneralSettingsPanelProps) {
+export function GeneralSettingsPanel({
+  account,
+  accountPending = false,
+  accountError = null,
+  theme,
+  onAccountAction,
+  onThemeChange,
+  timeZone,
+  localToolPermission,
+  securityKey,
+  autoReview,
+  platform,
+}: GeneralSettingsPanelProps) {
   const [emailCopied, setEmailCopied] = useState(false);
   const [themePending, setThemePending] = useState(false);
   const signedIn = account.kind === "logged-in";
   const isAccountPending = accountPending;
-  const visibleAccountError = accountError ?? (account.kind === "logged-out" ? account.errorMessage ?? null : null);
+  const visibleAccountError =
+    accountError ?? (account.kind === "logged-out" ? (account.errorMessage ?? null) : null);
   useEffect(() => {
     if (!emailCopied) return;
     const timeout = window.setTimeout(() => setEmailCopied(false), 2000);
     return () => window.clearTimeout(timeout);
   }, [emailCopied]);
-  const title = signedIn ? account.name : account.kind === "logging-in" ? "Signing in" : "Not signed in";
+  const title = signedIn
+    ? account.name
+    : account.kind === "logging-in"
+      ? "Signing in"
+      : "Not signed in";
   const detail = signedIn ? "Local account" : "Local account";
   const action = "Local";
   // @evidence recovered/frontend/app/assets/index-BlqerJhg.js#L40-L50
   const copyEmail = async () => {
-    if (!signedIn || account.email == null || typeof navigator === "undefined" || navigator.clipboard == null) return;
+    if (
+      !signedIn ||
+      account.email == null ||
+      typeof navigator === "undefined" ||
+      navigator.clipboard == null
+    )
+      return;
     try {
       await navigator.clipboard.writeText(account.email);
       setEmailCopied(true);
@@ -127,14 +192,37 @@ export function GeneralSettingsPanel({ account, accountPending = false, accountE
       <SettingsGroup title="Account">
         <div className="sand-account-card" data-state={account.kind}>
           <span aria-hidden="true" className="sand-account-card__avatar">
-            {signedIn && account.avatarDataUrl ? <img alt="" src={account.avatarDataUrl} /> : title.slice(0, 1).toLocaleUpperCase()}
+            {signedIn && account.avatarDataUrl ? (
+              <img alt="" src={account.avatarDataUrl} />
+            ) : (
+              title.slice(0, 1).toLocaleUpperCase()
+            )}
           </span>
           <span className="sand-account-card__body">
             <strong>{title}</strong>
             <span>{detail}</span>
-            {signedIn && account.email ? <SandIconButton aria-label="Copy email address" className="sand-account-card__copy-email" icon={emailCopied ? "check" : "copy"} label="Copy email address" onClick={() => void copyEmail()} platform={platform} size="sm" title="Copy email address" /> : null}
+            {signedIn && account.email ? (
+              <SandIconButton
+                aria-label="Copy email address"
+                className="sand-account-card__copy-email"
+                icon={emailCopied ? "check" : "copy"}
+                label="Copy email address"
+                onClick={() => void copyEmail()}
+                platform={platform}
+                size="sm"
+                title="Copy email address"
+              />
+            ) : null}
           </span>
-          <SandButton disabled onClick={onAccountAction} shape="pill" size="md" variant={signedIn ? "secondary" : "primary"}>{action}</SandButton>
+          <SandButton
+            disabled
+            onClick={onAccountAction}
+            shape="pill"
+            size="md"
+            variant={signedIn ? "secondary" : "primary"}
+          >
+            {action}
+          </SandButton>
         </div>
         {visibleAccountError ? <p className="sand-account__error">{visibleAccountError}</p> : null}
       </SettingsGroup>
@@ -142,14 +230,22 @@ export function GeneralSettingsPanel({ account, accountPending = false, accountE
       <SettingsGroup title="Appearance">
         <label>
           <span>Theme</span>
-          <ThemePreferencePicker disabled={themePending} onChange={handleThemeChange} value={theme} />
+          <ThemePreferencePicker
+            disabled={themePending}
+            onChange={handleThemeChange}
+            value={theme}
+          />
         </label>
       </SettingsGroup>
-      {timeZone || localToolPermission || autoReview ? <SettingsGroup title="Execution">
-        {timeZone ? <TimeZoneSettingsPanel {...timeZone} /> : null}
-        {localToolPermission ? <LocalToolPermissionSettingsPanel {...localToolPermission} /> : null}
-        {autoReview ? <AutoReviewRulesPanel {...autoReview} /> : null}
-      </SettingsGroup> : null}
+      {timeZone || localToolPermission || autoReview ? (
+        <SettingsGroup title="Execution">
+          {timeZone ? <TimeZoneSettingsPanel {...timeZone} /> : null}
+          {localToolPermission ? (
+            <LocalToolPermissionSettingsPanel {...localToolPermission} />
+          ) : null}
+          {autoReview ? <AutoReviewRulesPanel {...autoReview} /> : null}
+        </SettingsGroup>
+      ) : null}
       {securityKey ? <SecurityKeySettingsGroup {...securityKey} /> : null}
     </div>
   );
@@ -164,7 +260,11 @@ export interface SecurityKeySettingsGroupProps {
 }
 
 // @evidence recovered/frontend/app/assets/index-BlqerJhg.js#L519-L529
-export function SecurityKeySettingsGroup({ enabled, platform, onChange }: SecurityKeySettingsGroupProps) {
+export function SecurityKeySettingsGroup({
+  enabled,
+  platform,
+  onChange,
+}: SecurityKeySettingsGroupProps) {
   const action = useAsyncAction(onChange);
   const isPending = action.isPending;
   const supported = SECURITY_KEY_PLATFORMS.includes(platform);
@@ -182,7 +282,12 @@ export function SecurityKeySettingsGroup({ enabled, platform, onChange }: Securi
         <SandSwitch
           checked={supported && enabled}
           disabled={isPending || !supported}
-          label={<span className="sand-settings-copy"><strong>Hardware security keys</strong><small>{description}</small></span>}
+          label={
+            <span className="sand-settings-copy">
+              <strong>Hardware security keys</strong>
+              <small>{description}</small>
+            </span>
+          }
           onCheckedChange={handleChange}
         />
       </div>
@@ -195,7 +300,10 @@ export interface LocalToolPermissionSettingsPanelProps {
   onChange(permission: LocalToolPermission): void | Promise<LocalToolPermission>;
 }
 
-export function LocalToolPermissionSettingsPanel({ state, onChange }: LocalToolPermissionSettingsPanelProps) {
+export function LocalToolPermissionSettingsPanel({
+  state,
+  onChange,
+}: LocalToolPermissionSettingsPanelProps) {
   const action = useAsyncAction(onChange);
   const isPending = action.isPending;
   const handleChange = (permission: LocalToolPermission) => {
@@ -207,14 +315,23 @@ export function LocalToolPermissionSettingsPanel({ state, onChange }: LocalToolP
       <span>
         <strong>Local execution</strong>
         <small>Controls actions performed on this computer.</small>
-        {state.ceiling != null ? <small>Maximum allowed level: &quot;{LOCAL_TOOL_PERMISSION_OPTIONS.find((option) => option.value === state.ceiling)?.label}&quot;</small> : null}
+        {state.ceiling != null ? (
+          <small>
+            Maximum allowed level: &quot;
+            {LOCAL_TOOL_PERMISSION_OPTIONS.find((option) => option.value === state.ceiling)?.label}
+            &quot;
+          </small>
+        ) : null}
       </span>
       <SandSelect
         ariaLabel="Local execution"
         className="ui-select-trigger"
         disabled={isPending}
         onValueChange={handleChange}
-        options={LOCAL_TOOL_PERMISSION_OPTIONS.map((option) => ({ ...option, disabled: localToolPermissionExceedsCeiling(option.value, state.ceiling) }))}
+        options={LOCAL_TOOL_PERMISSION_OPTIONS.map((option) => ({
+          ...option,
+          disabled: localToolPermissionExceedsCeiling(option.value, state.ceiling),
+        }))}
         placement="bottom-end"
         value={state.permission}
       />
@@ -242,14 +359,17 @@ function supportedTimeZones(): string[] {
 export function TimeZoneSettingsPanel({ state, onChange }: TimeZoneSettingsPanelProps) {
   const action = useAsyncAction(onChange);
   const isPending = action.isPending;
-  const autoLabel = state.detectedTimeZone == null ? "Automatic" : `Automatic (${formatTimeZoneName(state.detectedTimeZone)})`;
+  const autoLabel =
+    state.detectedTimeZone == null
+      ? "Automatic"
+      : `Automatic (${formatTimeZoneName(state.detectedTimeZone)})`;
   const options = supportedTimeZones();
   const values = [
     { value: "auto", label: autoLabel },
     ...(state.overrideTimeZone != null && !options.includes(state.overrideTimeZone)
       ? [{ value: state.overrideTimeZone, label: formatTimeZoneName(state.overrideTimeZone) }]
       : []),
-    ...options.map((value) => ({ value, label: formatTimeZoneName(value) }))
+    ...options.map((value) => ({ value, label: formatTimeZoneName(value) })),
   ];
   const handleChange = (value: string) => {
     action.dispatch(value === "auto" ? null : value);
@@ -258,7 +378,15 @@ export function TimeZoneSettingsPanel({ state, onChange }: TimeZoneSettingsPanel
   return (
     <label>
       <span>Time zone</span>
-      <SandSelect ariaLabel="Timezone" className="ui-select-trigger" disabled={isPending} onValueChange={handleChange} options={values} placement="bottom-end" value={state.overrideTimeZone ?? "auto"} />
+      <SandSelect
+        ariaLabel="Timezone"
+        className="ui-select-trigger"
+        disabled={isPending}
+        onValueChange={handleChange}
+        options={values}
+        placement="bottom-end"
+        value={state.overrideTimeZone ?? "auto"}
+      />
     </label>
   );
 }
@@ -292,11 +420,23 @@ export interface UsageSettingsPanelProps {
 }
 
 const UPGRADE_ERROR = "Couldn’t complete the upgrade action — try again";
-const CANCEL_TRIAL_COPY = "This ends your Zeyluna AI trial now and removes your remaining trial credits. Your card won’t be charged either way — the trial never turns into a paid plan on its own.";
+const CANCEL_TRIAL_COPY =
+  "This ends your Zeyluna AI trial now and removes your remaining trial credits. Your card won’t be charged either way — the trial never turns into a paid plan on its own.";
 
-export function UsageSettingsPanel({ meters = [], state, onRetry, onUpgrade, onCancelTrial, onCancelDialogOpen, provider = "cursor" }: UsageSettingsPanelProps) {
+export function UsageSettingsPanel({
+  meters = [],
+  state,
+  onRetry,
+  onUpgrade,
+  onCancelTrial,
+  onCancelDialogOpen,
+  provider = "cursor",
+}: UsageSettingsPanelProps) {
   const [upgradePending, setUpgradePending] = useState(false);
-  const [upgradeNotice, setUpgradeNotice] = useState<{ tone: "info" | "error"; text: string } | null>(null);
+  const [upgradeNotice, setUpgradeNotice] = useState<{
+    tone: "info" | "error";
+    text: string;
+  } | null>(null);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [cancelPending, setCancelPending] = useState(false);
   const [cancelNotice, setCancelNotice] = useState<string | null>(null);
@@ -308,36 +448,39 @@ export function UsageSettingsPanel({ meters = [], state, onRetry, onUpgrade, onC
   }, [cancelConfirmOpen, onCancelDialogOpen]);
 
   const selectedProvider = routerProviderById(provider);
-  if (selectedProvider.usageSource === "cursor") return (
-    <div className="sand-usage-section">
-      <SettingsGroup title="Usage">
-        <div className="sand-provider-usage-card">
-          <strong>100% local</strong>
-          <span>Local execution. No billing.</span>
-        </div>
-      </SettingsGroup>
-    </div>
-  );
-  if (selectedProvider.usageSource === "external") return (
-    <div className="sand-usage-section">
-      <SettingsGroup title={"Usage"}>
-        <div className="sand-provider-usage-card">
-          <strong>{selectedProvider.label}</strong>
-          <span>{selectedProvider.usageDescription}</span>
-        </div>
-      </SettingsGroup>
-    </div>
-  );
-  if (state?.status === "empty" || state?.status === "unavailable") return (
-    <div className="sand-usage-section">
-      <SettingsGroup title={"Usage"}>
-        <div className="sand-provider-usage-card">
-          <strong>{selectedProvider.label}</strong>
-          <span>Information unavailable.</span>
-        </div>
-      </SettingsGroup>
-    </div>
-  );
+  if (selectedProvider.usageSource === "cursor")
+    return (
+      <div className="sand-usage-section">
+        <SettingsGroup title="Usage">
+          <div className="sand-provider-usage-card">
+            <strong>100% local</strong>
+            <span>Local execution. No billing.</span>
+          </div>
+        </SettingsGroup>
+      </div>
+    );
+  if (selectedProvider.usageSource === "external")
+    return (
+      <div className="sand-usage-section">
+        <SettingsGroup title={"Usage"}>
+          <div className="sand-provider-usage-card">
+            <strong>{selectedProvider.label}</strong>
+            <span>{selectedProvider.usageDescription}</span>
+          </div>
+        </SettingsGroup>
+      </div>
+    );
+  if (state?.status === "empty" || state?.status === "unavailable")
+    return (
+      <div className="sand-usage-section">
+        <SettingsGroup title={"Usage"}>
+          <div className="sand-provider-usage-card">
+            <strong>{selectedProvider.label}</strong>
+            <span>Information unavailable.</span>
+          </div>
+        </SettingsGroup>
+      </div>
+    );
   const summary = state?.summary ?? null;
   const loading = state?.status === "loading";
   const failed = state?.status === "failed";
@@ -346,25 +489,42 @@ export function UsageSettingsPanel({ meters = [], state, onRetry, onUpgrade, onC
       <div className="sand-usage-section">
         <SettingsGroup title={"Usage"}>
           <div className="sand-usage-state">
-            {failed ? <span style={{ color: "#ef8585" }}>Could not load.</span> : <span>Loading…</span>}
-            {failed && onRetry ? <SandButton disabled={loading} onClick={onRetry} size="sm" variant="secondary">Try again</SandButton> : null}
+            {failed ? (
+              <span style={{ color: "#ef8585" }}>Could not load.</span>
+            ) : (
+              <span>Loading…</span>
+            )}
+            {failed && onRetry ? (
+              <SandButton disabled={loading} onClick={onRetry} size="sm" variant="secondary">
+                Try again
+              </SandButton>
+            ) : null}
           </div>
         </SettingsGroup>
       </div>
     );
   }
 
-  const projectedMeters = summary == null || meters.length > 0 ? meters : usageMetersFromSummary(summary);
+  const projectedMeters =
+    summary == null || meters.length > 0 ? meters : usageMetersFromSummary(summary);
   const upgrade = summary?.upgradeCta ?? null;
-  const upgradeSupportingText = summary == null ? null : upgrade == null ? null
-    : !summary.hasNonZeroIncludedLimit && summary.hasAvailableUsage && summary.sandUsagePercent != null && summary.sandUsagePercent < 100
-      ? "Get more Zeyluna AI usage"
-      : summary.isSandTrial
-        ? "You’ve used all of your trial usage"
-        : summary.hasEndedSandTrial
-          ? "Your trial has ended. Upgrade to continue using Zeyluna AI."
-          : null;
-  const canCancelTrial = summary?.isSandTrial === true && summary.canCancelSandTrial && onCancelTrial != null;
+  const upgradeSupportingText =
+    summary == null
+      ? null
+      : upgrade == null
+        ? null
+        : !summary.hasNonZeroIncludedLimit &&
+            summary.hasAvailableUsage &&
+            summary.sandUsagePercent != null &&
+            summary.sandUsagePercent < 100
+          ? "Get more Zeyluna AI usage"
+          : summary.isSandTrial
+            ? "You’ve used all of your trial usage"
+            : summary.hasEndedSandTrial
+              ? "Your trial has ended. Upgrade to continue using Zeyluna AI."
+              : null;
+  const canCancelTrial =
+    summary?.isSandTrial === true && summary.canCancelSandTrial && onCancelTrial != null;
 
   const invokeUpgrade = async () => {
     if (upgrade == null || onUpgrade == null || upgrade.disabled || upgradePending) return;
@@ -373,7 +533,8 @@ export function UsageSettingsPanel({ meters = [], state, onRetry, onUpgrade, onC
     try {
       if (upgrade.action.kind === "open-url") {
         const result = await onUpgrade(upgrade.action);
-        if (result.ok) setUpgradeNotice(result.message == null ? null : { tone: "info", text: result.message });
+        if (result.ok)
+          setUpgradeNotice(result.message == null ? null : { tone: "info", text: result.message });
         else setUpgradeNotice({ tone: "error", text: result.message ?? UPGRADE_ERROR });
       } else {
         const result = await onUpgrade(upgrade.action);
@@ -410,32 +571,78 @@ export function UsageSettingsPanel({ meters = [], state, onRetry, onUpgrade, onC
   return (
     <div className="sand-usage-section">
       <SettingsGroup title={"Usage"}>
-        {projectedMeters.length === 0 ? <span>No data available.</span> : projectedMeters.map((meter) => (
-          <div className="sand-usage-meter" key={meter.title}>
-            <div className="sand-usage-meter__header"><strong>{meter.title}</strong>{meter.resetLabel ? <small>{meter.resetLabel}</small> : null}</div>
-            {meter.percent != null ? (
-              <span aria-label={`${meter.title}: ${meter.valueLabel}`} aria-valuemax={100} aria-valuemin={0} aria-valuenow={meter.percent} className="sand-usage-meter__track" role="meter">
-                <span className="sand-usage-meter__fill" style={{ width: `${Math.max(0, Math.min(100, meter.percent))}%` }} />
-              </span>
-            ) : null}
-            <span>{meter.valueLabel}</span>
-          </div>
-        ))}
+        {projectedMeters.length === 0 ? (
+          <span>No data available.</span>
+        ) : (
+          projectedMeters.map((meter) => (
+            <div className="sand-usage-meter" key={meter.title}>
+              <div className="sand-usage-meter__header">
+                <strong>{meter.title}</strong>
+                {meter.resetLabel ? <small>{meter.resetLabel}</small> : null}
+              </div>
+              {meter.percent != null ? (
+                <span
+                  aria-label={`${meter.title}: ${meter.valueLabel}`}
+                  aria-valuemax={100}
+                  aria-valuemin={0}
+                  aria-valuenow={meter.percent}
+                  className="sand-usage-meter__track"
+                  role="meter"
+                >
+                  <span
+                    className="sand-usage-meter__fill"
+                    style={{ width: `${Math.max(0, Math.min(100, meter.percent))}%` }}
+                  />
+                </span>
+              ) : null}
+              <span>{meter.valueLabel}</span>
+            </div>
+          ))
+        )}
         {upgrade != null && upgradeSupportingText != null && onUpgrade ? (
           <div className="sand-usage-upgrade">
-            <span style={upgradeNotice?.tone === "error" ? { color: "#ef8585" } : undefined}>{upgradeNotice?.text ?? upgradeSupportingText}</span>
+            <span style={upgradeNotice?.tone === "error" ? { color: "#ef8585" } : undefined}>
+              {upgradeNotice?.text ?? upgradeSupportingText}
+            </span>
             <div className="sand-usage-actions">
-              {canCancelTrial ? <SandButton disabled={cancelPending} onClick={() => setCancelConfirmOpen(true)} size="sm" variant="secondary">{cancelPending ? "Cancelling…" : "Cancel trial"}</SandButton> : null}
-              <SandButton disabled={upgrade.disabled || upgradePending} onClick={() => void invokeUpgrade()} size="sm" variant="primary">{upgrade.label}</SandButton>
+              {canCancelTrial ? (
+                <SandButton
+                  disabled={cancelPending}
+                  onClick={() => setCancelConfirmOpen(true)}
+                  size="sm"
+                  variant="secondary"
+                >
+                  {cancelPending ? "Cancelling…" : "Cancel trial"}
+                </SandButton>
+              ) : null}
+              <SandButton
+                disabled={upgrade.disabled || upgradePending}
+                onClick={() => void invokeUpgrade()}
+                size="sm"
+                variant="primary"
+              >
+                {upgrade.label}
+              </SandButton>
             </div>
           </div>
         ) : canCancelTrial ? (
-          <div className="sand-usage-actions"><SandButton disabled={cancelPending} onClick={() => setCancelConfirmOpen(true)} size="sm" variant="secondary">{cancelPending ? "Cancelling…" : "Cancel trial"}</SandButton></div>
+          <div className="sand-usage-actions">
+            <SandButton
+              disabled={cancelPending}
+              onClick={() => setCancelConfirmOpen(true)}
+              size="sm"
+              variant="secondary"
+            >
+              {cancelPending ? "Cancelling…" : "Cancel trial"}
+            </SandButton>
+          </div>
         ) : null}
         {failed && summary != null && onRetry ? (
           <div className="sand-usage-state" style={{ borderTop: 0, borderRadius: "0 0 9px 9px" }}>
             <span style={{ color: "#ef8585" }}>Could not refresh. Showing the latest values.</span>
-            <SandButton disabled={loading} onClick={onRetry} size="sm" variant="secondary">Try again</SandButton>
+            <SandButton disabled={loading} onClick={onRetry} size="sm" variant="secondary">
+              Try again
+            </SandButton>
           </div>
         ) : null}
       </SettingsGroup>
@@ -452,17 +659,45 @@ export function UsageSettingsPanel({ meters = [], state, onRetry, onUpgrade, onC
           background: "var(--cursor-bg-elevated, #202020)",
           border: "1px solid var(--cursor-border-secondary, #414141)",
           borderRadius: 10,
-          boxShadow: "0 18px 60px rgba(0, 0, 0, 0.55)"
+          boxShadow: "0 18px 60px rgba(0, 0, 0, 0.55)",
         }}
         role="alertdialog"
       >
-          <h3>Cancel trial?</h3>
-          <p>{CANCEL_TRIAL_COPY}</p>
-          {cancelNotice ? <p role="alert" style={{ color: "#ef8585" }}>{cancelNotice}</p> : null}
-          <footer style={{ display: "flex", justifyContent: "flex-end", gap: 8, margin: "18px -20px -20px", padding: "12px 16px", borderTop: "1px solid var(--cursor-border-secondary, #383838)" }}>
-              <SandButton disabled={cancelPending} onClick={() => setCancelConfirmOpen(false)} size="sm" variant="secondary">Keep</SandButton>
-              <SandButton disabled={cancelPending} onClick={() => void confirmCancelTrial()} sentiment="danger" size="sm" variant="primary">{cancelPending ? "Cancelling…" : "Cancel trial"}</SandButton>
-          </footer>
+        <h3>Cancel trial?</h3>
+        <p>{CANCEL_TRIAL_COPY}</p>
+        {cancelNotice ? (
+          <p role="alert" style={{ color: "#ef8585" }}>
+            {cancelNotice}
+          </p>
+        ) : null}
+        <footer
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: 8,
+            margin: "18px -20px -20px",
+            padding: "12px 16px",
+            borderTop: "1px solid var(--cursor-border-secondary, #383838)",
+          }}
+        >
+          <SandButton
+            disabled={cancelPending}
+            onClick={() => setCancelConfirmOpen(false)}
+            size="sm"
+            variant="secondary"
+          >
+            Keep
+          </SandButton>
+          <SandButton
+            disabled={cancelPending}
+            onClick={() => void confirmCancelTrial()}
+            sentiment="danger"
+            size="sm"
+            variant="primary"
+          >
+            {cancelPending ? "Cancelling…" : "Cancel trial"}
+          </SandButton>
+        </footer>
       </OverlayDialog>
     </div>
   );
@@ -474,7 +709,11 @@ export interface RouterSettingsPanelProps {
   onChange(provider: RouterProviderId): void | Promise<unknown>;
 }
 
-export function RouterSettingsPanel({ provider, pending = false, onChange }: RouterSettingsPanelProps) {
+export function RouterSettingsPanel({
+  provider,
+  pending = false,
+  onChange,
+}: RouterSettingsPanelProps) {
   const selectedProvider = routerProviderById(provider);
   return (
     <div className="sand-router-section">
@@ -508,18 +747,28 @@ export function RouterSettingsPanel({ provider, pending = false, onChange }: Rou
 
 function usageMetersFromSummary(summary: CursorUsageSummary): UsageMeter[] {
   const meters: UsageMeter[] = [];
-  if (summary.sandUsagePercent != null) meters.push({
-    title: summary.isSandTrial ? "Trial" : "Week",
-    valueLabel: `${Math.max(0, Math.min(100, Math.round(summary.sandUsagePercent)))}%`,
-    percent: Math.max(0, Math.min(100, summary.sandUsagePercent))
-  });
-  if (summary.onDemand != null) meters.push({
-    title: "On demand",
-    valueLabel: summary.onDemand.limitCents == null
-      ? `$${(summary.onDemand.usedCents / 100).toFixed(2)}`
-      : `$${(summary.onDemand.usedCents / 100).toFixed(2)} / $${(summary.onDemand.limitCents / 100).toFixed(2)}`,
-    ...(summary.onDemand.limitCents == null ? {} : { percent: Math.max(0, Math.min(100, summary.onDemand.usedCents / summary.onDemand.limitCents * 100)) })
-  });
+  if (summary.sandUsagePercent != null)
+    meters.push({
+      title: summary.isSandTrial ? "Trial" : "Week",
+      valueLabel: `${Math.max(0, Math.min(100, Math.round(summary.sandUsagePercent)))}%`,
+      percent: Math.max(0, Math.min(100, summary.sandUsagePercent)),
+    });
+  if (summary.onDemand != null)
+    meters.push({
+      title: "On demand",
+      valueLabel:
+        summary.onDemand.limitCents == null
+          ? `$${(summary.onDemand.usedCents / 100).toFixed(2)}`
+          : `$${(summary.onDemand.usedCents / 100).toFixed(2)} / $${(summary.onDemand.limitCents / 100).toFixed(2)}`,
+      ...(summary.onDemand.limitCents == null
+        ? {}
+        : {
+            percent: Math.max(
+              0,
+              Math.min(100, (summary.onDemand.usedCents / summary.onDemand.limitCents) * 100),
+            ),
+          }),
+    });
   return meters;
 }
 
@@ -550,15 +799,20 @@ export function UpdatesSettingsPanel({
   onSetTrack,
   onSetAutoUpdateWhenIdle,
   computer,
-  egressTunnel
+  egressTunnel,
 }: UpdatesSettingsPanelProps) {
   const [checkPending, setCheckPending] = useState(false);
   const [installPending, setInstallPending] = useState(false);
   const [trackPending, setTrackPending] = useState(false);
   const [autoUpdatePending, setAutoUpdatePending] = useState(false);
-  const runPendingAction = (action: () => void | Promise<unknown>, setPending: (pending: boolean) => void) => {
+  const runPendingAction = (
+    action: () => void | Promise<unknown>,
+    setPending: (pending: boolean) => void,
+  ) => {
     setPending(true);
-    void Promise.resolve(action()).catch(() => undefined).finally(() => setPending(false));
+    void Promise.resolve(action())
+      .catch(() => undefined)
+      .finally(() => setPending(false));
   };
   // @evidence src/app/dist/renderer/assets/index-BlqerJhg.js#L445-L459
   if (status == null) {
@@ -567,19 +821,30 @@ export function UpdatesSettingsPanel({
         <SettingsGroup title="Updates">
           <div className="sand-settings-beta__status" role="status">
             <span>Update status unavailable.</span>
-            <SandButton disabled={checkPending} onClick={() => runPendingAction(onCheck, setCheckPending)} size="md" variant="secondary">{checkPending ? "Checking…" : "Check"}</SandButton>
+            <SandButton
+              disabled={checkPending}
+              onClick={() => runPendingAction(onCheck, setCheckPending)}
+              size="md"
+              variant="secondary"
+            >
+              {checkPending ? "Checking…" : "Check"}
+            </SandButton>
           </div>
         </SettingsGroup>
-        {egressTunnel?.featureGateEnabled === true || egressTunnel?.enabled === true ? <EgressTunnelSettingsGroup
-          available={egressTunnel.available}
-          description={egressTunnel.enabled
-            ? egressTunnelStatusDescription(egressTunnel.status)
-            : egressTunnel.available
-              ? "Route network traffic through this computer."
-              : "Not available for this installation."}
-          enabled={egressTunnel.enabled}
-          onChange={egressTunnel.onChange}
-        /> : null}
+        {egressTunnel?.featureGateEnabled === true || egressTunnel?.enabled === true ? (
+          <EgressTunnelSettingsGroup
+            available={egressTunnel.available}
+            description={
+              egressTunnel.enabled
+                ? egressTunnelStatusDescription(egressTunnel.status)
+                : egressTunnel.available
+                  ? "Route network traffic through this computer."
+                  : "Not available for this installation."
+            }
+            enabled={egressTunnel.enabled}
+            onChange={egressTunnel.onChange}
+          />
+        ) : null}
         {computer ? <SettingsComputerPanel {...computer} /> : null}
       </div>
     );
@@ -587,54 +852,115 @@ export function UpdatesSettingsPanel({
   const message = updateStatusMessage(status);
   const isDisabled = status.state.type === "disabled";
   const isChecking = status.state.type === "checking";
-  const isTransitioning = isChecking || status.state.type === "available" || status.state.type === "downloading" || status.state.type === "staging";
+  const isTransitioning =
+    isChecking ||
+    status.state.type === "available" ||
+    status.state.type === "downloading" ||
+    status.state.type === "staging";
   const trackManagedByPolicy = status.isTrackManagedByPolicy ?? false;
   const autoUpdateGateEnabled = status.autoUpdateWhenIdleGateEnabled ?? true;
   const effectiveAutoUpdateWhenIdle = status.autoUpdateWhenIdleOptIn ?? autoUpdateWhenIdle;
   const trackDescription = trackManagedByPolicy ? (
-    <>
-      Updates are managed locally.
-    </>
-  ) : "Recommended channel.";
+    <>Updates are managed locally.</>
+  ) : (
+    "Recommended channel."
+  );
   const egressVisible = egressTunnel?.featureGateEnabled === true || egressTunnel?.enabled === true;
   const egressAvailable = egressTunnel?.available === true;
-  const egressDescription = egressTunnel?.enabled === true
-    ? egressTunnelStatusDescription(egressTunnel.status)
-    : egressAvailable
-      ? "Route network traffic through this computer."
-      : "Not available for this installation.";
+  const egressDescription =
+    egressTunnel?.enabled === true
+      ? egressTunnelStatusDescription(egressTunnel.status)
+      : egressAvailable
+        ? "Route network traffic through this computer."
+        : "Not available for this installation.";
   return (
     <div className="sand-settings-beta-stack">
       <SettingsGroup title="Updates">
         <label className="sand-settings-row">
-          <span className="sand-settings-copy"><strong>Update channel</strong><small>{trackDescription}</small></span>
-          <SandSelect ariaLabel="Update channel" className="ui-select-trigger" disabled={isDisabled || trackPending || trackManagedByPolicy} onValueChange={(track) => runPendingAction(() => onSetTrack(track), setTrackPending)} options={availableTracks.map((track) => ({ value: track, label: UPDATE_TRACK_LABELS[track] }))} placement="bottom-end" value={status.currentTrack} />
-        </label>
-        {autoUpdateGateEnabled ? <div className="sand-settings-row">
-          <SandSwitch
-            checked={effectiveAutoUpdateWhenIdle}
-            disabled={isDisabled || autoUpdatePending}
-            label={<span className="sand-settings-copy"><strong>Automatic updates</strong><small>Install updates when the app is idle.</small></span>}
-            onCheckedChange={(checked) => runPendingAction(() => onSetAutoUpdateWhenIdle(checked), setAutoUpdatePending)}
+          <span className="sand-settings-copy">
+            <strong>Update channel</strong>
+            <small>{trackDescription}</small>
+          </span>
+          <SandSelect
+            ariaLabel="Update channel"
+            className="ui-select-trigger"
+            disabled={isDisabled || trackPending || trackManagedByPolicy}
+            onValueChange={(track) => runPendingAction(() => onSetTrack(track), setTrackPending)}
+            options={availableTracks.map((track) => ({
+              value: track,
+              label: UPDATE_TRACK_LABELS[track],
+            }))}
+            placement="bottom-end"
+            value={status.currentTrack}
           />
-        </div> : null}
+        </label>
+        {autoUpdateGateEnabled ? (
+          <div className="sand-settings-row">
+            <SandSwitch
+              checked={effectiveAutoUpdateWhenIdle}
+              disabled={isDisabled || autoUpdatePending}
+              label={
+                <span className="sand-settings-copy">
+                  <strong>Automatic updates</strong>
+                  <small>Install updates when the app is idle.</small>
+                </span>
+              }
+              onCheckedChange={(checked) =>
+                runPendingAction(() => onSetAutoUpdateWhenIdle(checked), setAutoUpdatePending)
+              }
+            />
+          </div>
+        ) : null}
         <div className="sand-settings-row">
-          <span className="sand-settings-copy"><strong>Zeyluna AI {status.currentVersion}</strong><small>Channel {UPDATE_TRACK_LABELS[status.currentTrack]}</small></span>
+          <span className="sand-settings-copy">
+            <strong>Zeyluna AI {status.currentVersion}</strong>
+            <small>Channel {UPDATE_TRACK_LABELS[status.currentTrack]}</small>
+          </span>
           {status.state.type === "ready" ? (
-            <SandButton disabled={installPending || onInstall == null} onClick={() => onInstall == null ? undefined : runPendingAction(onInstall, setInstallPending)} size="md" variant="primary">Restart to update</SandButton>
+            <SandButton
+              disabled={installPending || onInstall == null}
+              onClick={() =>
+                onInstall == null ? undefined : runPendingAction(onInstall, setInstallPending)
+              }
+              size="md"
+              variant="primary"
+            >
+              Restart to update
+            </SandButton>
           ) : (
-            <SandButton disabled={isDisabled || checkPending || isTransitioning} onClick={() => runPendingAction(onCheck, setCheckPending)} size="md" variant="secondary">{checkPending || isChecking ? "Checking…" : "Check"}</SandButton>
+            <SandButton
+              disabled={isDisabled || checkPending || isTransitioning}
+              onClick={() => runPendingAction(onCheck, setCheckPending)}
+              size="md"
+              variant="secondary"
+            >
+              {checkPending || isChecking ? "Checking…" : "Check"}
+            </SandButton>
           )}
         </div>
-        <output aria-live="polite" className="sand-settings-beta__status" data-tone={message.tone}>{message.text}</output>
+        <output aria-live="polite" className="sand-settings-beta__status" data-tone={message.tone}>
+          {message.text}
+        </output>
       </SettingsGroup>
-      {egressVisible ? <EgressTunnelSettingsGroup available={egressAvailable} description={egressDescription} enabled={egressTunnel.enabled} onChange={egressTunnel.onChange} /> : null}
+      {egressVisible ? (
+        <EgressTunnelSettingsGroup
+          available={egressAvailable}
+          description={egressDescription}
+          enabled={egressTunnel.enabled}
+          onChange={egressTunnel.onChange}
+        />
+      ) : null}
       {computer ? <SettingsComputerPanel {...computer} /> : null}
     </div>
   );
 }
 
-function EgressTunnelSettingsGroup({ available, description, enabled, onChange }: {
+function EgressTunnelSettingsGroup({
+  available,
+  description,
+  enabled,
+  onChange,
+}: {
   available: boolean;
   description: string;
   enabled: boolean;
@@ -644,15 +970,22 @@ function EgressTunnelSettingsGroup({ available, description, enabled, onChange }
   const handleChange = () => {
     if (pending) return;
     setPending(true);
-    void Promise.resolve(onChange(!enabled)).catch(() => undefined).finally(() => setPending(false));
+    void Promise.resolve(onChange(!enabled))
+      .catch(() => undefined)
+      .finally(() => setPending(false));
   };
   return (
     <SettingsGroup title="Network">
       <div className="sand-settings-row">
         <SandSwitch
           checked={enabled}
-          disabled={pending || !available && !enabled}
-          label={<span className="sand-settings-copy"><strong>Network traffic via this computer</strong><small>{description}</small></span>}
+          disabled={pending || (!available && !enabled)}
+          label={
+            <span className="sand-settings-copy">
+              <strong>Network traffic via this computer</strong>
+              <small>{description}</small>
+            </span>
+          }
           onCheckedChange={handleChange}
         />
       </div>
@@ -661,5 +994,10 @@ function EgressTunnelSettingsGroup({ available, description, enabled, onChange }
 }
 
 function SettingsGroup({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section><h3>{title}</h3>{children}</section>;
+  return (
+    <section>
+      <h3>{title}</h3>
+      {children}
+    </section>
+  );
 }

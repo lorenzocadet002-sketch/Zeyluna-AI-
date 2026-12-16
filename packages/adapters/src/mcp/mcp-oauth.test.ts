@@ -1,9 +1,9 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { MCP_OAUTH_CLIENT_REQUIRED, MOBILE_MCP_OAUTH_STATE_PREFIX } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import type { Deferred } from "@rakazo/core/test-async";
-import { deferred } from "@rakazo/core/test-async";
-import { getLogger } from "@rakazo/logging";
+import { MCP_OAUTH_CLIENT_REQUIRED, MOBILE_MCP_OAUTH_STATE_PREFIX } from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
+import type { Deferred } from "@zeyluna/core/test-async";
+import { deferred } from "@zeyluna/core/test-async";
+import { getLogger } from "@zeyluna/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OAuthMaterial } from "./mcp-oauth.js";
 import { MCP_LOOPBACK_REDIRECT_URI, McpOAuthBroker, StoredMcpOAuthProvider } from "./mcp-oauth.js";

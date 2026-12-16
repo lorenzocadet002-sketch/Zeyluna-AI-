@@ -1,16 +1,3 @@
-import {
-  createScopedReactionWorkspacePair,
-  type ScopedReactionWorkspacePair,
-} from "../recovered/features/conversation/cards/transcript-card/reaction-workspace-handoff";
-import {
-  createReactionFeedAdapter,
-  type ReactionFeedAdapter,
-} from "../recovered/features/conversation/cards/transcript-card/reaction-feed";
-import {
-  createTranscriptFeedFanout,
-  type TranscriptClientEventSource,
-  type TranscriptFeedFanout,
-} from "../recovered/features/conversation/cards/transcript-card/transcript-feed-source";
 import type {
   ReactionActionScope,
   ReactionAuthoritativeUpdate,
@@ -18,6 +5,19 @@ import type {
   ReactToMessageInput,
   TranscriptReaction,
 } from "../recovered/features/conversation/cards/transcript-card/reaction-actions";
+import {
+  createReactionFeedAdapter,
+  type ReactionFeedAdapter,
+} from "../recovered/features/conversation/cards/transcript-card/reaction-feed";
+import {
+  createScopedReactionWorkspacePair,
+  type ScopedReactionWorkspacePair,
+} from "../recovered/features/conversation/cards/transcript-card/reaction-workspace-handoff";
+import {
+  createTranscriptFeedFanout,
+  type TranscriptClientEventSource,
+  type TranscriptFeedFanout,
+} from "../recovered/features/conversation/cards/transcript-card/transcript-feed-source";
 import type { ConversationTranscriptEntry } from "../recovered/features/conversation/workspace/model";
 
 export interface ProductionReactionRootOptions {
@@ -36,15 +36,26 @@ export function applyOptimisticReactionUpdate(
 ): readonly ConversationTranscriptEntry[] {
   let changed = false;
   const next = entries.map((entry) => {
-    if (entry.id !== input.entryId || (entry.kind !== "message" && entry.kind !== "send-message")) return entry;
-    if (entry.kind === "message" && (entry.delivery === "failed" || entry.delivery === "pending" || entry.delivery === "queued")) return entry;
+    if (entry.id !== input.entryId || (entry.kind !== "message" && entry.kind !== "send-message"))
+      return entry;
+    if (
+      entry.kind === "message" &&
+      (entry.delivery === "failed" || entry.delivery === "pending" || entry.delivery === "queued")
+    )
+      return entry;
     if (entry.kind === "send-message" && entry.draftSendState === "sending") return entry;
-    const reactions: readonly TranscriptReaction[] = Array.isArray(entry.reactions) ? entry.reactions : [];
-    const hasOwnReaction = reactions.some((reaction) => reaction.by === "me" && reaction.emoji === input.emoji);
+    const reactions: readonly TranscriptReaction[] = Array.isArray(entry.reactions)
+      ? entry.reactions
+      : [];
+    const hasOwnReaction = reactions.some(
+      (reaction) => reaction.by === "me" && reaction.emoji === input.emoji,
+    );
     const nextReactions = hasOwnReaction
       ? reactions.filter((reaction) => !(reaction.by === "me" && reaction.emoji === input.emoji))
       : [...reactions, { emoji: input.emoji, by: "me" }];
-    const myReactions = new Set(nextReactions.filter((reaction) => reaction.by === "me").map((reaction) => reaction.emoji));
+    const myReactions = new Set(
+      nextReactions.filter((reaction) => reaction.by === "me").map((reaction) => reaction.emoji),
+    );
     changed = true;
     return { ...entry, reactions: nextReactions, myReactions };
   });

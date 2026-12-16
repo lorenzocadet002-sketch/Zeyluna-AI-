@@ -113,26 +113,47 @@ export function createThreadLoader(options: ThreadLoaderOptions): ThreadLoader {
       const requestGeneration = generation;
       pendingRootId = rootId;
       publish(snapshot("loading", scope, requestGeneration, rootId));
-      pending = options.source.getAgentThread({ id: scope.agentId!, rootId }).then(
-        (page) => {
-          if (disposed || requestGeneration !== generation || scope.agentId == null || pendingRootId !== rootId) return null;
-          const entries = page.entries;
-          const next = snapshot(entries.length === 0 ? "empty" : "ready", scope, requestGeneration, rootId, entries);
-          publish(next);
-          return next;
-        },
-        (error: unknown) => {
-          if (disposed || requestGeneration !== generation || scope.agentId == null || pendingRootId !== rootId) return null;
-          const next = snapshot("failed", scope, requestGeneration, rootId, EMPTY_ENTRIES, error);
-          publish(next);
-          return next;
-        },
-      ).finally(() => {
-        if (requestGeneration === generation && pendingRootId === rootId) {
-          pending = null;
-          pendingRootId = null;
-        }
-      });
+      pending = options.source
+        .getAgentThread({ id: scope.agentId!, rootId })
+        .then(
+          (page) => {
+            if (
+              disposed ||
+              requestGeneration !== generation ||
+              scope.agentId == null ||
+              pendingRootId !== rootId
+            )
+              return null;
+            const entries = page.entries;
+            const next = snapshot(
+              entries.length === 0 ? "empty" : "ready",
+              scope,
+              requestGeneration,
+              rootId,
+              entries,
+            );
+            publish(next);
+            return next;
+          },
+          (error: unknown) => {
+            if (
+              disposed ||
+              requestGeneration !== generation ||
+              scope.agentId == null ||
+              pendingRootId !== rootId
+            )
+              return null;
+            const next = snapshot("failed", scope, requestGeneration, rootId, EMPTY_ENTRIES, error);
+            publish(next);
+            return next;
+          },
+        )
+        .finally(() => {
+          if (requestGeneration === generation && pendingRootId === rootId) {
+            pending = null;
+            pendingRootId = null;
+          }
+        });
       return pending;
     },
     setScope(nextScope) {

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { AdapterContext, SecretStore } from "@rakazo/adapter-kit";
+import type { AdapterContext, SecretStore } from "@zeyluna/adapter-kit";
 import type {
   RoutineEmailSenders,
   RoutineEventFilter,
@@ -7,7 +7,7 @@ import type {
   RoutineEventTrigger,
   RoutineEventWhere,
   RoutineWatch,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   filtersForActiveTriggers,
   ROUTINE_EVENT_CONTAINS_MAX,
@@ -23,16 +23,16 @@ import {
   RoutineWatchSchema,
   routineEventTriggers,
   routineWatchNarrowable,
-} from "@rakazo/contracts";
-import type { RoutineEvent } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import type { RoutineEvent } from "@zeyluna/core";
 import {
   messagingProviderName,
   messagingProviderNamed,
   quotedEventPhrases,
   routinesStartedBy,
-} from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { JsonColumnMismatchError, readJsonColumn, reportJsonColumnOnce } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
+import { JsonColumnMismatchError, readJsonColumn, reportJsonColumnOnce } from "@zeyluna/db";
 import { persistPreparedSecret } from "../secrets/secret-persistence.js";
 
 export const EMAIL_NOT_RECEIVED = "This server doesn't receive email.";

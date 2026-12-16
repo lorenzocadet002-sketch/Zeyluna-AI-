@@ -1,8 +1,8 @@
 import type { ProductionCoordinatorClient } from "../../../../production/coordinator-client";
 import {
-  reduceComputerRebuildState,
   type ComputerRebuildEvent,
-  type ComputerRebuildState
+  type ComputerRebuildState,
+  reduceComputerRebuildState,
 } from "./computer-rebuild-model";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5603486
@@ -15,10 +15,12 @@ export interface ComputerRebuildTransportSource {
   subscribeTransport(listener: (state: unknown) => void): () => void;
 }
 
-export function createComputerRebuildTransportSource(client: Pick<ProductionCoordinatorClient, "ready" | "subscribeTransport">): ComputerRebuildTransportSource {
+export function createComputerRebuildTransportSource(
+  client: Pick<ProductionCoordinatorClient, "ready" | "subscribeTransport">,
+): ComputerRebuildTransportSource {
   return {
     ready: client.ready,
-    subscribeTransport: (listener) => client.subscribeTransport(listener)
+    subscribeTransport: (listener) => client.subscribeTransport(listener),
   };
 }
 
@@ -51,7 +53,9 @@ export function createComputerRebuildTransportStore(input: {
   let stopSource: (() => void) | null = null;
   const listeners = new Set<() => void>();
 
-  const notify = () => { for (const listener of [...listeners]) listener(); };
+  const notify = () => {
+    for (const listener of [...listeners]) listener();
+  };
   const ingest = (next: ComputerRebuildTransportState) => {
     if (disposed) return;
     generation += 1;
@@ -61,7 +65,11 @@ export function createComputerRebuildTransportStore(input: {
       return;
     }
     transportState = next;
-    const event: ComputerRebuildEvent = { type: "connection", isConnected: next === "connected", at: input.now() };
+    const event: ComputerRebuildEvent = {
+      type: "connection",
+      isConnected: next === "connected",
+      at: input.now(),
+    };
     state = reduceComputerRebuildState(state, event);
     notify();
   };
@@ -75,19 +83,24 @@ export function createComputerRebuildTransportStore(input: {
     const attempt = ++generation;
     hydrating = true;
     notify();
-    const request = input.source.ready.then(() => {
-      if (disposed || !connected || attempt !== generation) return;
-      ingest("connected");
-    }, () => {
-      if (disposed || !connected || attempt !== generation) return;
-      ingest("down");
-    }).finally(() => {
-      if (pending === request) pending = null;
-      if (!disposed && attempt === generation) {
-        hydrating = false;
-        notify();
-      }
-    });
+    const request = input.source.ready
+      .then(
+        () => {
+          if (disposed || !connected || attempt !== generation) return;
+          ingest("connected");
+        },
+        () => {
+          if (disposed || !connected || attempt !== generation) return;
+          ingest("down");
+        },
+      )
+      .finally(() => {
+        if (pending === request) pending = null;
+        if (!disposed && attempt === generation) {
+          hydrating = false;
+          notify();
+        }
+      });
     pending = request;
     return request;
   };
@@ -99,7 +112,9 @@ export function createComputerRebuildTransportStore(input: {
     subscribe(listener) {
       if (disposed) return () => {};
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     connect() {
       if (disposed) return Promise.resolve();
@@ -131,6 +146,6 @@ export function createComputerRebuildTransportStore(input: {
       stopSource?.();
       stopSource = null;
       listeners.clear();
-    }
+    },
   };
 }

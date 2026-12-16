@@ -1,10 +1,10 @@
 import type { RouterUtils } from "@orpc/tanstack-query";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
-import type { AppBootstrap } from "@rakazo/contracts";
-import { isRetryableError, retryDelayMs } from "@rakazo/core";
-import { toast } from "@rakazo/ui-web";
 import type { DataTag, QueryKey } from "@tanstack/react-query";
 import { QueryClient, useQueryClient } from "@tanstack/react-query";
+import type { AppBootstrap } from "@zeyluna/contracts";
+import { isRetryableError, retryDelayMs } from "@zeyluna/core";
+import { toast } from "@zeyluna/ui-web";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { RpcClient } from "./rpc";
 import { createSpaceRpc, rpcForSpace, selectedSpaceId } from "./rpc";

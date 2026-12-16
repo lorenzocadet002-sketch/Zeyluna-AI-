@@ -4,10 +4,10 @@
   "title": "Zeyluna AI",
   "description": "Envoyez des tâches à vos agents Zeyluna AI locaux.",
   "repository": {
-    "url": "https://github.com/elie222/rakazo",
+    "url": "https://github.com/lorenzocadet002-sketch/Zeyluna-AI-",
     "source": "github"
   },
-  "websiteUrl": "https://github.com/elie222/rakazo",
+  "websiteUrl": "https://github.com/lorenzocadet002-sketch/Zeyluna-AI-",
   "version": "1.0.0",
   "remotes": [
     {

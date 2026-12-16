@@ -1,12 +1,12 @@
 # Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
-appId: com.rakazo.app
+appId: com.zeyluna.app
 name: Skills
 ---
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
-      RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
-- openLink: "rakazo:///skills"
+      ZEYLUNA_ACTIVE_EMAIL: ${ZEYLUNA_SCREENSHOT_EMAIL}
+- openLink: "zeyluna:///skills"
 - extendedWaitUntil:
     visible: ".*Review Kit.*"
     timeout: 20000
@@ -28,7 +28,7 @@ name: Skills
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 03-new-skill
-- openLink: "rakazo:///skills"
+- openLink: "zeyluna:///skills"
 - tapOn: ".*Review Kit.*"
 - extendedWaitUntil:
     visible: ".*Install.*|.*Add.*"
@@ -36,7 +36,7 @@ name: Skills
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 04-plugin
-- openLink: "rakazo:///bot-templates"
+- openLink: "zeyluna:///bot-templates"
 - extendedWaitUntil:
     visible: "Morning briefing"
     timeout: 15000

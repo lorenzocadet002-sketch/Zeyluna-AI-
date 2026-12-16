@@ -1,10 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { BillingStatus, PlanLimits, PlanLimitWindow } from "@rakazo/contracts";
-import { modelCreditsUsd, planUsagePercent, planWindowRemainingPercent } from "@rakazo/contracts";
-import { writeSaved } from "@rakazo/core/query";
-import { formatResetWait } from "@rakazo/i18n/billing";
-import { Button, Progress } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { BillingStatus, PlanLimits, PlanLimitWindow } from "@zeyluna/contracts";
+import { modelCreditsUsd, planUsagePercent, planWindowRemainingPercent } from "@zeyluna/contracts";
+import { writeSaved } from "@zeyluna/core/query";
+import { formatResetWait } from "@zeyluna/i18n/billing";
+import { Button, Progress } from "@zeyluna/ui-web";
 import { RefreshCw } from "lucide-react";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { SettingsGroup } from "../settings/SettingsRows";

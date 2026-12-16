@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   subscribeZeylunaAnimationSnapshot,
   type ZeylunaAnimationSnapshot,
-  type ZeylunaAnimationState
+  type ZeylunaAnimationState,
 } from "./adapter";
 import { ANIMATION_ASSIGNMENTS, animationFrame } from "./animation/assignments";
 import { AVATAR_REFERENCE_IMAGE } from "./avatarReference";
@@ -32,7 +32,14 @@ export function ReferenceBall({ size, className, style }: ReferenceBallProps) {
       draggable={false}
       height={size}
       src={AVATAR_REFERENCE_IMAGE}
-      style={{ display: "block", height: size, objectFit: "contain", userSelect: "none", width: size, ...style }}
+      style={{
+        display: "block",
+        height: size,
+        objectFit: "contain",
+        userSelect: "none",
+        width: size,
+        ...style,
+      }}
       width={size}
     />
   );
@@ -59,7 +66,6 @@ export function ReferenceBallSvgImage({ x, y, width, height }: ReferenceBallSvgI
   );
 }
 
-
 interface AnimatedReferenceBallProps {
   size: number;
   surface: string;
@@ -77,13 +83,20 @@ interface AnimatedReferenceBallProps {
  * step, pane/header = presence and activity, welcome = availa-
  * bility, editor = live preview of the same companion. */
 export function AnimatedReferenceBall({
-  size, surface, forceState, paused = false, className, style
+  size,
+  surface,
+  forceState,
+  paused = false,
+  className,
+  style,
 }: AnimatedReferenceBallProps) {
   const outerRef = useRef<HTMLSpanElement>(null);
   const bodyRef = useRef<HTMLSpanElement>(null);
   const morphRef = useRef<HTMLSpanElement>(null);
   const [snapshot, setSnapshot] = useState<ZeylunaAnimationSnapshot>(() => ({
-    state: forceState ?? "idle", since: Date.now(), source: forceState ? "surface" : "application"
+    state: forceState ?? "idle",
+    since: Date.now(),
+    source: forceState ? "surface" : "application",
   }));
 
   useEffect(() => {
@@ -152,8 +165,14 @@ export function AnimatedReferenceBall({
       data-zeyluna-state={state}
       data-zeyluna-state-source={forceState ? "surface" : snapshot.source}
       style={{
-        display: "inline-block", flex: "none", height: size, overflow: "visible",
-        pointerEvents: "none", position: "relative", width: size, ...style
+        display: "inline-block",
+        flex: "none",
+        height: size,
+        overflow: "visible",
+        pointerEvents: "none",
+        position: "relative",
+        width: size,
+        ...style,
       }}
     >
       {assignment.morph ? (
@@ -164,9 +183,15 @@ export function AnimatedReferenceBall({
           style={{
             border: `${Math.max(1, size * 0.035)}px solid rgba(255,255,255,.55)`,
             borderTopColor: assignment.morph === "progress" ? "#2fbf71" : "rgba(255,255,255,.9)",
-            borderRadius: "50%", boxSizing: "border-box", height: size * 1.08,
-            left: -size * 0.04, opacity: 0, pointerEvents: "none",
-            position: "absolute", top: -size * 0.04, width: size * 1.08
+            borderRadius: "50%",
+            boxSizing: "border-box",
+            height: size * 1.08,
+            left: -size * 0.04,
+            opacity: 0,
+            pointerEvents: "none",
+            position: "absolute",
+            top: -size * 0.04,
+            width: size * 1.08,
           }}
         />
       ) : null}

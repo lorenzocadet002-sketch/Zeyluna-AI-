@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import type { CalendarEntry, CreateCalendarEntryInput } from "@rakazo/contracts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { CalendarEntry, CreateCalendarEntryInput } from "@zeyluna/contracts";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";

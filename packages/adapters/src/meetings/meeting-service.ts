@@ -7,19 +7,19 @@ import type {
   MeetingJoinRequest,
   MeetingObservation,
   MeetingProvider,
-} from "@rakazo/adapter-kit";
-import { MeetingJoinRejected } from "@rakazo/adapter-kit";
-import type { Actor } from "@rakazo/contracts";
+} from "@zeyluna/adapter-kit";
+import { MeetingJoinRejected } from "@zeyluna/adapter-kit";
+import type { Actor } from "@zeyluna/contracts";
 import {
   hasLeftMeeting,
   MEETING_LEFT_STATUSES,
   MeetingPlatformSchema,
   MeetingStatusSchema,
-} from "@rakazo/contracts";
-import { ClientError, deadlineSignal } from "@rakazo/core";
-import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
-import { LeaseHeldError, runAsSystem, runAsSystemInTransaction, withLease } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/contracts";
+import { ClientError, deadlineSignal } from "@zeyluna/core";
+import type { Prisma, PrismaClient, ThreadEvents } from "@zeyluna/db";
+import { LeaseHeldError, runAsSystem, runAsSystemInTransaction, withLease } from "@zeyluna/db";
+import { bestEffort } from "@zeyluna/logging";
 import { parseMeetingUrl } from "./meeting-link.js";
 import {
   meetingTranscriptArtifact,

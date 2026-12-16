@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { ServerUpdateRun } from "@rakazo/contracts";
+import type { ServerUpdateRun } from "@zeyluna/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createUpdaterApp } from "./index.js";
 import { DEFAULT_COMPOSE_FILE, resolveUpdaterConfig } from "./updater-logic.js";
@@ -94,14 +94,14 @@ if (command === "docker") {
 `;
 
 async function deployment(options: { failures: Failure[]; branch?: string; composePath?: string }) {
-  const deployDir = await mkdtemp(path.join(os.tmpdir(), "rakazo-fork-recovery-"));
+  const deployDir = await mkdtemp(path.join(os.tmpdir(), "zeyluna-fork-recovery-"));
   directories.push(deployDir);
   const bin = path.join(deployDir, "fake-bin");
   const composeFile = path.join(deployDir, options.composePath ?? DEFAULT_COMPOSE_FILE);
   const config = resolveUpdaterConfig({
-    RAKAZO_DEPLOY_DIR: deployDir,
-    RAKAZO_UPDATER_TOKEN: token,
-    RAKAZO_COMPOSE_FILE: options.composePath,
+    ZEYLUNA_DEPLOY_DIR: deployDir,
+    ZEYLUNA_UPDATER_TOKEN: token,
+    ZEYLUNA_COMPOSE_FILE: options.composePath,
     COMPOSE_PROJECT_NAME: "fixture-stack",
   });
   const serviceEnv = path.join(path.dirname(composeFile), "service.env");

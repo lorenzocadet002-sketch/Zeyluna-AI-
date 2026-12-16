@@ -1,4 +1,7 @@
-import type { CoordinatorSourceEventListener, RawPortCoordinatorSource } from "../../../runtime/coordinator-source";
+import type {
+  CoordinatorSourceEventListener,
+  RawPortCoordinatorSource,
+} from "../../../runtime/coordinator-source";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=2291210 (title availability)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=2766045 (Agent Settings fields and notification toggle)
@@ -21,8 +24,14 @@ export interface AgentSettingsProfile {
 }
 
 export interface AgentSettingsSource {
-  updateAgent(args: { readonly id: string; readonly profile: AgentSettingsProfile }): Promise<unknown>;
-  setAgentNotifyOnUpdates(args: { readonly id: string; readonly isEnabled: boolean }): Promise<unknown>;
+  updateAgent(args: {
+    readonly id: string;
+    readonly profile: AgentSettingsProfile;
+  }): Promise<unknown>;
+  setAgentNotifyOnUpdates(args: {
+    readonly id: string;
+    readonly isEnabled: boolean;
+  }): Promise<unknown>;
   subscribe?(listener: CoordinatorSourceEventListener): { dispose(): void };
 }
 
@@ -47,7 +56,8 @@ function booleanValue(value: unknown): boolean | undefined {
 
 /** Projects listAgents/agent-upserted records into the exact settings fields. */
 export function projectAgentSettingsAgent(value: unknown): AgentSettingsAgent | null {
-  if (!isRecord(value) || typeof value.id !== "string" || typeof value.name !== "string") return null;
+  if (!isRecord(value) || typeof value.id !== "string" || typeof value.name !== "string")
+    return null;
   const title = stringValue(value.title);
   return {
     ...value,
@@ -56,7 +66,7 @@ export function projectAgentSettingsAgent(value: unknown): AgentSettingsAgent | 
     ...(title === undefined ? {} : { title }),
     description: stringValue(value.description) ?? "",
     isGroup: value.isGroup === true,
-    notifyOnUpdatesEnabled: booleanValue(value.notifyOnUpdatesEnabled) ?? false
+    notifyOnUpdatesEnabled: booleanValue(value.notifyOnUpdatesEnabled) ?? false,
   };
 }
 
@@ -64,12 +74,16 @@ export function profileFromAgent(agent: AgentSettingsAgent): AgentSettingsProfil
   return {
     name: agent.name,
     ...(agent.title === undefined ? {} : { title: agent.title }),
-    description: agent.description
+    description: agent.description,
   };
 }
 
 function profileChanged(current: AgentSettingsProfile, next: AgentSettingsProfile): boolean {
-  return current.name !== next.name || current.title !== next.title || current.description !== next.description;
+  return (
+    current.name !== next.name ||
+    current.title !== next.title ||
+    current.description !== next.description
+  );
 }
 
 function eventAgent(value: unknown): AgentSettingsAgent | null {
@@ -83,7 +97,10 @@ function eventAgent(value: unknown): AgentSettingsAgent | null {
  * Controller for the shipped Agent Settings section. It consumes authoritative
  * roster events and fences late mutation replies after selection/disposal.
  */
-export function createAgentSettingsController(source: AgentSettingsSource, initialAgent: AgentSettingsAgent) {
+export function createAgentSettingsController(
+  source: AgentSettingsSource,
+  initialAgent: AgentSettingsAgent,
+) {
   let current = initialAgent;
   let generation = 0;
   let pending: AgentSettingsSnapshot["pending"] = null;
@@ -94,13 +111,15 @@ export function createAgentSettingsController(source: AgentSettingsSource, initi
   const subscription = source.subscribe?.({
     agents: (value) => {
       if (!Array.isArray(value)) return;
-      const next = value.map(projectAgentSettingsAgent).find((agent): agent is AgentSettingsAgent => agent?.id === current.id);
+      const next = value
+        .map(projectAgentSettingsAgent)
+        .find((agent): agent is AgentSettingsAgent => agent?.id === current.id);
       if (next != null) applyAuthoritative(next);
     },
     "agent-upserted": (value) => {
       const next = eventAgent(value);
       if (next?.id === current.id) applyAuthoritative(next);
-    }
+    },
   });
 
   const emit = () => {
@@ -121,9 +140,11 @@ export function createAgentSettingsController(source: AgentSettingsSource, initi
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    getSnapshot(): AgentSettingsSnapshot { return snapshot; },
+    getSnapshot(): AgentSettingsSnapshot {
+      return snapshot;
+    },
     setAgent(next: AgentSettingsAgent): void {
-      if (disposed || next.id === current.id && next === current) return;
+      if (disposed || (next.id === current.id && next === current)) return;
       generation += 1;
       pending = null;
       error = null;
@@ -135,7 +156,7 @@ export function createAgentSettingsController(source: AgentSettingsSource, initi
       const normalized: AgentSettingsProfile = {
         name: next.name.trim(),
         ...(next.title === undefined ? {} : { title: next.title.trim() }),
-        description: next.description.trim()
+        description: next.description.trim(),
       };
       if (normalized.name.length === 0) return false;
       const before = profileFromAgent(current);
@@ -148,17 +169,30 @@ export function createAgentSettingsController(source: AgentSettingsSource, initi
         const result = await source.updateAgent({ id: current.id, profile: normalized });
         if (disposed || requestGeneration !== generation) return false;
         const authoritative = projectAgentSettingsAgent(result);
-        if (authoritative != null && authoritative.id === current.id) applyAuthoritative(authoritative);
+        if (authoritative != null && authoritative.id === current.id)
+          applyAuthoritative(authoritative);
         return true;
       } catch (cause) {
-        if (!disposed && requestGeneration === generation) { error = cause; emit(); }
+        if (!disposed && requestGeneration === generation) {
+          error = cause;
+          emit();
+        }
         throw cause;
       } finally {
-        if (!disposed && requestGeneration === generation) { pending = null; emit(); }
+        if (!disposed && requestGeneration === generation) {
+          pending = null;
+          emit();
+        }
       }
     },
     async setNotifications(isEnabled: boolean): Promise<boolean> {
-      if (disposed || pending != null || current.isGroup || current.notifyOnUpdatesEnabled === isEnabled) return false;
+      if (
+        disposed ||
+        pending != null ||
+        current.isGroup ||
+        current.notifyOnUpdatesEnabled === isEnabled
+      )
+        return false;
       const requestGeneration = generation;
       pending = "notifications";
       error = null;
@@ -170,10 +204,16 @@ export function createAgentSettingsController(source: AgentSettingsSource, initi
         emit();
         return true;
       } catch (cause) {
-        if (!disposed && requestGeneration === generation) { error = cause; emit(); }
+        if (!disposed && requestGeneration === generation) {
+          error = cause;
+          emit();
+        }
         throw cause;
       } finally {
-        if (!disposed && requestGeneration === generation) { pending = null; emit(); }
+        if (!disposed && requestGeneration === generation) {
+          pending = null;
+          emit();
+        }
       }
     },
     dispose(): void {
@@ -183,16 +223,18 @@ export function createAgentSettingsController(source: AgentSettingsSource, initi
       pending = null;
       subscription?.dispose();
       listeners.clear();
-    }
+    },
   };
 }
 
 export type AgentSettingsController = ReturnType<typeof createAgentSettingsController>;
 
-export function coordinatorAgentSettingsSource(source: RawPortCoordinatorSource): AgentSettingsSource {
+export function coordinatorAgentSettingsSource(
+  source: RawPortCoordinatorSource,
+): AgentSettingsSource {
   return {
     updateAgent: (args) => source.updateAgent(args),
     setAgentNotifyOnUpdates: (args) => source.setAgentNotifyOnUpdates(args),
-    subscribe: (listener) => source.subscribe(listener)
+    subscribe: (listener) => source.subscribe(listener),
   };
 }

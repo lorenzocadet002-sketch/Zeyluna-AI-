@@ -7,11 +7,11 @@ import type {
   TerminalRequest,
   UnreferencedMachine,
   UnreferencedMachineRecords,
-} from "@rakazo/adapter-kit";
-import { SandboxUnavailableError } from "@rakazo/adapter-kit";
-import { deadlineSignal, pollUntil } from "@rakazo/core";
-import { COMPUTER_CACHE_ENV, shellQuote } from "@rakazo/core/node/desktop-runtime";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import { SandboxUnavailableError } from "@zeyluna/adapter-kit";
+import { deadlineSignal, pollUntil } from "@zeyluna/core";
+import { COMPUTER_CACHE_ENV, shellQuote } from "@zeyluna/core/node/desktop-runtime";
+import { getLogger } from "@zeyluna/logging";
 import type { RawExecEvent } from "../../../computers/sandbox/exec-computer.js";
 import { RawExecChannel } from "../../../computers/sandbox/exec-computer.js";
 import { ImageComputerSandbox } from "../../../computers/sandbox/image-computer-sandbox.js";
@@ -32,8 +32,8 @@ const REQUEST_TIMEOUT_MS = 60_000;
 const BOOT_TIMEOUT_MS = 120_000;
 // Keep a stable proxy token across screen reads. It must outlive the hour-long screen capability.
 const SCREEN_TOKEN_WINDOW_SECONDS = 3600;
-const COMMENT_PREFIX = "rakazo computer for bot ";
-const NAME_PREFIX = "rakazo-";
+const COMMENT_PREFIX = "zeyluna computer for bot ";
+const NAME_PREFIX = "zeyluna-";
 
 export interface ExeSandboxOptions {
   /**
@@ -255,7 +255,7 @@ export class ExeSandboxProvider extends ImageComputerSandbox {
     const output: Buffer[] = [];
     const code = await this.client.run(
       name,
-      `RAKAZO_EXTRA_ENV=${shellQuote(environment)} bash -c ${shellQuote(BOOT_SCRIPT)}`,
+      `ZEYLUNA_EXTRA_ENV=${shellQuote(environment)} bash -c ${shellQuote(BOOT_SCRIPT)}`,
       {
         signal: deadlineSignal(BOOT_TIMEOUT_MS, signal),
         stdout: (data) => {

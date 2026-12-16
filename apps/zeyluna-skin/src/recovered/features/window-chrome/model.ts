@@ -9,7 +9,7 @@ export const WINDOW_CHROME_METRICS = {
   controlsInset: 140,
   hiddenControlsBlock: 51,
   controlsBlock: 52,
-  iconSize: 12
+  iconSize: 12,
 } as const;
 
 export function scaledWindowChromeDimension(pixels: number): string {
@@ -22,10 +22,16 @@ export function windowChromeBlock(platform: DesktopBridge["platform"]): string {
     : `${WINDOW_CHROME_METRICS.controlsBlock}px`;
 }
 
-export function setWindowChromeVariables(platform: DesktopBridge["platform"], isFullscreen: boolean): (() => void) | undefined {
+export function setWindowChromeVariables(
+  platform: DesktopBridge["platform"],
+  isFullscreen: boolean,
+): (() => void) | undefined {
   if (typeof document === "undefined" || platform === "darwin" || isFullscreen) return undefined;
   const root = document.documentElement;
-  root.style.setProperty("--sand-window-controls-inset", scaledWindowChromeDimension(WINDOW_CHROME_METRICS.controlsInset));
+  root.style.setProperty(
+    "--sand-window-controls-inset",
+    scaledWindowChromeDimension(WINDOW_CHROME_METRICS.controlsInset),
+  );
   root.style.setProperty("--sand-window-controls-block", windowChromeBlock(platform));
   return () => {
     root.style.removeProperty("--sand-window-controls-inset");
@@ -47,9 +53,15 @@ export function applyRootShellTheme(resolved: "light" | "dark"): void {
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L537
 export function applyRootShellZoomFactor(factor: number): void {
   if (typeof document === "undefined") return;
-  document.documentElement.style.setProperty("--sand-zoom-factor", String(Number.isFinite(factor) ? factor : 1));
+  document.documentElement.style.setProperty(
+    "--sand-zoom-factor",
+    String(Number.isFinite(factor) ? factor : 1),
+  );
 }
 
-export function shouldRefreshRootShellOnFocus(transport: "browser" | "connecting" | "connected" | "down", visibility: "hidden" | "visible"): boolean {
+export function shouldRefreshRootShellOnFocus(
+  transport: "browser" | "connecting" | "connected" | "down",
+  visibility: "hidden" | "visible",
+): boolean {
   return transport === "connected" && visibility === "visible";
 }

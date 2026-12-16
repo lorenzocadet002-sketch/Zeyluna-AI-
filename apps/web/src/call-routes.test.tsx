@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-import type { IncomingBotCall } from "@rakazo/contracts";
-import type * as CoreModule from "@rakazo/core";
-import type { Deferred } from "@rakazo/core/test-async";
-import { deferred, flush } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { IncomingBotCall } from "@zeyluna/contracts";
+import type * as CoreModule from "@zeyluna/core";
+import type { Deferred } from "@zeyluna/core/test-async";
+import { deferred, flush } from "@zeyluna/core/test-async";
 import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
   declineIncomingCall: vi.fn(),
 }));
 
-vi.mock("@rakazo/ui-web", () => ({
+vi.mock("@zeyluna/ui-web", () => ({
   BotAvatar: () => null,
   cn: (...classes: unknown[]) => classes.filter(Boolean).join(" "),
   defaultBotAvatarValue: () => "",
@@ -27,7 +27,7 @@ vi.mock("@rakazo/ui-web", () => ({
     <button {...props}>{children}</button>
   ),
 }));
-vi.mock("@rakazo/core", async (importOriginal) => ({
+vi.mock("@zeyluna/core", async (importOriginal) => ({
   ...(await importOriginal<typeof CoreModule>()),
   runThreadSubscription: vi.fn(async () => undefined),
 }));

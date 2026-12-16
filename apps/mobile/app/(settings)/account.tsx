@@ -7,7 +7,7 @@ import type {
   UsageSummary,
   WorkspaceAppDescriptor,
   WorkspaceAppId,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   CHANGELOG_URL,
   enabledWorkspaceApps,
@@ -16,9 +16,9 @@ import {
   parseLabs,
   planWindowRemainingPercent,
   SUPPORT_EMAIL,
-} from "@rakazo/contracts";
-import { accountDisplay, formatCompactCount } from "@rakazo/core";
-import { formatResetWait } from "@rakazo/i18n/billing";
+} from "@zeyluna/contracts";
+import { accountDisplay, formatCompactCount } from "@zeyluna/core";
+import { formatResetWait } from "@zeyluna/i18n/billing";
 import type { Href } from "expo-router";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import type { ComponentProps } from "react";

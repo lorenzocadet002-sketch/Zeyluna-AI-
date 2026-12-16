@@ -5,7 +5,10 @@ import type { CoordinatorConnectionController } from "./connection-state";
 
 // Keep the same-stem controller/view handoff consumable by both TypeScript's
 // bundler resolver and esbuild's runtime resolver.
-export { createCoordinatorConnectionController, createCoordinatorConnectionSource } from "./connection-state.js";
+export {
+  createCoordinatorConnectionController,
+  createCoordinatorConnectionSource,
+} from "./connection-state.js";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=2553043 (reconnect host)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=2550111 (unreachable roster state)
@@ -24,11 +27,27 @@ export interface CoordinatorConnectionHostProps {
  * while ProductionRenderer ownership is in flight.
  */
 export function CoordinatorConnectionHost({ controller }: CoordinatorConnectionHostProps) {
-  const snapshot = useSyncExternalStore(controller.subscribe, () => readSnapshot(controller), () => readSnapshot(controller));
+  const snapshot = useSyncExternalStore(
+    controller.subscribe,
+    () => readSnapshot(controller),
+    () => readSnapshot(controller),
+  );
   if (snapshot.phase === "hidden" || snapshot.phase === "connected") return null;
   if (snapshot.phase === "loading") return <RosterStatus kind="loading" />;
-  if (snapshot.phase === "unreachable") return <RosterStatus isRetrying={snapshot.isRetrying} kind="error" onRetry={() => void controller.retry()} />;
-  return <RosterReconnectNotice isRetrying={snapshot.isRetrying} onRetry={() => void controller.retry()} />;
+  if (snapshot.phase === "unreachable")
+    return (
+      <RosterStatus
+        isRetrying={snapshot.isRetrying}
+        kind="error"
+        onRetry={() => void controller.retry()}
+      />
+    );
+  return (
+    <RosterReconnectNotice
+      isRetrying={snapshot.isRetrying}
+      onRetry={() => void controller.retry()}
+    />
+  );
 }
 
 export default CoordinatorConnectionHost;

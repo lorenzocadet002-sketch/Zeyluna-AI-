@@ -51,7 +51,10 @@
       { "value": "getAsyncTasks", "byteOffset": 5575720 },
       { "value": "async-tasks", "byteOffset": 2790794 },
       { "value": "Resize details", "byteOffset": 2784200 },
-      { "value": "T3n=240,S3n=mm({name:\"agents-info-pane-close-linger\",delayMs:T3n})", "byteOffset": 2784798 }
+      {
+        "value": "T3n=240,S3n=mm({name:\"agents-info-pane-close-linger\",delayMs:T3n})",
+        "byteOffset": 2784798
+      }
     ]
   },
   "immutableAssets": [

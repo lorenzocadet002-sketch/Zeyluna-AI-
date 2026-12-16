@@ -1,14 +1,19 @@
 import { ORPCError } from "@orpc/server";
-import type { AccessGrant, AccessGrantInput, ByokTier, CreditCodeSummary } from "@rakazo/contracts";
-import { AccessGrantInputSchema, ByokTierSchema } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import type { Prisma, PrismaClient } from "@rakazo/db";
+import type {
+  AccessGrant,
+  AccessGrantInput,
+  ByokTier,
+  CreditCodeSummary,
+} from "@zeyluna/contracts";
+import { AccessGrantInputSchema, ByokTierSchema } from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
+import type { Prisma, PrismaClient } from "@zeyluna/db";
 import {
   extendByokFreePeriod,
   FREE_MONTH_DAYS,
   isUniqueViolation,
   reconcileCreditPurchase,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import type { CreditCode } from "../billing/credit-codes.js";
 
 const LIST_LIMIT = 200;

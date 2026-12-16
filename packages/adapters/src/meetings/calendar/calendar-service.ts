@@ -5,13 +5,13 @@ import type {
   MeetingCalendarEvent,
   MeetingCalendarProvider,
   MeetingJoinRequest,
-} from "@rakazo/adapter-kit";
-import { MeetingCalendarScheduleRejected, RetryJobLaterError } from "@rakazo/adapter-kit";
-import type { Actor, MeetingCalendarUpcoming } from "@rakazo/contracts";
-import { ClientError, deadlineSignal } from "@rakazo/core";
-import type { HeldLease, Prisma, PrismaClient } from "@rakazo/db";
-import { assertLeaseHeld, LeaseHeldError, runAsSystem, withLease } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import { MeetingCalendarScheduleRejected, RetryJobLaterError } from "@zeyluna/adapter-kit";
+import type { Actor, MeetingCalendarUpcoming } from "@zeyluna/contracts";
+import { ClientError, deadlineSignal } from "@zeyluna/core";
+import type { HeldLease, Prisma, PrismaClient } from "@zeyluna/db";
+import { assertLeaseHeld, LeaseHeldError, runAsSystem, withLease } from "@zeyluna/db";
+import { bestEffort } from "@zeyluna/logging";
 import { parseMeetingUrl } from "../meeting-link.js";
 import {
   countSpaceMeetingsForDay,

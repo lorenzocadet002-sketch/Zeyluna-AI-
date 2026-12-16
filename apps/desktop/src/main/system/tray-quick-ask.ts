@@ -1,10 +1,10 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { release } from "node:os";
 import path from "node:path";
-import type { DesktopRecentBot } from "@rakazo/contracts";
-import { DESKTOP_RECENT_BOTS_LIMIT } from "@rakazo/contracts";
-import { isBotChatRouteId, isReservedAppSegment } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging";
+import type { DesktopRecentBot } from "@zeyluna/contracts";
+import { DESKTOP_RECENT_BOTS_LIMIT } from "@zeyluna/contracts";
+import { isBotChatRouteId, isReservedAppSegment } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging";
 import type { BrowserWindow, MenuItemConstructorOptions, WebContents } from "electron";
 import { app, Menu, nativeImage, Tray } from "electron";
 import { desktop } from "../desktop-state.js";

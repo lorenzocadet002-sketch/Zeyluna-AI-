@@ -1,17 +1,17 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { I18nProvider } from "@lingui/react";
 import { useLingui } from "@lingui/react/macro";
-import type { LinkFavicons } from "@rakazo/chat-ui/native";
+import { QueryClientProvider } from "@tanstack/react-query";
+import type { LinkFavicons } from "@zeyluna/chat-ui/native";
 import {
   CodeCopyButtonContext,
   LinkFaviconsContext,
   MarkdownLinkPromptProvider,
   MermaidDiagramContext,
   RemoteImagesContext,
-} from "@rakazo/chat-ui/native";
-import { analyticsScreen } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
-import { QueryClientProvider } from "@tanstack/react-query";
+} from "@zeyluna/chat-ui/native";
+import { analyticsScreen } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import {
   DarkTheme,
   Stack,

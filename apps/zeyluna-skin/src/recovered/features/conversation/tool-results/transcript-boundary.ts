@@ -1,19 +1,16 @@
+import type { ReactionActionScope } from "../cards/transcript-card/reaction-actions";
 import type {
   TranscriptFeedHandlers,
   TranscriptFeedSource,
 } from "../cards/transcript-card/reaction-feed";
-import type { ReactionActionScope } from "../cards/transcript-card/reaction-actions";
-import type {
-  ConversationTranscriptEntry,
-  TranscriptToolCall,
-} from "../workspace/model";
+import type { ConversationTranscriptEntry, TranscriptToolCall } from "../workspace/model";
+import type { ToolResultCardSnapshot } from "./model";
 import {
-  createClientSideToolResultMergeState,
-  mergeClientSideToolResultUpdate,
   type ClientSideToolResultMergeState,
   type ClientSideToolUpdate,
+  createClientSideToolResultMergeState,
+  mergeClientSideToolResultUpdate,
 } from "./proto-adapter";
-import type { ToolResultCardSnapshot } from "./model";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5295149 (single transcript feed baseline/update/clear owner)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=3097937 (typed tool call carries toolCallId)
@@ -63,7 +60,7 @@ function sameScope(left: ReactionActionScope, right: ReactionActionScope): boole
 
 function record(value: unknown): Record<string, unknown> | null {
   return typeof value === "object" && value != null && !Array.isArray(value)
-    ? value as Record<string, unknown>
+    ? (value as Record<string, unknown>)
     : null;
 }
 
@@ -79,9 +76,7 @@ function toolCallId(update: ClientSideToolUpdate): string | null {
     : null;
 }
 
-function disposeSubscription(
-  subscription: (() => void) | { dispose(): void } | null,
-): void {
+function disposeSubscription(subscription: (() => void) | { dispose(): void } | null): void {
   if (typeof subscription === "function") subscription();
   else subscription?.dispose();
 }
@@ -119,13 +114,12 @@ export function createToolResultTranscriptBoundary(options: {
     toolStates = new Map();
   };
 
-  const projected = (values: readonly unknown[], agentId: string): ConversationTranscriptEntry[] => values
-    .map((value, index) => options.projectEntry(value, index, agentId))
-    .filter((value): value is ConversationTranscriptEntry => value != null);
+  const projected = (values: readonly unknown[], agentId: string): ConversationTranscriptEntry[] =>
+    values
+      .map((value, index) => options.projectEntry(value, index, agentId))
+      .filter((value): value is ConversationTranscriptEntry => value != null);
 
-  const entryWithResult = (
-    entry: ConversationTranscriptEntry,
-  ): ConversationTranscriptEntry => {
+  const entryWithResult = (entry: ConversationTranscriptEntry): ConversationTranscriptEntry => {
     if (entry.kind !== "tool-call") return entry;
     const snapshot = toolStates.get(entry.id)?.snapshot ?? null;
     const toolEntry = entry as TranscriptToolCall;
@@ -141,35 +135,43 @@ export function createToolResultTranscriptBoundary(options: {
     entries = entries.map(entryWithResult);
   };
 
-  const accept = (eventGeneration: number, agentId: string): boolean => (
-    !disposed
-    && eventGeneration === generation
-    && scope.agentId != null
-    && scope.agentId === agentId
-  );
+  const accept = (eventGeneration: number, agentId: string): boolean =>
+    !disposed &&
+    eventGeneration === generation &&
+    scope.agentId != null &&
+    scope.agentId === agentId;
 
-  const onBaseline = (eventGeneration: number, input: { readonly agentId: string; readonly entries: readonly unknown[] }) => {
+  const onBaseline = (
+    eventGeneration: number,
+    input: { readonly agentId: string; readonly entries: readonly unknown[] },
+  ) => {
     if (!accept(eventGeneration, input.agentId)) return;
     entries = projected(input.entries, input.agentId).map(entryWithResult);
     emit();
   };
 
-  const onAppend = (eventGeneration: number, input: { readonly agentId: string; readonly entry: unknown }) => {
+  const onAppend = (
+    eventGeneration: number,
+    input: { readonly agentId: string; readonly entry: unknown },
+  ) => {
     if (!accept(eventGeneration, input.agentId)) return;
     const projectedEntry = options.projectEntry(input.entry, entries.length, input.agentId);
     if (projectedEntry == null) return;
     const id = entryId(projectedEntry);
-    if (id == null || entries.some(entry => entry.id === id)) return;
+    if (id == null || entries.some((entry) => entry.id === id)) return;
     entries = [...entries, entryWithResult(projectedEntry)];
     emit();
   };
 
-  const onUpdate = (eventGeneration: number, input: { readonly agentId: string; readonly after: unknown }) => {
+  const onUpdate = (
+    eventGeneration: number,
+    input: { readonly agentId: string; readonly after: unknown },
+  ) => {
     if (!accept(eventGeneration, input.agentId)) return;
     const projectedEntry = options.projectEntry(input.after, 0, input.agentId);
     const id = entryId(projectedEntry);
     if (projectedEntry == null || id == null) return;
-    const index = entries.findIndex(entry => entry.id === id);
+    const index = entries.findIndex((entry) => entry.id === id);
     if (index < 0) return;
     const next = [...entries];
     next[index] = entryWithResult(projectedEntry);
@@ -187,10 +189,10 @@ export function createToolResultTranscriptBoundary(options: {
     if (disposed || scope.agentId == null || subscription != null) return;
     const eventGeneration = generation;
     const handlers: TranscriptFeedHandlers = {
-      onBaseline: input => onBaseline(eventGeneration, input),
-      onAppended: input => onAppend(eventGeneration, input),
-      onUpdated: input => onUpdate(eventGeneration, input),
-      onCleared: agentId => onClear(eventGeneration, agentId),
+      onBaseline: (input) => onBaseline(eventGeneration, input),
+      onAppended: (input) => onAppend(eventGeneration, input),
+      onUpdated: (input) => onUpdate(eventGeneration, input),
+      onCleared: (agentId) => onClear(eventGeneration, agentId),
     };
     try {
       subscription = options.feed.observeEntriesFeed(handlers);
@@ -199,9 +201,8 @@ export function createToolResultTranscriptBoundary(options: {
     }
   };
 
-  const getToolResult = (id: string): ToolResultCardSnapshot | null => (
-    id.length > 0 ? toolStates.get(id)?.snapshot ?? null : null
-  );
+  const getToolResult = (id: string): ToolResultCardSnapshot | null =>
+    id.length > 0 ? (toolStates.get(id)?.snapshot ?? null) : null;
 
   connect();
 

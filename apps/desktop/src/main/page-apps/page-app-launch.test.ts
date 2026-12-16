@@ -11,17 +11,17 @@ describe("launchedPageAppId", () => {
 
   it("starts Zeyluna AI itself on macOS and for an id that is not plain", () => {
     expect(launchedPageAppId(["Zeyluna AI", "--page-app=app1"], "darwin")).toBeNull();
-    expect(launchedPageAppId(["rakazo", "--page-app=../app1"], "linux")).toBeNull();
-    expect(launchedPageAppId(["rakazo", "--page-app="], "linux")).toBeNull();
-    expect(launchedPageAppId(["rakazo"], "win32")).toBeNull();
+    expect(launchedPageAppId(["zeyluna", "--page-app=../app1"], "linux")).toBeNull();
+    expect(launchedPageAppId(["zeyluna", "--page-app="], "linux")).toBeNull();
+    expect(launchedPageAppId(["zeyluna"], "win32")).toBeNull();
   });
 });
 
 describe("launcherExecutable", () => {
   it("runs the AppImage when there is one, otherwise Zeyluna AI's own executable", () => {
-    expect(launcherExecutable({ APPIMAGE: "/home/a/Zeyluna AI.AppImage" }, "/tmp/.mount/rakazo")).toBe(
-      "/home/a/Zeyluna AI.AppImage",
-    );
-    expect(launcherExecutable({}, "/opt/rakazo/rakazo")).toBe("/opt/rakazo/rakazo");
+    expect(
+      launcherExecutable({ APPIMAGE: "/home/a/Zeyluna AI.AppImage" }, "/tmp/.mount/zeyluna"),
+    ).toBe("/home/a/Zeyluna AI.AppImage");
+    expect(launcherExecutable({}, "/opt/zeyluna/zeyluna")).toBe("/opt/zeyluna/zeyluna");
   });
 });

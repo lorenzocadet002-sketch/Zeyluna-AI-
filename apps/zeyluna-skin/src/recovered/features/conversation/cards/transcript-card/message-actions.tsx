@@ -2,22 +2,22 @@ import {
   Children,
   cloneElement,
   createContext,
+  type FocusEvent,
   isValidElement,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
   useContext,
   useEffect,
   useRef,
   useState,
-  type FocusEvent,
-  type MouseEvent,
-  type PointerEvent as ReactPointerEvent,
-  type ReactElement,
-  type ReactNode,
 } from "react";
+import type { TranscriptMessage } from "../../workspace/model";
 import type { TranscriptCardEntry } from "./protocol";
 import { classifySendMessageTextUrl } from "./send-message-text";
-import type { TranscriptMessage } from "../../workspace/model";
-import type { TranscriptThreadSummary } from "./thread-summary-controller";
 import { ThreadAffordance } from "./thread-affordance";
+import type { TranscriptThreadSummary } from "./thread-summary-controller";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5084871 (message action eligibility/labels)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5086012 (mCn action anchor, selectors, focus lifecycle)
@@ -38,7 +38,10 @@ export interface TranscriptUserAttachmentActionEntry {
  * text is represented as TranscriptMessage by the current production model;
  * the raw card union remains available for the other send-message types.
  */
-export type TranscriptCardActionEntry = TranscriptMessage | TranscriptCardEntry | TranscriptUserAttachmentActionEntry;
+export type TranscriptCardActionEntry =
+  | TranscriptMessage
+  | TranscriptCardEntry
+  | TranscriptUserAttachmentActionEntry;
 
 /** Shared action contract for ordinary messages, cards, and raw user attachments. */
 export interface TranscriptMessageReactionSlotProps {
@@ -49,7 +52,9 @@ export interface TranscriptMessageReactionSlotProps {
   readonly onOpenChange: (open: boolean) => void;
 }
 
-export type RenderTranscriptMessageReactionActions = (props: TranscriptMessageReactionSlotProps) => ReactNode;
+export type RenderTranscriptMessageReactionActions = (
+  props: TranscriptMessageReactionSlotProps,
+) => ReactNode;
 
 export interface TranscriptCardInteractionContext {
   readonly threadRootId: string | null;
@@ -63,10 +68,22 @@ export interface TranscriptCardInteractionContext {
   isEntryInScope(targetId: string): boolean;
 }
 
-const TranscriptCardInteractionContext = createContext<TranscriptCardInteractionContext | null>(null);
+const TranscriptCardInteractionContext = createContext<TranscriptCardInteractionContext | null>(
+  null,
+);
 
-export function TranscriptCardInteractionProvider({ value, children }: { value: TranscriptCardInteractionContext; children: ReactNode }) {
-  return <TranscriptCardInteractionContext.Provider value={value}>{children}</TranscriptCardInteractionContext.Provider>;
+export function TranscriptCardInteractionProvider({
+  value,
+  children,
+}: {
+  value: TranscriptCardInteractionContext;
+  children: ReactNode;
+}) {
+  return (
+    <TranscriptCardInteractionContext.Provider value={value}>
+      {children}
+    </TranscriptCardInteractionContext.Provider>
+  );
 }
 
 export function useTranscriptCardInteractionContext(): TranscriptCardInteractionContext | null {
@@ -76,13 +93,19 @@ export function useTranscriptCardInteractionContext(): TranscriptCardInteraction
 export function isTranscriptCardActionEntry(value: unknown): value is TranscriptCardActionEntry {
   if (typeof value !== "object" || value == null || Array.isArray(value)) return false;
   const candidate = value as { kind?: unknown; id?: unknown };
-  return (candidate.kind === "message" || candidate.kind === "send-message" || candidate.kind === "user-attachment")
-    && typeof candidate.id === "string"
-    && candidate.id.length > 0;
+  return (
+    (candidate.kind === "message" ||
+      candidate.kind === "send-message" ||
+      candidate.kind === "user-attachment") &&
+    typeof candidate.id === "string" &&
+    candidate.id.length > 0
+  );
 }
 
 /** Roe's parent-reply projection, normalized to the current recovery model. */
-export function replyTargetIdForTranscriptCardEntry(entry: TranscriptCardActionEntry): string | undefined {
+export function replyTargetIdForTranscriptCardEntry(
+  entry: TranscriptCardActionEntry,
+): string | undefined {
   if (entry.kind === "user-attachment") return entry.replyTo;
   return entry.replyToId;
 }
@@ -96,10 +119,13 @@ export interface TranscriptCardCopyProjection {
  * send-message:text card. Other card payloads and raw attachment paths have
  * no immutable copy-content contract, so they stay fail-closed.
  */
-export function projectTranscriptCardCopy(entry: TranscriptCardActionEntry): TranscriptCardCopyProjection | null {
+export function projectTranscriptCardCopy(
+  entry: TranscriptCardActionEntry,
+): TranscriptCardCopyProjection | null {
   if (entry.kind === "message") return entry.text.length === 0 ? null : { text: entry.text };
   if (entry.kind === "send-message" && entry.message.type === "text") {
-    if (classifySendMessageTextUrl(entry) != null || entry.message.content.length === 0) return null;
+    if (classifySendMessageTextUrl(entry) != null || entry.message.content.length === 0)
+      return null;
     return { text: entry.message.content };
   }
   return null;
@@ -129,7 +155,12 @@ export function transcriptReplyActionLabel(entry: TranscriptCardActionEntry): st
 
 export function isMessageContextTargetExcluded(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
-  if (target.closest('a[href], img, input, textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"], .sand-attachment__image-button') != null) return true;
+  if (
+    target.closest(
+      'a[href], img, input, textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"], .sand-attachment__image-button',
+    ) != null
+  )
+    return true;
   const selection = window.getSelection();
   if (selection == null || selection.isCollapsed || selection.toString().length === 0) return false;
   for (let index = 0; index < selection.rangeCount; index += 1) {
@@ -190,7 +221,9 @@ function swallowCopyFailure(onCopy: () => void | Promise<void>): void {
   }
 }
 
-function clipboardCopyForEntry(entry: TranscriptCardActionEntry): (() => void | Promise<void>) | undefined {
+function clipboardCopyForEntry(
+  entry: TranscriptCardActionEntry,
+): (() => void | Promise<void>) | undefined {
   const projection = projectTranscriptCardCopy(entry);
   if (projection == null) return undefined;
   return () => {
@@ -200,7 +233,15 @@ function clipboardCopyForEntry(entry: TranscriptCardActionEntry): (() => void | 
 }
 
 /** Leaf-only mCn equivalent. It deliberately does not add delivery gating or transport state. */
-export function TranscriptCardActionAnchor({ entry, children, onCopy, isReadOnly, threadRootId, isDeliveryActionable = true, renderReactionActions }: TranscriptCardActionAnchorProps) {
+export function TranscriptCardActionAnchor({
+  entry,
+  children,
+  onCopy,
+  isReadOnly,
+  threadRootId,
+  isDeliveryActionable = true,
+  renderReactionActions,
+}: TranscriptCardActionAnchorProps) {
   const context = useTranscriptCardInteractionContext();
   const effectiveOnCopy = onCopy ?? clipboardCopyForEntry(entry);
   const anchorRef = useRef<HTMLElement | null>(null);
@@ -231,22 +272,25 @@ export function TranscriptCardActionAnchor({ entry, children, onCopy, isReadOnly
 
   const effectiveReadOnly = isReadOnly ?? context?.isReadOnly ?? false;
   const effectiveThreadRootId = threadRootId ?? context?.threadRootId ?? null;
-  const isThreadActionVisible = context != null && !effectiveReadOnly && effectiveThreadRootId == null;
-  const hasContextActions = context != null && (!effectiveReadOnly || isThreadActionVisible || effectiveOnCopy != null);
-  const hasReactionActions = renderReactionActions != null && !effectiveReadOnly && isDeliveryActionable;
+  const isThreadActionVisible =
+    context != null && !effectiveReadOnly && effectiveThreadRootId == null;
+  const hasContextActions =
+    context != null && (!effectiveReadOnly || isThreadActionVisible || effectiveOnCopy != null);
+  const hasReactionActions =
+    renderReactionActions != null && !effectiveReadOnly && isDeliveryActionable;
   if (!hasContextActions && !hasReactionActions) return <>{children}</>;
 
   const reactionActions = hasReactionActions
     ? renderReactionActions({
-      entry,
-      isReadOnly: effectiveReadOnly,
-      threadRootId: effectiveThreadRootId,
-      isDeliveryActionable,
-      onOpenChange: (open) => {
-        setReactionMenuOpen(open);
-        if (open) setMenuOpen(false);
-      },
-    })
+        entry,
+        isReadOnly: effectiveReadOnly,
+        threadRootId: effectiveThreadRootId,
+        isDeliveryActionable,
+        onOpenChange: (open) => {
+          setReactionMenuOpen(open);
+          if (open) setMenuOpen(false);
+        },
+      })
     : null;
 
   const rememberFocus = (target: EventTarget | null) => {
@@ -265,46 +309,118 @@ export function TranscriptCardActionAnchor({ entry, children, onCopy, isReadOnly
     anchorRef.current = element;
     if (typeof childRef === "function") childRef(element);
   };
-  const actionClassName = [childProps.className, "sand-message-action-anchor", menuOpen || reactionMenuOpen ? "sand-message-action-anchor--menu-open" : undefined].filter(Boolean).join(" ");
+  const actionClassName = [
+    childProps.className,
+    "sand-message-action-anchor",
+    menuOpen || reactionMenuOpen ? "sand-message-action-anchor--menu-open" : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const actionToolbar = (
-    <div aria-label={transcriptMessageActionsLabel(entry)} className="sand-message-hover-actions" role="toolbar">
+    <div
+      aria-label={transcriptMessageActionsLabel(entry)}
+      className="sand-message-hover-actions"
+      role="toolbar"
+    >
       {reactionActions}
-      {isThreadActionVisible ? <button aria-label={transcriptReplyActionLabel(entry)} className="sand-message-hover-actions__button" onClick={() => context.onReply(entry.id)} type="button"><span aria-hidden="true" data-icon-name={messageRole(entry) === "user" ? "arrow-u-up-right" : "arrow-u-up-left"} /></button> : null}
-      {context == null ? null : <button aria-expanded={menuOpen} aria-haspopup="menu" aria-label="More message actions" className="sand-message-hover-actions__button" onClick={() => { rememberFocus(document.activeElement); setReactionMenuOpen(false); setMenuOpen((open) => !open); }} type="button">
-        <span aria-hidden="true" data-icon-name="dots-3-horizontal" />
-      </button>}
-      {menuOpen && context != null ? <div aria-label="More message actions" role="menu">
-        {isThreadActionVisible ? <button className="sand-message-hover-actions__button" onClick={() => { context.onThread(entry.id); setMenuOpen(false); }} role="menuitem" type="button"><span aria-hidden="true" data-icon-name="chat-bubbles" />Start a thread</button> : null}
-        {effectiveOnCopy == null ? null : <button className="sand-message-hover-actions__button" onClick={copy} role="menuitem" type="button"><span aria-hidden="true" data-icon-name="copy" />Copy</button>}
-      </div> : null}
+      {isThreadActionVisible ? (
+        <button
+          aria-label={transcriptReplyActionLabel(entry)}
+          className="sand-message-hover-actions__button"
+          onClick={() => context.onReply(entry.id)}
+          type="button"
+        >
+          <span
+            aria-hidden="true"
+            data-icon-name={messageRole(entry) === "user" ? "arrow-u-up-right" : "arrow-u-up-left"}
+          />
+        </button>
+      ) : null}
+      {context == null ? null : (
+        <button
+          aria-expanded={menuOpen}
+          aria-haspopup="menu"
+          aria-label="More message actions"
+          className="sand-message-hover-actions__button"
+          onClick={() => {
+            rememberFocus(document.activeElement);
+            setReactionMenuOpen(false);
+            setMenuOpen((open) => !open);
+          }}
+          type="button"
+        >
+          <span aria-hidden="true" data-icon-name="dots-3-horizontal" />
+        </button>
+      )}
+      {menuOpen && context != null ? (
+        <div aria-label="More message actions" role="menu">
+          {isThreadActionVisible ? (
+            <button
+              className="sand-message-hover-actions__button"
+              onClick={() => {
+                context.onThread(entry.id);
+                setMenuOpen(false);
+              }}
+              role="menuitem"
+              type="button"
+            >
+              <span aria-hidden="true" data-icon-name="chat-bubbles" />
+              Start a thread
+            </button>
+          ) : null}
+          {effectiveOnCopy == null ? null : (
+            <button
+              className="sand-message-hover-actions__button"
+              onClick={copy}
+              role="menuitem"
+              type="button"
+            >
+              <span aria-hidden="true" data-icon-name="copy" />
+              Copy
+            </button>
+          )}
+        </div>
+      ) : null}
     </div>
   );
-  const threadSummary = context != null && context.threadRootId == null && !effectiveReadOnly
-    ? context.getThreadSummary(entry.id)
-    : null;
-  const threadAffordance = threadSummary == null || context == null
-    ? null
-    : <ThreadAffordance onOpen={context.openThread} role={messageRole(entry)} summary={threadSummary} />;
-  const childElement = cloneElement(childWithProps, {
-    className: actionClassName,
-    onContextMenu: (event) => {
-      childProps.onContextMenu?.(event);
-      if (isMessageContextTargetExcluded(event.target)) return;
-      event.preventDefault();
-      rememberFocus(event.target);
-      setReactionMenuOpen(false);
-      setMenuOpen(true);
+  const threadSummary =
+    context != null && context.threadRootId == null && !effectiveReadOnly
+      ? context.getThreadSummary(entry.id)
+      : null;
+  const threadAffordance =
+    threadSummary == null || context == null ? null : (
+      <ThreadAffordance
+        onOpen={context.openThread}
+        role={messageRole(entry)}
+        summary={threadSummary}
+      />
+    );
+  const childElement = cloneElement(
+    childWithProps,
+    {
+      className: actionClassName,
+      onContextMenu: (event) => {
+        childProps.onContextMenu?.(event);
+        if (isMessageContextTargetExcluded(event.target)) return;
+        event.preventDefault();
+        rememberFocus(event.target);
+        setReactionMenuOpen(false);
+        setMenuOpen(true);
+      },
+      onFocusCapture: (event) => {
+        childProps.onFocusCapture?.(event);
+        if (!menuOpen) rememberFocus(event.target);
+      },
+      onPointerEnter: (event) => {
+        childProps.onPointerEnter?.(event);
+        setMenuOpen((open) => open);
+      },
+      ref: setAnchor,
     },
-    onFocusCapture: (event) => {
-      childProps.onFocusCapture?.(event);
-      if (!menuOpen) rememberFocus(event.target);
-    },
-    onPointerEnter: (event) => {
-      childProps.onPointerEnter?.(event);
-      setMenuOpen((open) => open);
-    },
-    ref: setAnchor,
-  }, childProps.children, threadAffordance, actionToolbar);
+    childProps.children,
+    threadAffordance,
+    actionToolbar,
+  );
 
   return childElement;
 }

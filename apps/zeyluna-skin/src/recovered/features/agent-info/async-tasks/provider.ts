@@ -20,7 +20,11 @@ export type AsyncTasksSnapshot =
   | { readonly status: "empty" }
   | { readonly status: "ready"; readonly value: readonly AsyncTask[] }
   | { readonly status: "failed"; readonly failure: unknown }
-  | { readonly status: "failed"; readonly previous: readonly AsyncTask[]; readonly failure: unknown }
+  | {
+      readonly status: "failed";
+      readonly previous: readonly AsyncTask[];
+      readonly failure: unknown;
+    }
   | { readonly status: "unavailable"; readonly reason: string };
 
 export interface AsyncTasksRequestOptions {
@@ -29,7 +33,10 @@ export interface AsyncTasksRequestOptions {
 
 /** Exact coordinator contract: getAsyncTasks({ id }) returns an array. */
 export interface AsyncTasksCoordinator {
-  getAsyncTasks(args: { readonly id: string }, options?: AsyncTasksRequestOptions): Promise<unknown>;
+  getAsyncTasks(
+    args: { readonly id: string },
+    options?: AsyncTasksRequestOptions,
+  ): Promise<unknown>;
 }
 
 export interface AsyncTasksSnapshotHandle {
@@ -62,10 +69,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function parseTask(value: unknown): AsyncTask | null {
   if (!isRecord(value)) return null;
-  if (value.kind !== "subagent" && value.kind !== "shell" && value.kind !== "cloud-agent") return null;
+  if (value.kind !== "subagent" && value.kind !== "shell" && value.kind !== "cloud-agent")
+    return null;
   if (typeof value.id !== "string" || value.id.length === 0) return null;
   if (typeof value.label !== "string" || value.label.length === 0) return null;
-  if (value.status !== "running" || typeof value.startedAtMs !== "number" || !Number.isFinite(value.startedAtMs)) return null;
+  if (
+    value.status !== "running" ||
+    typeof value.startedAtMs !== "number" ||
+    !Number.isFinite(value.startedAtMs)
+  )
+    return null;
   if (value.detail !== undefined && typeof value.detail !== "string") return null;
   if (value.subagentType !== undefined && typeof value.subagentType !== "string") return null;
   return {
@@ -110,17 +123,27 @@ interface Entry {
 
 function project(entry: Entry): AsyncTasksSnapshot {
   if (entry.failure != null) {
-    if (failureCode(entry.failure) === CAPABILITY_UNAVAILABLE) return { status: "unavailable", reason: CAPABILITY_UNAVAILABLE };
+    if (failureCode(entry.failure) === CAPABILITY_UNAVAILABLE)
+      return { status: "unavailable", reason: CAPABILITY_UNAVAILABLE };
     return entry.installed == null
       ? { status: "failed", failure: entry.failure }
       : { status: "failed", previous: entry.installed, failure: entry.failure };
   }
   if (entry.installed == null) return LOADING;
-  return entry.installed.length > 0 ? { status: "ready", value: entry.installed } : entry.isFetchInFlight ? LOADING : EMPTY;
+  return entry.installed.length > 0
+    ? { status: "ready", value: entry.installed }
+    : entry.isFetchInFlight
+      ? LOADING
+      : EMPTY;
 }
 
 function eventValue(value: unknown): AsyncTasksEvent | null {
-  if (!isRecord(value) || typeof value.parentAgentId !== "string" || value.parentAgentId.length === 0) return null;
+  if (
+    !isRecord(value) ||
+    typeof value.parentAgentId !== "string" ||
+    value.parentAgentId.length === 0
+  )
+    return null;
   const tasks = parseTasks(value.tasks);
   return tasks == null ? null : { parentAgentId: value.parentAgentId, tasks };
 }
@@ -174,24 +197,28 @@ export function createAsyncTasksProvider(coordinator: AsyncTasksCoordinator): As
     entry.isFetchInFlight = true;
     notify(entry);
     const attempt = entry.fetchAttempt;
-    const request = coordinator.getAsyncTasks({ id: entry.agentId }).then((raw) => {
-      const tasks = parseTasks(raw);
-      if (tasks == null) throw new Error("malformed async tasks reply");
-      if (disposed || attempt !== entry.fetchAttempt) return;
-      entry.installed = tasks;
-      entry.failure = null;
-    }).catch((error: unknown) => {
-      if (disposed || attempt !== entry.fetchAttempt) return;
-      entry.failure = error;
-    }).finally(() => {
-      if (disposed || attempt !== entry.fetchAttempt) return;
-      entry.isFetchInFlight = false;
-      entry.request = null;
-      if (entry.isRefreshQueued) {
-        entry.isRefreshQueued = false;
-        dispatch(entry);
-      } else notify(entry);
-    });
+    const request = coordinator
+      .getAsyncTasks({ id: entry.agentId })
+      .then((raw) => {
+        const tasks = parseTasks(raw);
+        if (tasks == null) throw new Error("malformed async tasks reply");
+        if (disposed || attempt !== entry.fetchAttempt) return;
+        entry.installed = tasks;
+        entry.failure = null;
+      })
+      .catch((error: unknown) => {
+        if (disposed || attempt !== entry.fetchAttempt) return;
+        entry.failure = error;
+      })
+      .finally(() => {
+        if (disposed || attempt !== entry.fetchAttempt) return;
+        entry.isFetchInFlight = false;
+        entry.request = null;
+        if (entry.isRefreshQueued) {
+          entry.isRefreshQueued = false;
+          dispatch(entry);
+        } else notify(entry);
+      });
     entry.request = request;
   };
   const refreshEntry = (entry: Entry): void => {
@@ -214,7 +241,8 @@ export function createAsyncTasksProvider(coordinator: AsyncTasksCoordinator): As
         subscribe(listener) {
           if (disposed) return () => {};
           entry.watchers += 1;
-          if (entry.watchers === 1 && entry.installed != null && entry.failure == null) refreshEntry(entry);
+          if (entry.watchers === 1 && entry.installed != null && entry.failure == null)
+            refreshEntry(entry);
           else if (entry.installed == null || entry.failure != null) refreshEntry(entry);
           entry.listeners.add(listener);
           let released = false;
@@ -227,7 +255,9 @@ export function createAsyncTasksProvider(coordinator: AsyncTasksCoordinator): As
         },
       };
     },
-    refresh(agentId) { refreshEntry(entryFor(agentId)); },
+    refresh(agentId) {
+      refreshEntry(entryFor(agentId));
+    },
     connect() {
       if (disposed || connected) return;
       connected = true;

@@ -39,18 +39,60 @@ function menuItemRole(kind: SandMenuItemKind): "menuitem" | "menuitemradio" | "m
   return "menuitem";
 }
 
-export function SandMenuItem({ children, description, leading, trailing, kind = "item", checked, selected = false, disabled = false, focused = false, indent = false, variant = "default", tabIndex = disabled ? -1 : 0, onSelect, onKeyDown }: SandMenuItemProps): ReactNode {
+export function SandMenuItem({
+  children,
+  description,
+  leading,
+  trailing,
+  kind = "item",
+  checked,
+  selected = false,
+  disabled = false,
+  focused = false,
+  indent = false,
+  variant = "default",
+  tabIndex = disabled ? -1 : 0,
+  onSelect,
+  onKeyDown,
+}: SandMenuItemProps): ReactNode {
   const role = menuItemRole(kind);
   const hasDescription = description != null;
   const rootClassName = [
-    "ui--default-marker", "ui-78zum5", "ui-1q0g3np", "ui-6s0dn4", "ui-9f619", "ui-bpgt9h", "ui-1kk7d6x", "ui-1k57tk5", "ui-1xgckd", "ui-9cta2o", "ui-1mv37q2", "ui-1166h4g", "ui-1w5zb4f", "ui-1ypdohk", "ui-jbqb8w",
+    "ui--default-marker",
+    "ui-78zum5",
+    "ui-1q0g3np",
+    "ui-6s0dn4",
+    "ui-9f619",
+    "ui-bpgt9h",
+    "ui-1kk7d6x",
+    "ui-1k57tk5",
+    "ui-1xgckd",
+    "ui-9cta2o",
+    "ui-1mv37q2",
+    "ui-1166h4g",
+    "ui-1w5zb4f",
+    "ui-1ypdohk",
+    "ui-jbqb8w",
     selected ? "ui-i07v4r" : null,
     focused ? "ui-flfp0o" : null,
     disabled ? "ui-4b2ntj ui-t0e3qv" : null,
     hasDescription ? "ui-1cy8zhl" : null,
     indent ? "ui-20x7kn" : null,
-  ].filter(Boolean).join(" ");
-  const leadingClassName = ["ui-2lah0s", "ui-r88yfa", "ui-3nfvp2", "ui-6s0dn4", "ui-l56j7k", "ui-1kvrb00", "ui-1gv9yxp", hasDescription ? "ui-1cy8zhl ui-uve7l6" : null].filter(Boolean).join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const leadingClassName = [
+    "ui-2lah0s",
+    "ui-r88yfa",
+    "ui-3nfvp2",
+    "ui-6s0dn4",
+    "ui-l56j7k",
+    "ui-1kvrb00",
+    "ui-1gv9yxp",
+    hasDescription ? "ui-1cy8zhl ui-uve7l6" : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const contentClassName = "ui-98rzlu ui-euugli ui-78zum5 ui-6s0dn4 ui-1qughib";
   const rightClassName = "ui-2lah0s ui-78zum5 ui-6s0dn4 ui-19aaqeu";
   const onItemKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -61,11 +103,45 @@ export function SandMenuItem({ children, description, leading, trailing, kind = 
       onSelect?.();
     }
   };
-  return <div aria-checked={kind === "item" ? undefined : checked} aria-disabled={disabled || undefined} className={rootClassName} data-component="menu-row" data-disabled={disabled || undefined} data-focused={focused || undefined} data-has-description={hasDescription || undefined} data-indent={indent || undefined} data-selected={selected || undefined} data-variant={variant === "default" ? undefined : variant} onClick={disabled ? undefined : onSelect} onKeyDown={onItemKeyDown} role={role} tabIndex={tabIndex}>
-    {leading == null ? null : <span className={leadingClassName} data-component="menu-item-left">{leading}</span>}
-    <div className={contentClassName} data-component="menu-item-content">
-      {description == null ? children : <><div>{children}</div><div className="ui-20ajya ui-4b2ntj" data-component="menu-item-description">{description}</div></>}
+  return (
+    <div
+      aria-checked={kind === "item" ? undefined : checked}
+      aria-disabled={disabled || undefined}
+      className={rootClassName}
+      data-component="menu-row"
+      data-disabled={disabled || undefined}
+      data-focused={focused || undefined}
+      data-has-description={hasDescription || undefined}
+      data-indent={indent || undefined}
+      data-selected={selected || undefined}
+      data-variant={variant === "default" ? undefined : variant}
+      onClick={disabled ? undefined : onSelect}
+      onKeyDown={onItemKeyDown}
+      role={role}
+      tabIndex={tabIndex}
+    >
+      {leading == null ? null : (
+        <span className={leadingClassName} data-component="menu-item-left">
+          {leading}
+        </span>
+      )}
+      <div className={contentClassName} data-component="menu-item-content">
+        {description == null ? (
+          children
+        ) : (
+          <>
+            <div>{children}</div>
+            <div className="ui-20ajya ui-4b2ntj" data-component="menu-item-description">
+              {description}
+            </div>
+          </>
+        )}
+      </div>
+      {trailing == null ? null : (
+        <span className={rightClassName} data-component="menu-item-right">
+          {trailing}
+        </span>
+      )}
     </div>
-    {trailing == null ? null : <span className={rightClassName} data-component="menu-item-right">{trailing}</span>}
-  </div>;
+  );
 }

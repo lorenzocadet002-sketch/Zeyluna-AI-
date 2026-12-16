@@ -1,6 +1,6 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /** @jsxRuntime automatic */
-import type { TransactionalEmail } from "@rakazo/adapter-kit";
+import type { TransactionalEmail } from "@zeyluna/adapter-kit";
 import { Img, Link, Section, Text } from "react-email";
 import { Button, emailText, FinePrint, linkStyle, message, withNodes } from "./email.js";
 import { emailCopy, emailCopyAvailable } from "./email-copy/deployment-copy.js";
@@ -138,7 +138,7 @@ export function pluginSubmissionReviewedEmail(
           <Text>
             {copy("prompt", {
               plugin_name: name,
-              rakazo_integration_url: submission.integrationUrl,
+              zeyluna_integration_url: submission.integrationUrl,
             })}
           </Text>
         </Section>

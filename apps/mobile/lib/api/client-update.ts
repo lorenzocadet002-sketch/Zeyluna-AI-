@@ -8,9 +8,9 @@ import {
   formatClientBuild,
   IOS_APP_STORE_URL,
   MOBILE_APP_HEADER,
-} from "@rakazo/contracts";
-import { requestDeadline, withAbort } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
+} from "@zeyluna/contracts";
+import { requestDeadline, withAbort } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import { requireOptionalNativeModule } from "expo-modules-core";
 import * as Updates from "expo-updates";
 import type { AppStateStatus } from "react-native";
@@ -127,7 +127,7 @@ export async function reloadAppForRecovery(timeoutMs = UPDATE_CHECK_TIMEOUT_MS):
 async function androidUpdateUrl(): Promise<string> {
   const native = requireOptionalNativeModule<{
     getInstallSource(): Promise<"play" | "apk" | null>;
-  }>("RakazoInstallSource");
+  }>("ZeylunaInstallSource");
   const source = await bestEffort("read Android install source", native?.getInstallSource());
   if (source === "play") return ANDROID_APP_STORE_URL;
   if (source === "apk") return ANDROID_APK_URL;

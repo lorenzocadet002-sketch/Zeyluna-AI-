@@ -12,9 +12,9 @@ import {
   prepareGraphqlInstall,
   previewPluginInstall,
   verifyMcpInstall,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { ConnectionSetupError, spaceToolKey } from "@rakazo/contracts";
+} from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import { ConnectionSetupError, spaceToolKey } from "@zeyluna/contracts";
 import {
   ClientError,
   CURATED_SKILL_PACKS,
@@ -23,8 +23,8 @@ import {
   mapConcurrent,
   matchesPluginQuery,
   mcpSourcePresetsFor,
-} from "@rakazo/core";
-import type { Prisma } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { Prisma } from "@zeyluna/db";
 import {
   AVAILABILITY_SELECT,
   allowConnectedTool,
@@ -35,7 +35,7 @@ import {
   personalOrOrganizationItemIn,
   spaceAvailability,
   withMcpApprovalTransaction,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { requireAdmin } from "../auth/admins.js";
 import {
   PUBLIC_INTEGRATION_CATALOG_URL,

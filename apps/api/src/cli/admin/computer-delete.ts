@@ -8,8 +8,8 @@ import {
   RunJobPublisher,
   RunStarter,
   sandboxKindCapabilities,
-} from "@rakazo/adapters";
-import { tryRecordAuditEvent } from "@rakazo/db";
+} from "@zeyluna/adapters";
+import { tryRecordAuditEvent } from "@zeyluna/db";
 import {
   DELETABLE_COMPUTER_SELECT,
   deleteUnusedComputer,

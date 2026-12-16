@@ -48,7 +48,8 @@ export function buildOrgChartEdges(agents: readonly OrgChartAgent[]): OrgChartEd
     }
     for (const partnerId of agent.conversationPartnerIds) {
       if (partnerId === agent.id || !byId.has(partnerId)) continue;
-      const [sourceId, targetId] = agent.id < partnerId ? [agent.id, partnerId] : [partnerId, agent.id];
+      const [sourceId, targetId] =
+        agent.id < partnerId ? [agent.id, partnerId] : [partnerId, agent.id];
       const key = `msg::${sourceId}::${targetId}`;
       if (!seen.has(key)) {
         seen.add(key);
@@ -63,26 +64,42 @@ export function isMidTurn(agent: OrgChartAgent): boolean {
   return agent.awaitingUserResponse == null && agent.isRunning;
 }
 
-export function getEdgeActivity(edge: OrgChartEdge, agentsById: ReadonlyMap<string, OrgChartAgent>, now: number): OrgChartEdgeActivity {
+export function getEdgeActivity(
+  edge: OrgChartEdge,
+  agentsById: ReadonlyMap<string, OrgChartAgent>,
+  now: number,
+): OrgChartEdgeActivity {
   const source = agentsById.get(edge.sourceId);
   const target = agentsById.get(edge.targetId);
   if (source == null || target == null) return "idle";
   if (isMidTurn(source) && isMidTurn(target)) return "talking";
-  return now - Math.min(source.updatedAt, target.updatedAt) <= RECENT_EDGE_WINDOW_MS ? "recent" : "idle";
+  return now - Math.min(source.updatedAt, target.updatedAt) <= RECENT_EDGE_WINDOW_MS
+    ? "recent"
+    : "idle";
 }
 
-export function getAgentActivity(agent: OrgChartAgent, isTyping: (agent: OrgChartAgent) => boolean, isWorking: (agent: OrgChartAgent) => boolean): OrgChartAgentActivity {
+export function getAgentActivity(
+  agent: OrgChartAgent,
+  isTyping: (agent: OrgChartAgent) => boolean,
+  isWorking: (agent: OrgChartAgent) => boolean,
+): OrgChartAgentActivity {
   if (agent.awaitingUserResponse != null) return "waiting";
   if (isTyping(agent)) return "typing";
   if (isWorking(agent)) return "working";
   return "idle";
 }
 
-export function toggleOrgChartAgentSelection(current: OrgChartAgentSelection | null, id: string): OrgChartAgentSelection | null {
+export function toggleOrgChartAgentSelection(
+  current: OrgChartAgentSelection | null,
+  id: string,
+): OrgChartAgentSelection | null {
   return current?.kind === "agent" && current.id === id ? null : { kind: "agent", id };
 }
 
-export function reconcileOrgChartAgentSelection(selection: OrgChartAgentSelection | null, agents: readonly Pick<OrgChartAgent, "id">[]): OrgChartAgentSelection | null {
+export function reconcileOrgChartAgentSelection(
+  selection: OrgChartAgentSelection | null,
+  agents: readonly Pick<OrgChartAgent, "id">[],
+): OrgChartAgentSelection | null {
   if (selection == null || agents.some((agent) => agent.id === selection.id)) return selection;
   return null;
 }

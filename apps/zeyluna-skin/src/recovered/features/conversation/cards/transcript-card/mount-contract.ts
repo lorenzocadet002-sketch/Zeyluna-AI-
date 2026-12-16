@@ -2,8 +2,8 @@ import type { CloudAgentProvider } from "./cloud-agent-provider";
 import type { TranscriptCardEntry, TranscriptCardScope } from "./protocol";
 import { projectTranscriptCardEntries } from "./protocol";
 import type { TranscriptCardRegistry } from "./registry";
-import type { WidgetInteractionAdapter } from "./widget-interactions";
 import type { TranscriptCardLeafProviders } from "./views/shared";
+import type { WidgetInteractionAdapter } from "./widget-interactions";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5111152 (cloudAgents/handoffs card context shape)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5214895 (immutable transcript interactions provider mount)
@@ -18,7 +18,11 @@ export interface TranscriptCardRootMountContract {
   readonly projectEntries: (values: readonly unknown[]) => TranscriptCardEntry[];
 }
 
-export function createTranscriptCardRootMountContract(options: Omit<TranscriptCardRootMountContract, "projectEntries" | "leafProviders"> & { leafProviders?: Partial<TranscriptCardLeafProviders> }): TranscriptCardRootMountContract {
+export function createTranscriptCardRootMountContract(
+  options: Omit<TranscriptCardRootMountContract, "projectEntries" | "leafProviders"> & {
+    leafProviders?: Partial<TranscriptCardLeafProviders>;
+  },
+): TranscriptCardRootMountContract {
   return {
     ...options,
     leafProviders: {

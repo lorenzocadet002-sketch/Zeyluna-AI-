@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import { displayName } from "@rakazo/core";
+import { displayName } from "@zeyluna/core";
 import { bootstrapUserSpace } from "../account/bootstrap-user.js";
 import { isOwnerRole } from "../billing/billing.js";
 import { createRepos } from "../bots/bot-repository.js";

@@ -31,7 +31,7 @@ export const browserRoutineRunHistoryScheduler: RoutineRunHistoryClockScheduler 
     if (typeof window === "undefined") return { dispose() {} };
     const handle = window.setInterval(callback, intervalMs);
     return { dispose: () => window.clearInterval(handle) };
-  }
+  },
 };
 
 export function detectRoutineRunHistoryTimeZone(): DesktopTimeZoneState {
@@ -77,7 +77,7 @@ export function createRoutineRunHistoryClockOwner(options: {
       timer = options.scheduler.schedule({
         name: ROUTINE_RUN_HISTORY_CLOCK_NAME,
         intervalMs: ROUTINE_RUN_HISTORY_CLOCK_INTERVAL_MS,
-        callback: notify
+        callback: notify,
       });
     }
   };
@@ -106,6 +106,6 @@ export function createRoutineRunHistoryClockOwner(options: {
       disposed = true;
       stopTimer();
       listeners.clear();
-    }
+    },
   };
 }

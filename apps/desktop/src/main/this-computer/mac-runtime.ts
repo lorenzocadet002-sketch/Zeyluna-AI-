@@ -258,7 +258,7 @@ export interface ServerManifest {
   entrypoints: Record<"api" | "worker" | "web" | "migrate", string>;
 }
 
-/** Returns the unpacked `rakazo-server/` directory and its manifest. */
+/** Returns the unpacked `zeyluna-server/` directory and its manifest. */
 export async function installServerBundle(
   deps: RuntimeDeps,
   bundle: ServerBundle,
@@ -270,7 +270,7 @@ export async function installServerBundle(
       () => undefined,
     ),
   );
-  const dir = path.join(root, "rakazo-server");
+  const dir = path.join(root, "zeyluna-server");
   const manifest = JSON.parse(
     await readFile(path.join(dir, "manifest.json"), "utf8"),
   ) as ServerManifest;

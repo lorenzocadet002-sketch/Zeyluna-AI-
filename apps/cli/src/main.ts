@@ -2,7 +2,7 @@
 import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
-import type { PublicTask } from "@rakazo/contracts";
+import type { PublicTask } from "@zeyluna/contracts";
 import { ApiError, createClient } from "./client.js";
 import { loadConfig, saveConfig } from "./config.js";
 import { printChat, terminalText } from "./output.js";

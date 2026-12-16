@@ -67,7 +67,10 @@ function cloneScope(scope: TranscriptThreadSummaryScope): TranscriptThreadSummar
   return { accountSlot: scope.accountSlot, agentId: scope.agentId };
 }
 
-function sameScope(left: TranscriptThreadSummaryScope, right: TranscriptThreadSummaryScope): boolean {
+function sameScope(
+  left: TranscriptThreadSummaryScope,
+  right: TranscriptThreadSummaryScope,
+): boolean {
   return left.accountSlot === right.accountSlot && left.agentId === right.agentId;
 }
 
@@ -75,7 +78,9 @@ function validSummary(value: TranscriptThreadSummary): boolean {
   return value.rootId.length > 0 && Number.isInteger(value.count) && value.count > 0;
 }
 
-function indexSummaries(values: readonly TranscriptThreadSummary[]): Map<string, TranscriptThreadSummary> {
+function indexSummaries(
+  values: readonly TranscriptThreadSummary[],
+): Map<string, TranscriptThreadSummary> {
   const indexed = new Map<string, TranscriptThreadSummary>();
   for (const value of values) {
     if (!validSummary(value)) continue;
@@ -84,7 +89,11 @@ function indexSummaries(values: readonly TranscriptThreadSummary[]): Map<string,
   return indexed;
 }
 
-function mergeIds(current: Set<string>, incoming: readonly string[], prepend: boolean): Set<string> {
+function mergeIds(
+  current: Set<string>,
+  incoming: readonly string[],
+  prepend: boolean,
+): Set<string> {
   const next = new Set<string>();
   if (prepend) for (const id of incoming) if (id.length > 0) next.add(id);
   for (const id of current) next.add(id);
@@ -92,7 +101,9 @@ function mergeIds(current: Set<string>, incoming: readonly string[], prepend: bo
   return next;
 }
 
-export function createThreadSummaryController(options: ThreadSummaryControllerOptions = {}): ThreadSummaryController {
+export function createThreadSummaryController(
+  options: ThreadSummaryControllerOptions = {},
+): ThreadSummaryController {
   let scope = cloneScope(options.scope ?? { accountSlot: null, agentId: null });
   let generation = 0;
   let summaries = new Map<string, TranscriptThreadSummary>();
@@ -138,7 +149,10 @@ export function createThreadSummaryController(options: ThreadSummaryControllerOp
       const navigation: ThreadSummaryNavigation = {
         targetId,
         isInScope: !disposed && targetId.length > 0 && entryIds.has(targetId),
-        status: !disposed && targetId.length > 0 && (entryIds.has(targetId) || summaries.has(targetId)) ? "resolved" : "missing",
+        status:
+          !disposed && targetId.length > 0 && (entryIds.has(targetId) || summaries.has(targetId))
+            ? "resolved"
+            : "missing",
         generation,
       };
       if (navigation.status === "missing") return navigation;

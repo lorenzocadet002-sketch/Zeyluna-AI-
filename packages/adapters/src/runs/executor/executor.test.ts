@@ -1,12 +1,12 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { normalizeContext } from "@earendil-works/pi-ai";
-import { routineWakeupJob, WorkspaceTooLargeError } from "@rakazo/adapter-kit";
-import type { MessageBlock } from "@rakazo/contracts";
-import { FLEET_TOOL_NAMES } from "@rakazo/contracts";
-import { BACKGROUND_HELPER_TRIGGER, isOwnerStartedRun, ONCE_ROUTINE_CRON } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { personalOrManagedOrganizationItemIn, RunHistoryWriteError } from "@rakazo/db";
-import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
+import { routineWakeupJob, WorkspaceTooLargeError } from "@zeyluna/adapter-kit";
+import type { MessageBlock } from "@zeyluna/contracts";
+import { FLEET_TOOL_NAMES } from "@zeyluna/contracts";
+import { BACKGROUND_HELPER_TRIGGER, isOwnerStartedRun, ONCE_ROUTINE_CRON } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
+import { personalOrManagedOrganizationItemIn, RunHistoryWriteError } from "@zeyluna/db";
+import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
 import { describe, expect, it, vi } from "vitest";
 import { parseUpdateBotPatch } from "../../bots/update-bot-patch.js";
 import {
@@ -37,11 +37,11 @@ import { builtinAgentTools } from "../../tools/builtin.tool-definition.js";
 import {
   dockerComputerToolInstruction,
   persistentComputerInstruction,
-  RAKAZO_PLATFORM_INSTRUCTION,
   threadContextForRun,
   userTurnInstructions,
   VOICE_CALL_INSTRUCTION,
   voiceCallInstruction,
+  ZEYLUNA_PLATFORM_INSTRUCTION,
 } from "../assembly/run-instructions.prompt.js";
 import { REACTION_SILENT_REPLY_GUIDANCE } from "../assembly/run-replies.prompt.js";
 import { createRunWorkspaceCheckpoint } from "../lifecycle/run-lifecycle.js";
@@ -1720,7 +1720,7 @@ describe("userTurnInstructions", () => {
     }).filter(Boolean);
 
     expect(instructions).toEqual([
-      RAKAZO_PLATFORM_INSTRUCTION,
+      ZEYLUNA_PLATFORM_INSTRUCTION,
       "Bot instructions",
       computerLine,
       memoryLine,
@@ -1759,7 +1759,7 @@ describe("userTurnInstructions", () => {
     }).filter(Boolean);
 
     expect(instructions).toEqual([
-      RAKAZO_PLATFORM_INSTRUCTION,
+      ZEYLUNA_PLATFORM_INSTRUCTION,
       "Bot instructions",
       computerLine,
       memoryLine,
@@ -1810,7 +1810,7 @@ describe("userTurnInstructions", () => {
     }).filter(Boolean);
 
     expect(instructions).toEqual([
-      RAKAZO_PLATFORM_INSTRUCTION,
+      ZEYLUNA_PLATFORM_INSTRUCTION,
       "Bot instructions",
       computerLine,
       memoryLine,

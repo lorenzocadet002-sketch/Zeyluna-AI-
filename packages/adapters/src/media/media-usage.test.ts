@@ -1,5 +1,5 @@
-import type { MediaGenerationProvider } from "@rakazo/adapter-kit";
-import type { PrismaClient } from "@rakazo/db";
+import type { MediaGenerationProvider } from "@zeyluna/adapter-kit";
+import type { PrismaClient } from "@zeyluna/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   avatarDesignerRefusal,

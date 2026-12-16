@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { RakazoDesktopSsoAttempt, RakazoDesktopSsoResult } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import { getLogger } from "@rakazo/logging";
+import type { ZeylunaDesktopSsoAttempt, ZeylunaDesktopSsoResult } from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
+import { getLogger } from "@zeyluna/logging";
 import type { WebContents } from "electron";
 import { t } from "../i18n.js";
 import type { IpcHandler } from "../ipc/ipc.js";
@@ -124,7 +124,7 @@ const invalidRequest = () => new ClientError("BAD_REQUEST", "Invalid sign-in req
 
 /**
  * The `desktop.sso.prepare`, `desktop.sso.open` and `desktop.sso.cancel` handlers, and the return
- * the OS hands over as `rakazo://sso`. The provider's page runs in the user's browser, so its
+ * the OS hands over as `zeyluna://sso`. The provider's page runs in the user's browser, so its
  * passkey prompt can complete there. The return carries a one-time code rather than the session,
  * which only this app can swap for the cookies the server set on that browser: the verifier whose
  * hash rode on the return as a challenge never leaves the main process.
@@ -156,7 +156,7 @@ export function createSsoHandlers(
     webContents.once("did-navigate", stop);
     attempts.set(nonce, attempt);
     const challenge = createHash("sha256").update(verifier).digest("base64url");
-    return { nonce, challenge } satisfies RakazoDesktopSsoAttempt;
+    return { nonce, challenge } satisfies ZeylunaDesktopSsoAttempt;
   };
 
   const open: IpcHandler<"desktop.sso.open"> = async (event, authorizationUrl, nonce) => {
@@ -239,7 +239,7 @@ export function createSsoHandlers(
     else if (link.code === null || !(await settleSession(attempt, link.code))) {
       page.searchParams.set("error", "INVALID_SIGN_IN_CODE");
     }
-    const result: RakazoDesktopSsoResult = { nonce: link.nonce, url: page.href };
+    const result: ZeylunaDesktopSsoResult = { nonce: link.nonce, url: page.href };
     if (!attempt.webContents.isDestroyed()) {
       attempt.webContents.send("desktop.sso.complete", result);
     }

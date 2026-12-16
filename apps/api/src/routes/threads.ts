@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/server";
-import { createAdapterContext, runJobKey } from "@rakazo/adapter-kit";
+import { createAdapterContext, runJobKey } from "@zeyluna/adapter-kit";
 import {
   claimNativeCalendar,
   finishNativeCalendar,
@@ -7,9 +7,9 @@ import {
   pendingNativeCalendar,
   settleCallRequest,
   wakeRun,
-} from "@rakazo/adapters";
-import type { Actor, CardAnswer } from "@rakazo/contracts";
-import { FIRST_BOT_SPAWN_KEY, sendHasContent } from "@rakazo/contracts";
+} from "@zeyluna/adapters";
+import type { Actor, CardAnswer } from "@zeyluna/contracts";
+import { FIRST_BOT_SPAWN_KEY, sendHasContent } from "@zeyluna/contracts";
 import {
   CALL_CLIENT_NONCE_PREFIX,
   ClientError,
@@ -17,8 +17,8 @@ import {
   expandSkillReferencesInPrompt,
   QUEUE_HOLDING_RUN_STATUSES,
   resolveAskChoice,
-} from "@rakazo/core";
-import type { Prisma } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { Prisma } from "@zeyluna/db";
 import {
   AnswerTooLongError,
   answerToolQuestion,
@@ -36,8 +36,8 @@ import {
   THREAD_LOCK_TRANSACTION_OPTIONS,
   touchGroupUpdatedAt,
   withTransactionRetry,
-} from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort } from "@zeyluna/logging";
 import { HANG_UP_PROMPT } from "../bots/hidden-turns.prompt.js";
 import { assertTeachingSendAllowed, teachingHoldsChat } from "../bots/taught-skills.js";
 import {

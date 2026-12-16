@@ -61,22 +61,42 @@ function isSharedRoomAgent(agent: Pick<AgentPreviewAgent, "isSharedRoom" | "raw"
   return agent.isSharedRoom === true || agent.raw?.isSharedRoom === true;
 }
 
-export function projectAgentPreviewHeader(agent: AgentPreviewAgent, isHostReachable: boolean, announceStatus = false): AgentPreviewHeaderProjection {
+export function projectAgentPreviewHeader(
+  agent: AgentPreviewAgent,
+  isHostReachable: boolean,
+  announceStatus = false,
+): AgentPreviewHeaderProjection {
   const isTyping = agent.awaitingUserResponse == null && agent.isComposingMessage === true;
   const isWorking = agent.awaitingUserResponse == null && (agent.isRunning === true || isTyping);
-  const marker: AgentPreviewStatusMarker = agent.awaitingUserResponse != null ? "blocked" : agent.hasUnread === true ? "unread" : null;
+  const marker: AgentPreviewStatusMarker =
+    agent.awaitingUserResponse != null ? "blocked" : agent.hasUnread === true ? "unread" : null;
   const presence = isHostReachable && isWorking ? "working" : null;
-  const statusLabel = presence != null ? "In progress" : marker === "blocked" ? "Confirmation required" : marker === "unread" ? "Unread" : undefined;
-  const title = agent.isGroup === true || agent.title === undefined ? null : agent.title.trim() || null;
-  const kind: AgentPreviewAvatarKind = isSharedRoomAgent(agent) ? "shared-room" : agent.isGroup === true ? "group" : "agent";
+  const statusLabel =
+    presence != null
+      ? "In progress"
+      : marker === "blocked"
+        ? "Confirmation required"
+        : marker === "unread"
+          ? "Unread"
+          : undefined;
+  const title =
+    agent.isGroup === true || agent.title === undefined ? null : agent.title.trim() || null;
+  const kind: AgentPreviewAvatarKind = isSharedRoomAgent(agent)
+    ? "shared-room"
+    : agent.isGroup === true
+      ? "group"
+      : "agent";
   return {
     avatar: {
       kind,
       agentId: agent.id,
       size: "xs",
-      dataUrl: typeof agent.avatarDataUrl === "string" && agent.avatarDataUrl.length > 0 ? agent.avatarDataUrl : null,
+      dataUrl:
+        typeof agent.avatarDataUrl === "string" && agent.avatarDataUrl.length > 0
+          ? agent.avatarDataUrl
+          : null,
       shape: agent.avatarShape ?? null,
-      color: agent.avatarColor ?? null
+      color: agent.avatarColor ?? null,
     },
     status: {
       presence,
@@ -84,10 +104,10 @@ export function projectAgentPreviewHeader(agent: AgentPreviewAgent, isHostReacha
       isTyping,
       role: announceStatus && (presence != null || marker != null) ? "status" : undefined,
       ariaHidden: !(announceStatus && (presence != null || marker != null)),
-      ariaLabel: announceStatus ? statusLabel : undefined
+      ariaLabel: announceStatus ? statusLabel : undefined,
     },
     title,
-    isPinned: agent.isPinned === true
+    isPinned: agent.isPinned === true,
   };
 }
 
@@ -110,24 +130,44 @@ export interface AgentPreviewPinProps {
  * required slot so this leaf never substitutes a different icon primitive.
  */
 export function AgentPreviewPin({ renderIcon }: AgentPreviewPinProps) {
-  return <span aria-label="Pinned" className="sand-agent-item__pin-marker">{renderIcon()}</span>;
+  return (
+    <span aria-label="Pinned" className="sand-agent-item__pin-marker">
+      {renderIcon()}
+    </span>
+  );
 }
 
 /** Unmounted exact header structure; avatar/status/icon internals remain injected private primitives. */
-export function AgentPreviewHeader({ agent, isHostReachable, isPinned, renderAvatar, renderStatus, renderPinnedIcon, announceStatus = false }: AgentPreviewHeaderProps) {
+export function AgentPreviewHeader({
+  agent,
+  isHostReachable,
+  isPinned,
+  renderAvatar,
+  renderStatus,
+  renderPinnedIcon,
+  announceStatus = false,
+}: AgentPreviewHeaderProps) {
   const projected = projectAgentPreviewHeader(agent, isHostReachable, announceStatus);
   const projection = isPinned === undefined ? projected : { ...projected, isPinned };
-  return <div className="sand-agent-hover-card__header">
+  return (
+    <div className="sand-agent-hover-card__header">
       <span className="sand-agent-hover-card__identity">
-      {renderAvatar == null && renderStatus == null ? null : <span>
-        {renderAvatar?.(projection.avatar)}
-        {renderStatus?.(projection.status)}
-      </span>}
-      <span className="sand-agent-hover-card__title">
-        <span className="sand-agent-hover-card__name">{agent.name}</span>
-        {projection.title == null ? null : <span className="sand-agent-title-tag">{projection.title}</span>}
-        {projection.isPinned && renderPinnedIcon != null ? <AgentPreviewPin renderIcon={renderPinnedIcon} /> : null}
+        {renderAvatar == null && renderStatus == null ? null : (
+          <span>
+            {renderAvatar?.(projection.avatar)}
+            {renderStatus?.(projection.status)}
+          </span>
+        )}
+        <span className="sand-agent-hover-card__title">
+          <span className="sand-agent-hover-card__name">{agent.name}</span>
+          {projection.title == null ? null : (
+            <span className="sand-agent-title-tag">{projection.title}</span>
+          )}
+          {projection.isPinned && renderPinnedIcon != null ? (
+            <AgentPreviewPin renderIcon={renderPinnedIcon} />
+          ) : null}
+        </span>
       </span>
-    </span>
-  </div>;
+    </div>
+  );
 }

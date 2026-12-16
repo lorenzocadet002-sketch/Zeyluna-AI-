@@ -46,7 +46,12 @@
       "symbols": [
         { "symbol": "Zi", "name": "pluginSelectionKey", "line": 1788, "confidence": "high" },
         { "symbol": "ed", "name": "skillSourceUrls", "line": 1793, "confidence": "high" },
-        { "symbol": "sd", "name": "compareDefaultAccountFirst", "line": 1796, "confidence": "high" },
+        {
+          "symbol": "sd",
+          "name": "compareDefaultAccountFirst",
+          "line": 1796,
+          "confidence": "high"
+        },
         { "symbol": "nd", "name": "popPluginBreadcrumb", "line": 1799, "confidence": "high" },
         { "symbol": "ld", "name": "PluginsDialog", "line": 1803, "confidence": "high" },
         { "symbol": "od", "name": "PluginsOverlayView", "line": 1829, "confidence": "high" }
@@ -62,7 +67,12 @@
         { "symbol": "Fs", "name": "CopyEmailButton", "line": 40, "confidence": "high" },
         { "symbol": "Vs", "name": "CursorAccountCard", "line": 52, "confidence": "high" },
         { "symbol": "he", "name": "instructionsForBehavior", "line": 122, "confidence": "high" },
-        { "symbol": "ve", "name": "replaceInstructionsForBehavior", "line": 125, "confidence": "high" },
+        {
+          "symbol": "ve",
+          "name": "replaceInstructionsForBehavior",
+          "line": 125,
+          "confidence": "high"
+        },
         { "symbol": "Hs", "name": "instructionRows", "line": 128, "confidence": "high" },
         { "symbol": "Ke", "name": "removeInstruction", "line": 131, "confidence": "high" },
         { "symbol": "Re", "name": "instructionRowsEqual", "line": 135, "confidence": "high" },
@@ -76,9 +86,19 @@
         { "symbol": "ze", "name": "formatTimeZoneName", "line": 300, "confidence": "high" },
         { "symbol": "na", "name": "supportedTimeZones", "line": 319, "confidence": "high" },
         { "symbol": "la", "name": "TimeZoneSetting", "line": 326, "confidence": "high" },
-        { "symbol": "da", "name": "LocalExecutionPermissionSetting", "line": 353, "confidence": "high" },
+        {
+          "symbol": "da",
+          "name": "LocalExecutionPermissionSetting",
+          "line": 353,
+          "confidence": "high"
+        },
         { "symbol": "oa", "name": "AgentSettingsSection", "line": 380, "confidence": "high" },
-        { "symbol": "ca", "name": "egressTunnelStatusDescription", "line": 386, "confidence": "high" },
+        {
+          "symbol": "ca",
+          "name": "egressTunnelStatusDescription",
+          "line": 386,
+          "confidence": "high"
+        },
         { "symbol": "Ze", "name": "disabledUpdateMessage", "line": 396, "confidence": "high" },
         { "symbol": "ua", "name": "updateStatusMessage", "line": 409, "confidence": "high" },
         { "symbol": "ma", "name": "BetaAndUpdatesSettings", "line": 430, "confidence": "high" },

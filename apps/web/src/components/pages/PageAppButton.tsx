@@ -1,7 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { PageAbility, PageIconColor } from "@rakazo/contracts";
-import { pageWebAppUrl } from "@rakazo/contracts";
+import { useQuery } from "@tanstack/react-query";
+import type { PageAbility, PageIconColor } from "@zeyluna/contracts";
+import { pageWebAppUrl } from "@zeyluna/contracts";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,8 +13,7 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
   Button,
-} from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { AppWindow, AppWindowMac } from "lucide-react";
 import { useState } from "react";
 import { pageAppIconPngs, pageAppIconSvg, svgDataUrl } from "../../lib/pages/page-app-icon";

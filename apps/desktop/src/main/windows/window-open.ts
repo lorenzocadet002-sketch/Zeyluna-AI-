@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto";
-import { MCP_SIGNIN_WINDOW_PREFIX } from "@rakazo/contracts";
+import { MCP_SIGNIN_WINDOW_PREFIX } from "@zeyluna/contracts";
 
-const OAUTH_POPUP_NAMES = new Set(["rakazo-mcp-oauth", "rakazo-sso-oauth", "rakazo-model-oauth"]);
+const OAUTH_POPUP_NAMES = new Set([
+  "zeyluna-mcp-oauth",
+  "zeyluna-sso-oauth",
+  "zeyluna-model-oauth",
+]);
 
 /** A server id from a per-server MCP sign-in window name; null otherwise. */
 export function mcpOAuthPopupServerId(frameName: string): string | null {
@@ -20,7 +24,7 @@ export function mcpOAuthPartition(appUrl: string, serverId: string) {
     .update(JSON.stringify([new URL(appUrl).origin, serverId]))
     .digest("hex")
     .slice(0, 24);
-  return `persist:rakazo-mcp-${digest}`;
+  return `persist:zeyluna-mcp-${digest}`;
 }
 
 export function shouldOpenInAppPopup(
@@ -35,15 +39,15 @@ export function shouldOpenInAppPopup(
     return false;
   }
 
-  if (childUrl === "about:blank" && frameName === "rakazo-sso-oauth") return true;
+  if (childUrl === "about:blank" && frameName === "zeyluna-sso-oauth") return true;
 
   const isHttp = target.protocol === "http:" || target.protocol === "https:";
   if (appOrigin !== null && target.origin === appOrigin) return isHttp;
   return (
     target.protocol === "https:" &&
     (OAUTH_POPUP_NAMES.has(frameName) ||
-      (frameName.startsWith("rakazo-mcp-oauth:") &&
-        frameName.length > "rakazo-mcp-oauth:".length) ||
+      (frameName.startsWith("zeyluna-mcp-oauth:") &&
+        frameName.length > "zeyluna-mcp-oauth:".length) ||
       mcpOAuthPopupServerId(frameName) !== null)
   );
 }

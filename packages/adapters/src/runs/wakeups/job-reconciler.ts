@@ -1,11 +1,11 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { setImmediate } from "node:timers/promises";
-import type { JobPublisher, NotificationProvider } from "@rakazo/adapter-kit";
-import { routineWakeupJob, runContinueJob } from "@rakazo/adapter-kit";
-import { BACKGROUND_HELPER_TRIGGER, stuckWorkStatusMessages } from "@rakazo/core";
-import type { DatabaseOutage, Pool, PrismaClient, ThreadEvents } from "@rakazo/db";
-import { databaseOutage, reconcileComputerRuns, storedMessageBlocks } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { JobPublisher, NotificationProvider } from "@zeyluna/adapter-kit";
+import { routineWakeupJob, runContinueJob } from "@zeyluna/adapter-kit";
+import { BACKGROUND_HELPER_TRIGGER, stuckWorkStatusMessages } from "@zeyluna/core";
+import type { DatabaseOutage, Pool, PrismaClient, ThreadEvents } from "@zeyluna/db";
+import { databaseOutage, reconcileComputerRuns, storedMessageBlocks } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import type { PoolClient } from "pg";
 import { reconcileCallRequests } from "../../calls/call-request.js";
 import { scheduleComputerControlExpiry } from "../../computers/screens/computer-control.js";

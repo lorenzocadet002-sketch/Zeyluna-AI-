@@ -1,4 +1,4 @@
-import { readJsonObjectWithin, requestDeadline, withAbort } from "@rakazo/core";
+import { readJsonObjectWithin, requestDeadline, withAbort } from "@zeyluna/core";
 import { File, FileMode } from "expo-file-system";
 import type { ApiRequestContext } from "../api/api";
 import { httpError, requestError } from "../api/api";
@@ -46,7 +46,7 @@ export async function downloadArtifactBytes(
     const response = await wait(
       fetchServer(
         `${context.apiBase}/api/artifacts/${encodeURIComponent(artifactId)}${query}`,
-        { headers: { origin: "rakazo://", ...context.headers }, signal: request.signal },
+        { headers: { origin: "zeyluna://", ...context.headers }, signal: request.signal },
         context.apiBase,
       ),
     );

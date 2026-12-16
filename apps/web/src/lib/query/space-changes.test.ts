@@ -1,5 +1,5 @@
-import { deferred } from "@rakazo/core/test-async";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
+import { deferred } from "@zeyluna/core/test-async";
 import { expect, it, vi } from "vitest";
 
 vi.mock("./query", () => ({ queryClient: new QueryClient() }));

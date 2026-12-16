@@ -1,9 +1,9 @@
-import type { SettingsScope, VoiceCatalogEntry } from "@rakazo/contracts";
+import type { SettingsScope, VoiceCatalogEntry } from "@zeyluna/contracts";
 import {
   MAX_TRANSCRIPTION_VOCABULARY_LENGTH,
   savedVoiceTranscriptionVocabulary,
   voiceConnectionForm,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import type { Sources } from "../../app.contract.d.ts";
 import { reply, rpc } from "../api/client.ts";
 import { modelRef } from "../models/providers.ts";

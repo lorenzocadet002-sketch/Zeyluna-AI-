@@ -19,7 +19,11 @@ export type CommandPaletteMessageSnapshot =
   | { readonly status: "loading"; readonly value: readonly CommandPaletteMessage[] }
   | { readonly status: "ready"; readonly value: readonly CommandPaletteMessage[] }
   | { readonly status: "empty"; readonly value: readonly [] }
-  | { readonly status: "failed"; readonly value: readonly CommandPaletteMessage[]; readonly error: string }
+  | {
+      readonly status: "failed";
+      readonly value: readonly CommandPaletteMessage[];
+      readonly error: string;
+    }
   | { readonly status: "unavailable"; readonly value: readonly [] }
   | { readonly status: "cancelled"; readonly value: readonly CommandPaletteMessage[] };
 
@@ -46,18 +50,21 @@ function isFiniteNumber(value: unknown): value is number {
 function messageFromSearch(value: unknown): CommandPaletteMessage | null {
   if (!isRecord(value)) return null;
   if (
-    typeof value.agentId !== "string" || value.agentId.length === 0 ||
-    typeof value.entryId !== "string" || value.entryId.length === 0 ||
+    typeof value.agentId !== "string" ||
+    value.agentId.length === 0 ||
+    typeof value.entryId !== "string" ||
+    value.entryId.length === 0 ||
     (value.role !== "user" && value.role !== "assistant") ||
     !isFiniteNumber(value.timestampMs) ||
     typeof value.snippet !== "string"
-  ) return null;
+  )
+    return null;
   return {
     agentId: value.agentId,
     entryId: value.entryId,
     role: value.role,
     timestampMs: value.timestampMs,
-    snippet: value.snippet
+    snippet: value.snippet,
   };
 }
 
@@ -84,7 +91,9 @@ function isUnavailable(error: unknown): boolean {
   return isRecord(error) && error.code === "source/capability-unavailable";
 }
 
-export function createCommandPaletteMessageProvider(source: MessageSource): CommandPaletteMessageProvider {
+export function createCommandPaletteMessageProvider(
+  source: MessageSource,
+): CommandPaletteMessageProvider {
   const listeners = new Set<() => void>();
   let snapshot: CommandPaletteMessageSnapshot = { status: "unavailable", value: [] };
   let requestId = 0;
@@ -146,13 +155,19 @@ export function createCommandPaletteMessageProvider(source: MessageSource): Comm
           controller = nextController;
           try {
             // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5507395
-            const raw = await source.searchAgents({ query: normalized }, { signal: nextController.signal });
+            const raw = await source.searchAgents(
+              { query: normalized },
+              { signal: nextController.signal },
+            );
             if (disposed || currentRequestId !== requestId || nextController.signal.aborted) {
               resolve({ status: "cancelled", value: previous });
               return;
             }
             const messages = commandPaletteMessagesFromSearch(raw);
-            const next: CommandPaletteMessageSnapshot = messages.length === 0 ? { status: "empty", value: [] } : { status: "ready", value: messages };
+            const next: CommandPaletteMessageSnapshot =
+              messages.length === 0
+                ? { status: "empty", value: [] }
+                : { status: "ready", value: messages };
             pendingResolve = null;
             publish(next);
             resolve(next);
@@ -163,7 +178,11 @@ export function createCommandPaletteMessageProvider(source: MessageSource): Comm
             }
             const next: CommandPaletteMessageSnapshot = isUnavailable(error)
               ? { status: "unavailable", value: [] }
-              : { status: "failed", value: previous, error: error instanceof Error ? error.message : String(error) };
+              : {
+                  status: "failed",
+                  value: previous,
+                  error: error instanceof Error ? error.message : String(error),
+                };
             pendingResolve = null;
             publish(next);
             resolve(next);
@@ -189,6 +208,6 @@ export function createCommandPaletteMessageProvider(source: MessageSource): Comm
       disposed = true;
       cancelRequest();
       listeners.clear();
-    }
+    },
   };
 }

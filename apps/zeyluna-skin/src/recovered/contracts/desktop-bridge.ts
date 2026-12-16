@@ -30,13 +30,23 @@ export type CursorAuthStatus =
 
 export type DesktopUpdateTrack = "stable" | "nightly" | "dogfood";
 export type DesktopUpdateState =
-  | { type: "disabled"; reason: "not-packaged" | "lab-build" | "unsupported-platform" | "disabled-by-env" }
-  | { type: "idle"; lastCheck?: { at: number; result: "up-to-date" | "error"; errorMessage?: string } }
+  | {
+      type: "disabled";
+      reason: "not-packaged" | "lab-build" | "unsupported-platform" | "disabled-by-env";
+    }
+  | {
+      type: "idle";
+      lastCheck?: { at: number; result: "up-to-date" | "error"; errorMessage?: string };
+    }
   | { type: "checking" }
   | { type: "available"; version: string }
   | { type: "downloading"; version: string; progress?: number }
   | { type: "staging"; version: string }
-  | { type: "ready"; version: string; lastCheck?: { at: number; result: "up-to-date" | "error"; errorMessage?: string } };
+  | {
+      type: "ready";
+      version: string;
+      lastCheck?: { at: number; result: "up-to-date" | "error"; errorMessage?: string };
+    };
 
 export interface DesktopUpdateStatus {
   state: DesktopUpdateState;
@@ -177,7 +187,13 @@ export interface McpServerSummary {
   pluginId?: string;
   isRequired?: boolean;
   managedByTeamPluginPolicy?: boolean;
-  status: "connected" | "needsAuth" | "initializing" | "error" | "disconnected" | "disabledByTeamAdminPolicy";
+  status:
+    | "connected"
+    | "needsAuth"
+    | "initializing"
+    | "error"
+    | "disconnected"
+    | "disabledByTeamAdminPolicy";
   statusDetail?: string;
 }
 
@@ -235,16 +251,54 @@ export type McpAuthenticationResult =
 
 /** Exact top-level keys exposed with contextBridge in the public 0.18 preload. */
 export const DESKTOP_BRIDGE_TOP_LEVEL_KEYS = [
-  "resolveAttachmentMedia", "readAttachmentText", "readAttachmentBytes", "downloadAttachment",
-  "getLinkMetadata", "openExternal", "openCloudAgent", "stageAttachmentBytes",
-  "commitStagedAttachments", "discardStagedAttachment", "mcp", "forceGatewayReconnect",
-  "pickAvatarSource", "pickAvatarFile", "generateAgentAvatarImage", "onFocusAgent",
-  "onDeepLink", "deepLinksReady", "getBoxMigrationStatus", "onBoxMigration",
-  "onDevBoxRebuild", "onOpenFeedback", "onOpenAbout", "submitFeedback", "onWidgetGallery",
-  "onForceOnboarding", "transcribeAudio", "cursorAccount", "experiments", "platform", "isDev",
-  "getWindowState", "onWindowStateEvent", "getZoomFactor", "onZoomFactorEvent", "windowControls",
-  "foreverBox", "onboarding", "telemetry", "timeZone", "autoReviewInstructions",
-  "localToolPermission", "theme", "secrets", "agent", "update", "devRestart", "attachProdBox"
+  "resolveAttachmentMedia",
+  "readAttachmentText",
+  "readAttachmentBytes",
+  "downloadAttachment",
+  "getLinkMetadata",
+  "openExternal",
+  "openCloudAgent",
+  "stageAttachmentBytes",
+  "commitStagedAttachments",
+  "discardStagedAttachment",
+  "mcp",
+  "forceGatewayReconnect",
+  "pickAvatarSource",
+  "pickAvatarFile",
+  "generateAgentAvatarImage",
+  "onFocusAgent",
+  "onDeepLink",
+  "deepLinksReady",
+  "getBoxMigrationStatus",
+  "onBoxMigration",
+  "onDevBoxRebuild",
+  "onOpenFeedback",
+  "onOpenAbout",
+  "submitFeedback",
+  "onWidgetGallery",
+  "onForceOnboarding",
+  "transcribeAudio",
+  "cursorAccount",
+  "experiments",
+  "platform",
+  "isDev",
+  "getWindowState",
+  "onWindowStateEvent",
+  "getZoomFactor",
+  "onZoomFactorEvent",
+  "windowControls",
+  "foreverBox",
+  "onboarding",
+  "telemetry",
+  "timeZone",
+  "autoReviewInstructions",
+  "localToolPermission",
+  "theme",
+  "secrets",
+  "agent",
+  "update",
+  "devRestart",
+  "attachProdBox",
 ] as const;
 
 export interface TransferredCoordinatorPort {
@@ -268,17 +322,38 @@ export interface McpDesktopBridge {
   catalog(): Promise<McpCatalogEntry[]>;
   teamPopularity(): Promise<Record<string, number>>;
   pluginLogo(url: string): Promise<string | null>;
-  install(request: { entryId: string; values?: Record<string, string>; hasTeamConfiguredVariables?: boolean }): Promise<McpServerState>;
-  updatePluginInstall(request: { pluginId: string; values: Record<string, string> }): Promise<McpServerState>;
-  remove(serverId: string): Promise<{ state: McpServerState; removed: boolean; reason?: "team-server" | "still-present" }>;
-  uninstallPlugin(pluginId: string): Promise<{ state: McpServerState; removed: boolean; reason?: "team-server" | "still-present" }>;
-  authenticate(serverId: string, accountKey?: string, trigger?: "connector_card"): Promise<McpAuthenticationResult>;
-  renameAccount(args: { serverId: string; accountKey: string; newAccountKey: string }): Promise<McpServerState>;
+  install(request: {
+    entryId: string;
+    values?: Record<string, string>;
+    hasTeamConfiguredVariables?: boolean;
+  }): Promise<McpServerState>;
+  updatePluginInstall(request: {
+    pluginId: string;
+    values: Record<string, string>;
+  }): Promise<McpServerState>;
+  remove(
+    serverId: string,
+  ): Promise<{ state: McpServerState; removed: boolean; reason?: "team-server" | "still-present" }>;
+  uninstallPlugin(
+    pluginId: string,
+  ): Promise<{ state: McpServerState; removed: boolean; reason?: "team-server" | "still-present" }>;
+  authenticate(
+    serverId: string,
+    accountKey?: string,
+    trigger?: "connector_card",
+  ): Promise<McpAuthenticationResult>;
+  renameAccount(args: {
+    serverId: string;
+    accountKey: string;
+    newAccountKey: string;
+  }): Promise<McpServerState>;
   removeAccount(args: { serverId: string; accountKey: string }): Promise<McpServerState>;
   setCustomInstructions(args: { serverId: string; instructions: string }): Promise<McpServerState>;
   listServerTools(serverId: string): Promise<McpToolSummary[]>;
   toggleToolDisabled(args: { serverId: string; toolName: string }): Promise<McpToolSummary[]>;
-  onAuthCompleted(listener: BridgeListener<{ serverId: string; accountKey?: string; status: string }>): Unsubscribe;
+  onAuthCompleted(
+    listener: BridgeListener<{ serverId: string; accountKey?: string; status: string }>,
+  ): Unsubscribe;
 }
 
 export interface CursorAccountDesktopBridge {
@@ -382,7 +457,10 @@ export interface DesktopBridge {
   openExternal(url: string): Promise<void>;
   openCloudAgent(bcId: string): Promise<void>;
   stageAttachmentBytes(filename: string, bytes: Uint8Array): Promise<StagedAttachmentResult>;
-  commitStagedAttachments(paths: readonly string[], filenames: readonly string[]): Promise<string[] | null>;
+  commitStagedAttachments(
+    paths: readonly string[],
+    filenames: readonly string[],
+  ): Promise<string[] | null>;
   discardStagedAttachment(path: string): Promise<void>;
   readonly mcp: McpDesktopBridge;
   forceGatewayReconnect(): Promise<void>;
@@ -400,7 +478,11 @@ export interface DesktopBridge {
   submitFeedback(payload: Record<string, unknown>): Promise<unknown>;
   onWidgetGallery(listener: BridgeListener): Unsubscribe;
   onForceOnboarding(listener: () => void): Unsubscribe;
-  transcribeAudio(audio: Uint8Array, mimeType: string, language?: string): Promise<TranscriptionResult>;
+  transcribeAudio(
+    audio: Uint8Array,
+    mimeType: string,
+    language?: string,
+  ): Promise<TranscriptionResult>;
   readonly cursorAccount: CursorAccountDesktopBridge;
   readonly experiments: ExperimentsDesktopBridge;
   readonly platform: NodeJS.Platform;
@@ -469,17 +551,20 @@ export interface DesktopBridge {
 export function hasDesktopBridge(value: unknown): value is DesktopBridge {
   if (typeof value !== "object" || value == null) return false;
   const candidate = value as Partial<DesktopBridge>;
-  return typeof candidate.openExternal === "function"
-    && typeof candidate.getWindowState === "function"
-    && typeof candidate.mcp === "object"
-    && candidate.mcp != null
-    && typeof candidate.cursorAccount === "object"
-    && candidate.cursorAccount != null
-    && typeof candidate.update === "object"
-    && candidate.update != null;
+  return (
+    typeof candidate.openExternal === "function" &&
+    typeof candidate.getWindowState === "function" &&
+    typeof candidate.mcp === "object" &&
+    candidate.mcp != null &&
+    typeof candidate.cursorAccount === "object" &&
+    candidate.cursorAccount != null &&
+    typeof candidate.update === "object" &&
+    candidate.update != null
+  );
 }
 
 export function requireDesktopBridge(value: unknown): DesktopBridge {
-  if (!hasDesktopBridge(value)) throw new Error("The Zeyluna AI desktop preload bridge is unavailable.");
+  if (!hasDesktopBridge(value))
+    throw new Error("The Zeyluna AI desktop preload bridge is unavailable.");
   return value;
 }

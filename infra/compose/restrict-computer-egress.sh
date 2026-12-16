@@ -15,7 +15,7 @@
 #   - multicast and reserved space.
 #
 # Rules key on the deterministic bridge names the supervisor assigns in
-# restricted mode (rakazo-c<hash>), never on Docker's dynamic subnets — so
+# restricted mode (zeyluna-c<hash>), never on Docker's dynamic subnets — so
 # computer churn, network recreate, and subnet reuse need no firewall changes.
 #
 # Same-bridge peers stay reachable: the supervisor and web screen proxy join the
@@ -35,13 +35,13 @@
 
 set -Eeuo pipefail
 
-IPTABLES="${RAKAZO_IPTABLES:-iptables}"
-IP6TABLES="${RAKAZO_IP6TABLES:-ip6tables}"
-SYSTEMCTL="${RAKAZO_SYSTEMCTL:-systemctl}"
-IF_INET6="${RAKAZO_IF_INET6:-/proc/net/if_inet6}"
-BRIDGE_PREFIX="rakazo-c"
-INSTALLED_PATH=/usr/local/sbin/rakazo-computer-egress
-UNIT_PATH=/etc/systemd/system/rakazo-computer-egress.service
+IPTABLES="${ZEYLUNA_IPTABLES:-iptables}"
+IP6TABLES="${ZEYLUNA_IP6TABLES:-ip6tables}"
+SYSTEMCTL="${ZEYLUNA_SYSTEMCTL:-systemctl}"
+IF_INET6="${ZEYLUNA_IF_INET6:-/proc/net/if_inet6}"
+BRIDGE_PREFIX="zeyluna-c"
+INSTALLED_PATH=/usr/local/sbin/zeyluna-computer-egress
+UNIT_PATH=/etc/systemd/system/zeyluna-computer-egress.service
 
 usage() {
   cat <<'EOF'
@@ -80,7 +80,7 @@ EOF
 }
 
 # One rule per line: "<chain> <args>". Order matters: same-bridge traffic
-# (-i and -o both rakazo-c*) must be returned to Docker's own chains before the
+# (-i and -o both zeyluna-c*) must be returned to Docker's own chains before the
 # destination drops, and in INPUT the established accept must precede the
 # catch-all drop so host- and supervisor-initiated connections to the computer
 # (control endpoint, published screen port) keep working while the computer can
@@ -90,7 +90,7 @@ EOF
 # bridge are returned before the destination drops too. When a screen session
 # joins the web container to a computer's bridge, Docker DNATs the published web
 # port to that container's address on the bridge, so its replies to a LAN client
-# leave via rakazo-c* and would otherwise hit the private-range drops. Computers
+# leave via zeyluna-c* and would otherwise hit the private-range drops. Computers
 # still cannot open new connections to those destinations.
 #
 # INPUT is listed first so it is inserted last (rules go in by a reverse pass).
@@ -319,12 +319,12 @@ print_family() {
 
 require_root() {
   if ((EUID == 0)); then return 0; fi
-  if [[ "${RAKAZO_EGRESS_SUDOED:-}" == "1" ]]; then
+  if [[ "${ZEYLUNA_EGRESS_SUDOED:-}" == "1" ]]; then
     echo "root privileges required" >&2
     exit 1
   fi
-  export RAKAZO_EGRESS_SUDOED=1
-  exec sudo --preserve-env=RAKAZO_EGRESS_SUDOED bash "$0" "$@"
+  export ZEYLUNA_EGRESS_SUDOED=1
+  exec sudo --preserve-env=ZEYLUNA_EGRESS_SUDOED bash "$0" "$@"
 }
 
 install_persistence() {
@@ -341,7 +341,7 @@ install_persistence() {
   fi
   cat >"$UNIT_PATH" <<EOF
 [Unit]
-Description=Restrict Zeyluna AI bot-computer egress (rakazo-c* bridges)
+Description=Restrict Zeyluna AI bot-computer egress (zeyluna-c* bridges)
 After=docker.service
 Wants=docker.service
 
@@ -354,12 +354,12 @@ ExecStart=$INSTALLED_PATH --apply
 WantedBy=multi-user.target
 EOF
   "$SYSTEMCTL" daemon-reload
-  "$SYSTEMCTL" enable rakazo-computer-egress.service
+  "$SYSTEMCTL" enable zeyluna-computer-egress.service
 }
 
 remove_persistence() {
   if command -v "$SYSTEMCTL" >/dev/null 2>&1 && [[ -f "$UNIT_PATH" ]]; then
-    "$SYSTEMCTL" disable --now rakazo-computer-egress.service || true
+    "$SYSTEMCTL" disable --now zeyluna-computer-egress.service || true
     rm -f "$UNIT_PATH"
     "$SYSTEMCTL" daemon-reload
   fi
@@ -372,7 +372,7 @@ case "$mode" in
     require_root "$@"
     apply_rules
     install_persistence
-    echo "Computer egress restricted: rakazo-c* bridges drop non-public and host-bound traffic."
+    echo "Computer egress restricted: zeyluna-c* bridges drop non-public and host-bound traffic."
     ;;
   --apply)
     apply_rules

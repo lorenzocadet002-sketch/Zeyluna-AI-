@@ -1,8 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { i18n } from "@lingui/core";
-import type { ModelCatalogEntry } from "@rakazo/contracts";
-import { organizationModelProviders, providerDisplayName } from "@rakazo/contracts";
-import { popularModelProvidersFirst } from "@rakazo/core";
+import type { ModelCatalogEntry } from "@zeyluna/contracts";
+import { organizationModelProviders, providerDisplayName } from "@zeyluna/contracts";
+import { popularModelProvidersFirst } from "@zeyluna/core";
 
 export function localizeModelEntry<
   T extends Pick<ModelCatalogEntry, "provider" | "subscriptionName" | "subscriptionNameId">,

@@ -144,7 +144,13 @@ export interface ConnectorsCardMessage {
   connectors: readonly string[];
 }
 
-export type LocalToolPermissionAskStatus = "pending" | "always" | "never" | "denied" | "expired" | "allow-once";
+export type LocalToolPermissionAskStatus =
+  | "pending"
+  | "always"
+  | "never"
+  | "denied"
+  | "expired"
+  | "allow-once";
 
 export interface LocalToolPermissionAsk {
   requestId: string;
@@ -243,16 +249,27 @@ function stringArray(value: unknown): readonly string[] | null {
 function projectWidget(value: Record<string, unknown>): WidgetCardMessage | null {
   if (!isRecord(value.widget)) return null;
   const widget = value.widget;
-  if (!nonEmptyString(widget.prompt) || !Array.isArray(widget.options) || widget.options.length < 1 || widget.options.length > 6) return null;
+  if (
+    !nonEmptyString(widget.prompt) ||
+    !Array.isArray(widget.options) ||
+    widget.options.length < 1 ||
+    widget.options.length > 6
+  )
+    return null;
   const options: WidgetOption[] = [];
   for (const optionValue of widget.options) {
     if (!isRecord(optionValue) || !nonEmptyString(optionValue.label)) return null;
     const style = optionValue.style;
-    if (style !== undefined && style !== "default" && style !== "primary" && style !== "danger") return null;
+    if (style !== undefined && style !== "default" && style !== "primary" && style !== "danger")
+      return null;
     options.push({
       label: optionValue.label,
-      ...(optionalString(optionValue.value) == null ? {} : { value: optionalString(optionValue.value) }),
-      ...(optionalString(optionValue.description) == null ? {} : { description: optionalString(optionValue.description) }),
+      ...(optionalString(optionValue.value) == null
+        ? {}
+        : { value: optionalString(optionValue.value) }),
+      ...(optionalString(optionValue.description) == null
+        ? {}
+        : { description: optionalString(optionValue.description) }),
       ...(style === undefined ? {} : { style }),
     });
   }
@@ -260,24 +277,35 @@ function projectWidget(value: Record<string, unknown>): WidgetCardMessage | null
     type: "widget",
     widget: {
       prompt: widget.prompt,
-      ...(optionalString(widget.helpText) == null ? {} : { helpText: optionalString(widget.helpText) }),
+      ...(optionalString(widget.helpText) == null
+        ? {}
+        : { helpText: optionalString(widget.helpText) }),
       options,
-      ...(optionalBoolean(widget.allowCustom) === undefined ? {} : { allowCustom: optionalBoolean(widget.allowCustom) }),
-      ...(optionalBoolean(widget.dismissOnMoveOn) === undefined ? {} : { dismissOnMoveOn: optionalBoolean(widget.dismissOnMoveOn) }),
+      ...(optionalBoolean(widget.allowCustom) === undefined
+        ? {}
+        : { allowCustom: optionalBoolean(widget.allowCustom) }),
+      ...(optionalBoolean(widget.dismissOnMoveOn) === undefined
+        ? {}
+        : { dismissOnMoveOn: optionalBoolean(widget.dismissOnMoveOn) }),
     },
   };
 }
 
 function projectCursorAgent(value: Record<string, unknown>): CursorAgentCardMessage | null {
   if (!nonEmptyString(value.bcId)) return null;
-  return { type: "cursor-agent", bcId: value.bcId, ...(optionalString(value.title) == null ? {} : { title: optionalString(value.title) }) };
+  return {
+    type: "cursor-agent",
+    bcId: value.bcId,
+    ...(optionalString(value.title) == null ? {} : { title: optionalString(value.title) }),
+  };
 }
 
 function projectEmailDraft(value: Record<string, unknown>): EmailDraftCardMessage | null {
   if (!isRecord(value.draft)) return null;
   const draft = value.draft;
   const to = stringArray(draft.to);
-  if (to == null || typeof draft.subject !== "string" || typeof draft.body !== "string") return null;
+  if (to == null || typeof draft.subject !== "string" || typeof draft.body !== "string")
+    return null;
   const ccValue = draft.cc;
   const cc = ccValue === undefined ? undefined : stringArray(ccValue);
   if (ccValue !== undefined && cc == null) return null;
@@ -316,11 +344,20 @@ function projectSlackDraft(value: Record<string, unknown>): SlackDraftCardMessag
   };
 }
 
-function projectAutoReviewApproval(value: Record<string, unknown>): AutoReviewApprovalCardMessage | null {
+function projectAutoReviewApproval(
+  value: Record<string, unknown>,
+): AutoReviewApprovalCardMessage | null {
   if (!isRecord(value.approval)) return null;
   const approval = value.approval;
   if (!nonEmptyString(approval.requestId) || typeof approval.summary !== "string") return null;
-  if (approval.status !== "pending" && approval.status !== "approved" && approval.status !== "always" && approval.status !== "denied" && approval.status !== "expired") return null;
+  if (
+    approval.status !== "pending" &&
+    approval.status !== "approved" &&
+    approval.status !== "always" &&
+    approval.status !== "denied" &&
+    approval.status !== "expired"
+  )
+    return null;
   if (approval.surface !== undefined && typeof approval.surface !== "string") return null;
   if (approval.reason !== undefined && typeof approval.reason !== "string") return null;
   if (approval.command !== undefined && typeof approval.command !== "string") return null;
@@ -351,12 +388,18 @@ function projectListenerConnect(value: Record<string, unknown>): ListenerConnect
 
 function projectSecretRequest(value: Record<string, unknown>): SecretRequestCardMessage | null {
   if (!isRecord(value.secretRequest) || !nonEmptyString(value.secretRequest.label)) return null;
-  if (value.secretRequest.description !== undefined && typeof value.secretRequest.description !== "string") return null;
+  if (
+    value.secretRequest.description !== undefined &&
+    typeof value.secretRequest.description !== "string"
+  )
+    return null;
   return {
     type: "secret-request",
     secretRequest: {
       label: value.secretRequest.label,
-      ...(value.secretRequest.description === undefined ? {} : { description: value.secretRequest.description }),
+      ...(value.secretRequest.description === undefined
+        ? {}
+        : { description: value.secretRequest.description }),
     },
   };
 }
@@ -364,18 +407,36 @@ function projectSecretRequest(value: Record<string, unknown>): SecretRequestCard
 function projectAttachment(value: Record<string, unknown>): AttachmentCardMessage | null {
   if (!nonEmptyString(value.url)) return null;
   if (value.alt !== undefined && typeof value.alt !== "string") return null;
-  return { type: "attachment", url: value.url, ...(value.alt === undefined ? {} : { alt: value.alt }) };
+  return {
+    type: "attachment",
+    url: value.url,
+    ...(value.alt === undefined ? {} : { alt: value.alt }),
+  };
 }
 
 function projectConnectors(value: Record<string, unknown>): ConnectorsCardMessage | null {
-  if (!Array.isArray(value.connectors) || value.connectors.some((connector) => typeof connector !== "string")) return null;
+  if (
+    !Array.isArray(value.connectors) ||
+    value.connectors.some((connector) => typeof connector !== "string")
+  )
+    return null;
   return { type: "connectors", connectors: value.connectors };
 }
 
-function projectLocalToolPermission(value: Record<string, unknown>): LocalToolPermissionCardMessage | null {
+function projectLocalToolPermission(
+  value: Record<string, unknown>,
+): LocalToolPermissionCardMessage | null {
   if (!isRecord(value.ask) || !nonEmptyString(value.ask.requestId)) return null;
   const status = value.ask.status;
-  if (status !== "pending" && status !== "always" && status !== "never" && status !== "denied" && status !== "expired" && status !== "allow-once") return null;
+  if (
+    status !== "pending" &&
+    status !== "always" &&
+    status !== "never" &&
+    status !== "denied" &&
+    status !== "expired" &&
+    status !== "allow-once"
+  )
+    return null;
   return {
     type: "local-tool-permission",
     ask: {
@@ -392,7 +453,12 @@ function projectConnector(value: Record<string, unknown>): ConnectorCardMessage 
   if (value.reason !== undefined && typeof value.reason !== "string") return null;
   if (value.serverId !== undefined && typeof value.serverId !== "string") return null;
   if (value.variant !== undefined && typeof value.variant !== "string") return null;
-  if (value.suggestions !== undefined && (!Array.isArray(value.suggestions) || value.suggestions.some((suggestion) => typeof suggestion !== "string"))) return null;
+  if (
+    value.suggestions !== undefined &&
+    (!Array.isArray(value.suggestions) ||
+      value.suggestions.some((suggestion) => typeof suggestion !== "string"))
+  )
+    return null;
   return {
     type: "connector",
     connector: value.connector,
@@ -403,12 +469,20 @@ function projectConnector(value: Record<string, unknown>): ConnectorCardMessage 
   };
 }
 
-export function transcriptCardProtocolKey(type: TranscriptCardEntryType): TranscriptCardProtocolKey {
+export function transcriptCardProtocolKey(
+  type: TranscriptCardEntryType,
+): TranscriptCardProtocolKey {
   return `${TRANSCRIPT_CARD_ENTRY_KIND}:${type}`;
 }
 
 export function projectTranscriptCardEntry(value: unknown): TranscriptCardEntry | null {
-  if (!isRecord(value) || value.kind !== TRANSCRIPT_CARD_ENTRY_KIND || !nonEmptyString(value.id) || !isRecord(value.message)) return null;
+  if (
+    !isRecord(value) ||
+    value.kind !== TRANSCRIPT_CARD_ENTRY_KIND ||
+    !nonEmptyString(value.id) ||
+    !isRecord(value.message)
+  )
+    return null;
   const message = value.message;
   let projectedMessage: TranscriptCardMessage | null = null;
   let projectedStreaming: boolean | undefined;
@@ -426,46 +500,95 @@ export function projectTranscriptCardEntry(value: unknown): TranscriptCardEntry 
         type: "text",
         content: projection.message.content,
         ...(projection.message.images === undefined ? {} : { images: projection.message.images }),
-        ...(projection.message.channel === undefined ? {} : { channel: projection.message.channel }),
+        ...(projection.message.channel === undefined
+          ? {}
+          : { channel: projection.message.channel }),
       };
       projectedStreaming = projection.streaming;
       break;
     }
-    case "widget": projectedMessage = projectWidget(message); break;
-    case "cursor-agent": projectedMessage = projectCursorAgent(message); break;
-    case "email-draft": projectedMessage = projectEmailDraft(message); break;
-    case "slack-draft": projectedMessage = projectSlackDraft(message); break;
-    case "auto-review-approval": projectedMessage = projectAutoReviewApproval(message); break;
-    case "listener-connect": projectedMessage = projectListenerConnect(message); break;
-    case "secret-request": projectedMessage = projectSecretRequest(message); break;
-    case "attachment": projectedMessage = projectAttachment(message); break;
-    case "connector": projectedMessage = projectConnector(message); break;
-    case "connectors": projectedMessage = projectConnectors(message); break;
-    case "local-tool-permission": projectedMessage = projectLocalToolPermission(message); break;
-    default: return null;
+    case "widget":
+      projectedMessage = projectWidget(message);
+      break;
+    case "cursor-agent":
+      projectedMessage = projectCursorAgent(message);
+      break;
+    case "email-draft":
+      projectedMessage = projectEmailDraft(message);
+      break;
+    case "slack-draft":
+      projectedMessage = projectSlackDraft(message);
+      break;
+    case "auto-review-approval":
+      projectedMessage = projectAutoReviewApproval(message);
+      break;
+    case "listener-connect":
+      projectedMessage = projectListenerConnect(message);
+      break;
+    case "secret-request":
+      projectedMessage = projectSecretRequest(message);
+      break;
+    case "attachment":
+      projectedMessage = projectAttachment(message);
+      break;
+    case "connector":
+      projectedMessage = projectConnector(message);
+      break;
+    case "connectors":
+      projectedMessage = projectConnectors(message);
+      break;
+    case "local-tool-permission":
+      projectedMessage = projectLocalToolPermission(message);
+      break;
+    default:
+      return null;
   }
   if (projectedMessage == null) return null;
   if (value.replyTo !== undefined && typeof value.replyTo !== "string") return null;
   if (value.replyToId !== undefined && typeof value.replyToId !== "string") return null;
   if (value.respondedValue !== undefined && typeof value.respondedValue !== "string") return null;
-  if (value.widgetDismissed !== undefined && typeof value.widgetDismissed !== "boolean") return null;
+  if (value.widgetDismissed !== undefined && typeof value.widgetDismissed !== "boolean")
+    return null;
   if (value.widgetSkipped !== undefined && typeof value.widgetSkipped !== "boolean") return null;
-  if (value.respondedValueEchoed !== undefined && typeof value.respondedValueEchoed !== "boolean") return null;
-  if (value.draftSendState !== undefined && value.draftSendState !== "editable" && value.draftSendState !== "sending" && value.draftSendState !== "sent") return null;
+  if (value.respondedValueEchoed !== undefined && typeof value.respondedValueEchoed !== "boolean")
+    return null;
+  if (
+    value.draftSendState !== undefined &&
+    value.draftSendState !== "editable" &&
+    value.draftSendState !== "sending" &&
+    value.draftSendState !== "sent"
+  )
+    return null;
   if (value.secretProvided !== undefined && typeof value.secretProvided !== "boolean") return null;
   if (value.boxInstruction !== undefined && typeof value.boxInstruction !== "string") return null;
   if (value.boxRequest !== undefined && typeof value.boxRequest !== "string") return null;
   if (value.boxRequestId !== undefined && typeof value.boxRequestId !== "string") return null;
-  if (value.boxResolution !== undefined && value.boxResolution !== null && typeof value.boxResolution !== "string") return null;
+  if (
+    value.boxResolution !== undefined &&
+    value.boxResolution !== null &&
+    typeof value.boxResolution !== "string"
+  )
+    return null;
   if (value.boxSnapshot !== undefined && typeof value.boxSnapshot !== "string") return null;
-  if (value.timestampMs !== undefined && (typeof value.timestampMs !== "number" || !Number.isFinite(value.timestampMs))) return null;
+  if (
+    value.timestampMs !== undefined &&
+    (typeof value.timestampMs !== "number" || !Number.isFinite(value.timestampMs))
+  )
+    return null;
   if (value.isGroupStart !== undefined && typeof value.isGroupStart !== "boolean") return null;
   if (value.streaming !== undefined && typeof value.streaming !== "boolean") return null;
   if (value.reactions !== undefined && !Array.isArray(value.reactions)) return null;
   if (value.permissionScope !== undefined && typeof value.permissionScope !== "string") return null;
-  if (value.permissionScopeRevision !== undefined && (typeof value.permissionScopeRevision !== "number" || !Number.isInteger(value.permissionScopeRevision) || value.permissionScopeRevision < 0)) return null;
+  if (
+    value.permissionScopeRevision !== undefined &&
+    (typeof value.permissionScopeRevision !== "number" ||
+      !Number.isInteger(value.permissionScopeRevision) ||
+      value.permissionScopeRevision < 0)
+  )
+    return null;
   const replyToId = typeof value.replyTo === "string" ? value.replyTo : value.replyToId;
-  const reactionFields = value.reactions === undefined ? {} : projectTranscriptReactions(value.reactions);
+  const reactionFields =
+    value.reactions === undefined ? {} : projectTranscriptReactions(value.reactions);
   return {
     kind: TRANSCRIPT_CARD_ENTRY_KIND,
     id: value.id,
@@ -474,7 +597,9 @@ export function projectTranscriptCardEntry(value: unknown): TranscriptCardEntry 
     ...(value.respondedValue === undefined ? {} : { respondedValue: value.respondedValue }),
     ...(value.widgetDismissed === undefined ? {} : { widgetDismissed: value.widgetDismissed }),
     ...(value.widgetSkipped === undefined ? {} : { widgetSkipped: value.widgetSkipped }),
-    ...(value.respondedValueEchoed === undefined ? {} : { respondedValueEchoed: value.respondedValueEchoed }),
+    ...(value.respondedValueEchoed === undefined
+      ? {}
+      : { respondedValueEchoed: value.respondedValueEchoed }),
     ...(value.draftSendState === undefined ? {} : { draftSendState: value.draftSendState }),
     ...(value.secretProvided === undefined ? {} : { secretProvided: value.secretProvided }),
     ...(value.boxInstruction === undefined ? {} : { boxInstruction: value.boxInstruction }),
@@ -487,11 +612,15 @@ export function projectTranscriptCardEntry(value: unknown): TranscriptCardEntry 
     ...(projectedStreaming === undefined ? {} : { streaming: projectedStreaming }),
     ...(value.reactions === undefined ? {} : reactionFields),
     ...(value.permissionScope === undefined ? {} : { permissionScope: value.permissionScope }),
-    ...(value.permissionScopeRevision === undefined ? {} : { permissionScopeRevision: value.permissionScopeRevision }),
+    ...(value.permissionScopeRevision === undefined
+      ? {}
+      : { permissionScopeRevision: value.permissionScopeRevision }),
   };
 }
 
-export function projectTranscriptCardEntries(values: readonly unknown[]): TranscriptCardPageProjection {
+export function projectTranscriptCardEntries(
+  values: readonly unknown[],
+): TranscriptCardPageProjection {
   const entries: TranscriptCardEntry[] = [];
   for (const value of values) {
     const entry = projectTranscriptCardEntry(value);

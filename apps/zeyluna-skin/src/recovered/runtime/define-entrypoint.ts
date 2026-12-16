@@ -16,7 +16,7 @@ export interface RecoveredFeatureEntrypoint<Params = unknown> {
 }
 
 export function defineEntrypoint<Params>(
-  definition: RecoveredFeatureEntrypoint<Params>
+  definition: RecoveredFeatureEntrypoint<Params>,
 ): Readonly<RecoveredFeatureEntrypoint<Params>> {
   return Object.freeze(definition);
 }

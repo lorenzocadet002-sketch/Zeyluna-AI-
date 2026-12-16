@@ -17,11 +17,13 @@ export const AR_MESSAGES: Record<string, string> = {
   "This link expires in one hour. If you did not request this, you can ignore this email.":
     "تنتهي صلاحية هذا الرابط خلال ساعة واحدة. إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة.",
   "Confirm Zeyluna AI account deletion": "تأكيد حذف حساب Zeyluna AI",
-  "Enter this code in Zeyluna AI to delete your account:": "أدخل هذا الرمز في Zeyluna AI لحذف حسابك:",
+  "Enter this code in Zeyluna AI to delete your account:":
+    "أدخل هذا الرمز في Zeyluna AI لحذف حسابك:",
   "This code expires in ten minutes. If you did not request deletion, ignore this email.":
     "تنتهي صلاحية هذا الرمز خلال عشر دقائق. إذا لم تطلب الحذف، فتجاهل هذه الرسالة.",
   "Your Zeyluna AI confirmation code": "رمز التأكيد في Zeyluna AI",
-  "Enter this code in Zeyluna AI to confirm it's you:": "أدخل هذا الرمز في Zeyluna AI لتأكيد هويتك:",
+  "Enter this code in Zeyluna AI to confirm it's you:":
+    "أدخل هذا الرمز في Zeyluna AI لتأكيد هويتك:",
   Unsubscribe: "إلغاء الاشتراك",
   "Open Zeyluna AI": "فتح Zeyluna AI",
   "We received your Zeyluna AI plugin": "استلمنا إضافتك لـ Zeyluna AI",

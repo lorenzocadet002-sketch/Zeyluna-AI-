@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@rakazo/chat-ui/hooks";
-import type { Bot } from "@rakazo/contracts";
-import { nextIncomingCall, respondToIncomingCall } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
-import { BotAvatar, Button, defaultBotAvatarValue } from "@rakazo/ui-web";
+import { useTimeout } from "@zeyluna/chat-ui/hooks";
+import type { Bot } from "@zeyluna/contracts";
+import { nextIncomingCall, respondToIncomingCall } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging/best-effort";
+import { BotAvatar, Button, defaultBotAvatarValue } from "@zeyluna/ui-web";
 import { Phone, PhoneOff } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { beginCallAnswer } from "../../lib/calls/call-activity";

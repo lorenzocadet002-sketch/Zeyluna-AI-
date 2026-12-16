@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { IntegrationCatalogSurface, McpSourcePreset } from "@rakazo/contracts";
-import { presetAuth } from "@rakazo/core";
+import type { IntegrationCatalogSurface, McpSourcePreset } from "@zeyluna/contracts";
+import { presetAuth } from "@zeyluna/core";
 import {
   Button,
   Field,
@@ -10,8 +10,8 @@ import {
   Input,
   OptionSelect,
   SectionHeading,
-} from "@rakazo/ui-web";
-import { Disclosure } from "@rakazo/ui-web/components/ui/disclosure";
+} from "@zeyluna/ui-web";
+import { Disclosure } from "@zeyluna/ui-web/components/ui/disclosure";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { McpRedirectUriField } from "../../components/integrations/McpOAuthClientSetup";

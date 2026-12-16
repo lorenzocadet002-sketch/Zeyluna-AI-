@@ -1,12 +1,12 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { BotAvatarSet, BotColorDef } from "@rakazo/contracts";
+import type { BotAvatarSet, BotColorDef } from "@zeyluna/contracts";
 import {
   BOT_COLOR_LIST,
   BOT_COLORS,
   isIllustratedSet,
   parseBotAvatarValue,
-} from "@rakazo/contracts";
-import type { AvatarEyes, LogoAvatarActivity } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import type { AvatarEyes, LogoAvatarActivity } from "@zeyluna/core";
 import {
   avatarEyeRects,
   avatarIdentitySeed,
@@ -25,7 +25,7 @@ import {
   SHIPPED_BOT_AVATAR_SHAPES,
   SHIPPED_BOT_AVATAR_VIEWBOX,
   shippedBotAvatarShapePath,
-} from "@rakazo/core";
+} from "@zeyluna/core";
 import type { ComponentProps, CSSProperties } from "react";
 import { lazy, memo, Suspense, useLayoutEffect, useMemo, useState } from "react";
 import { useBotAvatarActivity } from "./bot-avatar-activity.js";
@@ -123,7 +123,7 @@ export const BotAvatar = memo(function BotAvatar({
     return (
       <div
         ref={ref}
-        className={cn("rakazo-bot-avatar relative shrink-0 select-none", className)}
+        className={cn("zeyluna-bot-avatar relative shrink-0 select-none", className)}
         data-working={isWorking}
         style={{ width: size, height: size }}
       >
@@ -138,7 +138,7 @@ export const BotAvatar = memo(function BotAvatar({
             />
           </Suspense>
         ) : (
-          <div className="rakazo-bot-avatar-picture relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-border bg-secondary">
+          <div className="zeyluna-bot-avatar-picture relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-border bg-secondary">
             <img
               src={imageUrl}
               alt=""
@@ -149,7 +149,7 @@ export const BotAvatar = memo(function BotAvatar({
         )}
         {isWorking ? (
           <svg
-            className="rakazo-bot-avatar-ring rakazo-bot-avatar-ring-working absolute pointer-events-none"
+            className="zeyluna-bot-avatar-ring zeyluna-bot-avatar-ring-working absolute pointer-events-none"
             style={{
               inset: -4,
               width: size + 8,
@@ -174,7 +174,7 @@ export const BotAvatar = memo(function BotAvatar({
     );
   }
 
-  if (shapeIndex === undefined && avatarSet === "rakazo") {
+  if (shapeIndex === undefined && avatarSet === "zeyluna") {
     const Avatar = activity === undefined ? LiveLogoAvatar : LogoAvatar;
     return (
       <Avatar
@@ -210,7 +210,7 @@ export const BotAvatar = memo(function BotAvatar({
       eyes={SHIPPED_BOT_AVATAR_EYES}
       size={size}
       isWorking={isWorking}
-      className={cn("rakazo-shape-avatar", className)}
+      className={cn("zeyluna-shape-avatar", className)}
     />
   );
 });
@@ -247,7 +247,7 @@ function OrganicAvatar({
       viewBox={ORGANIC_AVATAR_VIEWBOX}
       eyes={ORGANIC_AVATAR_EYES}
       eyeTilt={organicAvatarEyeTilt(seed)}
-      className={cn("rakazo-organic-avatar", className)}
+      className={cn("zeyluna-organic-avatar", className)}
     />
   );
 }
@@ -304,7 +304,7 @@ function MascotAvatar({
       ref={ref}
       viewBox={viewBox}
       aria-hidden="true"
-      className={cn("rakazo-mascot-avatar overflow-visible select-none", className)}
+      className={cn("zeyluna-mascot-avatar overflow-visible select-none", className)}
       data-working={isWorking}
       data-paused={!visible}
       data-shape-family={seed % 10}
@@ -315,24 +315,24 @@ function MascotAvatar({
           width: size,
           height: size,
           flex: "none",
-          "--rakazo-mascot-unit": `${unit}px`,
+          "--zeyluna-mascot-unit": `${unit}px`,
         } as CSSProperties
       }
     >
       {(["idle", "working"] as const).map((mode) => (
         <path
           key={mode}
-          className={`rakazo-mascot-avatar-body rakazo-mascot-avatar-body-${mode}`}
+          className={`zeyluna-mascot-avatar-body zeyluna-mascot-avatar-body-${mode}`}
           data-avatar-gaze={mode === "idle" ? "head" : undefined}
           d={body}
           fill={color}
           style={
             {
-              "--rakazo-mascot-path": `path("${body}")`,
+              "--zeyluna-mascot-path": `path("${body}")`,
               filter:
                 mode === "working"
                   ? `drop-shadow(0 0 ${Math.round(size * 0.16 * unit)}px ${color})`
-                  : "drop-shadow(0 calc(2 * var(--rakazo-mascot-unit)) calc(3 * var(--rakazo-mascot-unit)) rgba(0,0,0,.34))",
+                  : "drop-shadow(0 calc(2 * var(--zeyluna-mascot-unit)) calc(3 * var(--zeyluna-mascot-unit)) rgba(0,0,0,.34))",
             } as CSSProperties
           }
         >
@@ -348,7 +348,7 @@ function MascotAvatar({
         </path>
       ))}
       <g
-        className="rakazo-mascot-avatar-gaze"
+        className="zeyluna-mascot-avatar-gaze"
         data-avatar-gaze="eyes"
         style={{ transformOrigin: eyeOrigin }}
       >
@@ -356,7 +356,7 @@ function MascotAvatar({
           {(["idle", "working"] as const).map((mode) => (
             <g
               key={mode}
-              className={`rakazo-mascot-avatar-eyes rakazo-mascot-avatar-eyes-${mode} ${eyeFill(color)}`}
+              className={`zeyluna-mascot-avatar-eyes zeyluna-mascot-avatar-eyes-${mode} ${eyeFill(color)}`}
               style={{ transformOrigin: eyeOrigin }}
             >
               <BarEyes eyes={eyes} />

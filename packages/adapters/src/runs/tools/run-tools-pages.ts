@@ -1,5 +1,5 @@
-import type { ConnectorTool } from "@rakazo/adapter-kit";
-import type { MessageBlock } from "@rakazo/contracts";
+import type { ConnectorTool } from "@zeyluna/adapter-kit";
+import type { MessageBlock } from "@zeyluna/contracts";
 import {
   Id,
   IsoDate,
@@ -10,7 +10,7 @@ import {
   PAGE_TITLE_MAX_LENGTH,
   PageIconColorSchema,
   PageTitleSchema,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   CARD_TITLE_ESCAPED_CHARACTERS,
   containsSecret,
@@ -18,8 +18,8 @@ import {
   redactSecrets,
   textEditsGiven,
   watchToolRefusal,
-} from "@rakazo/core";
-import type { Prisma } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { Prisma } from "@zeyluna/db";
 import {
   isUniqueViolation,
   pageImageNames,
@@ -29,11 +29,11 @@ import {
   runAsSystem,
   signalPage,
   signalPageUsers,
-} from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
-import { pageLiveBindings } from "@rakazo/page-kit/compile";
-import { isPageIcon } from "@rakazo/page-kit/icon-names";
-import { checkPageSource, PAGE_KIT_GUIDE } from "@rakazo/page-kit/validate";
+} from "@zeyluna/db";
+import { bestEffort } from "@zeyluna/logging";
+import { pageLiveBindings } from "@zeyluna/page-kit/compile";
+import { isPageIcon } from "@zeyluna/page-kit/icon-names";
+import { checkPageSource, PAGE_KIT_GUIDE } from "@zeyluna/page-kit/validate";
 import { z } from "zod";
 import { MAX_APPROVAL_DETAIL_LENGTH } from "../../approvals/approval-ask.js";
 import { argumentGiven } from "../../bots/update-bot-patch.js";

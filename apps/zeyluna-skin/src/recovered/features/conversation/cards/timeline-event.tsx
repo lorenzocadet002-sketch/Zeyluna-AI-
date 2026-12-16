@@ -4,14 +4,26 @@ import { describeTimelineEvent } from "../../../../source/shared/sand-timeline-e
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5249131 (shared transcript row timestamp)
 // The event and notice leaves are mounted directly in the recovered transcript,
 // so they carry the same row-owned timestamp that the shipped Lpt boundary adds.
-const TRANSCRIPT_ROW_TIMESTAMP_CLASS = "sand-row-timestamp sand-10l6tqk sand-13vifvy sand-1ey2m1c sand-3m8u43 sand-78zum5 sand-6s0dn4 sand-13a6bvl sand-1lqa7cf sand-4b2ntj sand-fifm61 sand-1rhlpx6 sand-o5v014 sand-ss6m8b sand-uxw1ft sand-v4fu3i sand-5ss5yg sand-47corl sand-87ps6o sand-ba0exv";
-const TRANSCRIPT_ROW_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+const TRANSCRIPT_ROW_TIMESTAMP_CLASS =
+  "sand-row-timestamp sand-10l6tqk sand-13vifvy sand-1ey2m1c sand-3m8u43 sand-78zum5 sand-6s0dn4 sand-13a6bvl sand-1lqa7cf sand-4b2ntj sand-fifm61 sand-1rhlpx6 sand-o5v014 sand-ss6m8b sand-uxw1ft sand-v4fu3i sand-5ss5yg sand-47corl sand-87ps6o sand-ba0exv";
+const TRANSCRIPT_ROW_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  hour: "numeric",
+  minute: "2-digit",
+});
 
 export function TranscriptCardTimestamp({ timestampMs }: { readonly timestampMs?: number }) {
   if (timestampMs == null || !Number.isFinite(timestampMs)) return null;
   const date = new Date(timestampMs);
   if (Number.isNaN(date.getTime())) return null;
-  return <time aria-hidden="true" className={TRANSCRIPT_ROW_TIMESTAMP_CLASS} dateTime={date.toISOString()}>{TRANSCRIPT_ROW_TIME_FORMATTER.format(date)}</time>;
+  return (
+    <time
+      aria-hidden="true"
+      className={TRANSCRIPT_ROW_TIMESTAMP_CLASS}
+      dateTime={date.toISOString()}
+    >
+      {TRANSCRIPT_ROW_TIME_FORMATTER.format(date)}
+    </time>
+  );
 }
 
 // The shipped event views use the timeline's default 32px placeholder frame.
@@ -79,7 +91,9 @@ export function TimelineEventCard({ id, event, timestampMs }: TimelineEventCardP
 
   return (
     <div className="sand-transcript-row" data-entry-id={id} role="note">
-      <span title={description} style={TIMELINE_EVENT_CARD_TEXT_STYLE}>{description}</span>
+      <span title={description} style={TIMELINE_EVENT_CARD_TEXT_STYLE}>
+        {description}
+      </span>
       <TranscriptCardTimestamp timestampMs={timestampMs} />
     </div>
   );

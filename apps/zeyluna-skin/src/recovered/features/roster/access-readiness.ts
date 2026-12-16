@@ -37,7 +37,9 @@ export interface RosterAccessReadiness {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : null;
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
 }
 
 export function projectRosterFailure(value: unknown): RosterFailureSnapshot | null {
@@ -48,9 +50,14 @@ export function projectRosterFailure(value: unknown): RosterFailureSnapshot | nu
     : { code: record.code };
 }
 
-export function selectRosterAccessReadiness(input: RosterAccessReadinessInput): RosterAccessReadiness {
+export function selectRosterAccessReadiness(
+  input: RosterAccessReadinessInput,
+): RosterAccessReadiness {
   const isAccountBound = input.accountKey != null;
-  const hasSelectedAgent = isAccountBound && input.selectedAgentId != null && input.agentIds.includes(input.selectedAgentId);
+  const hasSelectedAgent =
+    isAccountBound &&
+    input.selectedAgentId != null &&
+    input.agentIds.includes(input.selectedAgentId);
   const isLoaded = isAccountBound && input.hasLoadedAgents && input.loadState === "ready";
   const isConnected = isAccountBound && input.transport === "connected";
   return {
@@ -66,6 +73,6 @@ export function selectRosterAccessReadiness(input: RosterAccessReadinessInput): 
     rosterFailureCode: input.failure?.code ?? null,
     rosterFailureTransportKind: input.failure?.transportKind ?? null,
     isShowingRestoredRoster: input.isShowingRestoredRoster,
-    isPrivacyBlocked: input.isPrivacyBlocked
+    isPrivacyBlocked: input.isPrivacyBlocked,
   };
 }

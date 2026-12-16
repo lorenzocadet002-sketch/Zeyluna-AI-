@@ -1,10 +1,10 @@
-import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import { type ComponentType, type ReactNode, useEffect, useState } from "react";
+import { OverlayDialog } from "../../../ui/overlay-primitives";
+import type { SandIconPlatform } from "../../../ui/sand-icon-registry";
+import { SandIcon, SandIconButton } from "../../../ui/sand-kit-primitives";
 // @evidence src/app/dist/renderer/assets/index-BlqerJhg.js#L1
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L131375
 import type { SettingsOverlayParams } from "./entrypoint";
-import { SandIcon, SandIconButton } from "../../../ui/sand-kit-primitives";
-import type { SandIconPlatform } from "../../../ui/sand-icon-registry";
-import { OverlayDialog } from "../../../ui/overlay-primitives";
 import "./view.css";
 
 export type SettingsSectionId = "general" | "router" | "local" | "beta";
@@ -19,13 +19,13 @@ export interface SettingsSection {
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { id: "general", label: "General", icon: "settings-gear" },
   { id: "local", label: "Local", icon: "git-branch" },
-  { id: "beta", label: "Updates", icon: "cloud-download" }
+  { id: "beta", label: "Updates", icon: "cloud-download" },
 ];
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5468252
 export function settingsSectionsForUsage(
   sections: readonly SettingsSection[],
-  showUsage: boolean
+  showUsage: boolean,
 ): readonly SettingsSection[] {
   void showUsage; // 0.11.7: no Usage section, local open source.
   return sections;
@@ -56,13 +56,17 @@ export function SettingsModalShell({
   closeOnBackdrop = true,
   closeOnEscape = true,
   trapFocus = true,
-  iconPlatform
+  iconPlatform,
 }: SettingsModalShellProps) {
   const visibleSections = settingsSectionsForUsage(sections, showUsage);
   const firstSection = visibleSections[0]?.id ?? "general";
   const resolveSection = (candidate: string | undefined): SettingsSectionId =>
-    visibleSections.some((section) => section.id === candidate) ? candidate as SettingsSectionId : firstSection;
-  const [activeSection, setActiveSection] = useState<SettingsSectionId>(() => resolveSection(initialSection));
+    visibleSections.some((section) => section.id === candidate)
+      ? (candidate as SettingsSectionId)
+      : firstSection;
+  const [activeSection, setActiveSection] = useState<SettingsSectionId>(() =>
+    resolveSection(initialSection),
+  );
   useEffect(() => {
     if (!visibleSections.some((section) => section.id === activeSection)) {
       setActiveSection(firstSection);
@@ -74,7 +78,8 @@ export function SettingsModalShell({
   }, [initialSection, isOpen, showUsage]);
 
   if (!isOpen) return null;
-  const active = visibleSections.find((section) => section.id === activeSection) ?? visibleSections[0];
+  const active =
+    visibleSections.find((section) => section.id === activeSection) ?? visibleSections[0];
   if (active == null) return null;
   const panelId = `sand-settings-panel-${active.id}`;
   const headingId = `${panelId}-heading`;
@@ -110,7 +115,14 @@ export function SettingsModalShell({
         </nav>
 
         <section aria-labelledby={headingId} className="sand-settings-panel" id={panelId}>
-          <SandIconButton aria-label="Close" className="sand-settings-panel__close" icon="close" label="Close" onClick={onClose} size="sm" />
+          <SandIconButton
+            aria-label="Close"
+            className="sand-settings-panel__close"
+            icon="close"
+            label="Close"
+            onClick={onClose}
+            size="sm"
+          />
           <h2 id={headingId}>{active.label}</h2>
           <div className="sand-settings-panel__body">{renderSection(active.id)}</div>
         </section>
@@ -127,7 +139,7 @@ export interface SettingsModalProps {
 
 export function createSettingsOverlayView<Props extends Record<string, unknown>>(
   useSettingsProps: () => Props,
-  SettingsModal: ComponentType<Props & SettingsModalProps>
+  SettingsModal: ComponentType<Props & SettingsModalProps>,
 ) {
   return function SettingsOverlayView({ params }: { params: SettingsOverlayParams }) {
     const props = useSettingsProps();

@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { DeploymentModelSettings as Settings } from "@rakazo/contracts";
+import { useQuery } from "@tanstack/react-query";
+import type { DeploymentModelSettings as Settings } from "@zeyluna/contracts";
 import {
   Button,
   Field,
@@ -10,8 +11,7 @@ import {
   OptionSelect,
   SectionHeading,
   toast,
-} from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { useId, useState } from "react";
 import { Notice } from "../../components/Notice";
 import { useSave, useSpaceQueries } from "../../lib/query/query";

@@ -1,4 +1,4 @@
-import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
+import { SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
 import { describe, expect, it, vi } from "vitest";
 import {
   defaultClientSecrets,

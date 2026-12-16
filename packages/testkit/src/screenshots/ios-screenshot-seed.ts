@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
-import type { BotSecretDestination, MessageBlock } from "@rakazo/contracts";
-import { encodeCardSecret, encodeContactSecret, encodeLoginSecret } from "@rakazo/contracts";
-import { allocateTicketNumber, createDb, createThreadMessage, ensureBoard } from "@rakazo/db";
-import { pageViewerCode } from "@rakazo/page-kit/compile";
+import type { BotSecretDestination, MessageBlock } from "@zeyluna/contracts";
+import { encodeCardSecret, encodeContactSecret, encodeLoginSecret } from "@zeyluna/contracts";
+import { allocateTicketNumber, createDb, createThreadMessage, ensureBoard } from "@zeyluna/db";
+import { pageViewerCode } from "@zeyluna/page-kit/compile";
 import { PNG } from "pngjs";
 import { sessionCookieHeader } from "../index.js";
 import { ensureMcpServer } from "./mcp-server-fixture.js";
@@ -937,7 +937,7 @@ export async function ensureUser(apiUrl: string, email: string, password: string
     headers: {
       authorization: `Bearer ${session.token}`,
       cookie: session.cookie,
-      origin: "rakazo://",
+      origin: "zeyluna://",
     },
   };
 }
@@ -949,7 +949,7 @@ async function postAuth(
 ) {
   const response = await fetch(`${apiUrl}/api/auth/${action}/email`, {
     method: "POST",
-    headers: { "content-type": "application/json", origin: "rakazo://" },
+    headers: { "content-type": "application/json", origin: "zeyluna://" },
     body: JSON.stringify(body),
   });
   const text = await response.text();

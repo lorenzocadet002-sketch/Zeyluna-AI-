@@ -1,22 +1,28 @@
+import { projectTimelineEvent } from "../recovered/features/conversation/cards/timeline-event-registry";
+import {
+  projectUserAttachmentEvent,
+  type UserAttachmentGalleryProjection,
+} from "../recovered/features/conversation/cards/transcript-card/attachment-data";
+import type { TranscriptCardEntry } from "../recovered/features/conversation/cards/transcript-card/protocol";
+import { projectTranscriptCardEntry } from "../recovered/features/conversation/cards/transcript-card/protocol";
+import { projectTranscriptReactions } from "../recovered/features/conversation/cards/transcript-card/reaction-actions";
+import {
+  projectSendMessageText,
+  type SendMessageTextAdjacency,
+} from "../recovered/features/conversation/cards/transcript-card/send-message-text";
+import type { TranscriptThreadSummary } from "../recovered/features/conversation/cards/transcript-card/thread-summary-controller";
 import type {
-  ConversationAgentSummary,
   ConversationAgentLastEntry,
+  ConversationAgentSummary,
   ConversationTranscriptEntry,
   DraftAttachment,
-  TranscriptMessage,
   TranscriptLocalToolPermission,
+  TranscriptMessage,
   TranscriptPermissionRequest,
   TranscriptThinking,
-  TranscriptToolCall
+  TranscriptToolCall,
 } from "../recovered/features/conversation/workspace/model";
 import type { DeepLinkInfo } from "../recovered/features/deep-links/overlay/model";
-import { projectTranscriptCardEntry } from "../recovered/features/conversation/cards/transcript-card/protocol";
-import type { TranscriptCardEntry } from "../recovered/features/conversation/cards/transcript-card/protocol";
-import { projectUserAttachmentEvent, type UserAttachmentGalleryProjection } from "../recovered/features/conversation/cards/transcript-card/attachment-data";
-import { projectSendMessageText, type SendMessageTextAdjacency } from "../recovered/features/conversation/cards/transcript-card/send-message-text";
-import { projectTimelineEvent } from "../recovered/features/conversation/cards/timeline-event-registry";
-import { projectTranscriptReactions } from "../recovered/features/conversation/cards/transcript-card/reaction-actions";
-import type { TranscriptThreadSummary } from "../recovered/features/conversation/cards/transcript-card/thread-summary-controller";
 
 export type { DeepLinkInfo } from "../recovered/features/deep-links/overlay/model";
 
@@ -56,7 +62,13 @@ export function isLocalGroupAgent(agent: Pick<RendererAgent, "isGroup" | "raw">)
   return agent.isGroup && agent.raw.isSharedRoom !== true;
 }
 
-export type RendererOverlay = "hidden-chats" | "settings" | "plugins" | "network" | "computer" | null;
+export type RendererOverlay =
+  | "hidden-chats"
+  | "settings"
+  | "plugins"
+  | "network"
+  | "computer"
+  | null;
 
 export type DesktopIntent =
   | { kind: "focus-agent"; agentId: string }
@@ -78,14 +90,17 @@ function numberValue(value: unknown, fallback: number): number {
 }
 
 function stringArray(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
+  return Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === "string")
+    : [];
 }
 
 function parseLastEntryKinds(value: unknown): Readonly<Record<string, number>> | null {
   if (!isRecord(value)) return null;
   const kinds: Record<string, number> = {};
   for (const [kind, count] of Object.entries(value)) {
-    if (kind.length === 0 || typeof count !== "number" || !Number.isInteger(count) || count <= 0) return null;
+    if (kind.length === 0 || typeof count !== "number" || !Number.isInteger(count) || count <= 0)
+      return null;
     kinds[kind] = count;
   }
   return kinds;
@@ -93,11 +108,14 @@ function parseLastEntryKinds(value: unknown): Readonly<Record<string, number>> |
 
 export function parseRendererAgentLastEntry(value: unknown): RendererAgentLastEntry | null {
   if (!isRecord(value)) return null;
-  if (value.kind === "text" && typeof value.text === "string") return { kind: "text", text: value.text };
-  if (value.kind === "attachment"
-    && typeof value.count === "number"
-    && Number.isInteger(value.count)
-    && value.count > 0) {
+  if (value.kind === "text" && typeof value.text === "string")
+    return { kind: "text", text: value.text };
+  if (
+    value.kind === "attachment" &&
+    typeof value.count === "number" &&
+    Number.isInteger(value.count) &&
+    value.count > 0
+  ) {
     const kinds = parseLastEntryKinds(value.kinds);
     return kinds == null ? null : { kind: "attachment", count: value.count, kinds };
   }
@@ -115,7 +133,10 @@ export function parseRendererAgentLastEntry(value: unknown): RendererAgentLastEn
   return null;
 }
 
-function derivedLastMessage(entry: RendererAgentLastEntry | null, fallback: unknown): string | undefined {
+function derivedLastMessage(
+  entry: RendererAgentLastEntry | null,
+  fallback: unknown,
+): string | undefined {
   if (entry?.kind === "text") return entry.text;
   if (typeof fallback === "string") return fallback;
   if (entry?.kind === "link") return `Sent a link · ${entry.url}`;
@@ -133,7 +154,8 @@ export function projectRendererAgent(value: unknown, now = Date.now()): Renderer
   const name = stringValue(value.name) ?? "New chat";
   const awaitingUserResponse = value.awaitingUserResponse ?? null;
   const lastEntry = parseRendererAgentLastEntry(value.lastEntry);
-  const lastMessagePreview = typeof value.lastMessagePreview === "string" ? value.lastMessagePreview : null;
+  const lastMessagePreview =
+    typeof value.lastMessagePreview === "string" ? value.lastMessagePreview : null;
   const lastMessage = derivedLastMessage(lastEntry, lastMessagePreview);
   return {
     id,
@@ -141,15 +163,37 @@ export function projectRendererAgent(value: unknown, now = Date.now()): Renderer
     ...(typeof value.description === "string" ? { description: value.description } : {}),
     ...(typeof value.title === "string" ? { title: value.title } : {}),
     ...(typeof value.isSharedRoom === "boolean" ? { isSharedRoom: value.isSharedRoom } : {}),
-    ...(typeof value.avatarDataUrl === "string" ? { avatarDataUrl: value.avatarDataUrl } : value.avatarDataUrl === null ? { avatarDataUrl: null } : {}),
-    ...(typeof value.avatarVersion === "string" ? { avatarVersion: value.avatarVersion } : value.avatarVersion === null ? { avatarVersion: null } : {}),
-    ...(typeof value.avatarShape === "string" ? { avatarShape: value.avatarShape } : value.avatarShape === null ? { avatarShape: null } : {}),
-    ...(typeof value.avatarColor === "string" ? { avatarColor: value.avatarColor } : value.avatarColor === null ? { avatarColor: null } : {}),
+    ...(typeof value.avatarDataUrl === "string"
+      ? { avatarDataUrl: value.avatarDataUrl }
+      : value.avatarDataUrl === null
+        ? { avatarDataUrl: null }
+        : {}),
+    ...(typeof value.avatarVersion === "string"
+      ? { avatarVersion: value.avatarVersion }
+      : value.avatarVersion === null
+        ? { avatarVersion: null }
+        : {}),
+    ...(typeof value.avatarShape === "string"
+      ? { avatarShape: value.avatarShape }
+      : value.avatarShape === null
+        ? { avatarShape: null }
+        : {}),
+    ...(typeof value.avatarColor === "string"
+      ? { avatarColor: value.avatarColor }
+      : value.avatarColor === null
+        ? { avatarColor: null }
+        : {}),
     ...(value.currentActivity === undefined ? {} : { currentActivity: value.currentActivity }),
-    ...(isRecord(value.remoteRoom) && typeof value.remoteRoom.roomId === "string" && value.remoteRoom.roomId.length > 0
+    ...(isRecord(value.remoteRoom) &&
+    typeof value.remoteRoom.roomId === "string" &&
+    value.remoteRoom.roomId.length > 0
       ? { remoteRoom: { roomId: value.remoteRoom.roomId } }
-      : value.remoteRoom === null ? { remoteRoom: null } : {}),
-    ...(typeof value.sharedRoomId === "string" && value.sharedRoomId.length > 0 ? { sharedRoomId: value.sharedRoomId } : {}),
+      : value.remoteRoom === null
+        ? { remoteRoom: null }
+        : {}),
+    ...(typeof value.sharedRoomId === "string" && value.sharedRoomId.length > 0
+      ? { sharedRoomId: value.sharedRoomId }
+      : {}),
     ...(value.hasUnread === true ? { hasUnread: true } : {}),
     updatedAt: numberValue(value.updatedAt, now),
     ...(value.isPinned === true ? { isPinned: true } : {}),
@@ -158,9 +202,13 @@ export function projectRendererAgent(value: unknown, now = Date.now()): Renderer
       ? { waitingReason: awaitingUserResponse.reason }
       : {}),
     ...(typeof value.draftPrompt === "string" ? { draftPrompt: value.draftPrompt } : {}),
-    ...(typeof value.isComposingMessage === "boolean" ? { isComposingMessage: value.isComposingMessage } : {}),
+    ...(typeof value.isComposingMessage === "boolean"
+      ? { isComposingMessage: value.isComposingMessage }
+      : {}),
     lastEntry,
-    ...(typeof value.lastMessageId === "string" || value.lastMessageId === null ? { lastMessageId: value.lastMessageId } : {}),
+    ...(typeof value.lastMessageId === "string" || value.lastMessageId === null
+      ? { lastMessageId: value.lastMessageId }
+      : {}),
     lastMessagePreview,
     ...(lastMessage == null ? {} : { lastMessage }),
     isGroup: value.isGroup === true,
@@ -168,7 +216,7 @@ export function projectRendererAgent(value: unknown, now = Date.now()): Renderer
     memberIds: stringArray(value.memberIds ?? value.members),
     conversationPartnerIds: stringArray(value.conversationPartnerIds),
     awaitingUserResponse,
-    raw: value as RendererAgentRaw
+    raw: value as RendererAgentRaw,
   };
 }
 
@@ -187,7 +235,7 @@ function attachmentFromEntry(entry: Record<string, unknown>): DraftAttachment | 
     path,
     name: stringValue(entry.fileName ?? entry.name) ?? path.split(/[/\\]/).at(-1) ?? "Attachment",
     ...(typeof entry.byteSize === "number" ? { size: entry.byteSize } : {}),
-    ...(typeof entry.mimeType === "string" ? { mimeType: entry.mimeType } : {})
+    ...(typeof entry.mimeType === "string" ? { mimeType: entry.mimeType } : {}),
   };
 }
 
@@ -208,12 +256,29 @@ export interface ProjectedUserAttachmentMessage extends TranscriptMessage {
   readonly attachments: [ProjectedUserAttachmentGalleryAttachment];
 }
 
-export type ProductionTranscriptEntry = ConversationTranscriptEntry | ProjectedUserAttachmentMessage;
+export type ProductionTranscriptEntry =
+  | ConversationTranscriptEntry
+  | ProjectedUserAttachmentMessage;
 
-function projectPermissionRequestEntry(value: Record<string, unknown>, id: string, timestampMs: number): TranscriptPermissionRequest | null {
-  const message = isRecord(value.message) && value.message.type === "permission-request" ? value.message : null;
-  if (message == null || !isRecord(message.permission) || typeof message.permission.title !== "string" || message.permission.title.trim().length === 0) return null;
-  if (value.timestampMs !== undefined && (typeof value.timestampMs !== "number" || !Number.isFinite(value.timestampMs))) return null;
+function projectPermissionRequestEntry(
+  value: Record<string, unknown>,
+  id: string,
+  timestampMs: number,
+): TranscriptPermissionRequest | null {
+  const message =
+    isRecord(value.message) && value.message.type === "permission-request" ? value.message : null;
+  if (
+    message == null ||
+    !isRecord(message.permission) ||
+    typeof message.permission.title !== "string" ||
+    message.permission.title.trim().length === 0
+  )
+    return null;
+  if (
+    value.timestampMs !== undefined &&
+    (typeof value.timestampMs !== "number" || !Number.isFinite(value.timestampMs))
+  )
+    return null;
   if (value.isGroupStart !== undefined && typeof value.isGroupStart !== "boolean") return null;
   return {
     kind: "permission-request",
@@ -224,7 +289,9 @@ function projectPermissionRequestEntry(value: Record<string, unknown>, id: strin
   };
 }
 
-function projectUserAttachmentGalleryAttachment(projection: UserAttachmentGalleryProjection): ProjectedUserAttachmentGalleryAttachment {
+function projectUserAttachmentGalleryAttachment(
+  projection: UserAttachmentGalleryProjection,
+): ProjectedUserAttachmentGalleryAttachment {
   return {
     ...projection.attachment,
     sourceKind: "user-attachment",
@@ -241,13 +308,20 @@ function projectUserAttachmentGalleryAttachment(projection: UserAttachmentGaller
 function messageText(entry: Record<string, unknown>): string | null {
   if (typeof entry.content === "string") return entry.content;
   if (typeof entry.text === "string") return entry.text;
-  if (isRecord(entry.message) && typeof entry.message.content === "string") return entry.message.content;
+  if (isRecord(entry.message) && typeof entry.message.content === "string")
+    return entry.message.content;
   return null;
 }
 
 function transcriptDelivery(entry: Record<string, unknown>): TranscriptMessage["delivery"] {
   const candidate = entry.delivery ?? entry.status;
-  if (candidate === "pending" || candidate === "queued" || candidate === "failed" || candidate === "sent") return candidate;
+  if (
+    candidate === "pending" ||
+    candidate === "queued" ||
+    candidate === "failed" ||
+    candidate === "sent"
+  )
+    return candidate;
   if (entry.pending === true || entry.isPending === true) return "pending";
   if (entry.failed === true || entry.isFailed === true) return "failed";
   return undefined;
@@ -273,12 +347,27 @@ function transcriptReplyToId(entry: Record<string, unknown>): string | undefined
 
 function transcriptToolCallStatus(entry: Record<string, unknown>): TranscriptToolCall["status"] {
   const status = entry.status;
-  if (status === "pending" || status === "running" || status === "done" || status === "failed" || status === "error" || status === "aborted") return status;
+  if (
+    status === "pending" ||
+    status === "running" ||
+    status === "done" ||
+    status === "failed" ||
+    status === "error" ||
+    status === "aborted"
+  )
+    return status;
   return "pending";
 }
 
-function transcriptLocalToolPermissionStatus(value: unknown): TranscriptLocalToolPermission["ask"]["status"] | null {
-  return value === "pending" || value === "always" || value === "never" || value === "denied" || value === "expired" || value === "allow-once"
+function transcriptLocalToolPermissionStatus(
+  value: unknown,
+): TranscriptLocalToolPermission["ask"]["status"] | null {
+  return value === "pending" ||
+    value === "always" ||
+    value === "never" ||
+    value === "denied" ||
+    value === "expired" ||
+    value === "allow-once"
     ? value
     : null;
 }
@@ -311,7 +400,11 @@ function transcriptTextAdjacency(value: Record<string, unknown>): SendMessageTex
   return adjacency as SendMessageTextAdjacency;
 }
 
-function projectSendMessageTextEntry(value: Record<string, unknown>, id: string, timestampMs: number): TranscriptCardEntry | null {
+function projectSendMessageTextEntry(
+  value: Record<string, unknown>,
+  id: string,
+  timestampMs: number,
+): TranscriptCardEntry | null {
   const adjacency = transcriptTextAdjacency(value);
   if (adjacency == null) return null;
   const projection = projectSendMessageText(value, adjacency);
@@ -330,19 +423,28 @@ function composedAtMsFor(entry: Record<string, unknown>): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
-function transcriptReactionFields(entry: Record<string, unknown>): Pick<TranscriptMessage, "reactions" | "myReactions"> {
+function transcriptReactionFields(
+  entry: Record<string, unknown>,
+): Pick<TranscriptMessage, "reactions" | "myReactions"> {
   if (!Array.isArray(entry.reactions)) return {};
   const projection = projectTranscriptReactions(entry.reactions);
   return { reactions: projection.reactions, myReactions: projection.myReactions };
 }
 
-export function projectTranscriptEntry(value: unknown, index: number, agentName: string, agentId?: string | null): ProductionTranscriptEntry | null {
+export function projectTranscriptEntry(
+  value: unknown,
+  index: number,
+  agentName: string,
+  agentId?: string | null,
+): ProductionTranscriptEntry | null {
   if (!isRecord(value)) return null;
   const id = stringValue(value.id) ?? `entry-${index}`;
   const timestampMs = numberValue(value.timestampMs, Date.now());
-  const composedAtMs = typeof (value.composedAtMs ?? value.queuedAtMs) === "number" && Number.isFinite(value.composedAtMs ?? value.queuedAtMs)
-    ? Number(value.composedAtMs ?? value.queuedAtMs)
-    : undefined;
+  const composedAtMs =
+    typeof (value.composedAtMs ?? value.queuedAtMs) === "number" &&
+    Number.isFinite(value.composedAtMs ?? value.queuedAtMs)
+      ? Number(value.composedAtMs ?? value.queuedAtMs)
+      : undefined;
   if (value.kind === "event") {
     const event = projectTimelineEvent(value.event);
     return event == null ? null : { kind: "timeline-event", id, event, timestampMs };
@@ -358,33 +460,50 @@ export function projectTranscriptEntry(value: unknown, index: number, agentName:
   if (value.kind === "send-message" && message?.type === "text") {
     return projectSendMessageTextEntry(value, id, timestampMs);
   }
-  const ask = message != null && message.type === "local-tool-permission" && isRecord(message.ask) ? message.ask : null;
+  const ask =
+    message != null && message.type === "local-tool-permission" && isRecord(message.ask)
+      ? message.ask
+      : null;
   const askStatus = ask == null ? null : transcriptLocalToolPermissionStatus(ask.status);
-  if (value.kind === "send-message" && ask != null && askStatus != null && typeof ask.requestId === "string" && ask.requestId.length > 0) {
+  if (
+    value.kind === "send-message" &&
+    ask != null &&
+    askStatus != null &&
+    typeof ask.requestId === "string" &&
+    ask.requestId.length > 0
+  ) {
     return {
       kind: "local-tool-permission",
       id,
       entryId: id,
       agentId: agentId ?? stringValue(value.agentId),
       ask: { requestId: ask.requestId, status: askStatus, action: ask.action, target: ask.target },
-      ...(typeof value.permissionScope === "string" ? { permissionScope: value.permissionScope } : {}),
-      ...(typeof value.permissionScopeRevision === "number" && Number.isInteger(value.permissionScopeRevision) && value.permissionScopeRevision >= 0
+      ...(typeof value.permissionScope === "string"
+        ? { permissionScope: value.permissionScope }
+        : {}),
+      ...(typeof value.permissionScopeRevision === "number" &&
+      Number.isInteger(value.permissionScopeRevision) &&
+      value.permissionScopeRevision >= 0
         ? { permissionScopeRevision: value.permissionScopeRevision }
         : {}),
-      timestampMs
+      timestampMs,
     };
   }
   // @evidence src/app/dist/renderer/assets/view-BKPMMMAd.js#byteOffset=4426 (send-message:attachment box branch owns boxRequestId)
   // A send-message attachment is a card entry even when its Computer payload
   // has a request id; only non-attachment handoffs use the generic projection.
-  if (value.kind === "send-message" && message?.type !== "attachment" && typeof value.boxRequestId === "string") {
+  if (
+    value.kind === "send-message" &&
+    message?.type !== "attachment" &&
+    typeof value.boxRequestId === "string"
+  ) {
     return {
       kind: "computer-handoff",
       id,
       requestId: value.boxRequestId,
       instruction: typeof value.boxInstruction === "string" ? value.boxInstruction : "",
       resolution: typeof value.boxResolution === "string" ? value.boxResolution : null,
-      timestampMs
+      timestampMs,
     };
   }
   if (value.kind === "send-message") {
@@ -399,8 +518,10 @@ export function projectTranscriptEntry(value: unknown, index: number, agentName:
       id,
       name,
       status: transcriptToolCallStatus(value),
-      ...(typeof value.summary === "string" && value.summary.length > 0 ? { summary: value.summary } : {}),
-      timestampMs
+      ...(typeof value.summary === "string" && value.summary.length > 0
+        ? { summary: value.summary }
+        : {}),
+      timestampMs,
     };
   }
   if (value.kind === "thinking") {
@@ -412,7 +533,7 @@ export function projectTranscriptEntry(value: unknown, index: number, agentName:
       id,
       text,
       ...(durationMs > 0 ? { durationMs } : {}),
-      timestampMs
+      timestampMs,
     };
   }
   if (value.kind === "user-attachment") {
@@ -420,24 +541,36 @@ export function projectTranscriptEntry(value: unknown, index: number, agentName:
     if (projection == null) return null;
     const attachment = projectUserAttachmentGalleryAttachment(projection);
     return {
-      kind: "message", id, role: "user", author: "You", text: "", timestampMs, attachments: [attachment],
+      kind: "message",
+      id,
+      role: "user",
+      author: "You",
+      text: "",
+      timestampMs,
+      attachments: [attachment],
       sourceKind: "user-attachment",
       userAttachment: projection,
       delivery: transcriptDelivery(value) ?? "sent",
       ...(projection.clientNonce == null ? {} : { clientNonce: projection.clientNonce }),
       ...(projection.replyTo == null ? {} : { replyToId: projection.replyTo }),
-      ...transcriptReactionFields(value)
+      ...transcriptReactionFields(value),
     };
   }
   const isAttachmentEntry = value.kind === "user-attachment" || value.kind === "attachment";
   const attachment = isAttachmentEntry ? attachmentFromEntry(value) : null;
   if (attachment != null) {
     return {
-      kind: "message", id, role: "user", author: "You", text: "", timestampMs, attachments: [attachment],
+      kind: "message",
+      id,
+      role: "user",
+      author: "You",
+      text: "",
+      timestampMs,
+      attachments: [attachment],
       delivery: transcriptDelivery(value) ?? "sent",
       ...(typeof value.clientNonce === "string" ? { clientNonce: value.clientNonce } : {}),
       ...(transcriptReplyToId(value) == null ? {} : { replyToId: transcriptReplyToId(value) }),
-      ...transcriptReactionFields(value)
+      ...transcriptReactionFields(value),
     };
   }
   const text = messageText(value);
@@ -456,7 +589,7 @@ export function projectTranscriptEntry(value: unknown, index: number, agentName:
     ...(composedAtMs == null ? {} : { composedAtMs }),
     ...(transcriptStreaming(value) ? { isStreaming: true } : {}),
     ...(transcriptReplyToId(value) == null ? {} : { replyToId: transcriptReplyToId(value) }),
-    ...transcriptReactionFields(value)
+    ...transcriptReactionFields(value),
   };
 }
 
@@ -488,13 +621,18 @@ function projectThreadSummaries(value: unknown): TranscriptThreadSummary[] | und
   if (!isRecord(value) || !isRecord(value.threadCounts)) return undefined;
   const summaries: TranscriptThreadSummary[] = [];
   for (const [rootId, count] of Object.entries(value.threadCounts)) {
-    if (rootId.length === 0 || typeof count !== "number" || !Number.isInteger(count) || count <= 0) continue;
+    if (rootId.length === 0 || typeof count !== "number" || !Number.isInteger(count) || count <= 0)
+      continue;
     summaries.push({ rootId, count });
   }
   return summaries;
 }
 
-export function projectTranscriptPageResult(value: unknown, agentName: string, agentId?: string | null): ProjectedTranscriptPage {
+export function projectTranscriptPageResult(
+  value: unknown,
+  agentName: string,
+  agentId?: string | null,
+): ProjectedTranscriptPage {
   if (!isRecord(value) || !Array.isArray(value.entries)) return { entries: [] };
   const entries = value.entries
     .map((entry, index) => projectTranscriptEntry(entry, index, agentName, agentId))
@@ -503,17 +641,23 @@ export function projectTranscriptPageResult(value: unknown, agentName: string, a
       if (entry.kind !== "message" || entry.composedAtMs != null) return entry;
       const composedAtMs = sentWhileOfflineAtMs(value, entry.id);
       return composedAtMs == null ? entry : { ...entry, composedAtMs };
-  });
-  const nextBeforeSeq = typeof value.nextBeforeSeq === "number" && Number.isFinite(value.nextBeforeSeq) ? value.nextBeforeSeq : undefined;
+    });
+  const nextBeforeSeq =
+    typeof value.nextBeforeSeq === "number" && Number.isFinite(value.nextBeforeSeq)
+      ? value.nextBeforeSeq
+      : undefined;
   const threadSummaries = projectThreadSummaries(value);
   return {
     entries,
     ...(nextBeforeSeq == null ? {} : { nextBeforeSeq }),
-    ...(threadSummaries === undefined ? {} : { threadSummaries })
+    ...(threadSummaries === undefined ? {} : { threadSummaries }),
   };
 }
 
-export function projectTranscriptPage(value: unknown, agentName: string): ProductionTranscriptEntry[] {
+export function projectTranscriptPage(
+  value: unknown,
+  agentName: string,
+): ProductionTranscriptEntry[] {
   return projectTranscriptPageResult(value, agentName).entries;
 }
 
@@ -524,10 +668,19 @@ export function parseDesktopIntent(value: unknown, family: "focus" | "deep-link"
     return agentId == null ? null : { kind: "focus-agent", agentId };
   }
   const link = isRecord(value.link) ? value.link : value;
-  if (link.route === "plugin-add" && typeof link.pluginId === "string") return { kind: "plugin-add", pluginId: link.pluginId };
+  if (link.route === "plugin-add" && typeof link.pluginId === "string")
+    return { kind: "plugin-add", pluginId: link.pluginId };
   if (link.route === "open") return { kind: "open-app" };
-  if (link.version === 1 && (link.source === "protocol" || link.source === "https") && link.route === "info" && link.topic === "deep-links") {
-    return { kind: "deep-link-info", link: { version: 1, source: link.source, route: "info", topic: "deep-links" } };
+  if (
+    link.version === 1 &&
+    (link.source === "protocol" || link.source === "https") &&
+    link.route === "info" &&
+    link.topic === "deep-links"
+  ) {
+    return {
+      kind: "deep-link-info",
+      link: { version: 1, source: link.source, route: "info", topic: "deep-links" },
+    };
   }
   return null;
 }
@@ -540,18 +693,31 @@ export interface ComputerProjection {
 }
 
 export function projectComputerStatus(value: unknown, isStarting = false): ComputerProjection {
-  if (!isRecord(value)) return { phase: isStarting ? "starting" : "off", vncUrl: null, pullPercent: null, handoff: null };
+  if (!isRecord(value))
+    return {
+      phase: isStarting ? "starting" : "off",
+      vncUrl: null,
+      pullPercent: null,
+      handoff: null,
+    };
   const vncUrl = typeof value.vncUrl === "string" && value.vncUrl.length > 0 ? value.vncUrl : null;
   const pull = isRecord(value.pull) ? value.pull : null;
-  const phase = pull != null
-    ? "pulling"
-    : value.state === "running"
-      ? vncUrl == null ? "local" : "running"
-      : value.state === "hibernated" ? "sleeping" : isStarting ? "starting" : "off";
+  const phase =
+    pull != null
+      ? "pulling"
+      : value.state === "running"
+        ? vncUrl == null
+          ? "local"
+          : "running"
+        : value.state === "hibernated"
+          ? "sleeping"
+          : isStarting
+            ? "starting"
+            : "off";
   return {
     phase,
     vncUrl,
     pullPercent: pull != null && typeof pull.percent === "number" ? pull.percent : null,
-    handoff: isRecord(value.handoff) ? value.handoff : null
+    handoff: isRecord(value.handoff) ? value.handoff : null,
   };
 }

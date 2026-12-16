@@ -1,6 +1,6 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { DeviceActionId, DeviceActionResult } from "@rakazo/contracts";
-import { APP_USAGE_TODAY } from "@rakazo/contracts";
+import type { DeviceActionId, DeviceActionResult } from "@zeyluna/contracts";
+import { APP_USAGE_TODAY } from "@zeyluna/contracts";
 
 export const PHONE_UNAVAILABLE = {
   error: "That phone is not paired, or the user turned this off on it. Tell the user.",

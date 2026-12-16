@@ -11,7 +11,9 @@ export interface TranscriptCardFrameStyle {
   readonly groupStart: string;
 }
 
-export const TRANSCRIPT_CARD_FRAME_STYLES: Readonly<Record<TranscriptCardFrameVariant, TranscriptCardFrameStyle>> = Object.freeze({
+export const TRANSCRIPT_CARD_FRAME_STYLES: Readonly<
+  Record<TranscriptCardFrameVariant, TranscriptCardFrameStyle>
+> = Object.freeze({
   tab: {
     wrap: "sand-78zum5 sand-dt5ytf sand-1cy8zhl sand-11twubx sand-145rt9f",
     groupStart: "sand-19snzy6 sand-1sl1sun",
@@ -34,7 +36,8 @@ export const TRANSCRIPT_CARD_FRAME_STYLES: Readonly<Record<TranscriptCardFrameVa
   },
 });
 
-export interface TranscriptCardFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "className"> {
+export interface TranscriptCardFrameProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "className"> {
   readonly variant: TranscriptCardFrameVariant;
   readonly className?: string;
   readonly isGroupStart?: boolean;
@@ -47,12 +50,27 @@ export interface TranscriptCardFrameProps extends Omit<HTMLAttributes<HTMLDivEle
  * The dependency-free shared card frame. Reply/thread/action behavior belongs
  * to the separate immutable outer owner and is intentionally not composed here.
  */
-export function TranscriptCardFrame({ variant, className, isGroupStart, timestampMs, children, ...rest }: TranscriptCardFrameProps) {
+export function TranscriptCardFrame({
+  variant,
+  className,
+  isGroupStart,
+  timestampMs,
+  children,
+  ...rest
+}: TranscriptCardFrameProps) {
   void timestampMs;
   const style = TRANSCRIPT_CARD_FRAME_STYLES[variant];
-  const frameClassName = ["sand-message-card", className, style.wrap, isGroupStart === true ? style.groupStart : null]
+  const frameClassName = [
+    "sand-message-card",
+    className,
+    style.wrap,
+    isGroupStart === true ? style.groupStart : null,
+  ]
     .filter((value): value is string => value != null && value.length > 0)
     .join(" ");
-  return <div {...rest} className={frameClassName} data-group-start={isGroupStart || undefined}>{children}</div>;
+  return (
+    <div {...rest} className={frameClassName} data-group-start={isGroupStart || undefined}>
+      {children}
+    </div>
+  );
 }
-

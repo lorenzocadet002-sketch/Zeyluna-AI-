@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { SpaceMember } from "@rakazo/contracts";
-import { accountDisplay, spaceInvitee } from "@rakazo/core";
+import { useQuery } from "@tanstack/react-query";
+import type { SpaceMember } from "@zeyluna/contracts";
+import { accountDisplay, spaceInvitee } from "@zeyluna/core";
 import {
   Badge,
   Button,
@@ -15,8 +16,7 @@ import {
   InputGroupButton,
   InputGroupInput,
   toast,
-} from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { Copy, Link, LogOut, Mail, MoreHorizontal, UserPlus } from "lucide-react";
 import { useRef, useState } from "react";
 import { spaceQueries, useQueryUserId, useSave } from "../../lib/query/query";

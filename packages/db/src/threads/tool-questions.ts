@@ -1,8 +1,8 @@
-import type { MessageBlock } from "@rakazo/contracts";
-import { checkToolQuestionValues, MessageBlock as MessageBlockSchema } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import { sealTo } from "@rakazo/core/node/sealed-box";
-import { bestEffort } from "@rakazo/logging";
+import type { MessageBlock } from "@zeyluna/contracts";
+import { checkToolQuestionValues, MessageBlock as MessageBlockSchema } from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
+import { sealTo } from "@zeyluna/core/node/sealed-box";
+import { bestEffort } from "@zeyluna/logging";
 import type { Prisma, PrismaClient } from "../database/client.js";
 import { warnJsonColumnOnce } from "../database/json-column.js";
 import { THREAD_LOCK_TRANSACTION_OPTIONS } from "../database/transaction-retry.js";

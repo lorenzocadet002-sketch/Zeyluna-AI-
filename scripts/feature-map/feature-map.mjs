@@ -863,7 +863,7 @@ export const areas = [
         mobile: ["+native-intent"],
         exact: ["route:linkHome", "route:linkBot", "route:linkGroup"],
         status: "partial",
-        gap: "The web's chat and settings addresses open through the rakazo-exact scheme. The web's own https links still open the browser, and pinned links are web only.",
+        gap: "The web's chat and settings addresses open through the zeyluna-exact scheme. The web's own https links still open the browser, and pinned links are web only.",
       },
       {
         id: "client-updates",

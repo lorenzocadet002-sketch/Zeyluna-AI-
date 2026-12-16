@@ -20,7 +20,7 @@ ipcRenderer.on("desktop.settings.open", () => {
   for (const listener of settingsListeners) listener();
 });
 
-contextBridge.exposeInMainWorld("rakazoDesktop", {
+contextBridge.exposeInMainWorld("zeylunaDesktop", {
   platform: process.platform,
   nativeWindowFrame: process.platform === "win32",
   clipboard: {
@@ -119,7 +119,7 @@ contextBridge.exposeInMainWorld("rakazoDesktop", {
       }
     : {}),
   // Main starts the window with this argument where it can install pages as apps.
-  ...(process.argv.includes("--rakazo-page-apps")
+  ...(process.argv.includes("--zeyluna-page-apps")
     ? {
         pageApps: {
           install: (input) => ipcRenderer.invoke("desktop.pageApps.install", input),
@@ -151,8 +151,8 @@ contextBridge.exposeInMainWorld("rakazoDesktop", {
       return () => ipcRenderer.off("desktop.oauth.callback", handler);
     },
   },
-  // Main starts the window with this argument where the OS hands rakazo:// links back to this app.
-  ...(process.argv.includes("--rakazo-sso-browser")
+  // Main starts the window with this argument where the OS hands zeyluna:// links back to this app.
+  ...(process.argv.includes("--zeyluna-sso-browser")
     ? {
         sso: {
           prepare: () => ipcRenderer.invoke("desktop.sso.prepare"),
@@ -175,7 +175,7 @@ contextBridge.exposeInMainWorld("rakazoDesktop", {
     : {}),
   mcpBrowser: {
     clear: (serverId) => ipcRenderer.invoke("desktop.mcpBrowser.clear", serverId),
-    ...(process.argv.includes("--rakazo-sso-browser")
+    ...(process.argv.includes("--zeyluna-sso-browser")
       ? {
           open: (serverId, authorizationUrl, sessionId) =>
             ipcRenderer.invoke("desktop.mcpBrowser.open", serverId, authorizationUrl, sessionId),

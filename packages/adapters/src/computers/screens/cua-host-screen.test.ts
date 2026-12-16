@@ -1,5 +1,5 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { deferred } from "@rakazo/core/test-async";
+import { deferred } from "@zeyluna/core/test-async";
 import { describe, expect, it, vi } from "vitest";
 import type { CuaToolClient, CuaToolResult } from "./cua-host-screen.js";
 import { createCuaHostScreen } from "./cua-host-screen.js";

@@ -1,5 +1,5 @@
+import { type FocusEvent, type MouseEvent, useEffect, useRef, useState } from "react";
 import type { TranscriptReplyPreview } from "./model";
-import { useEffect, useRef, useState, type FocusEvent, type MouseEvent } from "react";
 import { ReplyQuote } from "./reply-preview";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5160690 (Mac cPn)
@@ -27,11 +27,16 @@ const MESSAGE_REFERENCE_TEXT_REWRITES: readonly [RegExp, string][] = [
   [/~~([^~]+)~~/gu, "$1"],
   [/\*([^*\n]+)\*/gu, "$1"],
   [/(?<!\w)_([^_\n]+)_(?!\w)/gu, "$1"],
-  [/\|/gu, " "]
+  [/\|/gu, " "],
 ];
 
 function normalizeReferencedText(text: string): string {
-  return MESSAGE_REFERENCE_TEXT_REWRITES.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text).replace(/\s+/gu, " ").trim();
+  return MESSAGE_REFERENCE_TEXT_REWRITES.reduce(
+    (value, [pattern, replacement]) => value.replace(pattern, replacement),
+    text,
+  )
+    .replace(/\s+/gu, " ")
+    .trim();
 }
 
 function truncateReferencedText(text: string, limit = REFERENCE_QUOTE_LIMIT): string {
@@ -60,7 +65,9 @@ function linkHost(url: string): string {
 }
 
 function validTimestamp(timestampMs: number | null | undefined): number | null {
-  return timestampMs != null && Number.isFinite(timestampMs) && timestampMs > 0 ? timestampMs : null;
+  return timestampMs != null && Number.isFinite(timestampMs) && timestampMs > 0
+    ? timestampMs
+    : null;
 }
 
 function startOfLocalDay(value: Date): number {
@@ -68,7 +75,10 @@ function startOfLocalDay(value: Date): number {
 }
 
 /** Exact l5e-style timestamp projection used by the immutable reference content. */
-export function formatReferencedMessageTime(timestampMs: number | null | undefined, now = new Date()): string {
+export function formatReferencedMessageTime(
+  timestampMs: number | null | undefined,
+  now = new Date(),
+): string {
   const timestamp = validTimestamp(timestampMs);
   if (timestamp == null) return "";
   const date = new Date(timestamp);
@@ -91,7 +101,12 @@ export function referencedMessagePreviewLabel(preview: TranscriptReplyPreview): 
     case "image":
       return "Photo";
     case "file":
-      return truncateReferencedText(preview.name != null && preview.name.length > 0 ? preview.name : attachmentBasename(preview.url), REFERENCE_LABEL_LIMIT);
+      return truncateReferencedText(
+        preview.name != null && preview.name.length > 0
+          ? preview.name
+          : attachmentBasename(preview.url),
+        REFERENCE_LABEL_LIMIT,
+      );
     case "link":
       return truncateReferencedText(linkHost(preview.url), REFERENCE_LABEL_LIMIT);
     case "missing":
@@ -109,7 +124,11 @@ function labelForQuote(preview: TranscriptReplyPreview): string {
     case "image":
       return "Photo";
     case "file":
-      return truncateReferencedText(preview.name != null && preview.name.length > 0 ? preview.name : attachmentBasename(preview.url));
+      return truncateReferencedText(
+        preview.name != null && preview.name.length > 0
+          ? preview.name
+          : attachmentBasename(preview.url),
+      );
     case "link":
       return truncateReferencedText(linkHost(preview.url));
     case "missing":
@@ -117,7 +136,8 @@ function labelForQuote(preview: TranscriptReplyPreview): string {
   }
 }
 
-const LABEL_CLASSES = "sand-reply-quote__label sand-1rg5ohu sand-euugli sand-193iq5w sand-b3r6kr sand-lyipyv sand-uxw1ft sand-1heor9g";
+const LABEL_CLASSES =
+  "sand-reply-quote__label sand-1rg5ohu sand-euugli sand-193iq5w sand-b3r6kr sand-lyipyv sand-uxw1ft sand-1heor9g";
 
 function QuoteLabel({ children }: { children: string }) {
   return <span className={LABEL_CLASSES}>{children}</span>;
@@ -131,7 +151,11 @@ function QuoteContent({ preview }: { preview: TranscriptReplyPreview }) {
     case "image":
       return (
         <>
-          <span aria-hidden="true" className="sand-reply-quote__thumb sand-3nfvp2 sand-2lah0s sand-12oqio5 sand-b3r6kr sand-cq4si4" style={{ height: 16, width: 16 }}>
+          <span
+            aria-hidden="true"
+            className="sand-reply-quote__thumb sand-3nfvp2 sand-2lah0s sand-12oqio5 sand-b3r6kr sand-cq4si4"
+            style={{ height: 16, width: 16 }}
+          >
             <img alt="" aria-hidden="true" draggable={false} src={preview.url} />
           </span>
           <QuoteLabel>Photo</QuoteLabel>
@@ -140,14 +164,22 @@ function QuoteContent({ preview }: { preview: TranscriptReplyPreview }) {
     case "file":
       return (
         <>
-          <span aria-hidden="true" className="sand-reply-quote__icon sand-4b2ntj sand-2lah0s" data-icon-name="file" />
+          <span
+            aria-hidden="true"
+            className="sand-reply-quote__icon sand-4b2ntj sand-2lah0s"
+            data-icon-name="file"
+          />
           <QuoteLabel>{labelForQuote(preview)}</QuoteLabel>
         </>
       );
     case "link":
       return (
         <>
-          <span aria-hidden="true" className="sand-reply-quote__icon sand-4b2ntj sand-2lah0s" data-icon-name="link" />
+          <span
+            aria-hidden="true"
+            className="sand-reply-quote__icon sand-4b2ntj sand-2lah0s"
+            data-icon-name="link"
+          />
           <QuoteLabel>{labelForQuote(preview)}</QuoteLabel>
         </>
       );
@@ -168,16 +200,30 @@ export interface ReferencedMessagePreviewProps {
  * component; unresolved entries are represented by the immutable `(deleted)`
  * content branch rather than a fabricated loading or retry state.
  */
-export function ReferencedMessagePreview({ authorName, timestampMs, preview }: ReferencedMessagePreviewProps) {
+export function ReferencedMessagePreview({
+  authorName,
+  timestampMs,
+  preview,
+}: ReferencedMessagePreviewProps) {
   const timestamp = validTimestamp(timestampMs);
   return (
     <div className="sand-message-ref-preview sand-78zum5 sand-dt5ytf sand-1jnr06f sand-euugli">
       <div className="sand-78zum5 sand-1pha0wt sand-167g77z sand-euugli">
-        <span className="sand-euugli sand-b3r6kr sand-lyipyv sand-uxw1ft sand-1iyjqo2 sand-1wd3ewq sand-1wm8ruf sand-spwq11 sand-xzm5a7">{authorName}</span>
-        {timestamp == null ? null : <span className="sand-2lah0s sand-4b2ntj sand-y5h43f sand-spwq11 sand-uxw1ft">{formatReferencedMessageTime(timestamp)}</span>}
+        <span className="sand-euugli sand-b3r6kr sand-lyipyv sand-uxw1ft sand-1iyjqo2 sand-1wd3ewq sand-1wm8ruf sand-spwq11 sand-xzm5a7">
+          {authorName}
+        </span>
+        {timestamp == null ? null : (
+          <span className="sand-2lah0s sand-4b2ntj sand-y5h43f sand-spwq11 sand-uxw1ft">
+            {formatReferencedMessageTime(timestamp)}
+          </span>
+        )}
       </div>
       <div className="sand-78zum5 sand-6s0dn4 sand-17d4w8g sand-euugli sand-19aaqeu sand-1wm8ruf sand-spwq11">
-        <span aria-hidden="true" className="sand-reply-quote__lead sand-4b2ntj sand-2lah0s" data-icon-name="arrow-u-up-right" />
+        <span
+          aria-hidden="true"
+          className="sand-reply-quote__lead sand-4b2ntj sand-2lah0s"
+          data-icon-name="arrow-u-up-right"
+        />
         <QuoteContent preview={preview} />
       </div>
     </div>
@@ -197,7 +243,13 @@ export interface ReferencedMessagePreviewTriggerProps extends ReferencedMessageP
  * tooltip on hover/focus. Missing targets intentionally render the `(deleted)`
  * branch and never invent a loader or retry action.
  */
-export function ReferencedMessagePreviewTrigger({ ownerId, targetId, isInScope, onOpen, ...previewProps }: ReferencedMessagePreviewTriggerProps) {
+export function ReferencedMessagePreviewTrigger({
+  ownerId,
+  targetId,
+  isInScope,
+  onOpen,
+  ...previewProps
+}: ReferencedMessagePreviewTriggerProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLSpanElement | null>(null);
   const tooltipId = `sand-referenced-message-preview-${encodeURIComponent(ownerId)}`;

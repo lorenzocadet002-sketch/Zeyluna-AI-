@@ -1,7 +1,7 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { McpServer, MessageBlock } from "@rakazo/contracts";
-import { MCP_OAUTH_CLIENT_REQUIRED } from "@rakazo/contracts";
+import type { McpServer, MessageBlock } from "@zeyluna/contracts";
+import { MCP_OAUTH_CLIENT_REQUIRED } from "@zeyluna/contracts";
 import {
   appConnectedInput,
   appConnectRequest,
@@ -13,9 +13,9 @@ import {
   mcpPresetInstallInput,
   waitForDeviceFlow,
   waitForSignIn,
-} from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
-import { fontWeight, typeScale } from "@rakazo/ui-tokens";
+} from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging/best-effort";
+import { fontWeight, typeScale } from "@zeyluna/ui-tokens";
 import * as Clipboard from "expo-clipboard";
 import { useEffect, useRef, useState } from "react";
 import type { ViewProps } from "react-native";

@@ -1,4 +1,4 @@
-import type { SignupAttribution as Attribution } from "@rakazo/contracts";
+import type { SignupAttribution as Attribution } from "@zeyluna/contracts";
 import {
   ANALYTICS_VISITOR_COOKIE,
   AnalyticsVisitorId,
@@ -8,7 +8,7 @@ import {
   SIGNUP_SURFACE_HEADER,
   SignupAttribution,
   SignupSurface,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 
 function readCookie(cookie: string, name: string): string | undefined {
   return cookie

@@ -8,7 +8,7 @@ import { createRegistry, readRegistry } from "./registry.js";
 
 let dir: string;
 beforeEach(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "rakazo-page-apps-"));
+  dir = await mkdtemp(path.join(tmpdir(), "zeyluna-page-apps-"));
 });
 afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
@@ -18,7 +18,7 @@ const app = (appId: string): InstalledPageApp => ({
   appId,
   pageId: "page1",
   title: "Deals",
-  server: "https://rakazo.example.com",
+  server: "https://zeyluna.example.com",
   bundlePath: `/Applications/Zeyluna AI Apps/${appId}.app`,
 });
 

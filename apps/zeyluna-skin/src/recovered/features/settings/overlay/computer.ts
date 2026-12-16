@@ -27,10 +27,20 @@ export interface SettingsComputerMount {
   actions: SettingsComputerActions;
 }
 
-export type SettingsComputerPhase = "unavailable" | "queued" | "up-to-date" | "ready" | "busy-override";
+export type SettingsComputerPhase =
+  | "unavailable"
+  | "queued"
+  | "up-to-date"
+  | "ready"
+  | "busy-override";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L523
-export function settingsComputerPhase(state: Pick<SettingsComputerState, "canUpdateBaseline" | "canUpdateBox" | "isBoxUpToDate" | "isUpdateQueued">): SettingsComputerPhase {
+export function settingsComputerPhase(
+  state: Pick<
+    SettingsComputerState,
+    "canUpdateBaseline" | "canUpdateBox" | "isBoxUpToDate" | "isUpdateQueued"
+  >,
+): SettingsComputerPhase {
   if (!state.canUpdateBaseline) return "unavailable";
   if (state.isUpdateQueued) return "queued";
   if (state.isBoxUpToDate) return "up-to-date";
@@ -47,12 +57,16 @@ export interface SettingsComputerController {
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L523
-export function useSettingsComputerController(state: SettingsComputerState, actions: SettingsComputerActions): SettingsComputerController {
+export function useSettingsComputerController(
+  state: SettingsComputerState,
+  actions: SettingsComputerActions,
+): SettingsComputerController {
   const [updateConfirming, setUpdateConfirming] = useState(false);
   const phase = settingsComputerPhase(state);
 
   useEffect(() => {
-    if (state.isUpdateBoxPending || state.isResetBoxPending || phase !== "ready") setUpdateConfirming(false);
+    if (state.isUpdateBoxPending || state.isResetBoxPending || phase !== "ready")
+      setUpdateConfirming(false);
   }, [phase, state.isResetBoxPending, state.isUpdateBoxPending]);
 
   useEffect(() => {
@@ -81,21 +95,43 @@ export function useSettingsComputerController(state: SettingsComputerState, acti
   };
 
   const requestReset = () => {
-    if (!state.canResetBox || state.isRebuildBlocked || state.isUpdateBoxPending || state.isResetBoxPending) return;
+    if (
+      !state.canResetBox ||
+      state.isRebuildBlocked ||
+      state.isUpdateBoxPending ||
+      state.isResetBoxPending
+    )
+      return;
     void Promise.resolve(actions.onResetBox()).catch(() => undefined);
   };
 
   const refreshAnyway = () => {
-    if (!state.isDevBuild || state.isRebuildBlocked || state.isUpdateBoxPending || state.isResetBoxPending) return;
+    if (
+      !state.isDevBuild ||
+      state.isRebuildBlocked ||
+      state.isUpdateBoxPending ||
+      state.isResetBoxPending
+    )
+      return;
     void Promise.resolve(actions.onUpdateBox(false)).catch(() => undefined);
   };
 
   return {
-    updateLabel: state.isUpdateBoxPending ? "Updating…" : phase === "queued" ? "Cancel Update" : updateConfirming ? "Click Again to Confirm" : "Update",
-    updateDisabled: state.isRebuildBlocked || state.isUpdateBoxPending || state.isResetBoxPending || phase === "unavailable",
+    updateLabel: state.isUpdateBoxPending
+      ? "Updating…"
+      : phase === "queued"
+        ? "Cancel Update"
+        : updateConfirming
+          ? "Click Again to Confirm"
+          : "Update",
+    updateDisabled:
+      state.isRebuildBlocked ||
+      state.isUpdateBoxPending ||
+      state.isResetBoxPending ||
+      phase === "unavailable",
     updateConfirming,
     requestUpdate,
     requestReset,
-    refreshAnyway
+    refreshAnyway,
   };
 }

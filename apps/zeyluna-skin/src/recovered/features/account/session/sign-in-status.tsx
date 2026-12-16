@@ -22,7 +22,7 @@ export function SignInStatus({
   continueLabel,
   onStatus,
   reopenLabel,
-  signInLabel
+  signInLabel,
 }: SignInStatusProps) {
   const [error, setError] = useState<string | null>(null);
   const run = async (action: () => Promise<CursorAuthStatus>) => {
@@ -39,9 +39,21 @@ export function SignInStatus({
       <div className="sand-onboarding__landing-wait">
         <p aria-live="polite">{continueLabel}</p>
         <span>
-          <SandButton onClick={() => void run(() => bridge.cursorAccount.login())} size="sm" variant="secondary">{reopenLabel}</SandButton>
+          <SandButton
+            onClick={() => void run(() => bridge.cursorAccount.login())}
+            size="sm"
+            variant="secondary"
+          >
+            {reopenLabel}
+          </SandButton>
           <span aria-hidden="true">·</span>
-          <SandButton onClick={() => void run(() => bridge.cursorAccount.cancelLogin())} size="sm" variant="secondary">{cancelLabel}</SandButton>
+          <SandButton
+            onClick={() => void run(() => bridge.cursorAccount.cancelLogin())}
+            size="sm"
+            variant="secondary"
+          >
+            {cancelLabel}
+          </SandButton>
         </span>
         {error == null ? null : <p aria-live="polite">{error}</p>}
       </div>
@@ -50,7 +62,9 @@ export function SignInStatus({
 
   return (
     <>
-      <SandButton onClick={() => void run(() => bridge.cursorAccount.login())} size="sm">{signInLabel}</SandButton>
+      <SandButton onClick={() => void run(() => bridge.cursorAccount.login())} size="sm">
+        {signInLabel}
+      </SandButton>
       {error == null ? null : <p aria-live="polite">{error}</p>}
     </>
   );

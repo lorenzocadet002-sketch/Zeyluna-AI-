@@ -27,7 +27,8 @@ export const HE_MESSAGES: Record<string, string> = {
   Unsubscribe: "ביטול המינוי",
   "Open Zeyluna AI": "פתיחת Zeyluna AI",
   "We received your Zeyluna AI plugin": "קיבלנו את הפלאגין שלך ל-Zeyluna AI",
-  "Thanks for submitting a plugin to the Zeyluna AI marketplace.": "תודה ששלחת פלאגין לחנות של Zeyluna AI.",
+  "Thanks for submitting a plugin to the Zeyluna AI marketplace.":
+    "תודה ששלחת פלאגין לחנות של Zeyluna AI.",
   "We review every submission and will email you when it's done.":
     "אנחנו בודקים כל הגשה ונשלח לך אימייל כשנסיים.",
   "If you did not submit a plugin, ignore this email.":

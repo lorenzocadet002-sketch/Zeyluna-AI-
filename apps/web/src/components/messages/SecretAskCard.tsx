@@ -1,10 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ChatMarkdown } from "@rakazo/chat-ui/web";
-import type { LoginFieldInput } from "@rakazo/contracts";
-import { loginCardFields, normalizeOneTimeCode, vaultKind } from "@rakazo/contracts";
-import { siteHost } from "@rakazo/core";
-import { secretAnswerErrorText } from "@rakazo/i18n/vault";
-import { Button, FormActions, Input } from "@rakazo/ui-web";
+import { ChatMarkdown } from "@zeyluna/chat-ui/web";
+import type { LoginFieldInput } from "@zeyluna/contracts";
+import { loginCardFields, normalizeOneTimeCode, vaultKind } from "@zeyluna/contracts";
+import { siteHost } from "@zeyluna/core";
+import { secretAnswerErrorText } from "@zeyluna/i18n/vault";
+import { Button, FormActions, Input } from "@zeyluna/ui-web";
 import { useState } from "react";
 import { useEventListener } from "../../lib/use-event-listener";
 import { BuiCard } from "../ai/primitives";

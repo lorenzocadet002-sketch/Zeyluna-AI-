@@ -1,5 +1,5 @@
 import type { AgentDesktopBridge } from "../../../contracts/desktop-bridge";
-import { areComposerDraftsEqual, parseComposerDraft, type ComposerDraft } from "./model";
+import { areComposerDraftsEqual, type ComposerDraft, parseComposerDraft } from "./model";
 
 // Immutable root: ef4e9831b65d39633f09c9ad0c083b98b7ebf52e3bb558182aee5bde31f876fa
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=4769359 (composer-drafts slice metadata)
@@ -10,7 +10,7 @@ export const COMPOSER_DRAFT_SLICE = {
   slice: "composer-drafts",
   schemaVersion: 1,
   scope: "client-persisted",
-  accountSensitive: true
+  accountSensitive: true,
 } as const;
 
 export interface ComposerDraftSnapshot {
@@ -36,7 +36,10 @@ export interface ComposerDraftEnvelope {
 export interface ComposerDraftStateStore {
   snapshotsFor(agentKey: string): ComposerDraftSnapshotStore;
   setDraft(agentKey: string, draft: ComposerDraft): void;
-  identifyDraft(input: { agentId: string; draft: ComposerDraft }): { agentId: string; draftId: string } | null;
+  identifyDraft(input: {
+    agentId: string;
+    draft: ComposerDraft;
+  }): { agentId: string; draftId: string } | null;
   clearDraftIfCurrent(input: { agentId: string; draftId: string }): boolean;
   clearDraftIfMatches(input: { agentId: string; draft: ComposerDraft }): boolean;
   clearDraft(agentKey: string): void;
@@ -67,10 +70,14 @@ function cloneDraft(draft: ComposerDraft | null): ComposerDraft | null {
   if (draft == null) return null;
   return {
     prompt: draft.prompt,
-    attachments: draft.attachments.map(({ path, name, size }) => ({ path, name, ...(size === undefined ? {} : { size }) })),
+    attachments: draft.attachments.map(({ path, name, size }) => ({
+      path,
+      name,
+      ...(size === undefined ? {} : { size }),
+    })),
     ...(draft.richText === undefined ? {} : { richText: draft.richText }),
     ...(draft.replyToId === undefined ? {} : { replyToId: draft.replyToId }),
-    ...(draft.isFork === undefined ? {} : { isFork: draft.isFork })
+    ...(draft.isFork === undefined ? {} : { isFork: draft.isFork }),
   };
 }
 
@@ -78,30 +85,47 @@ function cloneSnapshot(snapshot: ComposerDraftSnapshot): ComposerDraftSnapshot {
   return { draft: cloneDraft(snapshot.draft), recovery: cloneDraft(snapshot.recovery) };
 }
 
-function parseEnvelope(value: string | null):
+function parseEnvelope(
+  value: string | null,
+):
   | { kind: "absent" }
   | { kind: "corrupt" }
   | { kind: "envelope"; schemaVersion: number; value: unknown } {
   if (value == null) return { kind: "absent" };
   try {
     const parsed: unknown = JSON.parse(value);
-    if (!isRecord(parsed) || typeof parsed.schemaVersion !== "number" || !("value" in parsed)) return { kind: "corrupt" };
+    if (!isRecord(parsed) || typeof parsed.schemaVersion !== "number" || !("value" in parsed))
+      return { kind: "corrupt" };
     return { kind: "envelope", schemaVersion: parsed.schemaVersion, value: parsed.value };
   } catch {
     return { kind: "corrupt" };
   }
 }
 
-function parsePersistedValue(value: unknown): Map<string, { draft: ComposerDraft | null; draftId: string | null; recovery: ComposerDraft | null }> | null {
+function parsePersistedValue(
+  value: unknown,
+): Map<
+  string,
+  { draft: ComposerDraft | null; draftId: string | null; recovery: ComposerDraft | null }
+> | null {
   if (!isRecord(value) || !isRecord(value.agents)) return null;
-  const result = new Map<string, { draft: ComposerDraft | null; draftId: string | null; recovery: ComposerDraft | null }>();
+  const result = new Map<
+    string,
+    { draft: ComposerDraft | null; draftId: string | null; recovery: ComposerDraft | null }
+  >();
   for (const [agentKey, raw] of Object.entries(value.agents)) {
     if (agentKey.length === 0 || !isRecord(raw)) return null;
     const draft = raw.draft == null ? null : parseComposerDraft(raw.draft);
     const recovery = raw.recovery == null ? null : parseComposerDraft(raw.recovery);
-    if ((raw.draft != null && draft == null) || (raw.recovery != null && recovery == null)) return null;
-    const draftId = raw.draftId == null ? null : typeof raw.draftId === "string" && raw.draftId.length > 0 ? raw.draftId : null;
-    if (raw.draftId != null && draftId == null || draft == null && draftId != null) return null;
+    if ((raw.draft != null && draft == null) || (raw.recovery != null && recovery == null))
+      return null;
+    const draftId =
+      raw.draftId == null
+        ? null
+        : typeof raw.draftId === "string" && raw.draftId.length > 0
+          ? raw.draftId
+          : null;
+    if ((raw.draftId != null && draftId == null) || (draft == null && draftId != null)) return null;
     if (draft == null && recovery == null) continue;
     result.set(agentKey, { draft, draftId, recovery });
   }
@@ -115,7 +139,9 @@ function draftId(): string {
     : `d-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function createComposerDraftPersistence(clientPersistence: AgentDesktopBridge["clientPersistence"]): ComposerDraftPersistence {
+export function createComposerDraftPersistence(
+  clientPersistence: AgentDesktopBridge["clientPersistence"],
+): ComposerDraftPersistence {
   return {
     async read(accountSlot) {
       return clientPersistence.read(composerDraftPersistenceKey(accountSlot));
@@ -123,16 +149,24 @@ export function createComposerDraftPersistence(clientPersistence: AgentDesktopBr
     async write(accountSlot, value) {
       await clientPersistence.write(
         composerDraftPersistenceKey(accountSlot),
-        JSON.stringify({ schemaVersion: COMPOSER_DRAFT_SLICE.schemaVersion, value })
+        JSON.stringify({ schemaVersion: COMPOSER_DRAFT_SLICE.schemaVersion, value }),
       );
     },
-    clear: (accountSlot) => clientPersistence.remove(composerDraftPersistenceKey(accountSlot))
+    clear: (accountSlot) => clientPersistence.remove(composerDraftPersistenceKey(accountSlot)),
   };
 }
 
-export function createComposerDraftStateStore(persistence: ComposerDraftPersistence): ComposerDraftStateStore {
-  const records = new Map<string, { draft: ComposerDraft | null; draftId: string | null; recovery: ComposerDraft | null }>();
-  const snapshots = new Map<string, { snapshot: ComposerDraftSnapshot; listeners: Set<() => void> }>();
+export function createComposerDraftStateStore(
+  persistence: ComposerDraftPersistence,
+): ComposerDraftStateStore {
+  const records = new Map<
+    string,
+    { draft: ComposerDraft | null; draftId: string | null; recovery: ComposerDraft | null }
+  >();
+  const snapshots = new Map<
+    string,
+    { snapshot: ComposerDraftSnapshot; listeners: Set<() => void> }
+  >();
   let accountSlot: string | null = null;
   let generation = 0;
   let disposed = false;
@@ -155,7 +189,11 @@ export function createComposerDraftStateStore(persistence: ComposerDraftPersiste
     const agents: ComposerDraftEnvelope["agents"] = {};
     for (const [agentKey, record] of records) {
       if (record.draft == null && record.recovery == null) continue;
-      agents[agentKey] = { draft: cloneDraft(record.draft), draftId: record.draftId, recovery: cloneDraft(record.recovery) };
+      agents[agentKey] = {
+        draft: cloneDraft(record.draft),
+        draftId: record.draftId,
+        recovery: cloneDraft(record.recovery),
+      };
     }
     return { agents };
   };
@@ -165,9 +203,17 @@ export function createComposerDraftStateStore(persistence: ComposerDraftPersiste
     const value = serialize();
     writes = writes.then(() => persistence.write(slot, value)).catch(() => {});
   };
-  const replace = (agentKey: string, next: { draft: ComposerDraft | null; draftId: string | null; recovery: ComposerDraft | null }) => {
+  const replace = (
+    agentKey: string,
+    next: { draft: ComposerDraft | null; draftId: string | null; recovery: ComposerDraft | null },
+  ) => {
     if (next.draft == null && next.recovery == null) records.delete(agentKey);
-    else records.set(agentKey, { draft: cloneDraft(next.draft), draftId: next.draftId, recovery: cloneDraft(next.recovery) });
+    else
+      records.set(agentKey, {
+        draft: cloneDraft(next.draft),
+        draftId: next.draftId,
+        recovery: cloneDraft(next.recovery),
+      });
     notify(agentKey, { draft: next.draft, recovery: next.recovery });
     enqueueWrite();
   };
@@ -182,7 +228,7 @@ export function createComposerDraftStateStore(persistence: ComposerDraftPersiste
         subscribe(listener) {
           state.listeners.add(listener);
           return () => state.listeners.delete(listener);
-        }
+        },
       };
     },
     setDraft(agentKey, draft) {
@@ -199,7 +245,9 @@ export function createComposerDraftStateStore(persistence: ComposerDraftPersiste
     identifyDraft({ agentId, draft }) {
       if (disposed || agentId.length === 0) return null;
       const current = currentRecord(agentId);
-      return current.draft != null && current.draftId != null && areComposerDraftsEqual(current.draft, draft)
+      return current.draft != null &&
+        current.draftId != null &&
+        areComposerDraftsEqual(current.draft, draft)
         ? { agentId, draftId: current.draftId }
         : null;
     },
@@ -220,19 +268,29 @@ export function createComposerDraftStateStore(persistence: ComposerDraftPersiste
     clearDraft(agentKey) {
       if (disposed || agentKey.length === 0) return;
       const current = currentRecord(agentKey);
-      if (current.draft != null) replace(agentKey, { draft: null, draftId: null, recovery: current.recovery });
+      if (current.draft != null)
+        replace(agentKey, { draft: null, draftId: null, recovery: current.recovery });
     },
     recoverDraft(agentKey, recovery) {
-      if (disposed || agentKey.length === 0 || recovery.prompt.trim().length === 0 && recovery.attachments.length === 0) return;
+      if (
+        disposed ||
+        agentKey.length === 0 ||
+        (recovery.prompt.trim().length === 0 && recovery.attachments.length === 0)
+      )
+        return;
       const current = currentRecord(agentKey);
-      replace(agentKey, current.draft == null
-        ? { draft: recovery, draftId: draftId(), recovery: current.recovery }
-        : { draft: current.draft, draftId: current.draftId, recovery });
+      replace(
+        agentKey,
+        current.draft == null
+          ? { draft: recovery, draftId: draftId(), recovery: current.recovery }
+          : { draft: current.draft, draftId: current.draftId, recovery },
+      );
     },
     clearRecovery(agentKey) {
       if (disposed || agentKey.length === 0) return;
       const current = currentRecord(agentKey);
-      if (current.recovery != null) replace(agentKey, { draft: current.draft, draftId: current.draftId, recovery: null });
+      if (current.recovery != null)
+        replace(agentKey, { draft: current.draft, draftId: current.draftId, recovery: null });
     },
     async restore(nextAccountSlot) {
       generation += 1;
@@ -246,7 +304,10 @@ export function createComposerDraftStateStore(persistence: ComposerDraftPersiste
       const stored = parseEnvelope(await persistence.read(nextAccountSlot));
       if (!isCurrent(expectedGeneration, nextAccountSlot)) return;
       if (stored.kind === "absent") return;
-      if (stored.kind === "corrupt" || stored.schemaVersion !== COMPOSER_DRAFT_SLICE.schemaVersion) {
+      if (
+        stored.kind === "corrupt" ||
+        stored.schemaVersion !== COMPOSER_DRAFT_SLICE.schemaVersion
+      ) {
         writes = writes.then(() => persistence.clear(nextAccountSlot)).catch(() => {});
         return;
       }
@@ -274,6 +335,6 @@ export function createComposerDraftStateStore(persistence: ComposerDraftPersiste
       records.clear();
       for (const state of snapshots.values()) state.listeners.clear();
       snapshots.clear();
-    }
+    },
   };
 }

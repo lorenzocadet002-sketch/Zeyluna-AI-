@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
-import type { Routine } from "@rakazo/contracts";
-import { ONCE_ROUTINE_CRON } from "@rakazo/core";
 import { QueryClient } from "@tanstack/react-query";
+import type { Routine } from "@zeyluna/contracts";
+import { ONCE_ROUTINE_CRON } from "@zeyluna/core";
 import { act, useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { spaceQueries } from "../../lib/query/query";

@@ -1,5 +1,5 @@
-import type { RendererAgent } from "./model";
 import type { CommandPaletteCommand } from "./command-palette-model";
+import type { RendererAgent } from "./model";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5465664 (MDn)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5331185 (HOn)
@@ -22,7 +22,7 @@ function infoCommand(
   label: string,
   icon: string,
   keywords: readonly string[],
-  run: () => void
+  run: () => void,
 ): CommandPaletteCommand {
   return { id, label, icon, keywords, detail: "Current chat", run };
 }
@@ -31,35 +31,39 @@ function infoCommand(
  * Projects the root-dependent palette rows without owning agent, computer, or
  * navigation state. A null agent is fail-closed; every action is injected.
  */
-export function commandPaletteRootCommands(input: CommandPaletteRootCommandInput): CommandPaletteCommand[] {
+export function commandPaletteRootCommands(
+  input: CommandPaletteRootCommandInput,
+): CommandPaletteCommand[] {
   if (input.activeAgent == null) return [];
 
   const commands: CommandPaletteCommand[] = [];
   if (input.activeAgent.isGroup && input.activeAgent.raw.isSharedRoom !== true) {
-    commands.push(infoCommand(
-      "info:members",
-      "Members",
-      "people",
-      ["people", "group", "participants"],
-      () => input.openInfoSection("members")
-    ));
+    commands.push(
+      infoCommand("info:members", "Members", "people", ["people", "group", "participants"], () =>
+        input.openInfoSection("members"),
+      ),
+    );
   }
   if (input.hasChannels) {
-    commands.push(infoCommand(
-      "info:channels",
-      "Channels",
-      "chat-bubbles",
-      ["messaging", "platforms", "connect"],
-      () => input.openInfoSection("channels")
-    ));
+    commands.push(
+      infoCommand(
+        "info:channels",
+        "Channels",
+        "chat-bubbles",
+        ["messaging", "platforms", "connect"],
+        () => input.openInfoSection("channels"),
+      ),
+    );
   }
-  commands.push(infoCommand(
-    "info:settings",
-    "Chat settings",
-    "settings-gear",
-    ["details", "notifications"],
-    () => input.openInfoSection("settings")
-  ));
+  commands.push(
+    infoCommand(
+      "info:settings",
+      "Chat settings",
+      "settings-gear",
+      ["details", "notifications"],
+      () => input.openInfoSection("settings"),
+    ),
+  );
 
   if (input.computerUpdateAction != null) {
     const action = input.computerUpdateAction;
@@ -69,7 +73,7 @@ export function commandPaletteRootCommands(input: CommandPaletteRootCommandInput
       icon: "device-desktop",
       keywords: ["box", "image", "machine", "recreate", "latest", "shared"],
       detail: "Updates",
-      run: () => input.openComputerUpdateConfirm(action)
+      run: () => input.openComputerUpdateConfirm(action),
     });
   }
   return commands;

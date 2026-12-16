@@ -21,25 +21,35 @@ export function createLocalToolPermissionScopeGate(): LocalToolPermissionScopeGa
     enter(scope) {
       if (disposed || activeScope === scope) return;
       if (activeScope != null && activeRevision != null) {
-        highestRevisionByScope.set(activeScope, Math.max(highestRevisionByScope.get(activeScope) ?? -Infinity, activeRevision));
+        highestRevisionByScope.set(
+          activeScope,
+          Math.max(highestRevisionByScope.get(activeScope) ?? -Infinity, activeRevision),
+        );
       }
       activeScope = scope;
       activeRevision = null;
-      reentryFloor = scope == null ? null : highestRevisionByScope.get(scope) ?? null;
+      reentryFloor = scope == null ? null : (highestRevisionByScope.get(scope) ?? null);
     },
     accepts(scope, revision) {
-      if (disposed || activeScope !== scope || !Number.isInteger(revision) || revision < 0) return false;
+      if (disposed || activeScope !== scope || !Number.isInteger(revision) || revision < 0)
+        return false;
       if (activeRevision == null) {
         if (reentryFloor != null && revision <= reentryFloor) return false;
         activeRevision = revision;
         reentryFloor = null;
-        highestRevisionByScope.set(scope, Math.max(highestRevisionByScope.get(scope) ?? -Infinity, revision));
+        highestRevisionByScope.set(
+          scope,
+          Math.max(highestRevisionByScope.get(scope) ?? -Infinity, revision),
+        );
         return true;
       }
       if (revision < activeRevision) return false;
       if (revision > activeRevision) {
         activeRevision = revision;
-        highestRevisionByScope.set(scope, Math.max(highestRevisionByScope.get(scope) ?? -Infinity, revision));
+        highestRevisionByScope.set(
+          scope,
+          Math.max(highestRevisionByScope.get(scope) ?? -Infinity, revision),
+        );
       }
       return true;
     },
@@ -56,6 +66,6 @@ export function createLocalToolPermissionScopeGate(): LocalToolPermissionScopeGa
       activeRevision = null;
       reentryFloor = null;
       highestRevisionByScope.clear();
-    }
+    },
   };
 }

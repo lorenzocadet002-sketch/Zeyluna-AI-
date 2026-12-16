@@ -6,8 +6,9 @@
 // clip trajectory; no retouching of the eyes or outline, no
 // procedural rendering. The supplied expressions are exposed as a state
 // attribute: the exact asset is never redrawn to simulate them.
-import assignmentsData from "./assignments.json";
+
 import type { ZeylunaAnimationState } from "../adapter";
+import assignmentsData from "./assignments.json";
 
 export interface AnimationAssignment {
   clips: string[];
@@ -20,30 +21,71 @@ export interface AnimationAssignment {
 export const ANIMATION_ASSIGNMENTS: Record<ZeylunaAnimationState, AnimationAssignment> = {
   // Installation: the small avatar tells the real step, from
   // diagnostics to success or failure, then stops.
-  diagnostic: { clips: ["Idle_B"], morph: "radar", face: "inspecting", utility: "local diagnostics in progress" },
+  diagnostic: {
+    clips: ["Idle_B"],
+    morph: "radar",
+    face: "inspecting",
+    utility: "local diagnostics in progress",
+  },
   waiting: { clips: ["Idle_B"], morph: "orbit", utility: "waiting for confirmation" },
-  downloading: { clips: ["Idle_B"], morph: "progress", utility: "downloading and receiving components" },
-  installing: { clips: ["Working_A", "Working_B", "Working_C", "Working_D", "Working_E", "Working_F"], utility: "installation and startup" },
-  "install-success": { clips: ["Done_B", "Done_A"], face: "happy", utility: "installation successful" },
-  "install-failed": { clips: ["Blocked_B"], face: "sad", utility: "installation failed, retry possible" },
+  downloading: {
+    clips: ["Idle_B"],
+    morph: "progress",
+    utility: "downloading and receiving components",
+  },
+  installing: {
+    clips: ["Working_A", "Working_B", "Working_C", "Working_D", "Working_E", "Working_F"],
+    utility: "installation and startup",
+  },
+  "install-success": {
+    clips: ["Done_B", "Done_A"],
+    face: "happy",
+    utility: "installation successful",
+  },
+  "install-failed": {
+    clips: ["Blocked_B"],
+    face: "sad",
+    utility: "installation failed, retry possible",
+  },
   blocked: { clips: ["Blocked_A"], face: "confused", utility: "blocked before download" },
-  "powering-down": { clips: ["Idle_B"], morph: "powering-down", utility: "stopping the installation or the application" },
+  "powering-down": {
+    clips: ["Idle_B"],
+    morph: "powering-down",
+    utility: "stopping the installation or the application",
+  },
   // Application: same bot, same safe state synchronized everywhere.
-  idle: { clips: ["Idle_B", "Idle_D", "Idle_B", "Idle_A"], compactClips: ["Idle_B"], utility: "idle, simple classic animation" },
+  idle: {
+    clips: ["Idle_B", "Idle_D", "Idle_B", "Idle_A"],
+    compactClips: ["Idle_B"],
+    utility: "idle, simple classic animation",
+  },
   listening: { clips: ["Idle_D"], face: "calm", utility: "listening" },
   thinking: { clips: ["Idle_B"], morph: "thinking", utility: "thinking" },
   searching: { clips: ["Idle_B"], morph: "radar", utility: "searching" },
-  working: { clips: ["Working_A", "Working_B", "Working_C", "Working_D", "Working_E", "Working_F"], utility: "working and computer" },
-  streaming: { clips: ["Streaming_A", "Streaming_B", "Streaming_C"], utility: "response in progress" },
+  working: {
+    clips: ["Working_A", "Working_B", "Working_C", "Working_D", "Working_E", "Working_F"],
+    utility: "working and computer",
+  },
+  streaming: {
+    clips: ["Streaming_A", "Streaming_B", "Streaming_C"],
+    utility: "response in progress",
+  },
   approval: { clips: ["Rotation_C"], utility: "approval requested" },
   finished: { clips: ["Done_B", "Done_A"], face: "happy", utility: "finished" },
   failed: { clips: ["Blocked_B"], face: "sad", utility: "failed" },
   waking: { clips: ["Idle_B"], face: "surprised", utility: "waking" },
-  sleeping: { clips: ["Idle_B"], face: "sleepy", utility: "sleep after inactivity" }
+  sleeping: { clips: ["Idle_B"], face: "sleepy", utility: "sleep after inactivity" },
 };
 
-interface Keyframe { t: number; v: number[] | string; ease?: number[] }
-interface Clip { duration: number; tracks: Record<string, Keyframe[]> }
+interface Keyframe {
+  t: number;
+  v: number[] | string;
+  ease?: number[];
+}
+interface Clip {
+  duration: number;
+  tracks: Record<string, Keyframe[]>;
+}
 
 const CLIPS = (assignmentsData as { clips: Record<string, Clip> }).clips;
 
@@ -90,18 +132,20 @@ export interface AnimationFrame {
 export function animationFrame(
   state: ZeylunaAnimationState,
   elapsedSeconds: number,
-  sizePx: number
+  sizePx: number,
 ): AnimationFrame {
   const assignment = ANIMATION_ASSIGNMENTS[state] ?? ANIMATION_ASSIGNMENTS.idle;
-  const names = sizePx <= 28 && assignment.compactClips?.length
-    ? assignment.compactClips
-    : assignment.clips;
+  const names =
+    sizePx <= 28 && assignment.compactClips?.length ? assignment.compactClips : assignment.clips;
   const clips = names.map((name) => ({ name, clip: CLIPS[name] })).filter((entry) => entry.clip);
   const total = clips.reduce((sum, entry) => sum + entry.clip.duration, 0) || 1;
   let time = ((elapsedSeconds % total) + total) % total;
   let selected = clips[0];
   for (const entry of clips) {
-    if (time <= entry.clip.duration) { selected = entry; break; }
+    if (time <= entry.clip.duration) {
+      selected = entry;
+      break;
+    }
     time -= entry.clip.duration;
   }
   const tracks = selected.clip.tracks;
@@ -115,17 +159,28 @@ export function animationFrame(
   // Clip coordinates: y up, z rotation in degrees. The
   // x/y rotations of the spherical body become a slight movement
   // of the whole body, without distorting the exact asset in perspective.
-  const translateX = clamp((position[0] ?? 0) * sizePx * 0.42 + (rotation[1] ?? 0) * sizePx * 0.0015, -sizePx * 0.16, sizePx * 0.16);
-  const translateY = clamp(-(position[1] ?? 0) * sizePx * 0.42 + (rotation[0] ?? 0) * sizePx * 0.0012, -sizePx * 0.18, sizePx * 0.18);
+  const translateX = clamp(
+    (position[0] ?? 0) * sizePx * 0.42 + (rotation[1] ?? 0) * sizePx * 0.0015,
+    -sizePx * 0.16,
+    sizePx * 0.16,
+  );
+  const translateY = clamp(
+    -(position[1] ?? 0) * sizePx * 0.42 + (rotation[0] ?? 0) * sizePx * 0.0012,
+    -sizePx * 0.18,
+    sizePx * 0.18,
+  );
   const rotate = clamp(rotation[2] ?? 0, -28, 28);
   const expression = sampleExpression(tracks.expression, time) ?? assignment.face ?? null;
-  const opacity = state === "powering-down"
-    ? clamp(1 - Math.min(1, elapsedSeconds / 1.6) * 0.45, 0.55, 1)
-    : state === "sleeping" ? 0.82 : 1;
+  const opacity =
+    state === "powering-down"
+      ? clamp(1 - Math.min(1, elapsedSeconds / 1.6) * 0.45, 0.55, 1)
+      : state === "sleeping"
+        ? 0.82
+        : 1;
   return {
     clip: selected.name,
     expression,
     opacity,
-    transform: `translate(${translateX.toFixed(2)}px, ${translateY.toFixed(2)}px) rotate(${rotate.toFixed(2)}deg) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`
+    transform: `translate(${translateX.toFixed(2)}px, ${translateY.toFixed(2)}px) rotate(${rotate.toFixed(2)}deg) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`,
   };
 }

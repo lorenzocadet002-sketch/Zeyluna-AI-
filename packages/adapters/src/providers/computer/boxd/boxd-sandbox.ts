@@ -14,15 +14,15 @@ import type {
   UnreferencedMachine,
   UnreferencedMachineRecords,
   WorkspaceExportLimits,
-} from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
 import {
   SandboxFileTooLargeError,
   SandboxRateLimitError,
   SandboxUnavailableError,
   WorkspaceTooLargeError,
-} from "@rakazo/adapter-kit";
-import { withAbort } from "@rakazo/core";
-import { boundedSandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
+} from "@zeyluna/adapter-kit";
+import { withAbort } from "@zeyluna/core";
+import { boundedSandboxCommandTimeoutMs } from "@zeyluna/core/node/sandbox-command";
 import {
   BASE_SNAPSHOT_BUILD_TIMEOUT_MS,
   BaseSnapshotCache,
@@ -69,10 +69,10 @@ import {
 
 const DISPLAY_START = 20;
 const HOME = "/home/boxd";
-const WORKSPACE = `${HOME}/rakazo-home`;
+const WORKSPACE = `${HOME}/zeyluna-home`;
 const BROWSER_PROFILES = `${WORKSPACE}/.browser-profiles`;
 /** Outside the workspace so checkpoints never carry it. */
-const COMMAND_ENV = `${HOME}/.rakazo-command-env`;
+const COMMAND_ENV = `${HOME}/.zeyluna-command-env`;
 /** The desktop gateway serves every screen and terminal on this port, each behind its own token. */
 const SCREEN_PORT = 6100;
 const SCREEN_PROXY = "screen";
@@ -203,7 +203,7 @@ export class BoxdSandboxProvider extends LinuxDesktopSandbox implements SandboxP
       }
     }
     const fromSnapshot = await this.computerSnapshot(context.signal);
-    const name = `rakazo-${randomUUID().replaceAll("-", "").slice(0, 20)}`;
+    const name = `zeyluna-${randomUUID().replaceAll("-", "").slice(0, 20)}`;
     const params = {
       name,
       ...(this.org ? { org: this.org } : {}),
@@ -246,7 +246,7 @@ export class BoxdSandboxProvider extends LinuxDesktopSandbox implements SandboxP
     // A save already in progress, from another process or an earlier run, may finish it.
     if ((await this.settledSnapshot(name, signal)) === "ready") return { name, built: false };
     const machine = await this.client.machines.create({
-      name: `rakazo-snapshot-${randomUUID().replaceAll("-", "").slice(0, 12)}`,
+      name: `zeyluna-snapshot-${randomUUID().replaceAll("-", "").slice(0, 12)}`,
       ...(this.org ? { org: this.org } : {}),
       isolated: true,
       config: { autoSuspendTimeout: 0 },

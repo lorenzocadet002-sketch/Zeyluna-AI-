@@ -1,6 +1,6 @@
-import type { LiveVoiceClientMessage, LiveVoiceServerMessage } from "@rakazo/contracts/voice-live";
-import { VOICE_LIVE_SAMPLE_RATE, VOICE_LIVE_WS_PATH } from "@rakazo/contracts/voice-live";
-import { bestEffort } from "@rakazo/logging/best-effort";
+import type { LiveVoiceClientMessage, LiveVoiceServerMessage } from "@zeyluna/contracts/voice-live";
+import { VOICE_LIVE_SAMPLE_RATE, VOICE_LIVE_WS_PATH } from "@zeyluna/contracts/voice-live";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import { speechRate } from "./speech-rate-preference.js";
 
 const FAREWELL_DRAIN_MS = 4_000;

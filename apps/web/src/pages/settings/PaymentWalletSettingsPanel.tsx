@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { writeSaved } from "@rakazo/core/query";
-import { Button } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { writeSaved } from "@zeyluna/core/query";
+import { Button } from "@zeyluna/ui-web";
 import { ExternalLink, Unplug } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";

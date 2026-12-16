@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { AgentRunRequest, AgentRuntime } from "@rakazo/adapter-kit";
-import { ConnectionSetupError } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
+import type { AgentRunRequest, AgentRuntime } from "@zeyluna/adapter-kit";
+import { ConnectionSetupError } from "@zeyluna/contracts";
+import type { PrismaClient } from "@zeyluna/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildModelConnectPlaintext, modelCredentialDto } from "../models/model-connect.js";
 import {
@@ -49,7 +49,7 @@ describe("personalCliCatalogEntries", () => {
         placeholder: true,
         images: true,
         cliSetup: {
-          signInCommand: 'agy acp --gemini-dir "$HOME/.rakazo-antigravity" --login',
+          signInCommand: 'agy acp --gemini-dir "$HOME/.zeyluna-antigravity" --login',
         },
       }),
     ]);
@@ -87,7 +87,7 @@ describe("personalCliCatalogEntries", () => {
       }),
     ).toEqual([]);
 
-    vi.stubEnv("RAKAZO_MODEL_PROVIDER_ALLOWLIST", "openrouter,google");
+    vi.stubEnv("ZEYLUNA_MODEL_PROVIDER_ALLOWLIST", "openrouter,google");
     expect(
       await personalCliCatalogEntries({
         prisma: fakePrisma(1),

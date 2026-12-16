@@ -48,7 +48,9 @@ export function replyPreviewLabel(preview: TranscriptReplyPreview): string {
     case "image":
       return "Photo";
     case "file":
-      return preview.name != null && preview.name.length > 0 ? preview.name : replyAttachmentBasename(preview.url);
+      return preview.name != null && preview.name.length > 0
+        ? preview.name
+        : replyAttachmentBasename(preview.url);
     case "link":
       return replyLinkHost(preview.url);
     case "missing":
@@ -105,7 +107,13 @@ export interface ReplyQuoteProps {
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5097299
-export function ReplyQuote({ targetId, preview, isInScope, onOpen, ariaDescribedBy }: ReplyQuoteProps) {
+export function ReplyQuote({
+  targetId,
+  preview,
+  isInScope,
+  onOpen,
+  ariaDescribedBy,
+}: ReplyQuoteProps) {
   const label = isInScope ? "Jump to replied message" : "Open reply thread";
   return (
     <button
@@ -117,7 +125,11 @@ export function ReplyQuote({ targetId, preview, isInScope, onOpen, ariaDescribed
       onClick={() => onOpen(targetId, isInScope)}
       type="button"
     >
-      <span aria-hidden="true" className="sand-reply-quote__lead" data-icon-name="arrow-u-up-right" />
+      <span
+        aria-hidden="true"
+        className="sand-reply-quote__lead"
+        data-icon-name="arrow-u-up-right"
+      />
       {replyPreviewIcon(preview)}
       <span className="sand-reply-quote__label">{replyQuoteLabel(preview)}</span>
     </button>
@@ -130,15 +142,37 @@ export interface ComposerReplyTarget {
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=4725937
-export function ComposerReplyPill({ target, onClear }: { target: ComposerReplyTarget; onClear(): void }) {
+export function ComposerReplyPill({
+  target,
+  onClear,
+}: {
+  target: ComposerReplyTarget;
+  onClear(): void;
+}) {
   const labelId = `sand-composer-reply-${encodeURIComponent(target.targetId)}`;
   return (
-    <div aria-labelledby={labelId} className="sand-prompt-reply-pill sand-1g77sc7 sand-78zum5 sand-6s0dn4 sand-17d4w8g sand-h8yej3 sand-euugli sand-1iorvi4 sand-mzs88n sand-jkvuk6 sand-163pfp sand-1q4ynmn sand-i07v4r sand-19aaqeu sand-fc7y3v sand-1yxxptd" role="region">
-      <span aria-hidden="true" className="sand-prompt-reply-pill__lead sand-2lah0s sand-4b2ntj" data-icon-name="arrow-u-up-right" />
-      <span className="sand-prompt-reply-pill__body sand-3nfvp2 sand-6s0dn4 sand-17d4w8g sand-euugli sand-1iyjqo2 sand-b3r6kr" id={labelId}>
+    <div
+      aria-labelledby={labelId}
+      className="sand-prompt-reply-pill sand-1g77sc7 sand-78zum5 sand-6s0dn4 sand-17d4w8g sand-h8yej3 sand-euugli sand-1iorvi4 sand-mzs88n sand-jkvuk6 sand-163pfp sand-1q4ynmn sand-i07v4r sand-19aaqeu sand-fc7y3v sand-1yxxptd"
+      role="region"
+    >
+      <span
+        aria-hidden="true"
+        className="sand-prompt-reply-pill__lead sand-2lah0s sand-4b2ntj"
+        data-icon-name="arrow-u-up-right"
+      />
+      <span
+        className="sand-prompt-reply-pill__body sand-3nfvp2 sand-6s0dn4 sand-17d4w8g sand-euugli sand-1iyjqo2 sand-b3r6kr"
+        id={labelId}
+      >
         <span className="sand-reply-quote__label">{replyQuoteLabel(target.preview)}</span>
       </span>
-      <button aria-label="Cancel reply" className="sand-prompt-reply-pill__clear sand-2lah0s sand-3nfvp2 sand-6s0dn4 sand-l56j7k sand-w4jnvo sand-1qx5ct2 sand-exx8yu sand-1xpa7k sand-18d9i69 sand-1uhho1l sand-c342km sand-ng3xce sand-149ho13 sand-jbqb8w sand-1kj6vsg sand-4b2ntj sand-7gh5u8 sand-1ypdohk sand-1ge13bo" onClick={onClear} type="button">
+      <button
+        aria-label="Cancel reply"
+        className="sand-prompt-reply-pill__clear sand-2lah0s sand-3nfvp2 sand-6s0dn4 sand-l56j7k sand-w4jnvo sand-1qx5ct2 sand-exx8yu sand-1xpa7k sand-18d9i69 sand-1uhho1l sand-c342km sand-ng3xce sand-149ho13 sand-jbqb8w sand-1kj6vsg sand-4b2ntj sand-7gh5u8 sand-1ypdohk sand-1ge13bo"
+        onClick={onClear}
+        type="button"
+      >
         <span aria-hidden="true" data-icon-name="close" />
       </button>
     </div>

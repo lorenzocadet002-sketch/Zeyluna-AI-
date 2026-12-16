@@ -9,9 +9,15 @@ import type {
   ObjectStorage,
   PortableFile,
   WorkspaceExportLimits,
-} from "@rakazo/adapter-kit";
-import { retry } from "@rakazo/core";
-import type { ContentKeyRing, ContentLocation, DataKey, HeldLease, PrismaClient } from "@rakazo/db";
+} from "@zeyluna/adapter-kit";
+import { retry } from "@zeyluna/core";
+import type {
+  ContentKeyRing,
+  ContentLocation,
+  DataKey,
+  HeldLease,
+  PrismaClient,
+} from "@zeyluna/db";
 import {
   assertLeaseHeld,
   ContentDecryptionError,
@@ -23,8 +29,8 @@ import {
   openArtifact,
   runAsSystem,
   sealArtifact,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import { sandboxKindCapabilities } from "../computers/sandbox/sandbox-kind-capabilities.js";
 import { createObjectStorage } from "./create-object-storage.js";
 import { createRemoteDiskProvider } from "./create-remote-disk.js";

@@ -1,5 +1,12 @@
+import {
+  type CSSProperties,
+  createContext,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+} from "react";
 import { createPortal } from "react-dom";
-import { createContext, useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 
 // The shared modal lifecycle is recovered from the shipped JVn app-alert host:
 // backdrop marker, dialog root marker, focus restoration, Escape and outside
@@ -17,7 +24,7 @@ const FOCUSABLE_SELECTOR = [
   "[role='button']:not([aria-disabled='true'])",
   "[role='menuitem']:not([aria-disabled='true'])",
   "[role='option']:not([aria-disabled='true'])",
-  "[role='tab']:not([aria-disabled='true'])"
+  "[role='tab']:not([aria-disabled='true'])",
 ].join(", ");
 
 export const DISMISSABLE_LAYER_OWNER_ATTRIBUTE = "data-sand-floating-owner" as const;
@@ -45,18 +52,35 @@ export function isOwnedDismissableLayerTarget(target: EventTarget | null, owner:
 }
 
 export function hasOwnedDismissableLayer(owner: string): boolean {
-  return typeof document !== "undefined" && document.querySelector(dismissableLayerSelector(owner)) != null;
+  return (
+    typeof document !== "undefined" &&
+    document.querySelector(dismissableLayerSelector(owner)) != null
+  );
 }
 
-export function shouldOverlayHandleEscape(childLayerOpen: boolean, closeOnEscape: boolean, defaultPrevented: boolean): boolean {
+export function shouldOverlayHandleEscape(
+  childLayerOpen: boolean,
+  closeOnEscape: boolean,
+  defaultPrevented: boolean,
+): boolean {
   return !childLayerOpen && closeOnEscape && !defaultPrevented;
 }
 
-export function shouldOverlayDismissPointer(insidePanel: boolean, ownedChildLayer: boolean, closeOnBackdrop: boolean, defaultPrevented: boolean, ctrlKey: boolean): boolean {
+export function shouldOverlayDismissPointer(
+  insidePanel: boolean,
+  ownedChildLayer: boolean,
+  closeOnBackdrop: boolean,
+  defaultPrevented: boolean,
+  ctrlKey: boolean,
+): boolean {
   return closeOnBackdrop && !defaultPrevented && !ctrlKey && !insidePanel && !ownedChildLayer;
 }
 
-export function shouldOverlayContainFocus(insidePanel: boolean, ownedChildLayer: boolean, trapFocus: boolean): boolean {
+export function shouldOverlayContainFocus(
+  insidePanel: boolean,
+  ownedChildLayer: boolean,
+  trapFocus: boolean,
+): boolean {
   return trapFocus && !insidePanel && !ownedChildLayer;
 }
 
@@ -84,8 +108,10 @@ export function projectOverlayDialogMarkers(input: {
 }): OverlayDialogMarkers {
   return {
     "data-status": input.status,
-    ...(input.fullscreen && input.animationPhase != null ? { "data-animation-phase": input.animationPhase } : {}),
-    ...(input.fullscreen && input.expanded === true ? { "data-expanded": true as const } : {})
+    ...(input.fullscreen && input.animationPhase != null
+      ? { "data-animation-phase": input.animationPhase }
+      : {}),
+    ...(input.fullscreen && input.expanded === true ? { "data-expanded": true as const } : {}),
   };
 }
 
@@ -111,7 +137,10 @@ let overlayScrollLockRelease: OverlayScrollLockRelease = () => {};
 function isMobileSafari(): boolean {
   if (typeof navigator === "undefined") return false;
   const userAgent = navigator.userAgent;
-  return /iP(hone|ad|od)|iOS/.test(userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return (
+    /iP(hone|ad|od)|iOS/.test(userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
 }
 
 /**
@@ -139,7 +168,8 @@ export function acquireOverlayScrollLock(): OverlayScrollLockRelease {
   const fixedViewport = isMobileSafari();
   const scrollX = window.scrollX;
   const scrollY = window.scrollY;
-  const paddingSide = root.getBoundingClientRect().left + root.scrollLeft ? "paddingLeft" : "paddingRight";
+  const paddingSide =
+    root.getBoundingClientRect().left + root.scrollLeft ? "paddingLeft" : "paddingRight";
   overlayScrollLockSnapshot = {
     overflow: style.overflow,
     paddingLeft: style.paddingLeft,
@@ -151,7 +181,7 @@ export function acquireOverlayScrollLock(): OverlayScrollLockRelease {
     scrollbarWidth: style.getPropertyValue("--floating-ui-scrollbar-width"),
     scrollX,
     scrollY,
-    fixedViewport
+    fixedViewport,
   };
 
   style.overflow = "hidden";
@@ -161,14 +191,27 @@ export function acquireOverlayScrollLock(): OverlayScrollLockRelease {
     const viewport = window.visualViewport;
     const offsetLeft = viewport?.offsetLeft ?? 0;
     const offsetTop = viewport?.offsetTop ?? 0;
-    Object.assign(style, { position: "fixed", top: `${-(scrollY - Math.floor(offsetTop))}px`, left: `${-(scrollX - Math.floor(offsetLeft))}px`, right: "0" });
+    Object.assign(style, {
+      position: "fixed",
+      top: `${-(scrollY - Math.floor(offsetTop))}px`,
+      left: `${-(scrollX - Math.floor(offsetLeft))}px`,
+      right: "0",
+    });
   }
 
   overlayScrollLockCount = 1;
   overlayScrollLockRelease = () => {
     const snapshot = overlayScrollLockSnapshot;
     if (snapshot == null) return;
-    Object.assign(style, { overflow: snapshot.overflow, paddingLeft: snapshot.paddingLeft, paddingRight: snapshot.paddingRight, position: snapshot.position, top: snapshot.top, left: snapshot.left, right: snapshot.right });
+    Object.assign(style, {
+      overflow: snapshot.overflow,
+      paddingLeft: snapshot.paddingLeft,
+      paddingRight: snapshot.paddingRight,
+      position: snapshot.position,
+      top: snapshot.top,
+      left: snapshot.left,
+      right: snapshot.right,
+    });
     if (snapshot.scrollbarWidth === "") style.removeProperty("--floating-ui-scrollbar-width");
     else style.setProperty("--floating-ui-scrollbar-width", snapshot.scrollbarWidth);
     if (snapshot.fixedViewport) window.scrollTo(snapshot.scrollX, snapshot.scrollY);
@@ -204,7 +247,9 @@ export interface OverlayDialogProps {
 }
 
 function focusableElements(panel: HTMLElement): HTMLElement[] {
-  return [...panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter((element) => element.getAttribute("aria-hidden") !== "true");
+  return [...panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
+    (element) => element.getAttribute("aria-hidden") !== "true",
+  );
 }
 
 export function OverlayDialog({
@@ -223,7 +268,7 @@ export function OverlayDialog({
   className,
   dataPresentation,
   panelStyle,
-  zIndex = 3200
+  zIndex = 3200,
 }: OverlayDialogProps) {
   const ownerRef = useRef<string | null>(null);
   if (ownerRef.current == null) ownerRef.current = createDismissableLayerOwner();
@@ -240,9 +285,11 @@ export function OverlayDialog({
 
   useEffect(() => {
     if (!open || typeof document === "undefined") return;
-    restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    restoreFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const panel = panelRef.current;
-    const focusTarget = initialFocusRef?.current ?? focusableElements(panel ?? document.body)[0] ?? panel;
+    const focusTarget =
+      initialFocusRef?.current ?? focusableElements(panel ?? document.body)[0] ?? panel;
     focusTarget?.focus({ preventScroll: true });
     return () => {
       const restore = restoreFocusRef.current;
@@ -260,7 +307,14 @@ export function OverlayDialog({
       // Portaled SandSelect/Menu descendants own the first dismissal layer;
       // let their listener consume Escape before this modal does.
       if (event.key === "Escape") {
-        if (!shouldOverlayHandleEscape(hasOwnedDismissableLayer(owner), closeOnEscape, event.defaultPrevented)) return;
+        if (
+          !shouldOverlayHandleEscape(
+            hasOwnedDismissableLayer(owner),
+            closeOnEscape,
+            event.defaultPrevented,
+          )
+        )
+          return;
         event.preventDefault();
         event.stopPropagation();
         event.stopImmediatePropagation();
@@ -276,7 +330,10 @@ export function OverlayDialog({
       }
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || document.activeElement === panel)
+      ) {
         event.preventDefault();
         last.focus({ preventScroll: true });
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -287,15 +344,33 @@ export function OverlayDialog({
     const handlePointerDown = (event: PointerEvent): void => {
       const panel = panelRef.current;
       if (panel == null) return;
-      const insidePanel = typeof Node !== "undefined" && event.target instanceof Node && panel.contains(event.target);
+      const insidePanel =
+        typeof Node !== "undefined" && event.target instanceof Node && panel.contains(event.target);
       const ownedChildLayer = isOwnedDismissableLayerTarget(event.target, owner);
-      if (shouldOverlayDismissPointer(insidePanel, ownedChildLayer, closeOnBackdrop, event.defaultPrevented, event.ctrlKey)) onCloseRef.current();
+      if (
+        shouldOverlayDismissPointer(
+          insidePanel,
+          ownedChildLayer,
+          closeOnBackdrop,
+          event.defaultPrevented,
+          event.ctrlKey,
+        )
+      )
+        onCloseRef.current();
     };
     const handleFocusIn = (event: FocusEvent): void => {
       const panel = panelRef.current;
       if (panel == null) return;
-      const insidePanel = typeof Node !== "undefined" && event.target instanceof Node && panel.contains(event.target);
-      if (!shouldOverlayContainFocus(insidePanel, isOwnedDismissableLayerTarget(event.target, owner), trapFocus)) return;
+      const insidePanel =
+        typeof Node !== "undefined" && event.target instanceof Node && panel.contains(event.target);
+      if (
+        !shouldOverlayContainFocus(
+          insidePanel,
+          isOwnedDismissableLayerTarget(event.target, owner),
+          trapFocus,
+        )
+      )
+        return;
       panel.focus({ preventScroll: true });
     };
     document.addEventListener("keydown", handleKeyDown, true);
@@ -312,8 +387,23 @@ export function OverlayDialog({
   const markers = projectOverlayDialogMarkers({ status: "open" });
   // @evidence src/app/dist/renderer/assets/index-lCyB53CO.css#byteOffset=80768
   const tree = (
-    <div style={{ position: "fixed", inset: 0, display: "grid", placeItems: "center", pointerEvents: "none", zIndex }}>
-      <div aria-hidden="true" className="sand-dialog__scrim ui-dialog-backdrop" data-ui-dialog-backdrop {...markers} style={{ position: "fixed", inset: 0, pointerEvents: "auto", background: "#00000080" }} />
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        display: "grid",
+        placeItems: "center",
+        pointerEvents: "none",
+        zIndex,
+      }}
+    >
+      <div
+        aria-hidden="true"
+        className="sand-dialog__scrim ui-dialog-backdrop"
+        data-ui-dialog-backdrop
+        {...markers}
+        style={{ position: "fixed", inset: 0, pointerEvents: "auto", background: "#00000080" }}
+      />
       <div
         aria-describedby={describedBy}
         aria-label={label}
@@ -325,10 +415,20 @@ export function OverlayDialog({
         data-ui-dialog-root
         ref={panelRef}
         role={role}
-        style={{ position: "relative", zIndex: 1, maxWidth: "calc(100vw - 32px)", maxHeight: "calc(100vh - 32px)", outline: "none", pointerEvents: "auto", ...panelStyle }}
+        style={{
+          position: "relative",
+          zIndex: 1,
+          maxWidth: "calc(100vw - 32px)",
+          maxHeight: "calc(100vh - 32px)",
+          outline: "none",
+          pointerEvents: "auto",
+          ...panelStyle,
+        }}
         tabIndex={-1}
       >
-        <DismissableLayerOwnerContext.Provider value={owner}>{children}</DismissableLayerOwnerContext.Provider>
+        <DismissableLayerOwnerContext.Provider value={owner}>
+          {children}
+        </DismissableLayerOwnerContext.Provider>
       </div>
     </div>
   );
@@ -343,5 +443,14 @@ export interface OverlayIconProps {
 }
 
 export function OverlayIcon({ name, label, children }: OverlayIconProps) {
-  return <span aria-hidden={label == null ? "true" : undefined} aria-label={label} data-icon-name={name} style={{ fontFamily: "cursor-icons" }}>{children}</span>;
+  return (
+    <span
+      aria-hidden={label == null ? "true" : undefined}
+      aria-label={label}
+      data-icon-name={name}
+      style={{ fontFamily: "cursor-icons" }}
+    >
+      {children}
+    </span>
+  );
 }

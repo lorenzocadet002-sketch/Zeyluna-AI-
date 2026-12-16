@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { isRecord } from "@rakazo/core";
-import { registrableDomain } from "@rakazo/core/egress";
-import { bestEffort } from "@rakazo/logging";
+import { isRecord } from "@zeyluna/core";
+import { registrableDomain } from "@zeyluna/core/egress";
+import { bestEffort } from "@zeyluna/logging";
 import type { ResolveHostname } from "../network/network-address.js";
 import { fetchSafeHttpRequest, fetchSafeWebText } from "../web/web-ssrf.js";
 

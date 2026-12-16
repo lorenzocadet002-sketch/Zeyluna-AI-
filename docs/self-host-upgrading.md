@@ -161,8 +161,8 @@ because a Space can have more than one account for the same app.
 `${{ github.repository }}` rather than hardcoded, so a fork's CI fills the fork's own namespace. For
 this repository that is:
 
-| Image                             | Contents                                                                |
-| --------------------------------- | ----------------------------------------------------------------------- |
+| Image                                                | Contents                                                                |
+| ---------------------------------------------------- | ----------------------------------------------------------------------- |
 | `ghcr.io/lorenzocadet002-sketch/zeyluna-ai/app`      | api, worker, web, and sandbox supervisor — one image, multiple commands |
 | `ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer` | Linux desktop used as each bot computer                                 |
 | `ghcr.io/lorenzocadet002-sketch/zeyluna-ai/updater`  | the updater sidecar, plus the Docker CLI                                |
@@ -425,7 +425,7 @@ able to resolve the same strings, or it silently creates empty directories where
 Caddyfile should be. Compose makes the effective `-p` value available for interpolation but does
 not automatically put it in a container's environment, so the production file explicitly assigns
 `COMPOSE_PROJECT_NAME` to the updater. A standalone sidecar can instead set
-`ZEYLUNA_COMPOSE_PROJECT_NAME`; the final fallback is `rakazo-prod`. Without that propagation, a
+`ZEYLUNA_COMPOSE_PROJECT_NAME`; the final fallback is `zeyluna-prod`. Without that propagation, a
 stack started with `-p something-else` would be left alone while a second project with a new empty
 Postgres volume came up beside it.
 
@@ -436,8 +436,8 @@ sees:
   `/srv/zeyluna` is the default and supported production layout. Set `ZEYLUNA_DEPLOY_DIR` explicitly
   when the checkout is elsewhere.
 - **Docker Desktop (Windows/macOS).** The daemon runs in a VM that mounts your drive somewhere else.
-  On Windows, `C:` appears at `/run/desktop/mnt/host/c`, so a checkout at `C:\Users\you\rakazo` is
-  `ZEYLUNA_DEPLOY_DIR=/run/desktop/mnt/host/c/Users/you/rakazo`. Host Git may use `core.autocrlf=true`; the updater ignores CR-only diffs so that does not block `/apply`. Verify the mount before deploying:
+  On Windows, `C:` appears at `/run/desktop/mnt/host/c`, so a checkout at `C:\Users\you\zeyluna` is
+  `ZEYLUNA_DEPLOY_DIR=/run/desktop/mnt/host/c/Users/you/zeyluna`. Host Git may use `core.autocrlf=true`; the updater ignores CR-only diffs so that does not block `/apply`. Verify the mount before deploying:
 
 ```bash
 docker compose --env-file .env -f infra/compose/docker-compose.prod.yml \

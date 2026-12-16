@@ -142,7 +142,8 @@ export const AR_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "ترويسات مخصصة غير صالحة",
   "That address redirects elsewhere. Enter the final Zeyluna AI server address.":
     "يعيد هذا العنوان التوجيه إلى مكان آخر. أدخل العنوان النهائي لخادم Zeyluna AI.",
-  "That address did not respond like a Zeyluna AI server.": "لم يستجب هذا العنوان كخادم Zeyluna AI.",
+  "That address did not respond like a Zeyluna AI server.":
+    "لم يستجب هذا العنوان كخادم Zeyluna AI.",
   "The server answered with HTTP {status}.": "استجاب الخادم بالرمز HTTP {status}.",
   "Timed out reaching that address.": "انتهت المهلة أثناء الوصول إلى هذا العنوان.",
   "Nothing is listening at that address yet.": "لا توجد خدمة تستمع على هذا العنوان بعد.",
@@ -235,7 +236,8 @@ export const AR_MESSAGES: Record<string, string> = {
   "Connect to a server you or your team already run.": "اتصل بخادم تشغّله أنت أو فريقك بالفعل.",
   "Zeyluna AI needs Docker Desktop to run on this computer.":
     "يحتاج Zeyluna AI إلى Docker Desktop للعمل على هذا الحاسوب.",
-  "Zeyluna AI needs Docker to run on this computer.": "يحتاج Zeyluna AI إلى Docker للعمل على هذا الحاسوب.",
+  "Zeyluna AI needs Docker to run on this computer.":
+    "يحتاج Zeyluna AI إلى Docker للعمل على هذا الحاسوب.",
   "Docker Desktop is a free app that runs Zeyluna AI in the background. Install it and open it once.":
     "Docker Desktop تطبيق مجاني يشغّل Zeyluna AI في الخلفية. ثبّته وافتحه مرة واحدة.",
   "Install Docker Engine and start it.": "ثبّت Docker Engine وشغّله.",

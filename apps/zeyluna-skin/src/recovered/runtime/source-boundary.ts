@@ -6,7 +6,10 @@ export interface SourceFailureDetail extends Record<string, unknown> {
 }
 
 export class SourceFailure extends Error {
-  constructor(readonly failure: SourceFailureDetail, message = failure.code) {
+  constructor(
+    readonly failure: SourceFailureDetail,
+    message = failure.code,
+  ) {
     super(message);
     this.name = "SourceFailure";
   }

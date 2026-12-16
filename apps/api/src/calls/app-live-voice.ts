@@ -5,13 +5,13 @@ import type {
   RealtimeFanout,
   RealtimeVoiceSession,
   RealtimeVoiceSessionRequest,
-} from "@rakazo/adapter-kit";
-import { LiveVoiceBridge } from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
-import { admitSpeech, runAsTenant, settleSpeech } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import { LiveVoiceBridge } from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
+import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
+import { admitSpeech, runAsTenant, settleSpeech } from "@zeyluna/db";
+import { bestEffort } from "@zeyluna/logging";
 import { assertTeachingSendAllowed } from "../bots/taught-skills.js";
 import { resolveThreadTarget } from "../threads/thread-target.js";
 import { hasCredentialVoiceConsent } from "../voice/credential-consent.js";

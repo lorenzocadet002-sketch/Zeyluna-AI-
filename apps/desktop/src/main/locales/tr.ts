@@ -91,7 +91,8 @@ export const TR_MESSAGES: Record<string, string> = {
     "Tarayıcıda oturum açma başlatılamadı. Diğer oturum açma denemelerini kapatıp yeniden deneyin.",
   "Sign-in callback rejected. Return to Zeyluna AI to retry.":
     "Oturum açma yanıtı reddedildi. Yeniden denemek için Zeyluna AI’ya dönün.",
-  "You can close this tab and return to Zeyluna AI.": "Bu sekmeyi kapatıp Zeyluna AI’ya dönebilirsiniz.",
+  "You can close this tab and return to Zeyluna AI.":
+    "Bu sekmeyi kapatıp Zeyluna AI’ya dönebilirsiniz.",
   "Set up Zeyluna AI": "Zeyluna AI’yu Kur",
   "Quit Zeyluna AI": "Zeyluna AI’dan Çık",
   "Welcome to Zeyluna AI": "Zeyluna AI’ya hoş geldiniz",

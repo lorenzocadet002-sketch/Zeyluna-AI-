@@ -17,7 +17,11 @@ export type CommandPaletteRoutineSnapshot =
   | { readonly status: "loading"; readonly value: readonly CommandPaletteRoutine[] }
   | { readonly status: "ready"; readonly value: readonly CommandPaletteRoutine[] }
   | { readonly status: "empty"; readonly value: readonly [] }
-  | { readonly status: "failed"; readonly value: readonly CommandPaletteRoutine[]; readonly error: string }
+  | {
+      readonly status: "failed";
+      readonly value: readonly CommandPaletteRoutine[];
+      readonly error: string;
+    }
   | { readonly status: "unavailable"; readonly value: readonly [] }
   | { readonly status: "cancelled"; readonly value: readonly CommandPaletteRoutine[] };
 
@@ -41,15 +45,23 @@ function isTimestamp(value: unknown): value is number {
 }
 
 function routineFromCoordinator(value: unknown): CommandPaletteRoutine | null {
-  if (!isRecord(value) || typeof value.agentId !== "string" || value.agentId.length === 0 || !isRecord(value.automation)) return null;
+  if (
+    !isRecord(value) ||
+    typeof value.agentId !== "string" ||
+    value.agentId.length === 0 ||
+    !isRecord(value.automation)
+  )
+    return null;
   const automation = value.automation;
   if (
-    typeof automation.id !== "string" || automation.id.length === 0 ||
+    typeof automation.id !== "string" ||
+    automation.id.length === 0 ||
     typeof automation.name !== "string" ||
     typeof automation.triggerDescription !== "string" ||
     !isTimestamp(automation.createdAt) ||
     !(automation.lastRunAt === null || isTimestamp(automation.lastRunAt))
-  ) return null;
+  )
+    return null;
   return {
     agentId: value.agentId,
     automation: {
@@ -57,16 +69,18 @@ function routineFromCoordinator(value: unknown): CommandPaletteRoutine | null {
       name: automation.name,
       triggerDescription: automation.triggerDescription,
       createdAt: automation.createdAt,
-      lastRunAt: automation.lastRunAt
-    }
+      lastRunAt: automation.lastRunAt,
+    },
   };
 }
 
 export function commandPaletteRoutinesFromCoordinator(value: unknown): CommandPaletteRoutine[] {
-  return Array.isArray(value) ? value.flatMap((candidate) => {
-    const routine = routineFromCoordinator(candidate);
-    return routine == null ? [] : [routine];
-  }) : [];
+  return Array.isArray(value)
+    ? value.flatMap((candidate) => {
+        const routine = routineFromCoordinator(candidate);
+        return routine == null ? [] : [routine];
+      })
+    : [];
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L523
@@ -81,7 +95,10 @@ export function commandPaletteRoutineRecency(routine: CommandPaletteRoutine): nu
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L523
-export function activateCommandPaletteRoutine(routine: CommandPaletteRoutine, onOpenRoutine: (agentId: string) => void): void {
+export function activateCommandPaletteRoutine(
+  routine: CommandPaletteRoutine,
+  onOpenRoutine: (agentId: string) => void,
+): void {
   onOpenRoutine(routine.agentId);
 }
 
@@ -93,7 +110,9 @@ function isUnavailable(error: unknown): boolean {
   return isRecord(error) && error.code === "source/capability-unavailable";
 }
 
-export function createCommandPaletteRoutineProvider(source: RoutineSource): CommandPaletteRoutineProvider {
+export function createCommandPaletteRoutineProvider(
+  source: RoutineSource,
+): CommandPaletteRoutineProvider {
   const listeners = new Set<() => void>();
   let snapshot: CommandPaletteRoutineSnapshot = { status: "empty", value: [] };
   let requestId = 0;
@@ -125,16 +144,25 @@ export function createCommandPaletteRoutineProvider(source: RoutineSource): Comm
       publish({ status: "loading", value: previous });
       try {
         const raw = await source.listAllAutomations({ signal: nextController.signal });
-        if (disposed || currentRequestId !== requestId || nextController.signal.aborted) return { status: "cancelled", value: previous };
+        if (disposed || currentRequestId !== requestId || nextController.signal.aborted)
+          return { status: "cancelled", value: previous };
         const routines = commandPaletteRoutinesFromCoordinator(raw);
-        const next: CommandPaletteRoutineSnapshot = routines.length === 0 ? { status: "empty", value: [] } : { status: "ready", value: routines };
+        const next: CommandPaletteRoutineSnapshot =
+          routines.length === 0
+            ? { status: "empty", value: [] }
+            : { status: "ready", value: routines };
         publish(next);
         return next;
       } catch (error) {
-        if (disposed || currentRequestId !== requestId || nextController.signal.aborted) return { status: "cancelled", value: previous };
+        if (disposed || currentRequestId !== requestId || nextController.signal.aborted)
+          return { status: "cancelled", value: previous };
         const next: CommandPaletteRoutineSnapshot = isUnavailable(error)
           ? { status: "unavailable", value: [] as const }
-          : { status: "failed", value: previous, error: error instanceof Error ? error.message : String(error) };
+          : {
+              status: "failed",
+              value: previous,
+              error: error instanceof Error ? error.message : String(error),
+            };
         publish(next);
         return next;
       } finally {
@@ -157,6 +185,6 @@ export function createCommandPaletteRoutineProvider(source: RoutineSource): Comm
       disposed = true;
       cancel();
       listeners.clear();
-    }
+    },
   };
 }

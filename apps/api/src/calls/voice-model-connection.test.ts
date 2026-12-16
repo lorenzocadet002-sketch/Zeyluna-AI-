@@ -1,8 +1,8 @@
-import { VoiceAccountError } from "@rakazo/adapter-kit";
-import * as adapters from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import * as db from "@rakazo/db";
-import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
+import { VoiceAccountError } from "@zeyluna/adapter-kit";
+import * as adapters from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import * as db from "@zeyluna/db";
+import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
 import { Hono } from "hono";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { VoiceDeps } from "./voice.js";
@@ -276,7 +276,7 @@ describe("accountVoiceCatalog", () => {
   });
 
   it("offers neither connections nor a sign-in for a model provider the deployment refuses", async () => {
-    vi.stubEnv("RAKAZO_MODEL_PROVIDER_ALLOWLIST", "openrouter");
+    vi.stubEnv("ZEYLUNA_MODEL_PROVIDER_ALLOWLIST", "openrouter");
     for (const credentials of [[], [xaiModelCredential]]) {
       const xai = (await catalogFor(credentials)).find((entry) => entry.id === "xai");
       expect(xai).toBeDefined();

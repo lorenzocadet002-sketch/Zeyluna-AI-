@@ -3,9 +3,9 @@ import type {
   AgentHomeStore,
   JobPublisher,
   SandboxProvider,
-} from "@rakazo/adapter-kit";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
-import { ModelLockedError } from "@rakazo/db";
+} from "@zeyluna/adapter-kit";
+import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
+import { ModelLockedError } from "@zeyluna/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { updateChildBot } from "../bots/child-bot-settings.js";
 import {

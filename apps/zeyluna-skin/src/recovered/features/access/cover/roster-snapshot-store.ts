@@ -8,7 +8,7 @@ import type { AgentDesktopBridge } from "../../../contracts/desktop-bridge";
 
 export const ROSTER_SNAPSHOT_SLICE = {
   slice: "roster.last-roster",
-  schemaVersion: 2
+  schemaVersion: 2,
 } as const;
 
 export type RosterSnapshotLoadState = "loading" | "ready" | "error";
@@ -66,23 +66,28 @@ function stringArray(value: unknown): value is string[] {
 }
 
 function strictPersistedAgent(value: unknown): RosterSnapshotAgent | null {
-  if (!isRecord(value)
-    || !nonEmptyString(value.id)
-    || typeof value.name !== "string"
-    || typeof value.description !== "string"
-    || typeof value.path !== "string"
-    || typeof value.createdAt !== "number" || !Number.isFinite(value.createdAt)
-    || typeof value.updatedAt !== "number" || !Number.isFinite(value.updatedAt)
-    || typeof value.hasUnread !== "boolean"
-    || typeof value.notificationsEnabled !== "boolean"
-    || typeof value.notifyOnUpdatesEnabled !== "boolean"
-    || typeof value.isGroup !== "boolean"
-    || typeof value.origin !== "string"
-    || value.lastMessageId !== null && typeof value.lastMessageId !== "string"
-    || value.lastEntry !== null && !isRecord(value.lastEntry)
-    || value.awaitingUserResponse !== null && !isRecord(value.awaitingUserResponse)
-    || !stringArray(value.memberIds)
-    || !stringArray(value.conversationPartnerIds)) return null;
+  if (
+    !isRecord(value) ||
+    !nonEmptyString(value.id) ||
+    typeof value.name !== "string" ||
+    typeof value.description !== "string" ||
+    typeof value.path !== "string" ||
+    typeof value.createdAt !== "number" ||
+    !Number.isFinite(value.createdAt) ||
+    typeof value.updatedAt !== "number" ||
+    !Number.isFinite(value.updatedAt) ||
+    typeof value.hasUnread !== "boolean" ||
+    typeof value.notificationsEnabled !== "boolean" ||
+    typeof value.notifyOnUpdatesEnabled !== "boolean" ||
+    typeof value.isGroup !== "boolean" ||
+    typeof value.origin !== "string" ||
+    (value.lastMessageId !== null && typeof value.lastMessageId !== "string") ||
+    (value.lastEntry !== null && !isRecord(value.lastEntry)) ||
+    (value.awaitingUserResponse !== null && !isRecord(value.awaitingUserResponse)) ||
+    !stringArray(value.memberIds) ||
+    !stringArray(value.conversationPartnerIds)
+  )
+    return null;
   return { ...value, id: value.id, name: value.name } as RosterSnapshotAgent;
 }
 
@@ -101,7 +106,15 @@ function parsePersistedRoster(value: unknown): RosterSnapshotAgent[] | null {
 
 function parseLiveAgent(value: unknown): RosterSnapshotAgent | null {
   if (!isRecord(value) || !nonEmptyString(value.id) || typeof value.name !== "string") return null;
-  return { ...value, id: value.id, name: value.name, memberIds: stringArray(value.memberIds) ? value.memberIds : [], conversationPartnerIds: stringArray(value.conversationPartnerIds) ? value.conversationPartnerIds : [] } as RosterSnapshotAgent;
+  return {
+    ...value,
+    id: value.id,
+    name: value.name,
+    memberIds: stringArray(value.memberIds) ? value.memberIds : [],
+    conversationPartnerIds: stringArray(value.conversationPartnerIds)
+      ? value.conversationPartnerIds
+      : [],
+  } as RosterSnapshotAgent;
 }
 
 export function parseCompleteRosterPayload(value: unknown): RosterSnapshotAgent[] | null {
@@ -133,10 +146,14 @@ function parseFailure(reason: unknown): RosterSnapshotFailure {
     return {
       code: nonEmptyString(reason.code) ? reason.code : "roster-load-failed",
       message: typeof reason.message === "string" ? reason.message : null,
-      transportKind: typeof reason.transportKind === "string" ? reason.transportKind : null
+      transportKind: typeof reason.transportKind === "string" ? reason.transportKind : null,
     };
   }
-  return { code: "roster-load-failed", message: reason instanceof Error ? reason.message : null, transportKind: null };
+  return {
+    code: "roster-load-failed",
+    message: reason instanceof Error ? reason.message : null,
+    transportKind: null,
+  };
 }
 
 function accountKey(accountSlot: string): string {
@@ -148,7 +165,8 @@ function parsePersistedEnvelope(value: string | null): RosterSnapshotAgent[] | n
   if (value == null) return null;
   try {
     const parsed: unknown = JSON.parse(value);
-    if (!isRecord(parsed) || parsed.schemaVersion !== ROSTER_SNAPSHOT_SLICE.schemaVersion) return null;
+    if (!isRecord(parsed) || parsed.schemaVersion !== ROSTER_SNAPSHOT_SLICE.schemaVersion)
+      return null;
     return parsePersistedRoster(parsed.value);
   } catch {
     return null;
@@ -157,14 +175,14 @@ function parsePersistedEnvelope(value: string | null): RosterSnapshotAgent[] | n
 
 export function createRosterSnapshotSource(
   client: Pick<ProductionCoordinatorClient, "call" | "subscribe" | "subscribeTransport">,
-  persistence: Pick<AgentDesktopBridge["clientPersistence"], "read">
+  persistence: Pick<AgentDesktopBridge["clientPersistence"], "read">,
 ): RosterSnapshotSource {
   return {
     listAgents: () => client.call("listAgents"),
     readPersisted: (accountSlot) => persistence.read(accountKey(accountSlot)),
     subscribeAgents: (listener) => client.subscribe("agents", listener),
     subscribeAgentUpserted: (listener) => client.subscribe("agent-upserted", listener),
-    subscribeTransport: (listener) => client.subscribeTransport(listener)
+    subscribeTransport: (listener) => client.subscribeTransport(listener),
   };
 }
 
@@ -176,7 +194,7 @@ const INITIAL_ROSTER_SNAPSHOT: RosterSnapshot = {
   failure: null,
   isFetching: false,
   confirmedFetches: 0,
-  transport: "connecting"
+  transport: "connecting",
 };
 
 export function createRosterSnapshotStore(input: {
@@ -194,7 +212,9 @@ export function createRosterSnapshotStore(input: {
   let stopTransport: (() => void) | null = null;
   const listeners = new Set<() => void>();
 
-  const notify = () => { for (const listener of [...listeners]) listener(); };
+  const notify = () => {
+    for (const listener of [...listeners]) listener();
+  };
   const current = (expected: number, expectedAccount: string | null): boolean =>
     !disposed && generation === expected && accountSlot === expectedAccount;
   const setSnapshot = (next: RosterSnapshot) => {
@@ -202,8 +222,11 @@ export function createRosterSnapshotStore(input: {
     snapshot = next;
     notify();
   };
-  const ingestComplete = (rows: RosterSnapshotAgent[], expectedGeneration: number | null = null) => {
-    if (disposed || expectedGeneration != null && expectedGeneration !== generation) return;
+  const ingestComplete = (
+    rows: RosterSnapshotAgent[],
+    expectedGeneration: number | null = null,
+  ) => {
+    if (disposed || (expectedGeneration != null && expectedGeneration !== generation)) return;
     setSnapshot({
       ...snapshot,
       agents: rows,
@@ -212,7 +235,7 @@ export function createRosterSnapshotStore(input: {
       loadState: "ready",
       failure: null,
       isFetching: false,
-      confirmedFetches: snapshot.confirmedFetches + (expectedGeneration == null ? 0 : 1)
+      confirmedFetches: snapshot.confirmedFetches + (expectedGeneration == null ? 0 : 1),
     });
   };
   const ingestAgents = (value: unknown) => {
@@ -224,37 +247,66 @@ export function createRosterSnapshotStore(input: {
     const row = parseUpsertEvent(value);
     if (row == null) return;
     const rows = snapshot.agents.some((agent) => agent.id === row.id)
-      ? snapshot.agents.map((agent) => agent.id === row.id ? row : agent)
+      ? snapshot.agents.map((agent) => (agent.id === row.id ? row : agent))
       : [...snapshot.agents, row];
-    setSnapshot({ ...snapshot, agents: rows, loadState: rows.length > 0 ? "ready" : snapshot.loadState, isShowingRestoredRoster: snapshot.isShowingRestoredRoster });
+    setSnapshot({
+      ...snapshot,
+      agents: rows,
+      loadState: rows.length > 0 ? "ready" : snapshot.loadState,
+      isShowingRestoredRoster: snapshot.isShowingRestoredRoster,
+    });
   };
   const fetchRoster = (): Promise<void> => {
     if (disposed || !connected || accountSlot == null) return Promise.resolve();
     if (pendingFetch != null) return pendingFetch;
     const expectedGeneration = generation;
     const expectedAccount = accountSlot;
-    setSnapshot({ ...snapshot, isFetching: true, loadState: snapshot.agents.length > 0 ? "ready" : "loading" });
-    const request = input.source.listAgents().then((value) => {
-      if (!current(expectedGeneration, expectedAccount)) return;
-      const rows = parseCompleteRosterPayload(value);
-      if (rows == null) {
-        setSnapshot({ ...snapshot, isFetching: false, loadState: snapshot.agents.length > 0 ? "ready" : "error", failure: { code: "malformed-roster", message: null, transportKind: null } });
-        return;
-      }
-      ingestComplete(rows, expectedGeneration);
-    }, (reason) => {
-      if (!current(expectedGeneration, expectedAccount)) return;
-      const failure = parseFailure(reason);
-      setSnapshot({ ...snapshot, isFetching: false, loadState: snapshot.agents.length > 0 ? "ready" : "error", failure });
-    }).finally(() => {
-      if (pendingFetch === request) pendingFetch = null;
+    setSnapshot({
+      ...snapshot,
+      isFetching: true,
+      loadState: snapshot.agents.length > 0 ? "ready" : "loading",
     });
+    const request = input.source
+      .listAgents()
+      .then(
+        (value) => {
+          if (!current(expectedGeneration, expectedAccount)) return;
+          const rows = parseCompleteRosterPayload(value);
+          if (rows == null) {
+            setSnapshot({
+              ...snapshot,
+              isFetching: false,
+              loadState: snapshot.agents.length > 0 ? "ready" : "error",
+              failure: { code: "malformed-roster", message: null, transportKind: null },
+            });
+            return;
+          }
+          ingestComplete(rows, expectedGeneration);
+        },
+        (reason) => {
+          if (!current(expectedGeneration, expectedAccount)) return;
+          const failure = parseFailure(reason);
+          setSnapshot({
+            ...snapshot,
+            isFetching: false,
+            loadState: snapshot.agents.length > 0 ? "ready" : "error",
+            failure,
+          });
+        },
+      )
+      .finally(() => {
+        if (pendingFetch === request) pendingFetch = null;
+      });
     pendingFetch = request;
     return request;
   };
   const restore = async (expectedGeneration: number, expectedAccount: string): Promise<void> => {
     let persisted: string | null;
-    try { persisted = await input.source.readPersisted(expectedAccount); } catch { return; }
+    try {
+      persisted = await input.source.readPersisted(expectedAccount);
+    } catch {
+      return;
+    }
     if (!current(expectedGeneration, expectedAccount) || snapshot.hasCompleteRoster) return;
     const rows = parsePersistedEnvelope(persisted);
     if (rows == null || rows.length === 0) return;
@@ -272,7 +324,9 @@ export function createRosterSnapshotStore(input: {
     subscribe(listener) {
       if (disposed) return () => {};
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     async connect(nextAccountSlot) {
       if (disposed) return;
@@ -329,6 +383,6 @@ export function createRosterSnapshotStore(input: {
       stopUpserts = null;
       stopTransport = null;
       listeners.clear();
-    }
+    },
   };
 }

@@ -3,14 +3,14 @@ import type { Server } from "node:http";
 import { createServer as createHttpServer, request as httpRequestFn } from "node:http";
 import type { AddressInfo } from "node:net";
 import { connect } from "node:net";
-import type { ScreenCapabilityScope } from "@rakazo/core/node/screen-capability";
+import type { ScreenCapabilityScope } from "@zeyluna/core/node/screen-capability";
 import {
   addScreenProxyCapability,
   openScreenCapability,
   SCREEN_TARGET_ENDPOINT,
-} from "@rakazo/core/node/screen-capability";
-import { deferred } from "@rakazo/core/test-async";
-import type { Logger } from "@rakazo/logging";
+} from "@zeyluna/core/node/screen-capability";
+import { deferred } from "@zeyluna/core/test-async";
+import type { Logger } from "@zeyluna/logging";
 import { afterEach, describe, expect, it } from "vitest";
 import { createWebSocketStream, WebSocketServer } from "ws";
 import type { Middleware, WebServerHost, WebServerSettings } from "./preview-middleware.js";

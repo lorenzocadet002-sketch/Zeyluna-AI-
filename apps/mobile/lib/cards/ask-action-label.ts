@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
-import { ALLOW_ANY_SITE_ANSWER } from "@rakazo/contracts";
-import { allowEverySiteLabel, alwaysAllowActionLabel } from "@rakazo/i18n/approval-action";
+import { ALLOW_ANY_SITE_ANSWER } from "@zeyluna/contracts";
+import { allowEverySiteLabel, alwaysAllowActionLabel } from "@zeyluna/i18n/approval-action";
 
 export type AskAction = { id: string; label: string; outcome?: "created" | "cancelled" };
 

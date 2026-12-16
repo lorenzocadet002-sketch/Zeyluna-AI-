@@ -1,6 +1,6 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { AgentRunRequest, AgentRuntime } from "@rakazo/adapter-kit";
-import { createRunExecutor, createWebProvider, PiAgentRuntime } from "@rakazo/adapters";
+import type { AgentRunRequest, AgentRuntime } from "@zeyluna/adapter-kit";
+import { createRunExecutor, createWebProvider, PiAgentRuntime } from "@zeyluna/adapters";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type * as ComputerLifecycle from "../../../adapters/src/computers/computer-lifecycle.js";
 import { parallelMcpFixture } from "../../../adapters/src/providers/web/parallel/parallel-web.test-support.js";

@@ -38,16 +38,25 @@ export function ErrorBoundarySurface({ error, componentStack, labels }: ErrorBou
       // Keep the error surface visible when clipboard access is unavailable.
     }
   };
-  return <div className="sand-error-boundary--app" style={{ display: "grid", height: "100%", placeItems: "center" }}>
-    <div>
-      <div aria-describedby={detailId} aria-labelledby={titleId} role="alert">
-        <p id={titleId}>{labels.title}</p>
-        <p id={detailId}>{labels.detail}</p>
-      </div>
+  return (
+    <div
+      className="sand-error-boundary--app"
+      style={{ display: "grid", height: "100%", placeItems: "center" }}
+    >
       <div>
-        <button onClick={() => window.location.reload()} type="button">{labels.reload}</button>
-        <button onClick={() => void copyError()} type="button">{copied ? labels.copied : labels.copyError}</button>
+        <div aria-describedby={detailId} aria-labelledby={titleId} role="alert">
+          <p id={titleId}>{labels.title}</p>
+          <p id={detailId}>{labels.detail}</p>
+        </div>
+        <div>
+          <button onClick={() => window.location.reload()} type="button">
+            {labels.reload}
+          </button>
+          <button onClick={() => void copyError()} type="button">
+            {copied ? labels.copied : labels.copyError}
+          </button>
+        </div>
       </div>
     </div>
-  </div>;
+  );
 }

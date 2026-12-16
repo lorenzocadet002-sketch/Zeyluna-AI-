@@ -73,7 +73,8 @@ export function normalizeLinkUrl(value: unknown): string | null {
   if (!/^https?:\/\//i.test(trimmed)) return null;
   try {
     const parsed = new URL(trimmed);
-    return (parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.hostname.length > 0
+    return (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      parsed.hostname.length > 0
       ? parsed.toString()
       : null;
   } catch {
@@ -104,10 +105,19 @@ function richTextBareLink(value: string): string | null {
   }
   const paragraphs = document.content?.filter((node) => node.type === "paragraph") ?? [];
   if (paragraphs.length !== 1) return null;
-  const content = paragraphs[0]?.content?.filter((node) => node.type !== "text" || typeof node.text !== "string" || node.text.trim().length > 0) ?? [];
+  const content =
+    paragraphs[0]?.content?.filter(
+      (node) =>
+        node.type !== "text" || typeof node.text !== "string" || node.text.trim().length > 0,
+    ) ?? [];
   if (content.length !== 1) return null;
   const node = content[0];
-  if (node?.type !== "text" || typeof node.text !== "string" || node.marks?.some((mark) => mark.type === "code") === true) return null;
+  if (
+    node?.type !== "text" ||
+    typeof node.text !== "string" ||
+    node.marks?.some((mark) => mark.type === "code") === true
+  )
+    return null;
   const href = node.marks?.find((mark) => mark.type === "link")?.attrs?.href;
   return normalizeLinkUrl(typeof href === "string" ? href : node.text);
 }
@@ -123,7 +133,15 @@ export function extractBareLink(content: string, richText?: string): string | nu
 
 /** Applies the send-message:text guards before extracting its bare URL. */
 export function extractSendMessageTextLink(entry: unknown): string | null {
-  if (!isRecord(entry) || entry.kind !== "send-message" || entry.streaming === true || !isRecord(entry.message) || entry.message.type !== "text" || typeof entry.message.content !== "string") return null;
+  if (
+    !isRecord(entry) ||
+    entry.kind !== "send-message" ||
+    entry.streaming === true ||
+    !isRecord(entry.message) ||
+    entry.message.type !== "text" ||
+    typeof entry.message.content !== "string"
+  )
+    return null;
   if (Array.isArray(entry.message.images) && entry.message.images.length > 0) return null;
   return extractBareLink(entry.message.content);
 }
@@ -137,17 +155,30 @@ export function projectLinkMetadata(value: unknown): LinkCardMetadata | null {
   if (!isRecord(value)) return null;
   const metadata: LinkCardMetadata = {
     ...(nonEmptyString(value.url) == null ? {} : { url: nonEmptyString(value.url) }),
-    ...(nonEmptyString(value.canonicalUrl) == null ? {} : { canonicalUrl: nonEmptyString(value.canonicalUrl) }),
+    ...(nonEmptyString(value.canonicalUrl) == null
+      ? {}
+      : { canonicalUrl: nonEmptyString(value.canonicalUrl) }),
     ...(nonEmptyString(value.title) == null ? {} : { title: nonEmptyString(value.title) }),
-    ...(nonEmptyString(value.description) == null ? {} : { description: nonEmptyString(value.description) }),
+    ...(nonEmptyString(value.description) == null
+      ? {}
+      : { description: nonEmptyString(value.description) }),
     ...(nonEmptyString(value.siteName) == null ? {} : { siteName: nonEmptyString(value.siteName) }),
     ...(nonEmptyString(value.hostname) == null ? {} : { hostname: nonEmptyString(value.hostname) }),
-    ...(nullableString(value.imageDataUrl) === undefined ? {} : { imageDataUrl: nullableString(value.imageDataUrl) }),
-    ...(nullableString(value.faviconDataUrl) === undefined ? {} : { faviconDataUrl: nullableString(value.faviconDataUrl) }),
+    ...(nullableString(value.imageDataUrl) === undefined
+      ? {}
+      : { imageDataUrl: nullableString(value.imageDataUrl) }),
+    ...(nullableString(value.faviconDataUrl) === undefined
+      ? {}
+      : { faviconDataUrl: nullableString(value.faviconDataUrl) }),
     ...(finiteNumber(value.fetchedAt) == null ? {} : { fetchedAt: finiteNumber(value.fetchedAt) }),
   };
-  const hasCardValue = [metadata.title, metadata.description, metadata.hostname, metadata.imageDataUrl, metadata.faviconDataUrl]
-    .some((candidate) => candidate != null && candidate !== "");
+  const hasCardValue = [
+    metadata.title,
+    metadata.description,
+    metadata.hostname,
+    metadata.imageDataUrl,
+    metadata.faviconDataUrl,
+  ].some((candidate) => candidate != null && candidate !== "");
   return hasCardValue ? metadata : null;
 }
 
@@ -191,66 +222,92 @@ export function createUrlCardProvider(source: UrlCardProviderSource): UrlCardPro
     entries.set(url, created);
     return created;
   };
-  const loadEntry = (url: string, entry: ResourceEntry, healFailed: boolean): Promise<LinkMetadataResourceSnapshot> => {
+  const loadEntry = (
+    url: string,
+    entry: ResourceEntry,
+    healFailed: boolean,
+  ): Promise<LinkMetadataResourceSnapshot> => {
     if (disposed) return Promise.resolve(entry.snapshot);
     if (entry.request != null) return entry.request;
-    if (!healFailed && (entry.snapshot.status === "ready" || entry.snapshot.status === "empty" || entry.snapshot.status === "failed")) return Promise.resolve(entry.snapshot);
+    if (
+      !healFailed &&
+      (entry.snapshot.status === "ready" ||
+        entry.snapshot.status === "empty" ||
+        entry.snapshot.status === "failed")
+    )
+      return Promise.resolve(entry.snapshot);
     const requestGeneration = ++entry.requestGeneration;
     entry.snapshot = { status: "loading", value: null };
     notify(entry);
-    const request = source.getLinkMetadata(url).then((raw) => {
-      if (disposed || requestGeneration !== entry.requestGeneration) return entry.snapshot;
-      const metadata = projectLinkMetadata(raw);
-      entry.snapshot = metadata == null ? EMPTY_RESOURCE : { status: "ready", value: metadata };
-      if (entry.snapshot.status === "ready") emitRevision();
-      notify(entry);
-      return entry.snapshot;
-    }, (error: unknown) => {
-      if (disposed || requestGeneration !== entry.requestGeneration) return entry.snapshot;
-      entry.snapshot = { status: "failed", value: null, error };
-      notify(entry);
-      return entry.snapshot;
-    }).finally(() => {
-      if (entry.request === request) entry.request = null;
-    });
+    const request = source
+      .getLinkMetadata(url)
+      .then(
+        (raw) => {
+          if (disposed || requestGeneration !== entry.requestGeneration) return entry.snapshot;
+          const metadata = projectLinkMetadata(raw);
+          entry.snapshot = metadata == null ? EMPTY_RESOURCE : { status: "ready", value: metadata };
+          if (entry.snapshot.status === "ready") emitRevision();
+          notify(entry);
+          return entry.snapshot;
+        },
+        (error: unknown) => {
+          if (disposed || requestGeneration !== entry.requestGeneration) return entry.snapshot;
+          entry.snapshot = { status: "failed", value: null, error };
+          notify(entry);
+          return entry.snapshot;
+        },
+      )
+      .finally(() => {
+        if (entry.request === request) entry.request = null;
+      });
     entry.request = request;
     return request;
   };
-  const publicResource = (url: string, entry: ResourceEntry): LinkMetadataResource => entry.publicResource ??= {
-    get: () => entry.snapshot,
-    subscribe(listener) {
-      if (disposed) return () => {};
-      entry.watchers += 1;
-      entry.listeners.add(listener);
-      void loadEntry(url, entry, false);
-      let active = true;
-      return () => {
-        if (!active) return;
-        active = false;
-        entry.watchers = Math.max(0, entry.watchers - 1);
-        entry.listeners.delete(listener);
-      };
-    },
-    load: () => loadEntry(url, entry, false),
-    reset() {
-      entry.requestGeneration += 1;
-      entry.request = null;
-      entry.snapshot = { status: "idle", value: null };
-      notify(entry);
-    },
-    heal: () => loadEntry(url, entry, true),
-  };
+  const publicResource = (url: string, entry: ResourceEntry): LinkMetadataResource =>
+    (entry.publicResource ??= {
+      get: () => entry.snapshot,
+      subscribe(listener) {
+        if (disposed) return () => {};
+        entry.watchers += 1;
+        entry.listeners.add(listener);
+        void loadEntry(url, entry, false);
+        let active = true;
+        return () => {
+          if (!active) return;
+          active = false;
+          entry.watchers = Math.max(0, entry.watchers - 1);
+          entry.listeners.delete(listener);
+        };
+      },
+      load: () => loadEntry(url, entry, false),
+      reset() {
+        entry.requestGeneration += 1;
+        entry.request = null;
+        entry.snapshot = { status: "idle", value: null };
+        notify(entry);
+      },
+      heal: () => loadEntry(url, entry, true),
+    });
 
   const healWatchedFailures = () => {
     if (disposed) return;
-    for (const [url, entry] of entries) if (entry.watchers > 0 && entry.snapshot.status === "failed") void loadEntry(url, entry, true);
+    for (const [url, entry] of entries)
+      if (entry.watchers > 0 && entry.snapshot.status === "failed")
+        void loadEntry(url, entry, true);
   };
 
   return {
     stateFor(url) {
       const normalized = normalizeLinkUrl(url);
       const entry = normalized == null ? null : entryFor(normalized);
-      if (normalized == null || entry == null) return { get: () => EMPTY_RESOURCE, subscribe: () => () => {}, load: async () => EMPTY_RESOURCE, reset: () => {}, heal: async () => EMPTY_RESOURCE };
+      if (normalized == null || entry == null)
+        return {
+          get: () => EMPTY_RESOURCE,
+          subscribe: () => () => {},
+          load: async () => EMPTY_RESOURCE,
+          reset: () => {},
+          heal: async () => EMPTY_RESOURCE,
+        };
       return publicResource(normalized, entry);
     },
     cachedValue(url) {

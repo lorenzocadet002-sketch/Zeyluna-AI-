@@ -1,5 +1,5 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { ConnectorTool } from "@rakazo/adapter-kit";
+import type { ConnectorTool } from "@zeyluna/adapter-kit";
 
 export const READ_TOOL_RESULT = "read_tool_result";
 

@@ -6,9 +6,9 @@ import type {
   WebProvider,
   WebSearchHit,
   WebSearchRequest,
-} from "@rakazo/adapter-kit";
-import { WebProviderBusyError } from "@rakazo/adapter-kit";
-import { withAbort } from "@rakazo/core";
+} from "@zeyluna/adapter-kit";
+import { WebProviderBusyError } from "@zeyluna/adapter-kit";
+import { withAbort } from "@zeyluna/core";
 import { z } from "zod";
 import { combineSignals } from "../../../integrations/connector-safety.js";
 import type { RemoteTransportDependencies } from "../../../mcp/remote-mcp.js";
@@ -23,7 +23,8 @@ import {
 import { assertSafeWebUrl } from "../../../web/web-ssrf.js";
 
 const ENDPOINT = "https://api.keenable.ai/mcp";
-const USER_AGENT = "Zeyluna AI/0.1 (+https://github.com/lorenzocadet002-sketch/Zeyluna-AI-; web tools)";
+const USER_AGENT =
+  "Zeyluna AI/0.1 (+https://github.com/lorenzocadet002-sketch/Zeyluna-AI-; web tools)";
 const MAX_SNIPPET_CHARS = 8_000;
 // Even escaped multibyte text stays inside the transport's 1 MB result limit.
 const KEENABLE_MAX_READ_CHARS = 100_000;
@@ -142,7 +143,7 @@ export class KeenableWebProvider implements WebProvider {
     signal.throwIfAborted();
     const headers: Record<string, string> = {
       "User-Agent": USER_AGENT,
-      "X-Keenable-Title": "rakazo",
+      "X-Keenable-Title": "zeyluna",
     };
     if (this.apiKey) headers["X-API-Key"] = this.apiKey;
     const raw = await withAbort(

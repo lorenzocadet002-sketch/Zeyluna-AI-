@@ -9,7 +9,11 @@ export interface PluginGitHubAuthBannerProps {
 
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#byteOffset=42007 (Mac exact banner)
 // @evidence recovered/frontend/app/assets/view-B5Ug8wEm.js#byteOffset=52353 (Windows exact banner)
-export function PluginGitHubAuthBanner({ authBlocked, isLaunching, onFix }: PluginGitHubAuthBannerProps) {
+export function PluginGitHubAuthBanner({
+  authBlocked,
+  isLaunching,
+  onFix,
+}: PluginGitHubAuthBannerProps) {
   if (authBlocked.length === 0) return null;
   return (
     <section

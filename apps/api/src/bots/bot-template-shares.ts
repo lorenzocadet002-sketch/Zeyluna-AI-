@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { BUILTIN_AGENT_SKILLS, VISIBLE_SKILL_ORDER } from "@rakazo/adapters";
+import { BUILTIN_AGENT_SKILLS, VISIBLE_SKILL_ORDER } from "@zeyluna/adapters";
 import type {
   Actor,
   BotTemplate,
@@ -8,12 +8,12 @@ import type {
   BotTemplateShareStatus,
   BotTemplateSharing,
   ReviewBotTemplateShare,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   BotTemplateContentSchema,
   BotTemplateSchema,
   SHARED_BOT_TEMPLATE_PREFIX,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   ClientError,
   containsRandomToken,
@@ -24,16 +24,16 @@ import {
   nextCronDate,
   parseSkillMd,
   stripDirectionalControls,
-} from "@rakazo/core";
-import type { BotTemplateShare as BotTemplateShareRow, PrismaClient } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { BotTemplateShare as BotTemplateShareRow, PrismaClient } from "@zeyluna/db";
 import {
   JsonColumnMismatchError,
   personalOrOrganizationItemIn,
   readJsonColumn,
   reportJsonColumnOnce,
   runAsSystem,
-} from "@rakazo/db";
-import { redactSensitiveText } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { redactSensitiveText } from "@zeyluna/logging";
 
 /** A bot can have no name or instructions yet; sharing it is refused until it has both. */
 type ShareDraft = Omit<BotTemplateContent, "summary" | "sample" | "apps">;

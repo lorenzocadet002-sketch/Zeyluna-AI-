@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/server";
-import { MessagingInstallRefusedError } from "@rakazo/adapter-kit";
-import { ClientError, displayName } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
+import { MessagingInstallRefusedError } from "@zeyluna/adapter-kit";
+import { ClientError, displayName } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   assertCanChangeBot,
   canViewBot,
@@ -15,7 +15,7 @@ import {
   runAsSystem,
   sharedBotMessagingIdentity,
   spaceIsShared,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import type { RouterContext } from "./context.js";
 
 export function messagingRoutes(ctx: RouterContext) {

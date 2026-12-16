@@ -1,4 +1,4 @@
-import type { UsageBreakdownInput, UsageDateRange } from "@rakazo/contracts";
+import type { UsageBreakdownInput, UsageDateRange } from "@zeyluna/contracts";
 import {
   usageBotLabel,
   usageFormatters,
@@ -6,8 +6,8 @@ import {
   usageModelCatalog,
   usageModelKey,
   usageModelLabels,
-} from "@rakazo/core/usage-model-labels";
-import { bestEffort } from "@rakazo/logging/best-effort";
+} from "@zeyluna/core/usage-model-labels";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import type { Sources } from "../../app.contract.d.ts";
 import { rethrowBake, rpc } from "../api/client.ts";
 

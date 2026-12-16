@@ -1,6 +1,6 @@
 vi.mock("../settings/ai-consent", () => ({ promptAiConsent: vi.fn() }));
 
-import { IDLE_TIMEOUT_MS, MAX_RPC_RESPONSE_BYTES } from "@rakazo/core";
+import { IDLE_TIMEOUT_MS, MAX_RPC_RESPONSE_BYTES } from "@zeyluna/core";
 import * as SecureStore from "expo-secure-store";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { subscribeIncomingCallEvents, subscribeThread } from "./api-live.js";
@@ -31,7 +31,7 @@ describe("mobile thread subscription", () => {
       spaceId: "space-1",
       name: "Caller",
       color: "",
-      avatarSet: "rakazo",
+      avatarSet: "zeyluna",
       incomingCall: {
         callId: "call-1",
         reason: "Review",

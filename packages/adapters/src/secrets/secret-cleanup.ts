@@ -8,12 +8,12 @@ import type {
   SecretCleanupKind,
   SecretPutOptions,
   SecretStore,
-} from "@rakazo/adapter-kit";
-import { SecretNotFoundError } from "@rakazo/adapter-kit";
-import { deadlineSignal } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { Prisma, runAsSystem } from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import { SecretNotFoundError } from "@zeyluna/adapter-kit";
+import { deadlineSignal } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
+import { Prisma, runAsSystem } from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import { credentialDigest } from "./credential-digest.js";
 import holderColumns from "./secret-holder-columns.json" with { type: "json" };
 

@@ -13,9 +13,9 @@ export function configPath(env: NodeJS.ProcessEnv = process.env): string {
 /** The server and key to use: environment first, then what `zeyluna login` saved. */
 export async function loadConfig(env: NodeJS.ProcessEnv = process.env): Promise<CliConfig | null> {
   const fromEnv = (url: string, key: string) => ({ url: url.replace(/\/+$/, ""), key });
-  // ZEYLUNA_* is the public name; RAKAZO_* stays a compatibility fallback only.
-  const envUrl = env.ZEYLUNA_URL || env.RAKAZO_URL;
-  const envKey = env.ZEYLUNA_API_KEY || env.RAKAZO_API_KEY;
+  // ZEYLUNA_* is the public name; ZEYLUNA_* stays a compatibility fallback only.
+  const envUrl = env.ZEYLUNA_URL || env.ZEYLUNA_URL;
+  const envKey = env.ZEYLUNA_API_KEY || env.ZEYLUNA_API_KEY;
   // The environment alone is enough; a broken saved file must not stand in its way.
   if (envUrl && envKey) return fromEnv(envUrl, envKey);
   let saved: Partial<CliConfig> = {};
@@ -24,7 +24,7 @@ export async function loadConfig(env: NodeJS.ProcessEnv = process.env): Promise<
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     // Compatibility fallback: read the former config folder once, never write there.
-    const legacy = path.join(path.dirname(path.dirname(configPath(env))), "rakazo", "config.json");
+    const legacy = path.join(path.dirname(path.dirname(configPath(env))), "zeyluna", "config.json");
     try {
       saved = JSON.parse(await readFile(legacy, "utf8")) as Partial<CliConfig>;
     } catch (legacyError) {

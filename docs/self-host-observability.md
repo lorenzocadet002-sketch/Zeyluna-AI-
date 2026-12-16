@@ -11,8 +11,8 @@ or `off` (default `info`). Production defaults to `LOG_FORMAT=json`; development
 unless you set `json` or `pretty`.
 
 Axiom is optional. Set both `AXIOM_TOKEN` and `AXIOM_DATASET` for ingest to one shared dataset.
-Services set `service.name` (`rakazo-api`, `rakazo-worker`, `rakazo-sandbox-supervisor`,
-`rakazo-updater`). A partial Axiom config logs a one-time warning and stays off. `AXIOM_EDGE` is a
+Services set `service.name` (`zeyluna-api`, `zeyluna-worker`, `zeyluna-sandbox-supervisor`,
+`zeyluna-updater`). A partial Axiom config logs a one-time warning and stays off. `AXIOM_EDGE` is a
 regional hostname; `AXIOM_EDGE_URL` must be https and wins when both are set.
 
 ## Computer usage events
@@ -146,13 +146,13 @@ child commands do not receive them.
 Set `OTEL_EXPORTER_OTLP_ENDPOINT` on the worker to enable optional OpenTelemetry traces
 (for example, `http://otel-collector:4318`). The OTLP/HTTP exporter appends `/v1/traces`
 to the base endpoint and honors standard `OTEL_EXPORTER_OTLP_HEADERS` (comma-separated
-`key=value` pairs) and `OTEL_SERVICE_NAME` (default `rakazo-worker`). Compose workers
+`key=value` pairs) and `OTEL_SERVICE_NAME` (default `zeyluna-worker`). Compose workers
 read these settings from `.env`. With an empty or unset endpoint, no tracing SDK loads
 or initializes. No collector or hosted service is required to run Zeyluna AI.
 
-Traces contain a `rakazo.agent.run` span with `pi.ai.request` model-call spans and
+Traces contain a `zeyluna.agent.run` span with `pi.ai.request` model-call spans and
 `pi.agent.tool` steps, including duration, token usage, cost when known, and success/error
-status. Each span carries `rakazo.bot.id`, `rakazo.run.id`, and `rakazo.routine.id`
+status. Each span carries `zeyluna.bot.id`, `zeyluna.run.id`, and `zeyluna.routine.id`
 when the run belongs to a routine. Helper model calls inherit the same correlation.
 Pi 0.87.1 exposes built-in telemetry through its newer harness; Zeyluna AI’s legacy Agent
 adapter maps its model and tool lifecycle through the same Pi telemetry contract.
@@ -359,14 +359,14 @@ WHERE (c."security.event.type" LIKE 'credential.%'
 
 ## Host checks and alerts
 
-Monitoring is opt-in. Install `host-alert.py` as `/usr/local/sbin/rakazo-host-alert` and
-`check-host.sh` as `/usr/local/sbin/rakazo-host-check`, and `check-services.py` as
-`/usr/local/sbin/rakazo-check-services` (all executable), then install the supplied host-check service
-and timer and enable `rakazo-host-check.timer`. Checks run every five minutes and report low disk
+Monitoring is opt-in. Install `host-alert.py` as `/usr/local/sbin/zeyluna-host-alert` and
+`check-host.sh` as `/usr/local/sbin/zeyluna-host-check`, and `check-services.py` as
+`/usr/local/sbin/zeyluna-check-services` (all executable), then install the supplied host-check service
+and timer and enable `zeyluna-host-check.timer`. Checks run every five minutes and report low disk
 space, failed backups, a verified backup older than 36 hours, missing configured IPv4 SSH rules, or
 installed updates waiting for a reboot.
 To also check API and worker containers, set `ZEYLUNA_MONITOR_COMPOSE_PROJECT` in `backup.env` to
-the Compose project name (`rakazo-prod` for production). The worker probe checks heartbeat and
+the Compose project name (`zeyluna-prod` for production). The worker probe checks heartbeat and
 reconciliation freshness. Leave the variable unset if container monitoring is managed elsewhere.
 
 The dedicated-volume check is enabled only by `ZEYLUNA_BACKUP_REQUIRE_VOLUME=1` in `backup.env`.
@@ -375,9 +375,9 @@ Identical alerts are suppressed for a day; recovery sends a separate notificatio
 Alerts go to the system journal by default; no external service is required. For optional Slack
 delivery, create a root-only `/etc/zeyluna/alerts.json` containing
 `{"slack_webhook":"https://hooks.slack.com/services/REPLACE/ME/SECRET"}`. Never commit this file.
-To notify immediately on backup failure, also install `rakazo-backup-alert.service` and copy
-`infra/systemd/rakazo-backup-alerts.conf.example` to
-`/etc/systemd/system/rakazo-backup.service.d/alerts.conf`. Run `systemctl daemon-reload` after
+To notify immediately on backup failure, also install `zeyluna-backup-alert.service` and copy
+`infra/systemd/zeyluna-backup-alerts.conf.example` to
+`/etc/systemd/system/zeyluna-backup.service.d/alerts.conf`. Run `systemctl daemon-reload` after
 installing units or drop-ins. The base backup service does not require the monitoring tools.
 
 ## Host audit trail
@@ -390,7 +390,7 @@ helps once it has left the host.
 
 To ship it, create a root-only `/etc/zeyluna/audit-ship.env` and put the sink's token in
 `/etc/zeyluna/audit-ship.token`, then rerun `harden-host.sh`. Only then does it install `audit-ship.py`
-as `/usr/local/sbin/rakazo-audit-ship` and enable `rakazo-audit-ship.service`. The sink is any HTTPS
+as `/usr/local/sbin/zeyluna-audit-ship` and enable `zeyluna-audit-ship.service`. The sink is any HTTPS
 endpoint that accepts a JSON array of events with a bearer token, for example Axiom's
 `https://api.axiom.co/v1/datasets/<dataset>/ingest`.
 

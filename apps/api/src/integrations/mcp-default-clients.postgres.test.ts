@@ -4,9 +4,9 @@ import {
   MCP_OAUTH_DEFAULT_CLIENTS_ROW,
   McpOAuthDefaultClientSettings,
   parseMcpOAuthDefaultClients,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { asSystem, createDb } from "@rakazo/db";
+} from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import { asSystem, createDb } from "@zeyluna/db";
 import { expect, it } from "vitest";
 import type { McpDefaultClientDeps } from "./mcp-default-clients.js";
 import {

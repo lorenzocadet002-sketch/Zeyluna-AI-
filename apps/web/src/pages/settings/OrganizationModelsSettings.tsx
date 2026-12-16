@@ -1,10 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import type { OrganizationModelConnectInput } from "@rakazo/contracts";
+import { useQuery } from "@tanstack/react-query";
+import type { OrganizationModelConnectInput } from "@zeyluna/contracts";
 import {
   OPENAI_COMPATIBLE_PROVIDER_ID,
   ORGANIZATION_MODEL_API_KEY_MIN_LENGTH,
-} from "@rakazo/contracts";
-import { organizationProviderChoices } from "@rakazo/i18n/model-provider";
+} from "@zeyluna/contracts";
+import { organizationProviderChoices } from "@zeyluna/i18n/model-provider";
 import {
   Button,
   DropdownMenu,
@@ -17,8 +18,7 @@ import {
   FormActions,
   Input,
   OptionSelect,
-} from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { MoreHorizontal, Plus } from "lucide-react";
 import { useId, useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";

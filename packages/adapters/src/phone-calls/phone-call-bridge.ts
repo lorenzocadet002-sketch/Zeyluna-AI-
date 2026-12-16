@@ -7,13 +7,13 @@ import type {
   RealtimeVoiceEvent,
   RealtimeVoiceSession,
   RealtimeVoiceSessionRequest,
-} from "@rakazo/adapter-kit";
-import { phoneCallRecoverJob } from "@rakazo/adapter-kit";
-import type { PhoneCallLine } from "@rakazo/contracts";
-import { retry } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { LeaseHeldError, runAsSystem, withLease } from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import { phoneCallRecoverJob } from "@zeyluna/adapter-kit";
+import type { PhoneCallLine } from "@zeyluna/contracts";
+import { retry } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
+import { LeaseHeldError, runAsSystem, withLease } from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import type { WebSocket } from "ws";
 import { WebSocketServer } from "ws";
 import {

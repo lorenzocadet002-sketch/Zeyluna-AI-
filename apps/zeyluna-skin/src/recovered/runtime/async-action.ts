@@ -6,17 +6,21 @@ import { SourceFailure, type SourceFailureDetail } from "./source-boundary";
 
 const COMMAND_FAILURE_CODE = "client/command-failed";
 
-export type AsyncAction<Value, Arguments extends readonly unknown[]> = (...args: Arguments) => Value | void | PromiseLike<Value | void>;
+export type AsyncAction<Value, Arguments extends readonly unknown[]> = (
+  ...args: Arguments
+) => Value | void | PromiseLike<Value | void>;
 
 export type AsyncActionResult<Value> =
   | { readonly ok: true; readonly value: Awaited<Value> | void }
   | { readonly ok: false; readonly error: unknown };
 
-export type AsyncActionFailure = SourceFailureDetail | {
-  readonly code: typeof COMMAND_FAILURE_CODE;
-  readonly boundary: "client";
-  readonly retry: null;
-};
+export type AsyncActionFailure =
+  | SourceFailureDetail
+  | {
+      readonly code: typeof COMMAND_FAILURE_CODE;
+      readonly boundary: "client";
+      readonly retry: null;
+    };
 
 export interface AsyncActionHandle<Value, Arguments extends readonly unknown[]> {
   run(...args: Arguments): Promise<AsyncActionResult<Value>>;
@@ -39,32 +43,44 @@ function normalizeFailure(error: unknown): AsyncActionFailure {
  * contract, so this boundary intentionally exposes neither.
  */
 export function useAsyncAction<Value, Arguments extends readonly unknown[]>(
-  action: AsyncAction<Value, Arguments>
+  action: AsyncAction<Value, Arguments>,
 ): AsyncActionHandle<Value, Arguments> {
   const [pendingCount, setPendingCount] = useState(0);
   const [failure, setFailure] = useState<AsyncActionFailure | null>(null);
   const generation = useRef(0);
-  const run = useCallback(async (...args: Arguments): Promise<AsyncActionResult<Value>> => {
-    generation.current += 1;
-    const currentGeneration = generation.current;
-    setFailure(null);
-    setPendingCount((current) => current + 1);
-    try {
-      return { ok: true, value: await action(...args) };
-    } catch (error: unknown) {
-      if (currentGeneration === generation.current) setFailure(normalizeFailure(error));
-      return { ok: false, error };
-    } finally {
-      setPendingCount((current) => current - 1);
-    }
-  }, [action]);
-  const runOrThrow = useCallback(async (...args: Arguments): Promise<Awaited<Value> | void> => {
-    const result = await run(...args);
-    if (result.ok) return result.value;
-    throw result.error;
-  }, [run]);
-  const dispatch = useCallback((...args: Arguments): void => {
-    run(...args);
-  }, [run]);
-  return useMemo(() => ({ run, runOrThrow, dispatch, isPending: pendingCount > 0, failure }), [run, runOrThrow, dispatch, pendingCount, failure]);
+  const run = useCallback(
+    async (...args: Arguments): Promise<AsyncActionResult<Value>> => {
+      generation.current += 1;
+      const currentGeneration = generation.current;
+      setFailure(null);
+      setPendingCount((current) => current + 1);
+      try {
+        return { ok: true, value: await action(...args) };
+      } catch (error: unknown) {
+        if (currentGeneration === generation.current) setFailure(normalizeFailure(error));
+        return { ok: false, error };
+      } finally {
+        setPendingCount((current) => current - 1);
+      }
+    },
+    [action],
+  );
+  const runOrThrow = useCallback(
+    async (...args: Arguments): Promise<Awaited<Value> | void> => {
+      const result = await run(...args);
+      if (result.ok) return result.value;
+      throw result.error;
+    },
+    [run],
+  );
+  const dispatch = useCallback(
+    (...args: Arguments): void => {
+      run(...args);
+    },
+    [run],
+  );
+  return useMemo(
+    () => ({ run, runOrThrow, dispatch, isPending: pendingCount > 0, failure }),
+    [run, runOrThrow, dispatch, pendingCount, failure],
+  );
 }

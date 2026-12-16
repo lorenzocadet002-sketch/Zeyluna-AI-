@@ -148,8 +148,8 @@ example before this change, copy it again.
 ## Firewall changes
 
 Host hardening preserves existing firewall rules and installs `firewall-change.sh` as
-`/usr/local/sbin/rakazo-firewall-change`. For subsequent firewall edits, use
-`sudo --preserve-env=SSH_CONNECTION /usr/local/sbin/rakazo-firewall-change apply COMMAND...`.
+`/usr/local/sbin/zeyluna-firewall-change`. For subsequent firewall edits, use
+`sudo --preserve-env=SSH_CONNECTION /usr/local/sbin/zeyluna-firewall-change apply COMMAND...`.
 This requires `SSH_CONNECTION` to be preserved, saves both `/etc/ufw` and `/etc/default/ufw`,
 and arms a three-minute rollback before running the command.
 Open a **new SSH connection** and run the printed `confirm TOKEN` command; confirmation from the
@@ -158,9 +158,9 @@ The guard does not protect arbitrary direct `ufw` commands or SSH daemon configu
 
 ## Deploying from CI
 
-To deploy from CI, install `infra/compose/deploy-launcher.sh` as `/usr/local/sbin/rakazo-deploy-main`
+To deploy from CI, install `infra/compose/deploy-launcher.sh` as `/usr/local/sbin/zeyluna-deploy-main`
 and give CI a key restricted to it in the deploy user's `authorized_keys`
-(`restrict,command="/usr/local/sbin/rakazo-deploy-main" ssh-ed25519 …`). CI deploys a main commit
+(`restrict,command="/usr/local/sbin/zeyluna-deploy-main" ssh-ed25519 …`). CI deploys a main commit
 only after its checks pass and `ci.yml` has published its images, so the host pulls
 `<ZEYLUNA_DEPLOY_IMAGE>:sha-<commit>` instead of building next to live traffic.
 `ZEYLUNA_DEPLOY_IMAGE` defaults to `ghcr.io/<owner>/<repo>/app` for the GitHub repository the
@@ -179,13 +179,13 @@ add first, and drop or rename only in a later deploy. Pull, build and
 start are time-limited so a stuck step fails the deploy instead of holding its lock; a deploy that
 finds the lock held exits non-zero. A deploy refuses to start with less than
 `ZEYLUNA_DEPLOY_MIN_FREE_GB` (default `5`) free, and after a healthy rollout it keeps the current and
-previous app images (the previous ones tagged `rakazo-rollback`), removes untagged images, and
+previous app images (the previous ones tagged `zeyluna-rollback`), removes untagged images, and
 trims the build cache that fallback builds leave to `ZEYLUNA_DEPLOY_BUILD_CACHE_GB` (8 GB by default).
 For a checkout outside `/srv/zeyluna`, put `ZEYLUNA_DEPLOY_DIR=/absolute/path` (and any of these
 settings) in a root-owned `/etc/zeyluna/deploy.env` readable by the deploy user. The launcher runs
 `infra/compose/deploy-main.sh` from `origin/main`, so deploy changes apply on the next deploy; only
 a change to the launcher itself needs
-`sudo install -m 0755 infra/compose/deploy-launcher.sh /usr/local/sbin/rakazo-deploy-main`.
+`sudo install -m 0755 infra/compose/deploy-launcher.sh /usr/local/sbin/zeyluna-deploy-main`.
 
 ## Docker computers on the production stack
 

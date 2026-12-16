@@ -1,5 +1,5 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { ConnectorTool } from "@rakazo/adapter-kit";
+import type { ConnectorTool } from "@zeyluna/adapter-kit";
 import {
   BotSecretName,
   botSecretDestinationSchema,
@@ -11,8 +11,8 @@ import {
   ProductsInputSchema,
   SecretAskPurpose,
   SecretHttpRequest,
-} from "@rakazo/contracts";
-import { botMemoryMaxBytes } from "@rakazo/core/node/bot-memory-limit";
+} from "@zeyluna/contracts";
+import { botMemoryMaxBytes } from "@zeyluna/core/node/bot-memory-limit";
 import { z } from "zod";
 import {
   SUGGEST_TEAM_LEARNING_CONTENT_DESCRIPTION,

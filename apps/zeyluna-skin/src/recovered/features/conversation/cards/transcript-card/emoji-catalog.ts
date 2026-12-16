@@ -195,10 +195,11 @@ export function searchEmoji(
       }
       if (!emoji.search.includes(normalizedQuery)) continue;
       const name = emoji.name.toLowerCase();
-      const isExact = emoji.id.startsWith(normalizedQuery)
-        || emoji.shortcodes.some((shortcode) => shortcode.startsWith(normalizedQuery))
-        || name.startsWith(normalizedQuery)
-        || name.includes(` ${normalizedQuery}`);
+      const isExact =
+        emoji.id.startsWith(normalizedQuery) ||
+        emoji.shortcodes.some((shortcode) => shortcode.startsWith(normalizedQuery)) ||
+        name.startsWith(normalizedQuery) ||
+        name.includes(` ${normalizedQuery}`);
       (isExact ? exact : secondary).push(emoji);
     }
   }
@@ -293,20 +294,22 @@ export function createEmojiCatalogStore(options: EmojiCatalogStoreOptions = {}):
     const current = ++generation;
     snapshot = { status: "loading" };
     notify();
-    const request = loader().then((catalog) => {
-      if (disposed || current !== generation) return catalog;
-      snapshot = { status: "ready", catalog };
-      pending = null;
-      notify();
-      return catalog;
-    }).catch((error: unknown) => {
-      if (!disposed && current === generation) {
-        snapshot = { status: "error", error };
+    const request = loader()
+      .then((catalog) => {
+        if (disposed || current !== generation) return catalog;
+        snapshot = { status: "ready", catalog };
         pending = null;
         notify();
-      }
-      throw error;
-    });
+        return catalog;
+      })
+      .catch((error: unknown) => {
+        if (!disposed && current === generation) {
+          snapshot = { status: "error", error };
+          pending = null;
+          notify();
+        }
+        throw error;
+      });
     pending = request;
     return request;
   };
@@ -317,7 +320,9 @@ export function createEmojiCatalogStore(options: EmojiCatalogStoreOptions = {}):
       if (disposed) return () => {};
       listeners.add(listener);
       if (snapshot.status === "idle") void load().catch(() => {});
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     load,
     reset() {

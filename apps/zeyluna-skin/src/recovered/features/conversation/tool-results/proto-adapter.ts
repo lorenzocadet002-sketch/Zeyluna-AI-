@@ -8,7 +8,7 @@ import type {
   EditFileV2Result,
   RunTerminalCommandV2Params,
   RunTerminalCommandV2Result,
-  ToolResultError
+  ToolResultError,
 } from "../../../../source/packages/proto/generated/aiserver/v1/tools_pb";
 import type { ToolResultCardSnapshot } from "./model";
 
@@ -40,13 +40,15 @@ export interface ClientSideToolResultMergeState {
 const EMPTY_STATE: ClientSideToolResultMergeState = Object.freeze({
   call: null,
   snapshot: null,
-  lastSequence: -1
+  lastSequence: -1,
 });
 
 function isSupportedTool(tool: ClientSideToolV2): tool is SupportedTool {
-  return tool === CLIENT_SIDE_TOOL_EDIT_FILE
-    || tool === CLIENT_SIDE_TOOL_RUN_TERMINAL_COMMAND_V2
-    || tool === CLIENT_SIDE_TOOL_EDIT_FILE_V2;
+  return (
+    tool === CLIENT_SIDE_TOOL_EDIT_FILE ||
+    tool === CLIENT_SIDE_TOOL_RUN_TERMINAL_COMMAND_V2 ||
+    tool === CLIENT_SIDE_TOOL_EDIT_FILE_V2
+  );
 }
 
 function nonEmpty(value: string): string | null {
@@ -62,10 +64,22 @@ function errorStatus(error: ToolResultError): ToolResultCardSnapshot["status"] {
 }
 
 function diffText(value: { chunks: readonly { diffString: string }[] } | undefined): string {
-  return value?.chunks.map((chunk) => chunk.diffString).filter((chunk) => chunk.length > 0).join("") ?? "";
+  return (
+    value?.chunks
+      .map((chunk) => chunk.diffString)
+      .filter((chunk) => chunk.length > 0)
+      .join("") ?? ""
+  );
 }
 
-function callBase(call: ClientSideToolV2Call, kind: ToolResultCardSnapshot["kind"], path: string | null, command: string | null, workingDirectory: string | null, isBackground: boolean): ToolResultCardSnapshot {
+function callBase(
+  call: ClientSideToolV2Call,
+  kind: ToolResultCardSnapshot["kind"],
+  path: string | null,
+  command: string | null,
+  workingDirectory: string | null,
+  isBackground: boolean,
+): ToolResultCardSnapshot {
   return {
     kind,
     toolCallId: call.toolCallId,
@@ -77,7 +91,7 @@ function callBase(call: ClientSideToolV2Call, kind: ToolResultCardSnapshot["kind
     output: "",
     diff: "",
     isStreaming: true,
-    isBackground
+    isBackground,
   };
 }
 
@@ -111,74 +125,121 @@ function sameSupportedTool(call: ClientSideToolV2Call, result: ClientSideToolV2R
   return isSupportedTool(result.tool) && result.tool === call.tool;
 }
 
-function projectError(callSnapshot: ToolResultCardSnapshot, error: ToolResultError): ToolResultCardSnapshot {
+function projectError(
+  callSnapshot: ToolResultCardSnapshot,
+  error: ToolResultError,
+): ToolResultCardSnapshot {
   return {
     ...callSnapshot,
     status: errorStatus(error),
     summary: errorMessage(error),
-    isStreaming: false
+    isStreaming: false,
   };
 }
 
-function projectEditResult(callSnapshot: ToolResultCardSnapshot, result: EditFileResult): ToolResultCardSnapshot | null {
+function projectEditResult(
+  callSnapshot: ToolResultCardSnapshot,
+  result: EditFileResult,
+): ToolResultCardSnapshot | null {
   if (result.rejected === true) return { ...callSnapshot, status: "rejected", isStreaming: false };
-  if (result.applyFailed || result.recoverableError != null) return { ...callSnapshot, status: "error", isStreaming: false };
+  if (result.applyFailed || result.recoverableError != null)
+    return { ...callSnapshot, status: "error", isStreaming: false };
   if (!result.isApplied) return null;
   return { ...callSnapshot, status: "success", diff: diffText(result.diff), isStreaming: false };
 }
 
-function projectEditV2Result(callSnapshot: ToolResultCardSnapshot, result: EditFileV2Result): ToolResultCardSnapshot {
+function projectEditV2Result(
+  callSnapshot: ToolResultCardSnapshot,
+  result: EditFileV2Result,
+): ToolResultCardSnapshot {
   return {
     ...callSnapshot,
     kind: result.fileWasCreated ? "file-write" : "file-edit",
     status: result.rejected === true ? "rejected" : "success",
     diff: diffText(result.diff),
-    isStreaming: false
+    isStreaming: false,
   };
 }
 
-function projectShellResult(callSnapshot: ToolResultCardSnapshot, result: RunTerminalCommandV2Result): ToolResultCardSnapshot | null {
+function projectShellResult(
+  callSnapshot: ToolResultCardSnapshot,
+  result: RunTerminalCommandV2Result,
+): ToolResultCardSnapshot | null {
   const output = result.outputRaw.length > 0 ? result.outputRaw : result.output;
-  if (result.rejected === true) return { ...callSnapshot, status: "rejected", output, isStreaming: false };
-  if (result.poppedOutIntoBackground || result.isRunningInBackground) return { ...callSnapshot, status: "background", output, isStreaming: false, isBackground: true };
+  if (result.rejected === true)
+    return { ...callSnapshot, status: "rejected", output, isStreaming: false };
+  if (result.poppedOutIntoBackground || result.isRunningInBackground)
+    return {
+      ...callSnapshot,
+      status: "background",
+      output,
+      isStreaming: false,
+      isBackground: true,
+    };
   switch (result.endedReason) {
-    case 1: return { ...callSnapshot, status: "success", output, isStreaming: false };
-    case 2: return { ...callSnapshot, status: "cancelled", output, isStreaming: false };
+    case 1:
+      return { ...callSnapshot, status: "success", output, isStreaming: false };
+    case 2:
+      return { ...callSnapshot, status: "cancelled", output, isStreaming: false };
     case 3:
     case 4:
-    case 5: return { ...callSnapshot, status: "error", output, isStreaming: false };
-    default: return null;
+    case 5:
+      return { ...callSnapshot, status: "error", output, isStreaming: false };
+    default:
+      return null;
   }
 }
 
-function projectResult(call: ClientSideToolV2Call, callSnapshot: ToolResultCardSnapshot, result: ClientSideToolV2Result): ToolResultCardSnapshot | null {
-  if (nonEmpty(result.toolCallId) == null || result.toolCallId !== call.toolCallId || !sameSupportedTool(call, result)) return null;
+function projectResult(
+  call: ClientSideToolV2Call,
+  callSnapshot: ToolResultCardSnapshot,
+  result: ClientSideToolV2Result,
+): ToolResultCardSnapshot | null {
+  if (
+    nonEmpty(result.toolCallId) == null ||
+    result.toolCallId !== call.toolCallId ||
+    !sameSupportedTool(call, result)
+  )
+    return null;
   if (result.error != null) return projectError(callSnapshot, result.error);
 
   if (call.tool === CLIENT_SIDE_TOOL_EDIT_FILE) {
-    return result.result.case === "editFileResult" ? projectEditResult(callSnapshot, result.result.value) : null;
+    return result.result.case === "editFileResult"
+      ? projectEditResult(callSnapshot, result.result.value)
+      : null;
   }
   if (call.tool === CLIENT_SIDE_TOOL_EDIT_FILE_V2) {
-    return result.result.case === "editFileV2Result" ? projectEditV2Result(callSnapshot, result.result.value) : null;
+    return result.result.case === "editFileV2Result"
+      ? projectEditV2Result(callSnapshot, result.result.value)
+      : null;
   }
-  return result.result.case === "runTerminalCommandV2Result" ? projectShellResult(callSnapshot, result.result.value) : null;
+  return result.result.case === "runTerminalCommandV2Result"
+    ? projectShellResult(callSnapshot, result.result.value)
+    : null;
 }
 
 export function createClientSideToolResultMergeState(): ClientSideToolResultMergeState {
   return EMPTY_STATE;
 }
 
-export function mergeClientSideToolResultUpdate(state: ClientSideToolResultMergeState, update: ClientSideToolUpdate): ClientSideToolResultMergeState {
+export function mergeClientSideToolResultUpdate(
+  state: ClientSideToolResultMergeState,
+  update: ClientSideToolUpdate,
+): ClientSideToolResultMergeState {
   if (!Number.isSafeInteger(update.sequence) || update.sequence <= state.lastSequence) return state;
 
   if (update.kind === "call") {
     const callSnapshot = projectCall(update.value);
     if (callSnapshot == null) return { ...state, lastSequence: update.sequence };
-    if (state.call != null && state.call.toolCallId !== update.value.toolCallId) return { ...state, lastSequence: update.sequence };
+    if (state.call != null && state.call.toolCallId !== update.value.toolCallId)
+      return { ...state, lastSequence: update.sequence };
     return { call: update.value, snapshot: callSnapshot, lastSequence: update.sequence };
   }
 
-  if (state.call == null || state.snapshot == null) return { ...state, lastSequence: update.sequence };
+  if (state.call == null || state.snapshot == null)
+    return { ...state, lastSequence: update.sequence };
   const snapshot = projectResult(state.call, state.snapshot, update.value);
-  return snapshot == null ? { ...state, lastSequence: update.sequence } : { ...state, snapshot, lastSequence: update.sequence };
+  return snapshot == null
+    ? { ...state, lastSequence: update.sequence }
+    : { ...state, snapshot, lastSequence: update.sequence };
 }

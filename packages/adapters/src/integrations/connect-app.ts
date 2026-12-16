@@ -2,9 +2,9 @@ import type {
   AdapterContext,
   ConnectorCatalogItem,
   ManagedConnectorProvider,
-} from "@rakazo/adapter-kit";
-import type { McpSourcePreset } from "@rakazo/contracts";
-import { spaceToolKey } from "@rakazo/contracts";
+} from "@zeyluna/adapter-kit";
+import type { McpSourcePreset } from "@zeyluna/contracts";
+import { spaceToolKey } from "@zeyluna/contracts";
 import {
   appConnectCard,
   MCP_PRESET_CONNECTOR_ID,
@@ -13,8 +13,8 @@ import {
   mcpEndpointRequiresOAuthClient,
   mcpPresetCatalogItem,
   presetsOutsideCatalog,
-} from "@rakazo/core";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
 import {
   appendEventInTransaction,
   assertToolAllowed,
@@ -23,8 +23,8 @@ import {
   storedMessageBlocks,
   THREAD_LOCK_TRANSACTION_OPTIONS,
   ToolNotAllowedError,
-} from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort } from "@zeyluna/logging";
 import { loadOrganizationReconnectCheck } from "./connection-context.js";
 import { DEFAULT_CONNECTOR_ID } from "./connector-registry.js";
 

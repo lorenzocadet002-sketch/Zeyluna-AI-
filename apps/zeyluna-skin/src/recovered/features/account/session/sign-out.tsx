@@ -21,7 +21,7 @@ export function SignOutDialog({
   description,
   onClose,
   onStatus,
-  title
+  title,
 }: SignOutDialogProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,8 +55,12 @@ export function SignOutDialog({
       <p>{description}</p>
       {error == null ? null : <p role="alert">{error}</p>}
       <footer>
-        <SandButton disabled={busy} onClick={onClose} size="sm" variant="secondary">{cancelLabel}</SandButton>
-        <SandButton disabled={busy} onClick={() => void confirm()} ref={confirmRef} size="sm">{confirmLabel}</SandButton>
+        <SandButton disabled={busy} onClick={onClose} size="sm" variant="secondary">
+          {cancelLabel}
+        </SandButton>
+        <SandButton disabled={busy} onClick={() => void confirm()} ref={confirmRef} size="sm">
+          {confirmLabel}
+        </SandButton>
       </footer>
     </OverlayDialog>
   );

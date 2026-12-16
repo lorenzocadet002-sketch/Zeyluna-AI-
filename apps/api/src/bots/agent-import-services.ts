@@ -1,19 +1,19 @@
-import type { CodexLiveCatalog } from "@rakazo/adapters";
+import type { CodexLiveCatalog } from "@zeyluna/adapters";
 import {
   mcpStdioRefusal,
   providerCatalogCache,
   teamBotWorkspaceDirectory,
   validateBotModelChange,
   wakeableComputerRef,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { canonicalPiProviderId, ModelConnectInputSchema } from "@rakazo/contracts";
+} from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import { canonicalPiProviderId, ModelConnectInputSchema } from "@zeyluna/contracts";
 import {
   isCredentialWorkspacePath,
   isSafeWorkspaceImportPath,
   looksLikeCredential,
-} from "@rakazo/core";
-import type { createGroupRepos, createRepos } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { createGroupRepos, createRepos } from "@zeyluna/db";
 import {
   findModelCredential,
   IsolationError,
@@ -21,8 +21,8 @@ import {
   parseComputerMode,
   serverSecretIn,
   withTransactionRetry,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { isAdmin } from "../auth/admins.js";
 import type { createMcpServers } from "../integrations/mcp-servers.js";
 import { mcpCredentialRecords, mcpStdioPolicy } from "../integrations/mcp-servers.js";

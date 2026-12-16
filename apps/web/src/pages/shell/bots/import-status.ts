@@ -1,8 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { i18n } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
-import type { AgentImportNeed, AgentImportStatus } from "@rakazo/contracts";
-import { englishImportNeed, importNeedMessage } from "@rakazo/i18n/import-need";
+import type { AgentImportNeed, AgentImportStatus } from "@zeyluna/contracts";
+import { englishImportNeed, importNeedMessage } from "@zeyluna/i18n/import-need";
 
 /** Short labels for what an imported item needs, shared by the preview and the chat checklist. */
 export function useImportStatusText() {

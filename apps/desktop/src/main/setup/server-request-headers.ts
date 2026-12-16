@@ -1,4 +1,4 @@
-import type { DesktopSetup } from "@rakazo/contracts";
+import type { DesktopSetup } from "@zeyluna/contracts";
 import type { Session } from "electron";
 import type { LocalSignup } from "../this-computer/local-signup.js";
 import { applyLocalSignup } from "../this-computer/local-signup.js";

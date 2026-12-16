@@ -1,16 +1,16 @@
-import type { MessageBlock, ReplyQuote, ToolHistory } from "@rakazo/contracts";
-import { ToolHistorySchema, truncateReplyQuote } from "@rakazo/contracts";
-import type { AgentHistorySegment } from "@rakazo/core";
+import type { MessageBlock, ReplyQuote, ToolHistory } from "@zeyluna/contracts";
+import { ToolHistorySchema, truncateReplyQuote } from "@zeyluna/contracts";
+import type { AgentHistorySegment } from "@zeyluna/core";
 import {
   blocksToAgentHistorySegments,
   blocksToAgentHistoryText,
   blocksWithoutQuoteComments,
   messageReaction,
   withToolHistory,
-} from "@rakazo/core";
-import { isPageCardMessage } from "@rakazo/core/message-quote";
-import type { PrismaClient } from "@rakazo/db";
-import { storedMessageBlocks, storedReplyQuotes } from "@rakazo/db";
+} from "@zeyluna/core";
+import { isPageCardMessage } from "@zeyluna/core/message-quote";
+import type { PrismaClient } from "@zeyluna/db";
+import { storedMessageBlocks, storedReplyQuotes } from "@zeyluna/db";
 import { replyTargetNote } from "../../runtime/context/history-replay.prompt.js";
 
 type QuotedMessage = {

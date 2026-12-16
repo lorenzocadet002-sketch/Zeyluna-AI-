@@ -4,9 +4,9 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, rename, rmdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { PAGE_APP_TOKEN } from "@rakazo/contracts";
-import { deadlineSignal, pollUntil } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging";
+import { PAGE_APP_TOKEN } from "@zeyluna/contracts";
+import { deadlineSignal, pollUntil } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging";
 import {
   buildPageAppBundle,
   findBundle,

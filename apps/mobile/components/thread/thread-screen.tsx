@@ -1,6 +1,6 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { AgentSkillCatalogEntry } from "@rakazo/contracts";
+import type { AgentSkillCatalogEntry } from "@zeyluna/contracts";
 import {
   buildComposerMentionOptions,
   chatUserBubbleColors,
@@ -15,10 +15,10 @@ import {
   displayName as safeDisplayName,
   shownBotThreadId,
   workingRoutineName,
-} from "@rakazo/core";
-import { cronLabels } from "@rakazo/i18n/cron";
-import { imageSkipFailedLabel } from "@rakazo/i18n/image-skip";
-import { bestEffort } from "@rakazo/logging/best-effort";
+} from "@zeyluna/core";
+import { cronLabels } from "@zeyluna/i18n/cron";
+import { imageSkipFailedLabel } from "@zeyluna/i18n/image-skip";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import { Stack, useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";

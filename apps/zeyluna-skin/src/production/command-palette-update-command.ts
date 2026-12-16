@@ -4,7 +4,17 @@ import type { CommandPaletteCommand } from "./command-palette-model";
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5489708 (IRn; update:app descriptor; UTF-8; SHA256 ef4e9831b65d39633f09c9ad0c083b98b7ebf52e3bb558182aee5bde31f876fa)
 // @evidence recovered/frontend/app/assets/index-UbX-y3il.js#byteOffset=6904652 (IRn; update:app descriptor; UTF-8; SHA256 80464803b50f478598080bdc1b91da3996c6b74168e2351ea26f620f2ec62ba5)
 
-const UPDATE_COMMAND_KEYWORDS = ["app", "check", "version", "upgrade", "install", "latest", "release", "download", "restart"] as const;
+const UPDATE_COMMAND_KEYWORDS = [
+  "app",
+  "check",
+  "version",
+  "upgrade",
+  "install",
+  "latest",
+  "release",
+  "download",
+  "restart",
+] as const;
 
 export interface CommandPaletteUpdateActions {
   /** The existing Settings Updates check path, including status recovery. */
@@ -26,13 +36,17 @@ export interface CommandPaletteUpdateCommandInput {
  * shape. Disabled and status-loading states intentionally expose no action;
  * the immutable renderer does the same before constructing its descriptor.
  */
-export function commandPaletteUpdateCommand({ status, isStatusLoading, actions }: CommandPaletteUpdateCommandInput): CommandPaletteCommand | null {
+export function commandPaletteUpdateCommand({
+  status,
+  isStatusLoading,
+  actions,
+}: CommandPaletteUpdateCommandInput): CommandPaletteCommand | null {
   if (isStatusLoading || status?.state.type === "disabled") return null;
 
   const base = {
     id: "update:app",
     keywords: UPDATE_COMMAND_KEYWORDS,
-    detail: "Updates"
+    detail: "Updates",
   } as const;
 
   if (status == null || status.state.type === "idle") {
@@ -42,7 +56,7 @@ export function commandPaletteUpdateCommand({ status, isStatusLoading, actions }
       run: () => {
         void actions.check();
         actions.openSettings();
-      }
+      },
     };
   }
 

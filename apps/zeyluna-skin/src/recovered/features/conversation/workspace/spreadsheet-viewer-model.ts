@@ -20,12 +20,15 @@ export interface SpreadsheetRuntime {
 }
 
 export interface SpreadsheetUtils {
-  sheet_to_json(sheet: SpreadsheetWorksheet, options: {
-    header: 1;
-    blankrows: false;
-    defval: "";
-    raw: false;
-  }): readonly unknown[];
+  sheet_to_json(
+    sheet: SpreadsheetWorksheet,
+    options: {
+      header: 1;
+      blankrows: false;
+      defval: "";
+      raw: false;
+    },
+  ): readonly unknown[];
 }
 
 export interface SpreadsheetWorkbook {
@@ -49,10 +52,17 @@ export type SpreadsheetPreviewSnapshot =
   | { readonly status: "too-large"; readonly size: number }
   | { readonly status: "error"; readonly error: unknown };
 
-export type SpreadsheetParse = (bytes: Uint8Array, source: string) => Promise<readonly SpreadsheetSheet[]>;
+export type SpreadsheetParse = (
+  bytes: Uint8Array,
+  source: string,
+) => Promise<readonly SpreadsheetSheet[]>;
 
 function fileExtension(source: string): string | null {
-  const name = source.split(/[\\/]/).filter((part) => part.length > 0).at(-1) ?? source;
+  const name =
+    source
+      .split(/[\\/]/)
+      .filter((part) => part.length > 0)
+      .at(-1) ?? source;
   const dot = name.lastIndexOf(".");
   return dot <= 0 || dot === name.length - 1 ? null : name.slice(dot + 1).toLowerCase();
 }
@@ -147,19 +157,34 @@ function textCell(value: unknown): string {
 }
 
 /** Mirrors the shipped CSV/TSV fast path, including its total-row estimate after truncation. */
-export function parseDelimitedSpreadsheet(text: string, source: string, maxRows = SPREADSHEET_MAX_ROWS): SpreadsheetSheet[] {
+export function parseDelimitedSpreadsheet(
+  text: string,
+  source: string,
+  maxRows = SPREADSHEET_MAX_ROWS,
+): SpreadsheetSheet[] {
   const rows = parseDelimitedRows(text, delimiterFor(source), maxRows);
   const totalRows = rows.length < maxRows ? rows.length : countDelimitedRows(text);
   return [{ name: "Sheet 1", rows, totalRows }];
 }
 
 /** Projects the vendor parser's array-of-arrays result without copying the vendor implementation. */
-export function projectWorkbook(workbook: SpreadsheetWorkbook, maxRows = SPREADSHEET_MAX_ROWS, utils: SpreadsheetUtils): SpreadsheetSheet[] {
+export function projectWorkbook(
+  workbook: SpreadsheetWorkbook,
+  maxRows = SPREADSHEET_MAX_ROWS,
+  utils: SpreadsheetUtils,
+): SpreadsheetSheet[] {
   return workbook.SheetNames.map((name) => {
     const sheet = workbook.Sheets[name];
     if (sheet == null) return { name, rows: [], totalRows: 0 };
-    const values = utils.sheet_to_json(sheet, { header: 1, blankrows: false, defval: "", raw: false });
-    const rows = values.slice(0, maxRows).map((row) => Array.isArray(row) ? row.map(textCell) : []);
+    const values = utils.sheet_to_json(sheet, {
+      header: 1,
+      blankrows: false,
+      defval: "",
+      raw: false,
+    });
+    const rows = values
+      .slice(0, maxRows)
+      .map((row) => (Array.isArray(row) ? row.map(textCell) : []));
     return { name, rows, totalRows: values.length };
   });
 }
@@ -170,7 +195,12 @@ export async function parseSpreadsheetBytes(
   runtime: SpreadsheetRuntime,
   maxRows = SPREADSHEET_MAX_ROWS,
 ): Promise<SpreadsheetSheet[]> {
-  if (isDelimited(source)) return parseDelimitedSpreadsheet(new TextDecoder("utf-8", { fatal: false }).decode(bytes), source, maxRows);
+  if (isDelimited(source))
+    return parseDelimitedSpreadsheet(
+      new TextDecoder("utf-8", { fatal: false }).decode(bytes),
+      source,
+      maxRows,
+    );
   return projectWorkbook(runtime.read(bytes, { type: "array" }), maxRows, runtime.utils);
 }
 
@@ -212,32 +242,38 @@ export function createSpreadsheetPreviewController(options: {
       if (request != null) return request;
       const requestGeneration = generation;
       publish({ status: "loading" });
-      const operation = options.reader.readAttachmentBytes(options.source, options.maxBytes ?? SPREADSHEET_PREVIEW_BYTE_CAP).then(async (result) => {
-        if (disposed || requestGeneration !== generation) return snapshot;
-        if (result == null) {
-          publish({ status: "missing" });
-          return snapshot;
-        }
-        if (result.kind === "too-large") {
-          publish({ status: "too-large", size: result.size });
-          return snapshot;
-        }
-        try {
-          const sheets = await options.parse(result.bytes, options.source);
-          if (disposed || requestGeneration !== generation) return snapshot;
-          publish({ status: "ready", sheets });
-        } catch (error: unknown) {
-          if (disposed || requestGeneration !== generation) return snapshot;
-          publish({ status: "error", error });
-        }
-        return snapshot;
-      }, (error: unknown) => {
-        if (disposed || requestGeneration !== generation) return snapshot;
-        publish({ status: "error", error });
-        return snapshot;
-      }).finally(() => {
-        if (request === operation) request = null;
-      });
+      const operation = options.reader
+        .readAttachmentBytes(options.source, options.maxBytes ?? SPREADSHEET_PREVIEW_BYTE_CAP)
+        .then(
+          async (result) => {
+            if (disposed || requestGeneration !== generation) return snapshot;
+            if (result == null) {
+              publish({ status: "missing" });
+              return snapshot;
+            }
+            if (result.kind === "too-large") {
+              publish({ status: "too-large", size: result.size });
+              return snapshot;
+            }
+            try {
+              const sheets = await options.parse(result.bytes, options.source);
+              if (disposed || requestGeneration !== generation) return snapshot;
+              publish({ status: "ready", sheets });
+            } catch (error: unknown) {
+              if (disposed || requestGeneration !== generation) return snapshot;
+              publish({ status: "error", error });
+            }
+            return snapshot;
+          },
+          (error: unknown) => {
+            if (disposed || requestGeneration !== generation) return snapshot;
+            publish({ status: "error", error });
+            return snapshot;
+          },
+        )
+        .finally(() => {
+          if (request === operation) request = null;
+        });
       request = operation;
       return operation;
     },

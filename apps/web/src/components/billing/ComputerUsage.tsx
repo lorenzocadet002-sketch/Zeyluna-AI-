@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { computerUsageDetails } from "@rakazo/i18n/computer-usage";
-import { Disclosure } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
+import { computerUsageDetails } from "@zeyluna/i18n/computer-usage";
+import { Disclosure } from "@zeyluna/ui-web";
 import { useState } from "react";
 import { useSpaceQueries } from "../../lib/query/query";
 

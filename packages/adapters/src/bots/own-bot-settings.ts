@@ -1,9 +1,9 @@
-import type { AdapterContext, SecretStore } from "@rakazo/adapter-kit";
-import { VoiceAccountError } from "@rakazo/adapter-kit";
-import type { Actor, BotSettingsValues, VoiceInfo } from "@rakazo/contracts";
-import { ThinkingLevelSchema } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { findDefaultVoiceCredential, ModelLockedError, readSpacePolicy } from "@rakazo/db";
+import type { AdapterContext, SecretStore } from "@zeyluna/adapter-kit";
+import { VoiceAccountError } from "@zeyluna/adapter-kit";
+import type { Actor, BotSettingsValues, VoiceInfo } from "@zeyluna/contracts";
+import { ThinkingLevelSchema } from "@zeyluna/contracts";
+import type { PrismaClient } from "@zeyluna/db";
+import { findDefaultVoiceCredential, ModelLockedError, readSpacePolicy } from "@zeyluna/db";
 import {
   connectedModelChoices,
   echoedQuery,

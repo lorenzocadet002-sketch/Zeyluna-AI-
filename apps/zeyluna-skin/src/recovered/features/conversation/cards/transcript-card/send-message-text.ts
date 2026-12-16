@@ -41,7 +41,11 @@ export interface SendMessageTextInput {
 
 export type SendMessageTextPresentation =
   | { readonly kind: "text" }
-  | { readonly kind: "url-card"; readonly url: string; readonly whenUnavailable: typeof SEND_MESSAGE_TEXT_URL_UNAVAILABLE };
+  | {
+      readonly kind: "url-card";
+      readonly url: string;
+      readonly whenUnavailable: typeof SEND_MESSAGE_TEXT_URL_UNAVAILABLE;
+    };
 
 export interface SendMessageTextProjection {
   readonly kind: typeof SEND_MESSAGE_TEXT_KIND;
@@ -83,7 +87,12 @@ function projectImages(value: unknown): readonly SendMessageTextImage[] | undefi
   if (!Array.isArray(value)) return null;
   const images: SendMessageTextImage[] = [];
   for (const image of value) {
-    if (!isRecord(image) || !nonEmptyString(image.url) || (image.alt !== undefined && typeof image.alt !== "string")) return null;
+    if (
+      !isRecord(image) ||
+      !nonEmptyString(image.url) ||
+      (image.alt !== undefined && typeof image.alt !== "string")
+    )
+      return null;
     images.push({ ...image, url: image.url });
   }
   return images;
@@ -94,12 +103,28 @@ function projectAdjacency(value: SendMessageTextAdjacency | undefined): SendMess
 }
 
 /** Projects the immutable send-message:text shape without mounting a renderer. */
-export function projectSendMessageText(value: unknown, adjacency?: SendMessageTextAdjacency): SendMessageTextProjectionResult {
-  if (!isRecord(value) || value.kind !== SEND_MESSAGE_TEXT_KIND || !nonEmptyString(value.id)) return { kind: "invalid", reason: "entry" };
-  if (!isRecord(value.message) || value.message.type !== SEND_MESSAGE_TEXT_TYPE || typeof value.message.content !== "string") return { kind: "invalid", reason: "message" };
-  if (value.streaming !== undefined && typeof value.streaming !== "boolean") return { kind: "invalid", reason: "streaming" };
-  if (value.timestampMs !== undefined && !finiteNumber(value.timestampMs)) return { kind: "invalid", reason: "timestamp" };
-  if (value.message.channel !== undefined && value.message.channel !== null && typeof value.message.channel !== "string") return { kind: "invalid", reason: "channel" };
+export function projectSendMessageText(
+  value: unknown,
+  adjacency?: SendMessageTextAdjacency,
+): SendMessageTextProjectionResult {
+  if (!isRecord(value) || value.kind !== SEND_MESSAGE_TEXT_KIND || !nonEmptyString(value.id))
+    return { kind: "invalid", reason: "entry" };
+  if (
+    !isRecord(value.message) ||
+    value.message.type !== SEND_MESSAGE_TEXT_TYPE ||
+    typeof value.message.content !== "string"
+  )
+    return { kind: "invalid", reason: "message" };
+  if (value.streaming !== undefined && typeof value.streaming !== "boolean")
+    return { kind: "invalid", reason: "streaming" };
+  if (value.timestampMs !== undefined && !finiteNumber(value.timestampMs))
+    return { kind: "invalid", reason: "timestamp" };
+  if (
+    value.message.channel !== undefined &&
+    value.message.channel !== null &&
+    typeof value.message.channel !== "string"
+  )
+    return { kind: "invalid", reason: "channel" };
   const images = projectImages(value.message.images);
   if (images === null) return { kind: "invalid", reason: "images" };
 
@@ -119,7 +144,12 @@ export function projectSendMessageText(value: unknown, adjacency?: SendMessageTe
     presentation: { kind: "text" },
   };
   const url = classifySendMessageTextUrl(value);
-  return url == null ? projected : { ...projected, presentation: { kind: "url-card", url, whenUnavailable: SEND_MESSAGE_TEXT_URL_UNAVAILABLE } };
+  return url == null
+    ? projected
+    : {
+        ...projected,
+        presentation: { kind: "url-card", url, whenUnavailable: SEND_MESSAGE_TEXT_URL_UNAVAILABLE },
+      };
 }
 
 /** Exact non-streaming, image-free bare-link branch used by the shipped URL-card consumer. */
@@ -127,6 +157,11 @@ export function classifySendMessageTextUrl(value: unknown): string | null {
   return extractSendMessageTextLink(value);
 }
 
-export function urlCardResourceForSendMessageText(projection: SendMessageTextProjection, resourceFor: (url: string) => LinkMetadataResource): LinkMetadataResource | null {
-  return projection.presentation.kind === "url-card" ? resourceFor(projection.presentation.url) : null;
+export function urlCardResourceForSendMessageText(
+  projection: SendMessageTextProjection,
+  resourceFor: (url: string) => LinkMetadataResource,
+): LinkMetadataResource | null {
+  return projection.presentation.kind === "url-card"
+    ? resourceFor(projection.presentation.url)
+    : null;
 }

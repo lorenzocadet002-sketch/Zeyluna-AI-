@@ -16,7 +16,8 @@ export function threadReplyLabel(count: number): string {
 }
 
 export function ThreadAffordance({ summary, onOpen, role, children }: ThreadAffordanceProps) {
-  if (summary.rootId.length === 0 || !Number.isInteger(summary.count) || summary.count <= 0) return null;
+  if (summary.rootId.length === 0 || !Number.isInteger(summary.count) || summary.count <= 0)
+    return null;
   const countLabel = threadReplyLabel(summary.count);
   return (
     <button
@@ -27,7 +28,9 @@ export function ThreadAffordance({ summary, onOpen, role, children }: ThreadAffo
       type="button"
     >
       {children ?? <span>View thread</span>}
-      <span aria-hidden="true" className="sand-thread-affordance__count">{countLabel}</span>
+      <span aria-hidden="true" className="sand-thread-affordance__count">
+        {countLabel}
+      </span>
     </button>
   );
 }

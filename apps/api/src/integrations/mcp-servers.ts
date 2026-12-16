@@ -5,7 +5,7 @@ import type {
   McpServerHealthUpdate,
   McpServerProbe,
   McpStdioPolicy,
-} from "@rakazo/adapters";
+} from "@zeyluna/adapters";
 import {
   assertNoMcpEndpointCredential,
   assertSafeRemoteUrl,
@@ -15,16 +15,16 @@ import {
   mcpStdioRefusal,
   recordMcpServerHealth,
   removeMcpServersInTransaction,
-} from "@rakazo/adapters";
-import type { Actor, McpServer, McpServerConfigInput, SpaceAvailability } from "@rakazo/contracts";
+} from "@zeyluna/adapters";
+import type { Actor, McpServer, McpServerConfigInput, SpaceAvailability } from "@zeyluna/contracts";
 import {
   ConnectionSetupError,
   MCP_SERVER_IN_ORGANIZATION,
   McpServerSchema,
   mcpOAuthEnvReferences,
-} from "@rakazo/contracts";
-import { ClientError, mcpAppLogo, mcpPresetLogo } from "@rakazo/core";
-import type { McpServer as McpServerRow, Prisma } from "@rakazo/db";
+} from "@zeyluna/contracts";
+import { ClientError, mcpAppLogo, mcpPresetLogo } from "@zeyluna/core";
+import type { McpServer as McpServerRow, Prisma } from "@zeyluna/db";
 import {
   assertNameFreeWhereAvailable,
   assertToolAllowed,
@@ -34,8 +34,8 @@ import {
   serverSecretIn,
   spaceAvailability,
   ToolNotAllowedError,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { isAdmin } from "../auth/admins.js";
 import type { RouterDeps } from "../router.js";
 import { computerContext } from "../routes/shared.js";

@@ -1,10 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useQuery } from "@tanstack/react-query";
 import type {
   PluginSubmission,
   PluginSubmissionReview,
   PluginSubmissionStatus,
-} from "@rakazo/contracts";
-import { integrationPageUrl } from "@rakazo/contracts";
+} from "@zeyluna/contracts";
+import { integrationPageUrl } from "@zeyluna/contracts";
 import {
   Button,
   Checkbox,
@@ -23,8 +24,7 @@ import {
   TabsTrigger,
   Textarea,
   toast,
-} from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { ArrowUpRight } from "lucide-react";
 import type { FormEvent } from "react";
 import { useId, useState } from "react";

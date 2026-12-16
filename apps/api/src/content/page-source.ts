@@ -4,20 +4,20 @@ import type {
   ConnectorCall,
   ConnectorProvider,
   ConnectorTool,
-} from "@rakazo/adapter-kit";
-import { connectedContextFor, declaredRead } from "@rakazo/adapters";
+} from "@zeyluna/adapter-kit";
+import { connectedContextFor, declaredRead } from "@zeyluna/adapters";
 import type {
   PageLiveBinding,
   PageSourceError,
   PageSourceRead,
   PageSourceReadInput,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   PAGE_LIVE_RESULT_MAX_BYTES,
   PAGE_SOURCE_ERROR_CODES,
   pageLiveRefreshSeconds,
-} from "@rakazo/contracts";
-import type { ActionApprovalRule, ClientErrorKind } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import type { ActionApprovalRule, ClientErrorKind } from "@zeyluna/core";
 import {
   abortableDelay,
   ClientError,
@@ -26,11 +26,11 @@ import {
   deadlineSignal,
   watchToolRefusal,
   withAbort,
-} from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { IsolationError, listApprovalRules } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
-import { pageLiveBindings } from "@rakazo/page-kit/compile";
+} from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
+import { IsolationError, listApprovalRules } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
+import { pageLiveBindings } from "@zeyluna/page-kit/compile";
 import { windowCounter } from "../http/window-counter.js";
 import { readPageReview } from "./page-collaboration.js";
 

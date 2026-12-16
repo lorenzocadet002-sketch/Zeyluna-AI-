@@ -1,9 +1,9 @@
-import type { BrowserEgressRoute } from "@rakazo/adapter-kit";
-import { BROWSER_EGRESS_BROWSER_PATH } from "@rakazo/contracts";
-import { deadlineSignal, withAbort } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { runAsSystem } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { BrowserEgressRoute } from "@zeyluna/adapter-kit";
+import { BROWSER_EGRESS_BROWSER_PATH } from "@zeyluna/contracts";
+import { deadlineSignal, withAbort } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
+import { runAsSystem } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { browserEgressTickets } from "../devices/transport/browser-egress-ticket.js";
 import {
   BROWSER_EGRESS_RUN_TRIGGERS,

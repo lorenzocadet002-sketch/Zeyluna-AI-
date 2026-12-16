@@ -1,6 +1,6 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { Bot, BotAvatarSet, ComputerMode, ThinkingLevel } from "@rakazo/contracts";
+import type { Bot, BotAvatarSet, ComputerMode, ThinkingLevel } from "@zeyluna/contracts";
 import {
   BOT_DESCRIPTION_MAX_LENGTH,
   BOT_INSTRUCTIONS_MAX_LENGTH,
@@ -9,7 +9,7 @@ import {
   memberLimits,
   parseWardrobe,
   resolveBotAvatarSet,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   botLookState,
   botModelKey,
@@ -17,10 +17,10 @@ import {
   DEFAULT_BOT_AVATAR_COLOR,
   isServerUnreachable,
   MODEL_SEARCH_THRESHOLD,
-} from "@rakazo/core";
-import { localizeModelEntry } from "@rakazo/i18n/model-provider";
-import { thinkingLevelLabel } from "@rakazo/i18n/thinking-level";
-import { typeScale } from "@rakazo/ui-tokens";
+} from "@zeyluna/core";
+import { localizeModelEntry } from "@zeyluna/i18n/model-provider";
+import { thinkingLevelLabel } from "@zeyluna/i18n/thinking-level";
+import { typeScale } from "@zeyluna/ui-tokens";
 import type { NativeStackNavigationProp } from "expo-router";
 import { Stack, useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import type { Voice } from "expo-speech";

@@ -1,6 +1,6 @@
 <!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 <!-- exact:begin (exact new writes this block; bun exact.mjs update rewrites it) -->
-# rakazo: an Exact app
+# zeyluna: an Exact app
 
 Run `bun exact.mjs --help` first to create `.exact/checkout`; set `EXACT=<checkout>` if needed.
 
@@ -40,7 +40,7 @@ Only distribute a build or submit feedback to Exact when the user asks.
 
 Read `README.md` for the layout and its rules, and follow them: screens in `src/<feature>/`, their
 shapes beside them, their data in `logic/<feature>/`, shared controls in `src/ui/`, and
-`app.contract` as the navigation shell. Reuse `@rakazo/contracts` types and the `@rakazo/core`
+`app.contract` as the navigation shell. Reuse `@zeyluna/contracts` types and the `@zeyluna/core`
 entries rather than restating server shapes or shared behaviour, and run `bun run shared` after
 changing either package. Tests use fixture answers only, so they pass with no server running.
 
@@ -50,7 +50,7 @@ Setup:
 
 - Exact runs from a checkout (`EXACT=<path>`), with Bun 1.4.2 and the Apple Silicon Rust toolchain. `EXACT_IDENTITY=-` signs the Mac build ad hoc.
 - `bun run shared` first, and again after changing `packages/contracts` or `packages/core`: `shared/` is generated and not committed. `bun run tokens` regenerates `app.forma`.
-- `tools/dev-backend.sh [port]` is a throwaway API with scripted bots and a demo account. `.env.local` holds `RAKAZO_API_URL`. The web build is trusted by it only on port 8765 (`bun exact.mjs agent web --port 8765 …`). `tools/dev-backend.sh --connectors [port] [postgres-port] [container]` adds offline app connectors, so Connect apps has a catalog.
+- `tools/dev-backend.sh [port]` is a throwaway API with scripted bots and a demo account. `.env.local` holds `ZEYLUNA_API_URL`. The web build is trusted by it only on port 8765 (`bun exact.mjs agent web --port 8765 …`). `tools/dev-backend.sh --connectors [port] [postgres-port] [container]` adds offline app connectors, so Connect apps has a catalog.
 - An Exact package (`@exact/in-app-browser`) is not a `package.json` dependency: `exact add` writes a `file:` path into the checkout, which fails every install where no checkout exists. Name it in `tools/link-packages.mjs` instead; `bun run shared` links it into `node_modules`.
 
 The loop:

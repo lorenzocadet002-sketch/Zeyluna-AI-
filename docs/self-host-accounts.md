@@ -96,11 +96,11 @@ If you imported the standalone Docker Compose file, use the filename and project
 running stack. For the default file and project name:
 
 ```sh
-docker compose -f docker-compose.standalone.yml exec -T api sh /run/rakazo-secrets/start node dist/cli/first-account-link.js
+docker compose -f docker-compose.standalone.yml exec -T api sh /run/zeyluna-secrets/start node dist/cli/first-account-link.js
 ```
 
 If your hosting panel has a terminal for the `api` container, run
-`sh /run/rakazo-secrets/start node dist/cli/first-account-link.js` there.
+`sh /run/zeyluna-secrets/start node dist/cli/first-account-link.js` there.
 
 Open the link in your browser and set your email and password. The link grants permission to create
 the first account. Keep it private and out of shared logs. It expires after 15 minutes. Running the
@@ -142,7 +142,7 @@ printf '%s\n' "$NEW_PASSWORD" | docker compose --env-file .env -f docker-compose
   node dist/cli/admin.js account password-reset person@example.com --stdin
 ```
 
-Resetting a password revokes the account's active sessions, paired devices, and installed page apps, and records an `auth.password.changed` security and audit event with `by: operator`. On standalone or panel installations that use the secret wrapper, prefix the command with `sh /run/rakazo-secrets/start`.
+Resetting a password revokes the account's active sessions, paired devices, and installed page apps, and records an `auth.password.changed` security and audit event with `by: operator`. On standalone or panel installations that use the secret wrapper, prefix the command with `sh /run/zeyluna-secrets/start`.
 
 ## Verification and password recovery email
 
@@ -274,7 +274,7 @@ https://app.example.com/api/auth/callback/oidc
 
 Web, Electron and mobile use the same provider redirect URI. Electron completes SSO in a
 sandboxed in-app popup sharing the app's session, then returns to the main window. Mobile completes the callback
-on the API, then returns to `rakazo://sign-in` (or `rakazo://account` for linking and reauthentication) through Better Auth's Expo authorization proxy
+on the API, then returns to `zeyluna://sign-in` (or `zeyluna://account` for linking and reauthentication) through Better Auth's Expo authorization proxy
 and a native auth browser session. The `zeyluna` app scheme is trusted by the auth server;
 never register a client secret in the mobile app. Mobile stores the resulting session with
 SecureStore, like password sign-in. Native builds need the Expo WebBrowser module.
@@ -506,9 +506,9 @@ iOS, `sudo swcutil developer-mode -e true` on macOS, where the app must also liv
 `/Applications`). To let a build use this server's passkeys, set:
 
 ```bash
-# iOS and the macOS desktop app (dev.rakazo.desktop): <Apple Team ID>.<bundle id>, comma-separated.
+# iOS and the macOS desktop app (dev.zeyluna.desktop): <Apple Team ID>.<bundle id>, comma-separated.
 # Served as /.well-known/apple-app-site-association.
-PASSKEY_APPLE_APP_IDS=ABCDE12345.com.rakazo.app,ABCDE12345.dev.rakazo.desktop
+PASSKEY_APPLE_APP_IDS=ABCDE12345.com.zeyluna.app,ABCDE12345.dev.zeyluna.desktop
 # Android: SHA-256 fingerprints of the app signing certificates, comma-separated.
 # Served as /.well-known/assetlinks.json and accepted as passkey origins.
 PASSKEY_ANDROID_CERT_SHA256=AA:BB:...:FF

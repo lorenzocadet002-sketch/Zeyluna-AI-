@@ -1,6 +1,6 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { MessageBlock } from "@rakazo/contracts";
-import type { ActionApprovalRule } from "@rakazo/core";
+import type { MessageBlock } from "@zeyluna/contracts";
+import type { ActionApprovalRule } from "@zeyluna/core";
 import {
   BACKGROUND_HELPER_TRIGGER,
   connectorKindFromToolName,
@@ -10,8 +10,8 @@ import {
   resolveAskChoice,
   SITE_SENDING_TOOLS,
   siteAlwaysAllowed,
-} from "@rakazo/core";
-import { sitesInText, urlSite } from "@rakazo/core/egress";
+} from "@zeyluna/core";
+import { sitesInText, urlSite } from "@zeyluna/core/egress";
 import {
   findAutoReviewPreference,
   JsonColumnMismatchError,
@@ -20,7 +20,7 @@ import {
   reportJsonColumnOnce,
   storedBatchActions,
   storedMessageBlocks,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { approvalRequestRoute } from "../../approvals/approval-effect.js";
 import {
   REVIEW_OWNER_MESSAGES,

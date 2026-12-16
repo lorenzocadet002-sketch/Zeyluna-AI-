@@ -44,7 +44,7 @@ jobs:
           xcrun swift --version
       - uses: ./.github/actions/setup-workspace
         with:
-          filter: "@rakazo/exact..."
+          filter: "@zeyluna/exact..."
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.2
@@ -66,10 +66,10 @@ jobs:
         working-directory: apps/exact
         env:
           EXACT: ${{ runner.temp }}/exact
-          EXACT_NOTARY_PROFILE: rakazo-exact-release
+          EXACT_NOTARY_PROFILE: zeyluna-exact-release
           ALPHA_VERSION: ${{ inputs.version }}
           EXACT_BUILD_NUMBER: ${{ github.run_number }}
-          RAKAZO_API_URL: http://127.0.0.1:3100
+          ZEYLUNA_API_URL: http://127.0.0.1:3100
           CERTIFICATE: ${{ secrets.DESKTOP_MAC_CSC_LINK }}
           CERTIFICATE_PASSWORD: ${{ secrets.DESKTOP_MAC_CSC_KEY_PASSWORD }}
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}

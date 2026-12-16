@@ -1,6 +1,6 @@
-import type { ConnectorTool } from "@rakazo/adapter-kit";
-import { byteLength, REDACTED_MARKER, truncateUtf8, unescapePromptData } from "@rakazo/core";
-import { botMemoryMaxBytes } from "@rakazo/core/node/bot-memory-limit";
+import type { ConnectorTool } from "@zeyluna/adapter-kit";
+import { byteLength, REDACTED_MARKER, truncateUtf8, unescapePromptData } from "@zeyluna/core";
+import { botMemoryMaxBytes } from "@zeyluna/core/node/bot-memory-limit";
 import type { z } from "zod";
 import type { RememberInputSchema } from "../tools/builtin-conversation.tool-definition.js";
 import {

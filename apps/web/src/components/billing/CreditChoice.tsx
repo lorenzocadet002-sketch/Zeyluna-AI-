@@ -1,14 +1,14 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { BillingStatus, ByokInterval, ByokTier } from "@rakazo/contracts";
+import type { BillingStatus, ByokInterval, ByokTier } from "@zeyluna/contracts";
 import {
   billingPortalOffered,
   DEFAULT_MONTHLY_CREDIT_AMOUNT,
   ModelCreditAmountSchema,
   SELF_HOST_URL,
-} from "@rakazo/contracts";
-import { formatBillingAmount, formatMonthlyPrice } from "@rakazo/i18n/billing";
-import { bestEffort } from "@rakazo/logging/best-effort";
+} from "@zeyluna/contracts";
+import { formatBillingAmount, formatMonthlyPrice } from "@zeyluna/i18n/billing";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import {
   Button,
   Card,
@@ -17,7 +17,7 @@ import {
   CardHeader,
   SectionHeading,
   toast,
-} from "@rakazo/ui-web";
+} from "@zeyluna/ui-web";
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -203,8 +203,8 @@ export function CreditChoice({
         {status.freePeriodEnded ? (
           <p className="text-body text-muted-foreground">
             <Trans>
-              Thanks for being an early user. Running Zeyluna AI in the cloud has real costs, so it's
-              now paid. It's still free if you{" "}
+              Thanks for being an early user. Running Zeyluna AI in the cloud has real costs, so
+              it's now paid. It's still free if you{" "}
               <a
                 className="whitespace-nowrap underline underline-offset-4 hover:text-foreground"
                 href={SELF_HOST_URL}

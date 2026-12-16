@@ -8,9 +8,9 @@ import {
   ElicitResultSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import type { ToolAsk } from "@rakazo/adapter-kit";
-import type { ToolQuestion, ToolQuestionAnswer } from "@rakazo/contracts";
-import { deferred } from "@rakazo/core/test-async";
+import type { ToolAsk } from "@zeyluna/adapter-kit";
+import type { ToolQuestion, ToolQuestionAnswer } from "@zeyluna/contracts";
+import { deferred } from "@zeyluna/core/test-async";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   callMcpToolAsking,

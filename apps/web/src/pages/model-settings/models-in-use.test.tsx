@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { i18n } from "@lingui/core";
-import type { ModelCatalogEntry } from "@rakazo/contracts";
-import { deferred, flush } from "@rakazo/core/test-async";
 import { notifyManager, QueryClient } from "@tanstack/react-query";
+import type { ModelCatalogEntry } from "@zeyluna/contracts";
+import { deferred, flush } from "@zeyluna/core/test-async";
 import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { QueryUserProvider } from "../../lib/query/query";
@@ -65,7 +65,7 @@ let root: ReturnType<typeof createQueryRoot>;
 let queryClient: QueryClient;
 beforeEach(() => {
   vi.stubGlobal("fetch", async (request: Request, init: RequestInit) => {
-    const id = new Headers(init.headers).get("x-rakazo-space-id");
+    const id = new Headers(init.headers).get("x-zeyluna-space-id");
     if (id !== "a" && id !== "b") throw new Error("Missing Space");
     const path = new URL(request.url).pathname.slice("/rpc/".length);
     const routes: Record<string, (input?: unknown) => unknown> = clients[id];

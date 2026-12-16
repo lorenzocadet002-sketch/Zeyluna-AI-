@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
-import type { DurableMemoryScope, SecretStore, SemanticMemoryProvider } from "@rakazo/adapter-kit";
-import type { MemoryProviderDescriptor } from "@rakazo/contracts";
-import { settingsFieldProblem, visibleSettingsFields } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { isOwnerRole, runAsSystem } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import type { DurableMemoryScope, SecretStore, SemanticMemoryProvider } from "@zeyluna/adapter-kit";
+import type { MemoryProviderDescriptor } from "@zeyluna/contracts";
+import { settingsFieldProblem, visibleSettingsFields } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
+import { isOwnerRole, runAsSystem } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import {
   isUnreadableAccountMemoryProvider,
   loadAccountMemoryProvider,

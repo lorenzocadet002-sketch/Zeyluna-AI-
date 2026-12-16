@@ -22,8 +22,15 @@ export function AccessCover({ access, bridge, isVisible }: AccessCoverProps) {
         <p>Your team of always-on agents that finish the work.</p>
         <div>
           <div>
-            <div><span>{copy.title}</span><span>{copy.body}</span></div>
-            {copy.action === null ? null : <button onClick={() => void openAccessOnboarding(bridge)} type="button">{copy.action}</button>}
+            <div>
+              <span>{copy.title}</span>
+              <span>{copy.body}</span>
+            </div>
+            {copy.action === null ? null : (
+              <button onClick={() => void openAccessOnboarding(bridge)} type="button">
+                {copy.action}
+              </button>
+            )}
           </div>
         </div>
       </div>

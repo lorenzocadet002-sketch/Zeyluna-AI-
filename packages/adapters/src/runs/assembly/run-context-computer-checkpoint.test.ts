@@ -1,8 +1,8 @@
-import type { ConnectorTool } from "@rakazo/adapter-kit";
-import { toolEffectIdempotencyKey } from "@rakazo/core/node/approval-effect-key";
-import type * as DbModule from "@rakazo/db";
-import type { PrismaClient } from "@rakazo/db";
-import { loadRunTurnState, retireIntroTurnCheckpoint } from "@rakazo/db";
+import type { ConnectorTool } from "@zeyluna/adapter-kit";
+import { toolEffectIdempotencyKey } from "@zeyluna/core/node/approval-effect-key";
+import type * as DbModule from "@zeyluna/db";
+import type { PrismaClient } from "@zeyluna/db";
+import { loadRunTurnState, retireIntroTurnCheckpoint } from "@zeyluna/db";
 import { expect, it, vi } from "vitest";
 import { namedAgentTools } from "../../runtime/pi/tools/pi-runtime-tools.js";
 import { PausedTurnToolsUnavailableError } from "../lifecycle/run-lifecycle.js";
@@ -15,7 +15,7 @@ import {
 } from "./run-context.js";
 
 const saved = vi.hoisted(() => ({ blob: "" }));
-vi.mock("@rakazo/db", async (importOriginal) => ({
+vi.mock("@zeyluna/db", async (importOriginal) => ({
   ...(await importOriginal<typeof DbModule>()),
   saveRunTurnCheckpoint: async (...args: unknown[]) => {
     saved.blob = String(args[4]);

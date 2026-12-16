@@ -89,7 +89,8 @@ export const VI_MESSAGES: Record<string, string> = {
     "Không mở được đăng nhập qua trình duyệt. Đóng các lượt đăng nhập khác rồi thử lại.",
   "Sign-in callback rejected. Return to Zeyluna AI to retry.":
     "Phản hồi đăng nhập bị từ chối. Quay lại Zeyluna AI để thử lại.",
-  "You can close this tab and return to Zeyluna AI.": "Bạn có thể đóng tab này và quay lại Zeyluna AI.",
+  "You can close this tab and return to Zeyluna AI.":
+    "Bạn có thể đóng tab này và quay lại Zeyluna AI.",
   "Set up Zeyluna AI": "Thiết lập Zeyluna AI",
   "Quit Zeyluna AI": "Thoát Zeyluna AI",
   "Welcome to Zeyluna AI": "Chào mừng đến với Zeyluna AI",
@@ -227,7 +228,8 @@ export const VI_MESSAGES: Record<string, string> = {
     "Kết nối tới máy chủ mà bạn hoặc nhóm bạn đang chạy.",
   "Zeyluna AI needs Docker Desktop to run on this computer.":
     "Zeyluna AI cần Docker Desktop để chạy trên máy tính này.",
-  "Zeyluna AI needs Docker to run on this computer.": "Zeyluna AI cần Docker để chạy trên máy tính này.",
+  "Zeyluna AI needs Docker to run on this computer.":
+    "Zeyluna AI cần Docker để chạy trên máy tính này.",
   "Docker Desktop is a free app that runs Zeyluna AI in the background. Install it and open it once.":
     "Docker Desktop là ứng dụng miễn phí chạy Zeyluna AI ở chế độ nền. Hãy cài và mở nó một lần.",
   "Install Docker Engine and start it.": "Cài Docker Engine và khởi động nó.",

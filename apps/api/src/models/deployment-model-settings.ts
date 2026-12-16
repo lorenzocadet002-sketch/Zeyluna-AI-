@@ -1,4 +1,4 @@
-import type { SecretCleanup } from "@rakazo/adapters";
+import type { SecretCleanup } from "@zeyluna/adapters";
 import {
   adminDeploymentModel,
   assertModelProviderAllowed,
@@ -11,11 +11,11 @@ import {
   recordSecretCleanup,
   savedSecretIn,
   verifyCatalogProviderApiKey,
-} from "@rakazo/adapters";
-import type { Actor, DeploymentModelSettings, DeploymentModelUpdate } from "@rakazo/contracts";
-import { canonicalPiProviderId } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import { Prisma, recordSecurityEvent, runAsSystem, withTransactionRetry } from "@rakazo/db";
+} from "@zeyluna/adapters";
+import type { Actor, DeploymentModelSettings, DeploymentModelUpdate } from "@zeyluna/contracts";
+import { canonicalPiProviderId } from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
+import { Prisma, recordSecurityEvent, runAsSystem, withTransactionRetry } from "@zeyluna/db";
 import { requireAdmin } from "../auth/admins.js";
 import type { RouterDeps } from "../router.js";
 import { modelConnectionErrorMessage } from "./model-credentials.js";

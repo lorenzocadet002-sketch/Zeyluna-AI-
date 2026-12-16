@@ -1,5 +1,5 @@
-import { BOT_COLOR_LIST } from "@rakazo/contracts";
-import { darkTokens, lightTokens, webDarkTokens, webLightTokens } from "@rakazo/ui-tokens";
+import { BOT_COLOR_LIST } from "@zeyluna/contracts";
+import { darkTokens, lightTokens, webDarkTokens, webLightTokens } from "@zeyluna/ui-tokens";
 import { describe, expect, it } from "vitest";
 import {
   botEyeInk,

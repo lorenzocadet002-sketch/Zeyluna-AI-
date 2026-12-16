@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import type { RoutineRun } from "@rakazo/contracts";
-import { formatRoutineRunAt } from "@rakazo/core";
-import { routineRunLateLabel, runStatusLabel } from "@rakazo/i18n/activity";
+import type { RoutineRun } from "@zeyluna/contracts";
+import { formatRoutineRunAt } from "@zeyluna/core";
+import { routineRunLateLabel, runStatusLabel } from "@zeyluna/i18n/activity";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useDateLocale } from "../../lib/i18n/i18n";

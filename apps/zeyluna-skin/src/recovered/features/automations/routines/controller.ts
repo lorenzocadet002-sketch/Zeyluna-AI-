@@ -34,10 +34,19 @@ export interface RoutineAutomation {
 }
 
 export type RoutineSnapshot =
-  | { readonly status: "loading"; readonly value: readonly RoutineAutomation[]; readonly previous?: readonly RoutineAutomation[] }
+  | {
+      readonly status: "loading";
+      readonly value: readonly RoutineAutomation[];
+      readonly previous?: readonly RoutineAutomation[];
+    }
   | { readonly status: "empty"; readonly value: readonly [] }
   | { readonly status: "ready"; readonly value: readonly RoutineAutomation[] }
-  | { readonly status: "failed"; readonly value: readonly RoutineAutomation[]; readonly previous?: readonly RoutineAutomation[]; readonly error: unknown }
+  | {
+      readonly status: "failed";
+      readonly value: readonly RoutineAutomation[];
+      readonly previous?: readonly RoutineAutomation[];
+      readonly error: unknown;
+    }
   | { readonly status: "unavailable"; readonly value: readonly [] };
 
 export interface RoutineSpec {
@@ -49,11 +58,28 @@ export interface RoutineSpec {
 
 export interface RoutineSource {
   getAgentAutomations(args: { readonly id: string }): Promise<unknown>;
-  createAgentAutomation(args: { readonly id: string; readonly spec: RoutineSpec }): Promise<unknown>;
-  setAgentAutomationEnabled(args: { readonly id: string; readonly automationId: string; readonly isEnabled: boolean }): Promise<unknown>;
-  updateAgentAutomation(args: { readonly id: string; readonly automationId: string; readonly spec: RoutineSpec }): Promise<unknown>;
-  deleteAgentAutomation(args: { readonly id: string; readonly automationId: string }): Promise<unknown>;
-  runAgentAutomationNow(args: { readonly id: string; readonly automationId: string }): Promise<unknown>;
+  createAgentAutomation(args: {
+    readonly id: string;
+    readonly spec: RoutineSpec;
+  }): Promise<unknown>;
+  setAgentAutomationEnabled(args: {
+    readonly id: string;
+    readonly automationId: string;
+    readonly isEnabled: boolean;
+  }): Promise<unknown>;
+  updateAgentAutomation(args: {
+    readonly id: string;
+    readonly automationId: string;
+    readonly spec: RoutineSpec;
+  }): Promise<unknown>;
+  deleteAgentAutomation(args: {
+    readonly id: string;
+    readonly automationId: string;
+  }): Promise<unknown>;
+  runAgentAutomationNow(args: {
+    readonly id: string;
+    readonly automationId: string;
+  }): Promise<unknown>;
 }
 
 export interface AutomationsEvent {
@@ -78,19 +104,35 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function parseRun(value: unknown): RoutineRun | null {
-  if (!isRecord(value) || typeof value.id !== "string" || typeof value.status !== "string" || typeof value.startedAt !== "number") return null;
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    typeof value.status !== "string" ||
+    typeof value.startedAt !== "number"
+  )
+    return null;
   if (value.status !== "running" && value.status !== "ok" && value.status !== "error") return null;
   return {
     id: value.id,
     status: value.status,
     startedAt: value.startedAt,
     ...(typeof value.detail === "string" || value.detail === null ? { detail: value.detail } : {}),
-    ...(typeof value.event === "string" || value.event === null ? { event: value.event } : {})
+    ...(typeof value.event === "string" || value.event === null ? { event: value.event } : {}),
   };
 }
 
 function parseAutomation(value: unknown): RoutineAutomation | null {
-  if (!isRecord(value) || typeof value.id !== "string" || typeof value.name !== "string" || typeof value.prompt !== "string" || !isRecord(value.trigger) || typeof value.triggerDescription !== "string" || typeof value.isEnabled !== "boolean" || !Array.isArray(value.runs)) return null;
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    typeof value.name !== "string" ||
+    typeof value.prompt !== "string" ||
+    !isRecord(value.trigger) ||
+    typeof value.triggerDescription !== "string" ||
+    typeof value.isEnabled !== "boolean" ||
+    !Array.isArray(value.runs)
+  )
+    return null;
   const runs = value.runs.map(parseRun);
   if (runs.some((run): run is null => run === null)) return null;
   return {
@@ -101,19 +143,30 @@ function parseAutomation(value: unknown): RoutineAutomation | null {
     triggerDescription: value.triggerDescription,
     isEnabled: value.isEnabled,
     runs: runs as RoutineRun[],
-    ...(typeof value.createdAt === "number" ? { createdAt: value.createdAt } : {})
+    ...(typeof value.createdAt === "number" ? { createdAt: value.createdAt } : {}),
   };
 }
 
 function parseAutomations(value: unknown): RoutineAutomation[] {
   if (!Array.isArray(value)) throw new Error("Malformed routines response");
   const parsed = value.map(parseAutomation);
-  if (parsed.some((automation): automation is null => automation === null)) throw new Error("Malformed routines response");
+  if (parsed.some((automation): automation is null => automation === null))
+    throw new Error("Malformed routines response");
   return parsed as RoutineAutomation[];
 }
 
 function initialState(): AgentState {
-  return { value: null, error: null, refreshing: false, request: 0, createPending: false, pending: new Set(), mutationErrors: new Map(), runPending: new Set(), snapshot: { status: "loading", value: [] } };
+  return {
+    value: null,
+    error: null,
+    refreshing: false,
+    request: 0,
+    createPending: false,
+    pending: new Set(),
+    mutationErrors: new Map(),
+    runPending: new Set(),
+    snapshot: { status: "loading", value: [] },
+  };
 }
 
 function isCapabilityUnavailable(error: unknown): boolean {
@@ -127,9 +180,14 @@ function publish(state: AgentState): void {
     } else if (state.value == null) {
       state.snapshot = { status: "failed", value: [], error: state.error };
     } else {
-      state.snapshot = { status: "failed", value: state.value, previous: state.value, error: state.error };
+      state.snapshot = {
+        status: "failed",
+        value: state.value,
+        previous: state.value,
+        error: state.error,
+      };
     }
-  } else if (state.value == null || state.refreshing && state.value.length === 0) {
+  } else if (state.value == null || (state.refreshing && state.value.length === 0)) {
     state.snapshot = { status: "loading", value: [] };
   } else if (state.value.length === 0) {
     state.snapshot = { status: "empty", value: [] };
@@ -157,7 +215,9 @@ export function createRoutinesController(source: RoutineSource) {
     }
     return state;
   };
-  const notify = () => { if (!disposed) for (const listener of listeners) listener(); };
+  const notify = () => {
+    if (!disposed) for (const listener of listeners) listener();
+  };
   const snapshot = (agentId: string): RoutineSnapshot => stateFor(agentId).snapshot;
   const createPending = (agentId: string): boolean => stateFor(agentId).createPending;
   const refresh = async (agentId: string): Promise<readonly RoutineAutomation[]> => {
@@ -187,10 +247,17 @@ export function createRoutinesController(source: RoutineSource) {
       throw error;
     }
   };
-  const runPending = (agentId: string, automationId: string): boolean => stateFor(agentId).runPending.has(automationId);
-  const pending = (agentId: string, automationId: string): boolean => stateFor(agentId).pending.has(automationId);
-  const mutationError = (agentId: string, automationId: string | "create"): unknown | null => stateFor(agentId).mutationErrors.get(automationId) ?? null;
-  const withPending = async <Value>(agentId: string, automationId: string, operation: () => Promise<Value>): Promise<Value | undefined> => {
+  const runPending = (agentId: string, automationId: string): boolean =>
+    stateFor(agentId).runPending.has(automationId);
+  const pending = (agentId: string, automationId: string): boolean =>
+    stateFor(agentId).pending.has(automationId);
+  const mutationError = (agentId: string, automationId: string | "create"): unknown | null =>
+    stateFor(agentId).mutationErrors.get(automationId) ?? null;
+  const withPending = async <Value>(
+    agentId: string,
+    automationId: string,
+    operation: () => Promise<Value>,
+  ): Promise<Value | undefined> => {
     const state = stateFor(agentId);
     if (state.pending.has(automationId)) return undefined;
     state.pending.add(automationId);
@@ -210,7 +277,10 @@ export function createRoutinesController(source: RoutineSource) {
     }
   };
   return {
-    subscribe(listener: () => void): () => void { listeners.add(listener); return () => listeners.delete(listener); },
+    subscribe(listener: () => void): () => void {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
     snapshot,
     createPending,
     pending,
@@ -241,17 +311,26 @@ export function createRoutinesController(source: RoutineSource) {
         notify();
       }
     },
-    setEnabled(agentId: string, automationId: string, isEnabled: boolean): Promise<unknown | undefined> {
-      return withPending(agentId, automationId, () => source.setAgentAutomationEnabled({ id: agentId, automationId, isEnabled }));
+    setEnabled(
+      agentId: string,
+      automationId: string,
+      isEnabled: boolean,
+    ): Promise<unknown | undefined> {
+      return withPending(agentId, automationId, () =>
+        source.setAgentAutomationEnabled({ id: agentId, automationId, isEnabled }),
+      );
     },
     update(agentId: string, automationId: string, spec: RoutineSpec): Promise<unknown | undefined> {
-      return withPending(agentId, automationId, () => source.updateAgentAutomation({ id: agentId, automationId, spec }));
+      return withPending(agentId, automationId, () =>
+        source.updateAgentAutomation({ id: agentId, automationId, spec }),
+      );
     },
     remove(agentId: string, automationId: string): Promise<unknown | undefined> {
       return withPending(agentId, automationId, async () => {
         const result = await source.deleteAgentAutomation({ id: agentId, automationId });
         const state = stateFor(agentId);
-        if (state.value != null) state.value = state.value.filter((automation) => automation.id !== automationId);
+        if (state.value != null)
+          state.value = state.value.filter((automation) => automation.id !== automationId);
         return result;
       });
     },
@@ -303,7 +382,7 @@ export function createRoutinesController(source: RoutineSource) {
         state.mutationErrors.clear();
         state.runPending.clear();
       }
-    }
+    },
   };
 }
 

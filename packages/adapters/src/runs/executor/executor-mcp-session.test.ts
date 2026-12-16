@@ -1,7 +1,7 @@
-import type { AgentRunRequest, AgentRuntimeEvent } from "@rakazo/adapter-kit";
-import { deferred } from "@rakazo/core/test-async";
-import type { AppendEventInput, Prisma } from "@rakazo/db";
-import { appendEventInTransaction } from "@rakazo/db";
+import type { AgentRunRequest, AgentRuntimeEvent } from "@zeyluna/adapter-kit";
+import { deferred } from "@zeyluna/core/test-async";
+import type { AppendEventInput, Prisma } from "@zeyluna/db";
+import { appendEventInTransaction } from "@zeyluna/db";
 import { describe, expect, it, vi } from "vitest";
 import type { RemoteConnectorDependencies } from "../../integrations/installed-connectors.js";
 import { InstalledConnectorProvider } from "../../integrations/installed-connectors.js";

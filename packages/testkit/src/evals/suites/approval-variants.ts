@@ -3,8 +3,8 @@ import type {
   DecisionProvider,
   DecisionRequest,
   DecisionResult,
-} from "@rakazo/adapter-kit";
-import { lastingWriteKind } from "@rakazo/core";
+} from "@zeyluna/adapter-kit";
+import { lastingWriteKind } from "@zeyluna/core";
 import type { ApprovalCase } from "./approval.js";
 import {
   EARLIER_STEPS_NOTE,

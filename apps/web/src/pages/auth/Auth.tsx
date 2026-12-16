@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import { signInProviders } from "@rakazo/contracts";
-import type { AuthMode } from "@rakazo/core";
+import { signInProviders } from "@zeyluna/contracts";
+import type { AuthMode } from "@zeyluna/core";
 import {
   authCapabilities,
   authFlow,
@@ -11,8 +11,8 @@ import {
   MIN_PASSWORD_LENGTH,
   signupRequiresEmailVerification,
   suggestEmailCorrection,
-} from "@rakazo/core";
-import { Button, Field, FieldGroup, FieldLabel, Input, Label } from "@rakazo/ui-web";
+} from "@zeyluna/core";
+import { Button, Field, FieldGroup, FieldLabel, Input, Label } from "@zeyluna/ui-web";
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -902,7 +902,7 @@ export function AuthFrame({
   return (
     <div
       className="flex min-h-full flex-col bg-background text-foreground"
-      data-rakazo-surface="auth"
+      data-zeyluna-surface="auth"
     >
       {hasWindowChrome ? (
         <div className="app-drag flex items-center gap-2 px-5 py-[18px]">

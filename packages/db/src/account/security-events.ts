@@ -1,12 +1,12 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { SecurityEventMetadata, SecurityEventType } from "@rakazo/contracts";
-import { getLogContext, getLogger, redactBindings } from "@rakazo/logging";
+import type { SecurityEventMetadata, SecurityEventType } from "@zeyluna/contracts";
+import { getLogContext, getLogger, redactBindings } from "@zeyluna/logging";
 import type { PrismaClient } from "../database/client.js";
 import { runAsSystem } from "../database/row-security.js";
 import { parseRetentionDays } from "../history/retention-days.js";
 import { recordAuditEvent } from "./audit-events.js";
 
-export type { SecurityEventType } from "@rakazo/contracts";
+export type { SecurityEventType } from "@zeyluna/contracts";
 
 type SecurityEventDb = Pick<PrismaClient, "securityEvent">;
 

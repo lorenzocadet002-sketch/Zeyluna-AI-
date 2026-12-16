@@ -1,0 +1,10 @@
+{
+  "platforms": ["android", "apple"],
+  "android": {
+    "modules": ["com.zeyluna.notifications.ZeylunaNotificationsModule"]
+  },
+  "apple": {
+    "modules": ["ZeylunaNotificationsModule"],
+    "appDelegateSubscribers": ["ZeylunaCallsSubscriber"]
+  }
+}

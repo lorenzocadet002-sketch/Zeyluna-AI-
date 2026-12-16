@@ -7,7 +7,7 @@ import type {
   MessageReaction,
   ThreadMessage,
   ThreadSnapshot,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   attachmentMaxBytes,
   attachmentMaxCount,
@@ -16,8 +16,8 @@ import {
   MAX_REPLY_QUOTES,
   messageTextFits,
   THREAD_MESSAGE_TEXT_MAX_LENGTH,
-} from "@rakazo/contracts";
-import type { ComposerMention } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import type { ComposerMention } from "@zeyluna/core";
 import {
   applyThreadSendReceipt,
   attachmentsForThread,
@@ -30,8 +30,8 @@ import {
   replyTextWithComments,
   resolveComposerSendPlan,
   shownBotThreadId,
-} from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
+} from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readSeenRunErrorIds, rememberSeenRunErrorId } from "../../../lib/chat/run-error-storage";

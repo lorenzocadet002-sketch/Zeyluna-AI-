@@ -63,7 +63,8 @@ export const PT_BR_MESSAGES: Record<string, string> = {
   "Join {organization}": "Participar de {organization}",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "Este convite expira em 7 dias. Entre com este endereço de e-mail para aceitá-lo.",
-  "{inviter} invited you to {space} on Zeyluna AI": "{inviter} convidou você para {space} no Zeyluna AI",
+  "{inviter} invited you to {space} on Zeyluna AI":
+    "{inviter} convidou você para {space} no Zeyluna AI",
   "{inviter} invited you to join {space} on Zeyluna AI.":
     "{inviter} convidou você para participar de {space} no Zeyluna AI.",
   "Join {space}": "Participar de {space}",

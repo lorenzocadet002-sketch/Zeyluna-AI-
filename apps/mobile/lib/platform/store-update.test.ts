@@ -13,8 +13,8 @@ vi.mock("expo-application", () => ({
   },
 }));
 vi.mock("react-native", () => ({ Linking: { openURL: state.openURL }, Platform: { OS: "ios" } }));
-vi.mock("@rakazo/contracts", () => ({
-  IOS_APP_STORE_URL: "https://apps.apple.com/app/rakazo/id6801531099",
+vi.mock("@zeyluna/contracts", () => ({
+  IOS_APP_STORE_URL: "https://apps.apple.com/app/zeyluna/id6801531099",
 }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: vi.fn() }));
 vi.mock("../query/query", () => ({ queryClient: { getQueryData: state.getQueryData } }));
@@ -77,11 +77,11 @@ it("does not fall back to Zeyluna AI for an unlisted custom bundle", () => {
 });
 
 it("keeps the official listing as a fallback for the original bundle", () => {
-  state.bundleId = "com.rakazo.app";
+  state.bundleId = "com.zeyluna.app";
   state.openURL.mockClear();
   openStoreListing();
   expect(state.openURL).toHaveBeenCalledExactlyOnceWith(
-    "https://apps.apple.com/app/rakazo/id6801531099",
+    "https://apps.apple.com/app/zeyluna/id6801531099",
   );
 });
 

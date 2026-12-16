@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { DesktopSetup } from "@rakazo/contracts";
+import type { DesktopSetup } from "@zeyluna/contracts";
 import type { BrowserWindow, WebContents } from "electron";
 import { appWindowTargets, desktop } from "../desktop-state.js";
 import { normalizeServerUrl, serversAfterSwitch } from "../setup/setup-config.js";

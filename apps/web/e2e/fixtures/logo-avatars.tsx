@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { ProductEvent } from "@rakazo/contracts";
-import { BOT_COLOR_LIST } from "@rakazo/contracts";
-import type { LogoAvatarActivity } from "@rakazo/core";
+import type { ProductEvent } from "@zeyluna/contracts";
+import { BOT_COLOR_LIST } from "@zeyluna/contracts";
+import type { LogoAvatarActivity } from "@zeyluna/core";
 import {
   createLogoAvatarActivityStore,
   initialLogoAvatarSignals,
@@ -9,8 +9,8 @@ import {
   logoAvatarTraits,
   reduceLogoAvatarSignals,
   seededLogoAvatarColor,
-} from "@rakazo/core";
-import { BotAvatar, BotAvatarActivityProvider, Button, LogoAvatar } from "@rakazo/ui-web";
+} from "@zeyluna/core";
+import { BotAvatar, BotAvatarActivityProvider, Button, LogoAvatar } from "@zeyluna/ui-web";
 import { Fragment, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../src/styles.css";
@@ -18,7 +18,7 @@ import "../../src/styles.css";
 const params = new URLSearchParams(location.search);
 const theme = params.get("theme") === "light" ? "light" : "dark";
 document.documentElement.dataset.theme = theme;
-const officialMark = new URL("../../../www/public/brand/rakazo-mark.png", import.meta.url).href;
+const officialMark = new URL("../../../www/public/brand/zeyluna-mark.png", import.meta.url).href;
 const team = [
   { id: "inbox-01", name: "Inbox", color: "orange" },
   { id: "scout-02", name: "Scout", color: "green" },
@@ -120,7 +120,7 @@ function Study() {
         <div className="flex items-center gap-4">
           <img src={officialMark} alt="Official Zeyluna AI logo" className="size-14 rounded-xl" />
           <div>
-            <p className="mb-1 text-label text-muted-foreground">RAKAZO · LOGO AVATAR STUDY</p>
+            <p className="mb-1 text-label text-muted-foreground">ZEYLUNA · LOGO AVATAR STUDY</p>
             <h1 className="text-heading2 font-semibold">Different colours. Their own rhythm.</h1>
           </div>
         </div>
@@ -356,8 +356,8 @@ function Study() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <BotAvatar color={portrait} avatarSet="rakazo" size={38} />
-          <BotAvatar color="#8B5CF6::shape_3" avatarSet="rakazo" size={38} />
+          <BotAvatar color={portrait} avatarSet="zeyluna" size={38} />
+          <BotAvatar color="#8B5CF6::shape_3" avatarSet="zeyluna" size={38} />
           <span className="text-caption text-muted-foreground">
             Custom avatars
             <br />
@@ -556,7 +556,7 @@ function SeededFleet() {
                 <BotAvatar
                   color={bot.color}
                   identity={bot.id}
-                  avatarSet="rakazo"
+                  avatarSet="zeyluna"
                   status="running"
                   size={32}
                 />
@@ -571,7 +571,7 @@ function SeededFleet() {
                 <BotAvatar
                   color={bot.color}
                   identity={bot.id}
-                  avatarSet="rakazo"
+                  avatarSet="zeyluna"
                   activity={activity}
                   size={88}
                   className="mx-auto"
@@ -584,7 +584,7 @@ function SeededFleet() {
                       <BotAvatar
                         color={bot.color}
                         identity={bot.id}
-                        avatarSet="rakazo"
+                        avatarSet="zeyluna"
                         activity={activity}
                         size={size}
                       />

@@ -1,8 +1,8 @@
-import type { MessagingInboundAttachment } from "@rakazo/adapter-kit";
-import { unavailableFileLine } from "@rakazo/adapters";
-import { isAttachmentAudioMimeType } from "@rakazo/contracts";
-import { AttachmentValidationError, normalizeVoiceTranscript } from "@rakazo/core";
-import { getLogger } from "@rakazo/logging";
+import type { MessagingInboundAttachment } from "@zeyluna/adapter-kit";
+import { unavailableFileLine } from "@zeyluna/adapters";
+import { isAttachmentAudioMimeType } from "@zeyluna/contracts";
+import { AttachmentValidationError, normalizeVoiceTranscript } from "@zeyluna/core";
+import { getLogger } from "@zeyluna/logging";
 
 type InboundArtifact = { id: string; name: string; mimeType: string; size: number };
 

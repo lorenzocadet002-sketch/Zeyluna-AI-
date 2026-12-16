@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { BOT_COLORS } from "@rakazo/contracts";
+import { BOT_COLORS } from "@zeyluna/contracts";
 import { captureScreenshot } from "../helpers/helpers";
 
 test.use({ viewport: { width: 1260, height: 1000 } });
@@ -22,20 +22,20 @@ test("renders the real logo in every requested pose in both themes", async ({ pa
     for (const label of ["Idle", "Reading", "Writing", "Thinking", "Computer use"]) {
       await expect(cards.getByRole("img", { name: label, exact: true })).toBeVisible();
     }
-    await expect(page.locator('.rakazo-logo-avatar[data-artwork-fallback="true"]')).toHaveCount(0);
+    await expect(page.locator('.zeyluna-logo-avatar[data-artwork-fallback="true"]')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
       false,
     );
     const smallAnimations = await page
-      .locator('.rakazo-logo-avatar[data-motion="false"]')
+      .locator('.zeyluna-logo-avatar[data-motion="false"]')
       .evaluateAll((elements) =>
         elements.flatMap((element) =>
           element.getAnimations({ subtree: true }).map((animation) => animation.playState),
         ),
       );
     expect(smallAnimations).toEqual([]);
-    await expect(page.locator(".rakazo-bot-avatar-picture img")).toBeVisible();
-    await expect(page.locator(".rakazo-shape-avatar")).toBeVisible();
+    await expect(page.locator(".zeyluna-bot-avatar-picture img")).toBeVisible();
+    await expect(page.locator(".zeyluna-shape-avatar")).toBeVisible();
     await captureScreenshot(page, testInfo, `logo-avatar-study-${theme}`);
   }
   expect(errors).toEqual([]);
@@ -103,7 +103,7 @@ test("motion changes the gaze, transitions smoothly and stops under reduced moti
   expect(await selected.locator(".logo-avatar-art > path").first().getAttribute("d")).toBe(source);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const animated = await page
-    .locator(".rakazo-logo-avatar")
+    .locator(".zeyluna-logo-avatar")
     .evaluateAll((elements) =>
       elements.flatMap((element) =>
         element.getAnimations({ subtree: true }).map((animation) => animation.playState),
@@ -260,7 +260,7 @@ test("all native tracks close in pose and velocity at their own and common loop 
   const proof = await page.evaluate(() => {
     // Scope to LogoAvatar: the fixture also renders an idle studio shape whose paused mascot
     // loops intentionally do not share the 24-second logo export interval.
-    const tracks = [...document.querySelectorAll(".rakazo-logo-avatar")].flatMap((avatar) =>
+    const tracks = [...document.querySelectorAll(".zeyluna-logo-avatar")].flatMap((avatar) =>
       avatar
         .getAnimations({ subtree: true })
         .filter(
@@ -335,7 +335,7 @@ test("activity changes keep elapsed phase and interrupted fades settle to one la
     .getByRole("region", { name: "Transitions and runtime events" })
     .locator("article")
     .first();
-  const avatar = switcher.locator(".rakazo-logo-avatar[role=img]");
+  const avatar = switcher.locator(".zeyluna-logo-avatar[role=img]");
   await page.waitForTimeout(650);
   const timeBefore = await avatar.evaluate((element) =>
     Number(element.querySelector(".logo-avatar-scan")!.getAnimations()[0]!.currentTime),
@@ -366,7 +366,7 @@ test("writing keeps the head level with a small vertical typing cadence at avata
     .evaluate((button: HTMLButtonElement) => button.click());
   await page.waitForTimeout(250);
   const proof = await page
-    .locator('.rakazo-logo-avatar[data-activity="writing"][data-motion="true"]')
+    .locator('.zeyluna-logo-avatar[data-activity="writing"][data-motion="true"]')
     .evaluateAll((avatars) =>
       avatars.map((avatar) => {
         const body = avatar.querySelector(".logo-avatar-body")!;
@@ -419,7 +419,7 @@ test("thinking ponders in one direction with a long squint and a small reconside
     .evaluate((button: HTMLButtonElement) => button.click());
   await page.waitForTimeout(250);
   const proof = await page
-    .locator('.rakazo-logo-avatar[data-activity="thinking"][data-motion="true"]')
+    .locator('.zeyluna-logo-avatar[data-activity="thinking"][data-motion="true"]')
     .evaluateAll((avatars) =>
       avatars.map((avatar) => {
         const body = avatar.querySelector(".logo-avatar-body")!;
@@ -547,7 +547,7 @@ test("paired blinks last 160ms with uneven spacing and reduced motion opens the 
 test("expressive gaze reads at24/32/38px and stays on the logo silhouette", async ({ page }) => {
   await page.goto("/e2e/fixtures/logo-avatars.html?compare=1");
   const proof = await page.evaluate(async () => {
-    const avatars = [...document.querySelectorAll<SVGSVGElement>(".rakazo-logo-avatar")].filter(
+    const avatars = [...document.querySelectorAll<SVGSVGElement>(".zeyluna-logo-avatar")].filter(
       (avatar) =>
         [24, 32, 38].includes(Number(avatar.getAttribute("width"))) &&
         avatar.dataset.activity !== "idle",
@@ -705,7 +705,7 @@ test("native small-size indicators keep one-pixel strokes and omit fine detail i
 }) => {
   for (const theme of ["dark", "light"]) {
     await page.goto(`/e2e/fixtures/logo-avatars.html?strip=1&theme=${theme}`);
-    const proof = await page.locator(".rakazo-logo-avatar").evaluateAll((avatars) =>
+    const proof = await page.locator(".zeyluna-logo-avatar").evaluateAll((avatars) =>
       avatars.map((avatar) => {
         const size = Number(avatar.getAttribute("width"));
         const bounds = avatar.getBoundingClientRect();
@@ -808,7 +808,7 @@ test("seed colours persist through rerenders and reloads at actual avatar sizes"
 }, testInfo) => {
   for (const theme of ["light", "dark"]) {
     await page.goto(`/e2e/fixtures/logo-avatars.html?seeded=1&count=18&theme=${theme}`);
-    const avatars = page.getByTestId("seeded-fleet").locator(".rakazo-logo-avatar");
+    const avatars = page.getByTestId("seeded-fleet").locator(".zeyluna-logo-avatar");
     await expect(avatars).toHaveCount(72);
     const before = await avatars.evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute("data-color")),
@@ -839,12 +839,12 @@ test("new activity does not restart an existing outgoing fade", async ({ page })
     .locator("article")
     .first();
   await switcher.scrollIntoViewIfNeeded();
-  await expect(switcher.locator(".rakazo-logo-avatar[role=img]")).toHaveAttribute(
+  await expect(switcher.locator(".zeyluna-logo-avatar[role=img]")).toHaveAttribute(
     "data-paused",
     "false",
   );
   const proof = await switcher.evaluate(async (article) => {
-    const avatar = article.querySelector(".rakazo-logo-avatar[role=img]")!;
+    const avatar = article.querySelector(".zeyluna-logo-avatar[role=img]")!;
     const change = (name: string, activity: string) =>
       new Promise<void>((resolve, reject) => {
         const timeout = setTimeout(() => {

@@ -5,7 +5,7 @@ import {
   SandboxProviderAccountError,
   SandboxRateLimitError,
   TransientModelError,
-} from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
 import {
   BACKGROUND_HELPER_TRIGGER,
   containsSecret,
@@ -15,10 +15,10 @@ import {
   parseModelFallbackFailure,
   redactSecrets,
   userRunError,
-} from "@rakazo/core";
-import { isDatabaseUnavailable, retryWhileDatabaseUnavailable } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
-import { sanitizedError } from "@rakazo/logging/monitoring";
+} from "@zeyluna/core";
+import { isDatabaseUnavailable, retryWhileDatabaseUnavailable } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
+import { sanitizedError } from "@zeyluna/logging/monitoring";
 import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
 import {
   backOffRoutineAfterAccountError,

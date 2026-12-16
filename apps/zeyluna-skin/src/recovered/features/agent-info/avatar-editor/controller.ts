@@ -3,14 +3,14 @@
 
 import type { AvatarFileSelection, DesktopBridge } from "../../../contracts/desktop-bridge";
 import {
-  browserAvatarImageCodec,
-  clampAvatarCrop,
-  initialAvatarCrop,
-  panAvatarCrop,
   type AvatarCharacter,
   type AvatarCrop,
   type AvatarImage,
   type AvatarImageCodec,
+  browserAvatarImageCodec,
+  clampAvatarCrop,
+  initialAvatarCrop,
+  panAvatarCrop,
 } from "./model";
 
 export interface AvatarEditorAgent {
@@ -22,8 +22,15 @@ export interface AvatarEditorAgent {
 }
 
 export interface AvatarEditorRoster {
-  setAgentAvatarBytes(args: { readonly id: string; readonly pngBase64: string | null }, options?: { readonly signal?: unknown }): Promise<unknown>;
-  updateAgent?(args: { readonly id: string; readonly avatarShape?: string; readonly avatarColor?: string }): Promise<unknown>;
+  setAgentAvatarBytes(
+    args: { readonly id: string; readonly pngBase64: string | null },
+    options?: { readonly signal?: unknown },
+  ): Promise<unknown>;
+  updateAgent?(args: {
+    readonly id: string;
+    readonly avatarShape?: string;
+    readonly avatarColor?: string;
+  }): Promise<unknown>;
 }
 
 export interface AvatarEditorSnapshot {
@@ -59,7 +66,10 @@ export interface AvatarEditorController {
   stageCharacter(patch: Partial<AvatarCharacter>): Promise<boolean>;
   commitStagedCharacter(): Promise<boolean>;
   resetCharacter(): Promise<boolean>;
-  updateCharacter(patch: { readonly avatarShape?: string; readonly avatarColor?: string }): Promise<boolean>;
+  updateCharacter(patch: {
+    readonly avatarShape?: string;
+    readonly avatarColor?: string;
+  }): Promise<boolean>;
   dispose(): void;
 }
 
@@ -74,15 +84,21 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-export function createAvatarEditorController(options: AvatarEditorControllerOptions): AvatarEditorController {
+export function createAvatarEditorController(
+  options: AvatarEditorControllerOptions,
+): AvatarEditorController {
   const codec = options.codec ?? browserAvatarImageCodec;
   let snapshot: AvatarEditorSnapshot = {
     agentId: options.agent.id,
     source: null,
     crop: null,
     fileName: null,
-    hasExistingAvatar: typeof options.agent.avatarDataUrl === "string" && options.agent.avatarDataUrl.length > 0,
-    persistedCharacter: { avatarShape: options.agent.avatarShape ?? null, avatarColor: options.agent.avatarColor ?? null },
+    hasExistingAvatar:
+      typeof options.agent.avatarDataUrl === "string" && options.agent.avatarDataUrl.length > 0,
+    persistedCharacter: {
+      avatarShape: options.agent.avatarShape ?? null,
+      avatarColor: options.agent.avatarColor ?? null,
+    },
     stagedCharacter: null,
     mode: options.agent.isGroup ? "upload" : "bot",
     isGenerating: false,
@@ -96,8 +112,15 @@ export function createAvatarEditorController(options: AvatarEditorControllerOpti
   let sequence = 0;
   let activeRequest: AbortController | null = null;
   const listeners = new Set<() => void>();
-  const emit = (): void => { if (!disposed) for (const listener of [...listeners]) listener(); };
-  const patch = (next: Partial<AvatarEditorSnapshot>): void => { if (!disposed) { snapshot = { ...snapshot, ...next }; emit(); } };
+  const emit = (): void => {
+    if (!disposed) for (const listener of [...listeners]) listener();
+  };
+  const patch = (next: Partial<AvatarEditorSnapshot>): void => {
+    if (!disposed) {
+      snapshot = { ...snapshot, ...next };
+      emit();
+    }
+  };
   const current = (token: number): boolean => !disposed && token === sequence;
   const loadDataUrl = async (dataUrl: string, fileName: string | null): Promise<boolean> => {
     const token = ++sequence;
@@ -105,14 +128,25 @@ export function createAvatarEditorController(options: AvatarEditorControllerOpti
     try {
       const source = await codec.normalizeDataUrl(dataUrl);
       if (!current(token) || !open) return false;
-      patch({ source, crop: initialAvatarCrop(source.width, source.height), fileName, stagedCharacter: null, error: null });
+      patch({
+        source,
+        crop: initialAvatarCrop(source.width, source.height),
+        fileName,
+        stagedCharacter: null,
+        error: null,
+      });
       return true;
     } catch (error) {
-      if (current(token)) patch({ error: errorText(error), source: null, crop: null, fileName: null });
+      if (current(token))
+        patch({ error: errorText(error), source: null, crop: null, fileName: null });
       return false;
     }
   };
-  const saveEncoded = async (source: AvatarImage, crop: AvatarCrop, closeAfterSave: boolean): Promise<boolean> => {
+  const saveEncoded = async (
+    source: AvatarImage,
+    crop: AvatarCrop,
+    closeAfterSave: boolean,
+  ): Promise<boolean> => {
     const token = sequence;
     const request = new AbortController();
     activeRequest = request;
@@ -120,7 +154,10 @@ export function createAvatarEditorController(options: AvatarEditorControllerOpti
     try {
       const pngBase64 = await codec.encodePng(source, crop);
       if (!current(token)) return false;
-      await options.roster.setAgentAvatarBytes({ id: options.agent.id, pngBase64 }, { signal: request.signal });
+      await options.roster.setAgentAvatarBytes(
+        { id: options.agent.id, pngBase64 },
+        { signal: request.signal },
+      );
       if (!current(token)) return false;
       patch({ isSaving: false, hasExistingAvatar: true, stagedCharacter: null, error: null });
       if (closeAfterSave) open = false;
@@ -144,16 +181,27 @@ export function createAvatarEditorController(options: AvatarEditorControllerOpti
 
   return {
     getSnapshot: () => snapshot,
-    subscribe(listener) { if (disposed) return () => {}; listeners.add(listener); return () => listeners.delete(listener); },
-    setOpen(next) { if (!disposed) open = next; },
-    setMode(mode) { if (!disposed) patch({ mode, error: null }); },
+    subscribe(listener) {
+      if (disposed) return () => {};
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    setOpen(next) {
+      if (!disposed) open = next;
+    },
+    setMode(mode) {
+      if (!disposed) patch({ mode, error: null });
+    },
     async pickFile() {
       if (disposed) return false;
       patch({ error: null });
       try {
         const selected: AvatarFileSelection | null = await options.desktop.pickAvatarFile();
         return selected == null ? false : loadDataUrl(selected.dataUrl, selected.fileName);
-      } catch (error) { patch({ error: errorText(error) }); return false; }
+      } catch (error) {
+        patch({ error: errorText(error) });
+        return false;
+      }
     },
     ingestFile,
     pasteFile: ingestFile,
@@ -167,8 +215,16 @@ export function createAvatarEditorController(options: AvatarEditorControllerOpti
         const dataUrl = await options.desktop.generateAgentAvatarImage(value);
         const source = await codec.normalizeDataUrl(dataUrl);
         if (!current(token)) return false;
-        if (!open) return saveEncoded(source, initialAvatarCrop(source.width, source.height), false);
-        patch({ source, crop: initialAvatarCrop(source.width, source.height), fileName: null, stagedCharacter: null, isGenerating: false, error: null });
+        if (!open)
+          return saveEncoded(source, initialAvatarCrop(source.width, source.height), false);
+        patch({
+          source,
+          crop: initialAvatarCrop(source.width, source.height),
+          fileName: null,
+          stagedCharacter: null,
+          isGenerating: false,
+          error: null,
+        });
         return true;
       } catch (error) {
         if (current(token)) patch({ isGenerating: false, error: errorText(error) });
@@ -177,15 +233,29 @@ export function createAvatarEditorController(options: AvatarEditorControllerOpti
         if (current(token) && snapshot.isGenerating) patch({ isGenerating: false });
       }
     },
-    setZoom(zoom) { if (snapshot.source != null && snapshot.crop != null) patch({ crop: clampAvatarCrop(snapshot.source, { ...snapshot.crop, zoom }) }); },
-    pan(deltaX, deltaY) { if (snapshot.source != null && snapshot.crop != null) patch({ crop: panAvatarCrop(snapshot.source, snapshot.crop, deltaX, deltaY) }); },
+    setZoom(zoom) {
+      if (snapshot.source != null && snapshot.crop != null)
+        patch({ crop: clampAvatarCrop(snapshot.source, { ...snapshot.crop, zoom }) });
+    },
+    pan(deltaX, deltaY) {
+      if (snapshot.source != null && snapshot.crop != null)
+        patch({ crop: panAvatarCrop(snapshot.source, snapshot.crop, deltaX, deltaY) });
+    },
     resetCrop() {
       if (disposed) return;
       sequence += 1;
-      patch({ source: null, crop: null, fileName: null, isGenerating: false, error: null, generation: sequence });
+      patch({
+        source: null,
+        crop: null,
+        fileName: null,
+        isGenerating: false,
+        error: null,
+        generation: sequence,
+      });
     },
     async save() {
-      if (disposed || snapshot.source == null || snapshot.crop == null || snapshot.isSaving) return false;
+      if (disposed || snapshot.source == null || snapshot.crop == null || snapshot.isSaving)
+        return false;
       return saveEncoded(snapshot.source, snapshot.crop, true);
     },
     async clearAvatar() {
@@ -195,16 +265,36 @@ export function createAvatarEditorController(options: AvatarEditorControllerOpti
       activeRequest = request;
       patch({ isSaving: true, error: null });
       try {
-        await options.roster.setAgentAvatarBytes({ id: options.agent.id, pngBase64: null }, { signal: request.signal });
+        await options.roster.setAgentAvatarBytes(
+          { id: options.agent.id, pngBase64: null },
+          { signal: request.signal },
+        );
         if (!current(token)) return false;
-        patch({ isSaving: false, source: null, crop: null, fileName: null, stagedCharacter: null, hasExistingAvatar: false, error: null, generation: token });
+        patch({
+          isSaving: false,
+          source: null,
+          crop: null,
+          fileName: null,
+          stagedCharacter: null,
+          hasExistingAvatar: false,
+          error: null,
+          generation: token,
+        });
         return true;
-      } catch (error) { if (current(token)) patch({ isSaving: false, error: errorText(error) }); return false; }
-      finally { if (activeRequest === request) activeRequest = null; }
+      } catch (error) {
+        if (current(token)) patch({ isSaving: false, error: errorText(error) });
+        return false;
+      } finally {
+        if (activeRequest === request) activeRequest = null;
+      }
     },
     async stageCharacter(patchValue) {
       if (disposed || snapshot.isSaving || snapshot.isCommitting) return false;
-      const nextCharacter = { ...snapshot.persistedCharacter, ...snapshot.stagedCharacter, ...patchValue };
+      const nextCharacter = {
+        ...snapshot.persistedCharacter,
+        ...snapshot.stagedCharacter,
+        ...patchValue,
+      };
       if (snapshot.hasExistingAvatar) {
         patch({ stagedCharacter: nextCharacter, error: null });
         return true;
@@ -212,8 +302,18 @@ export function createAvatarEditorController(options: AvatarEditorControllerOpti
       if (options.roster.updateAgent == null) return false;
       patch({ isCommitting: true, error: null });
       try {
-        await options.roster.updateAgent({ id: options.agent.id, avatarShape: nextCharacter.avatarShape ?? "", avatarColor: nextCharacter.avatarColor ?? "" });
-        if (!disposed) patch({ persistedCharacter: nextCharacter, stagedCharacter: null, isCommitting: false, error: null });
+        await options.roster.updateAgent({
+          id: options.agent.id,
+          avatarShape: nextCharacter.avatarShape ?? "",
+          avatarColor: nextCharacter.avatarColor ?? "",
+        });
+        if (!disposed)
+          patch({
+            persistedCharacter: nextCharacter,
+            stagedCharacter: null,
+            isCommitting: false,
+            error: null,
+          });
         return true;
       } catch (error) {
         if (!disposed) patch({ isCommitting: false, error: errorText(error) });
@@ -221,13 +321,35 @@ export function createAvatarEditorController(options: AvatarEditorControllerOpti
       }
     },
     async commitStagedCharacter() {
-      if (disposed || snapshot.stagedCharacter == null || snapshot.isSaving || snapshot.isCommitting || options.roster.updateAgent == null) return false;
+      if (
+        disposed ||
+        snapshot.stagedCharacter == null ||
+        snapshot.isSaving ||
+        snapshot.isCommitting ||
+        options.roster.updateAgent == null
+      )
+        return false;
       const nextCharacter = snapshot.stagedCharacter;
       patch({ isCommitting: true, error: null });
       try {
-        await options.roster.updateAgent({ id: options.agent.id, avatarShape: nextCharacter.avatarShape ?? "", avatarColor: nextCharacter.avatarColor ?? "" });
-        if (snapshot.hasExistingAvatar) await options.roster.setAgentAvatarBytes({ id: options.agent.id, pngBase64: null });
-        if (!disposed) patch({ persistedCharacter: nextCharacter, stagedCharacter: null, source: null, crop: null, fileName: null, hasExistingAvatar: false, isCommitting: false, error: null });
+        await options.roster.updateAgent({
+          id: options.agent.id,
+          avatarShape: nextCharacter.avatarShape ?? "",
+          avatarColor: nextCharacter.avatarColor ?? "",
+        });
+        if (snapshot.hasExistingAvatar)
+          await options.roster.setAgentAvatarBytes({ id: options.agent.id, pngBase64: null });
+        if (!disposed)
+          patch({
+            persistedCharacter: nextCharacter,
+            stagedCharacter: null,
+            source: null,
+            crop: null,
+            fileName: null,
+            hasExistingAvatar: false,
+            isCommitting: false,
+            error: null,
+          });
         return true;
       } catch (error) {
         if (!disposed) patch({ isCommitting: false, error: errorText(error) });
@@ -235,11 +357,27 @@ export function createAvatarEditorController(options: AvatarEditorControllerOpti
       }
     },
     async resetCharacter() {
-      if (disposed || snapshot.isSaving || snapshot.isCommitting || options.roster.updateAgent == null) return false;
+      if (
+        disposed ||
+        snapshot.isSaving ||
+        snapshot.isCommitting ||
+        options.roster.updateAgent == null
+      )
+        return false;
       patch({ isCommitting: true, error: null });
       try {
-        await options.roster.updateAgent({ id: options.agent.id, avatarShape: "", avatarColor: "" });
-        if (!disposed) patch({ persistedCharacter: { avatarShape: null, avatarColor: null }, stagedCharacter: null, isCommitting: false, error: null });
+        await options.roster.updateAgent({
+          id: options.agent.id,
+          avatarShape: "",
+          avatarColor: "",
+        });
+        if (!disposed)
+          patch({
+            persistedCharacter: { avatarShape: null, avatarColor: null },
+            stagedCharacter: null,
+            isCommitting: false,
+            error: null,
+          });
         return true;
       } catch (error) {
         if (!disposed) patch({ isCommitting: false, error: errorText(error) });
@@ -249,6 +387,13 @@ export function createAvatarEditorController(options: AvatarEditorControllerOpti
     async updateCharacter(patchValue) {
       return this.stageCharacter(patchValue);
     },
-    dispose() { if (disposed) return; disposed = true; sequence += 1; activeRequest?.abort(); activeRequest = null; listeners.clear(); },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      sequence += 1;
+      activeRequest?.abort();
+      activeRequest = null;
+      listeners.clear();
+    },
   };
 }

@@ -7,9 +7,9 @@ import type {
   JobPublisher,
   MessagingOutboundAttachment,
   MessagingSurface,
-} from "@rakazo/adapter-kit";
-import { messagingSendJob, messagingSendJobKey, RetryJobLaterError } from "@rakazo/adapter-kit";
-import type { DatabaseOutage, Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@zeyluna/adapter-kit";
+import { messagingSendJob, messagingSendJobKey, RetryJobLaterError } from "@zeyluna/adapter-kit";
+import type { DatabaseOutage, Prisma, PrismaClient, ThreadEvents } from "@zeyluna/db";
 import {
   accountDeactivated,
   crossSpaceCommunicationAllowed,
@@ -18,8 +18,8 @@ import {
   isDatabaseUnavailable,
   runAsSystem,
   spacePaused,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { MessagingSendError, providerOfThreadId } from "./chat-sdk-surface.js";
 import {
   applyMessagingOutboundStatus,

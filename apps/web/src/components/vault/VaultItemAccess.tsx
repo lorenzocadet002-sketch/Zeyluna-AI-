@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
-import type { VaultKind, VaultPolicy } from "@rakazo/contracts";
-import { VaultPolicy as Policies } from "@rakazo/contracts";
-import { vaultAccessControls, vaultBotChoices } from "@rakazo/core";
-import { vaultPolicyLabels } from "@rakazo/i18n/vault";
-import { ToggleGroup, ToggleGroupItem } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
+import type { VaultKind, VaultPolicy } from "@zeyluna/contracts";
+import { VaultPolicy as Policies } from "@zeyluna/contracts";
+import { vaultAccessControls, vaultBotChoices } from "@zeyluna/core";
+import { vaultPolicyLabels } from "@zeyluna/i18n/vault";
+import { ToggleGroup, ToggleGroupItem } from "@zeyluna/ui-web";
 import { useState } from "react";
 import { useSpaceQueries } from "../../lib/query/query";
 import type { AgentAccess } from "../integrations/agent-access";

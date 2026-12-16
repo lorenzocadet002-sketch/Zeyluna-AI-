@@ -2,12 +2,12 @@
 import { randomUUID } from "node:crypto";
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import type { TransactionalEmail } from "@rakazo/adapter-kit";
-import type { ProtectedBrowserLauncher } from "@rakazo/adapters";
-import { EncryptedSecretStore, ProtectedBrowserError } from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { deferred } from "@rakazo/core/test-async";
-import type { PrismaClient } from "@rakazo/db";
+import type { TransactionalEmail } from "@zeyluna/adapter-kit";
+import type { ProtectedBrowserLauncher } from "@zeyluna/adapters";
+import { EncryptedSecretStore, ProtectedBrowserError } from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import { deferred } from "@zeyluna/core/test-async";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   acceptOrganizationInvitation,
   asSystem,
@@ -21,7 +21,7 @@ import {
   OwnedOrganizationHasMembersError,
   publishOrganizationChange,
   revokeOrganizationMember,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";
@@ -207,7 +207,7 @@ describePostgres("organization members and invitations (PostgreSQL)", () => {
         invitationRecipientKey: "fake-recipient-key",
         sandboxProvider: "fake",
       },
-      dataDir: "/tmp/rakazo-organization-members-test",
+      dataDir: "/tmp/zeyluna-organization-members-test",
     } as unknown as RouterDeps;
     handler = new RPCHandler(createRouter(deps), {
       clientInterceptors: [

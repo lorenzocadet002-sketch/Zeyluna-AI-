@@ -79,8 +79,8 @@ On a host that already runs Postfix with an MX record for the domain, add a pipe
 `master.cf`:
 
 ```text
-rakazo  unix  -  n  n  -  -  pipe
-  flags=Rq user=nobody argv=/usr/local/bin/rakazo-inbound-email ${recipient}
+zeyluna  unix  -  n  n  -  -  pipe
+  flags=Rq user=nobody argv=/usr/local/bin/zeyluna-inbound-email ${recipient}
 ```
 
 In `main.cf`, add the domain to `relay_domains` and a transport map, keeping any values already
@@ -89,10 +89,10 @@ there, and hand the transport one recipient at a time:
 ```text
 relay_domains = <existing domains> bots.example.com
 transport_maps = <existing maps> hash:/etc/postfix/transport
-rakazo_destination_recipient_limit = 1
+zeyluna_destination_recipient_limit = 1
 ```
 
-Add `bots.example.com rakazo:` to `/etc/postfix/transport` and run `postmap` on it. Save the same
+Add `bots.example.com zeyluna:` to `/etc/postfix/transport` and run `postmap` on it. Save the same
 `INBOUND_EMAIL_SECRET` where the pipe's user can read it and no one else can:
 
 ```sh
@@ -101,7 +101,7 @@ printf %s "$INBOUND_EMAIL_SECRET" | sudo install -m 400 -o nobody /dev/stdin /et
 ```
 
 Save the script below as
-`/usr/local/bin/rakazo-inbound-email`, make it executable (`chmod 755`), and run `postfix reload`
+`/usr/local/bin/zeyluna-inbound-email`, make it executable (`chmod 755`), and run `postfix reload`
 once the configuration is in place. The script needs `curl` and `jq`. It bounces a message that is too large and exits with 75 for anything else that fails, so Postfix
 keeps the message and tries again:
 

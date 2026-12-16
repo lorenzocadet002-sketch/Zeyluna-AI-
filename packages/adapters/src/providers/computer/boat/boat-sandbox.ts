@@ -34,7 +34,7 @@ import type {
   UnreferencedMachine,
   UnreferencedMachineRecords,
   WorkspaceExportLimits,
-} from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
 import {
   SandboxCwdMissingError,
   SandboxDamagedError,
@@ -46,11 +46,11 @@ import {
   SandboxUnresponsiveError,
   WorkspaceSaveFailedError,
   WorkspaceTooLargeError,
-} from "@rakazo/adapter-kit";
-import type { ComputerSize } from "@rakazo/contracts";
-import { deadlineSignal, parseRetryAfter, retry } from "@rakazo/core";
-import { boundedSandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import type { ComputerSize } from "@zeyluna/contracts";
+import { deadlineSignal, parseRetryAfter, retry } from "@zeyluna/core";
+import { boundedSandboxCommandTimeoutMs } from "@zeyluna/core/node/sandbox-command";
+import { getLogger } from "@zeyluna/logging";
 import {
   installAgentBrowserCommand,
   installPageBrowserCommand,
@@ -140,12 +140,12 @@ import { listBoatStoppedFiles, readBoatStoppedFile } from "./boat-stopped-file.j
 
 const DISPLAY_START = 20;
 const BOAT_HOME = "/home/user";
-const BOAT_WORKSPACE = `${BOAT_HOME}/rakazo-home`;
+const BOAT_WORKSPACE = `${BOAT_HOME}/zeyluna-home`;
 const BOAT_BROWSER_PROFILES = `${BOAT_WORKSPACE}/.browser-profiles`;
 /** Outside the workspace so checkpoints never carry it. Boat runs every command as `user`. */
-const BOAT_COMMAND_ENV = "/home/user/.rakazo-command-env";
+const BOAT_COMMAND_ENV = "/home/user/.zeyluna-command-env";
 /** Where an export archives the workspace; outside it for the same reason. */
-const BOAT_ARCHIVE_PREFIX = "/tmp/rakazo-workspace-archive-";
+const BOAT_ARCHIVE_PREFIX = "/tmp/zeyluna-workspace-archive-";
 const BOAT_READY_TIMEOUT_MS = 5 * 60_000;
 const BOAT_RECOVER_POLL_MAX_MS = 15_000;
 const BOAT_RESTORE_RETRY_MS = 1_000;
@@ -357,8 +357,8 @@ export class BoatSandboxProvider extends LinuxDesktopSandbox implements SandboxP
             ttlSeconds: BOAT_TTL_SECONDS,
             noEnv: true,
             env: {
-              RAKAZO_BOT_ID: request.botId,
-              RAKAZO_SANDBOX: "computer",
+              ZEYLUNA_BOT_ID: request.botId,
+              ZEYLUNA_SANDBOX: "computer",
             },
             ...(from ? { from } : {}),
             ...(type ? { type } : {}),
@@ -907,8 +907,8 @@ export class BoatSandboxProvider extends LinuxDesktopSandbox implements SandboxP
             ttlSeconds: request.ttlSeconds,
             noEnv: true,
             env: {
-              RAKAZO_BOT_ID: request.botId,
-              RAKAZO_SANDBOX: "dev",
+              ZEYLUNA_BOT_ID: request.botId,
+              ZEYLUNA_SANDBOX: "dev",
             },
             type,
             ...(request.templateRef ? { from: request.templateRef } : {}),
@@ -1664,7 +1664,7 @@ export class BoatSandboxProvider extends LinuxDesktopSandbox implements SandboxP
     background = false,
   ): Promise<BoatCommandResult> {
     const { id } = sandbox;
-    const marker = `/tmp/rakazo-command-${randomUUID()}.completed-124`;
+    const marker = `/tmp/zeyluna-command-${randomUUID()}.completed-124`;
     const wrapped = timeoutCommand(command, timeoutMs, marker);
     const timeoutSeconds = Math.ceil(timeoutMs / 1_000);
     const detached = background || timeoutSeconds + 5 > BOAT_API_COMMAND_TIMEOUT_SECONDS;
@@ -1831,7 +1831,7 @@ export class BoatSandboxProvider extends LinuxDesktopSandbox implements SandboxP
   }
 
   private async terminateCommand(id: string, marker: string): Promise<void> {
-    const pattern = marker.replace("rakazo", "[r]akazo");
+    const pattern = marker.replace("zeyluna", "[r]akazo");
     await this.rawCommand(
       id,
       `pkill -TERM -f ${shellQuote(pattern)} 2>/dev/null || true; sleep 0.2; pkill -KILL -f ${shellQuote(pattern)} 2>/dev/null || true`,

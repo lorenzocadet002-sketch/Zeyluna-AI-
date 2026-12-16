@@ -1,9 +1,9 @@
 import type { DesktopBridge, Unsubscribe } from "../../../contracts/desktop-bridge";
 import {
-  reduceComputerRebuildState,
   type ComputerRebuildEvent,
   type ComputerRebuildOperationId,
-  type ComputerRebuildState
+  type ComputerRebuildState,
+  reduceComputerRebuildState,
 } from "./computer-rebuild-model";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=805443
@@ -13,7 +13,14 @@ import {
 // Immutable Mac root sha256: ef4e9831b65d39633f09c9ad0c083b98b7ebf52e3bb558182aee5bde31f876fa
 // Immutable Windows root sha256: 80464803b50f478598080bdc1b91da3996c6b74168e2351ea26f620f2ec62ba5
 
-export type BoxMigrationPhase = "backing-up" | "creating" | "moving" | "cleaning-up" | "wiping" | "done" | "failed";
+export type BoxMigrationPhase =
+  | "backing-up"
+  | "creating"
+  | "moving"
+  | "cleaning-up"
+  | "wiping"
+  | "done"
+  | "failed";
 
 export interface BoxMigrationEvent {
   readonly operationId: ComputerRebuildOperationId | null;
@@ -40,7 +47,15 @@ export interface ComputerRebuildMigrationStore {
   dispose(): void;
 }
 
-const PHASES: ReadonlySet<string> = new Set(["backing-up", "creating", "moving", "cleaning-up", "wiping", "done", "failed"]);
+const PHASES: ReadonlySet<string> = new Set([
+  "backing-up",
+  "creating",
+  "moving",
+  "cleaning-up",
+  "wiping",
+  "done",
+  "failed",
+]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -54,22 +69,48 @@ function operationId(value: unknown): ComputerRebuildOperationId | null {
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=805443
 export function parseBoxMigrationEvent(value: unknown): BoxMigrationEvent | null {
-  if (!isRecord(value) || !PHASES.has(typeof value.phase === "string" ? value.phase : "") || typeof value.detail !== "string") return null;
+  if (
+    !isRecord(value) ||
+    !PHASES.has(typeof value.phase === "string" ? value.phase : "") ||
+    typeof value.detail !== "string"
+  )
+    return null;
   const parsedOperationId = operationId(value.operationId);
   if (value.operationId !== null && parsedOperationId === null) return null;
-  return { operationId: parsedOperationId, phase: value.phase as BoxMigrationPhase, detail: value.detail };
+  return {
+    operationId: parsedOperationId,
+    phase: value.phase as BoxMigrationPhase,
+    detail: value.detail,
+  };
 }
 
 const EMPTY_PHASES: readonly BoxMigrationPhase[] = [];
-const EMPTY_SNAPSHOT: BoxMigrationSnapshot = { operationId: null, phase: null, detail: "", migrationPhases: EMPTY_PHASES };
+const EMPTY_SNAPSHOT: BoxMigrationSnapshot = {
+  operationId: null,
+  phase: null,
+  detail: "",
+  migrationPhases: EMPTY_PHASES,
+};
 
-function sameOperation(left: ComputerRebuildOperationId | null, right: ComputerRebuildOperationId | null): boolean {
+function sameOperation(
+  left: ComputerRebuildOperationId | null,
+  right: ComputerRebuildOperationId | null,
+): boolean {
   return left != null && right != null && left.value === right.value;
 }
 
 function sameEvent(left: BoxMigrationEvent | null, right: BoxMigrationEvent | null): boolean {
-  return left != null && right != null && left.phase === right.phase && left.detail === right.detail && sameOperation(left.operationId, right.operationId)
-    || left?.phase === right?.phase && left?.detail === right?.detail && left?.operationId === null && right?.operationId === null;
+  return (
+    (left != null &&
+      right != null &&
+      left.phase === right.phase &&
+      left.detail === right.detail &&
+      sameOperation(left.operationId, right.operationId)) ||
+    (left?.phase === right?.phase &&
+      left?.detail === right?.detail &&
+      left?.operationId === null &&
+      right?.operationId === null)
+  );
 }
 
 export function createComputerRebuildMigrationStore(input: {
@@ -90,14 +131,17 @@ export function createComputerRebuildMigrationStore(input: {
   let stopBridge: Unsubscribe | null = null;
   const listeners = new Set<() => void>();
 
-  const notify = () => { for (const listener of [...listeners]) listener(); };
+  const notify = () => {
+    for (const listener of [...listeners]) listener();
+  };
   const ingest = (next: BoxMigrationEvent) => {
     if (disposed || sameEvent(migration, next)) return;
-    const keepsAnonymousEpisode = migrationOperationId == null
-      && next.operationId == null
-      && migration != null
-      && migration.phase !== "done"
-      && migration.phase !== "failed";
+    const keepsAnonymousEpisode =
+      migrationOperationId == null &&
+      next.operationId == null &&
+      migration != null &&
+      migration.phase !== "done" &&
+      migration.phase !== "failed";
     if (!keepsAnonymousEpisode && !sameOperation(migrationOperationId, next.operationId)) {
       migrationOperationId = next.operationId;
       migrationPhases = EMPTY_PHASES;
@@ -108,8 +152,18 @@ export function createComputerRebuildMigrationStore(input: {
     generation += 1;
     hydrating = false;
     migration = next;
-    snapshot = { operationId: migrationOperationId, phase: next.phase, detail: next.detail, migrationPhases };
-    const event: ComputerRebuildEvent = { type: "migration", operationId: next.operationId, phase: next.phase, at: input.now() };
+    snapshot = {
+      operationId: migrationOperationId,
+      phase: next.phase,
+      detail: next.detail,
+      migrationPhases,
+    };
+    const event: ComputerRebuildEvent = {
+      type: "migration",
+      operationId: next.operationId,
+      phase: next.phase,
+      at: input.now(),
+    };
     state = reduceComputerRebuildState(state, event);
     notify();
   };
@@ -123,18 +177,24 @@ export function createComputerRebuildMigrationStore(input: {
     const attempt = ++generation;
     hydrating = true;
     notify();
-    const request = input.bridge.getBoxMigrationStatus().then((value) => {
-      if (disposed || !connected || attempt !== generation) return;
-      const event = parseBoxMigrationEvent(value);
-      if (event == null) return;
-      ingest(event);
-    }, () => {}).finally(() => {
-      if (pending === request) pending = null;
-      if (!disposed && attempt === generation) {
-        hydrating = false;
-        notify();
-      }
-    });
+    const request = input.bridge
+      .getBoxMigrationStatus()
+      .then(
+        (value) => {
+          if (disposed || !connected || attempt !== generation) return;
+          const event = parseBoxMigrationEvent(value);
+          if (event == null) return;
+          ingest(event);
+        },
+        () => {},
+      )
+      .finally(() => {
+        if (pending === request) pending = null;
+        if (!disposed && attempt === generation) {
+          hydrating = false;
+          notify();
+        }
+      });
     pending = request;
     return request;
   };
@@ -147,7 +207,9 @@ export function createComputerRebuildMigrationStore(input: {
     subscribe(listener) {
       if (disposed) return () => {};
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     connect() {
       if (disposed) return Promise.resolve();
@@ -183,6 +245,6 @@ export function createComputerRebuildMigrationStore(input: {
       stopBridge?.();
       stopBridge = null;
       listeners.clear();
-    }
+    },
   };
 }

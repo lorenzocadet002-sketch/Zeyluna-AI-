@@ -1,9 +1,9 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHash } from "node:crypto";
 import { TelegramAdapter, TelegramFormatConverter } from "@chat-adapter/telegram";
-import type { MessagingOutbound } from "@rakazo/adapter-kit";
-import { deadlineSignal, withAbort } from "@rakazo/core";
-import { getLogger } from "@rakazo/logging";
+import type { MessagingOutbound } from "@zeyluna/adapter-kit";
+import { deadlineSignal, withAbort } from "@zeyluna/core";
+import { getLogger } from "@zeyluna/logging";
 import type { AdapterPostableMessage, CardElement, Root } from "chat";
 import {
   convertEmojiPlaceholders,

@@ -88,6 +88,17 @@ fail() {
   exit 1
 }
 
+# GitHub Codespaces forwards port 5173 at a public https address. When the installer runs
+# there, that address is the public origin: writing it into .env at once means account
+# creation works from the forwarded address with no manual .env editing.
+codespaces_host=""
+if [[ -n "${CODESPACE_NAME:-}" && -n "${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-}" ]]; then
+  codespaces_candidate="${CODESPACE_NAME}-5173.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}"
+  if [[ "$codespaces_candidate" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]]; then
+    codespaces_host="$codespaces_candidate"
+  fi
+fi
+
 required_files=("$COMPOSE_FILE" "$ENV_EXAMPLE")
 if [[ "$offline" == true ]]; then
   for filename in "${required_files[@]}"; do
@@ -313,6 +324,20 @@ create_env() {
           printf '%s\n' "$line"
         fi
         ;;
+      "BETTER_AUTH_URL=http://127.0.0.1:5173"|"WEB_ORIGIN=http://127.0.0.1:5173"|"API_URL=http://127.0.0.1:5173")
+        if [[ -n "$codespaces_host" ]]; then
+          printf '%s=https://%s\n' "${line%%=*}" "$codespaces_host"
+        else
+          printf '%s\n' "$line"
+        fi
+        ;;
+      "ZEYLUNA_HOST=localhost")
+        if [[ -n "$codespaces_host" ]]; then
+          printf 'ZEYLUNA_HOST=%s\n' "$codespaces_host"
+        else
+          printf '%s\n' "$line"
+        fi
+        ;;
       *)
         printf '%s\n' "$line"
         ;;
@@ -327,6 +352,25 @@ create_env() {
   if [[ "$generated_encryption_key" == true ]]; then
     echo "Back up ENCRYPTION_KEY from ${PWD}/${ENV_FILE}. Encrypted content cannot be recovered without it."
   fi
+}
+
+# An existing .env created before the public address was known still names the local
+# address. In Codespaces, point the still-default origin lines at the forwarded address;
+# lines the operator already changed are left exactly as they are.
+apply_codespaces_origin() {
+  [[ -n "$codespaces_host" ]] || return 0
+  grep -Eq '^(BETTER_AUTH_URL|WEB_ORIGIN|API_URL)=http://127\.0\.0\.1:5173$|^ZEYLUNA_HOST=localhost$' "$ENV_FILE" || return 0
+  temporary_file=$(mktemp "./${ENV_FILE}.tmp.XXXXXX")
+  sed \
+    -e "s|^BETTER_AUTH_URL=http://127\.0\.0\.1:5173\$|BETTER_AUTH_URL=https://${codespaces_host}|" \
+    -e "s|^WEB_ORIGIN=http://127\.0\.0\.1:5173\$|WEB_ORIGIN=https://${codespaces_host}|" \
+    -e "s|^API_URL=http://127\.0\.0\.1:5173\$|API_URL=https://${codespaces_host}|" \
+    -e "s|^ZEYLUNA_HOST=localhost\$|ZEYLUNA_HOST=${codespaces_host}|" \
+    "$ENV_FILE" > "$temporary_file"
+  chmod 600 "$temporary_file"
+  mv -- "$temporary_file" "$ENV_FILE"
+  temporary_file=""
+  echo "GitHub Codespaces detected: public address set to https://${codespaces_host}"
 }
 
 # Secrets added after a .env was created. Append them so an upgrade still starts,
@@ -460,8 +504,12 @@ fi
 if [[ -e "$ENV_FILE" ]]; then
   echo "Keeping existing .env."
   add_missing_secrets
+  apply_codespaces_origin
 else
   create_env
+  if [[ -n "$codespaces_host" ]]; then
+    echo "GitHub Codespaces detected: public address set to https://${codespaces_host}"
+  fi
 fi
 
 validate_required_secrets
@@ -502,4 +550,8 @@ else
 fi
 remove_replaced_images
 
-echo "Zeyluna AI is starting at http://127.0.0.1:5173"
+if [[ -n "$codespaces_host" ]]; then
+  echo "Zeyluna AI is starting at https://${codespaces_host}"
+else
+  echo "Zeyluna AI is starting at http://127.0.0.1:5173"
+fi

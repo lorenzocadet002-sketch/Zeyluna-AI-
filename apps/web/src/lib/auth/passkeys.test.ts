@@ -53,20 +53,22 @@ describe("passkeysSupported", () => {
       },
     });
     await expect(passkeysSupported("app.rakazo.com", mac(["app.rakazo.com"]))).resolves.toBe(true);
-    await expect(passkeysSupported("App.Zeyluna AI.com", mac(["app.rakazo.com"]))).resolves.toBe(true);
+    await expect(passkeysSupported("App.Zeyluna AI.com", mac(["app.rakazo.com"]))).resolves.toBe(
+      true,
+    );
     await expect(passkeysSupported("app.rakazo.com", mac([]))).resolves.toBe(false);
     await expect(passkeysSupported("app.rakazo.com", mac())).resolves.toBe(false);
     await expect(passkeysSupported("app.rakazo.com", mac(new Error("ipc")))).resolves.toBe(false);
-    const selfHosted = { ...mac(["app.rakazo.com"]), host: "rakazo.example.com" };
-    await expect(passkeysSupported("rakazo.example.com", selfHosted)).resolves.toBe(false);
+    const selfHosted = { ...mac(["app.rakazo.com"]), host: "zeyluna.example.com" };
+    await expect(passkeysSupported("zeyluna.example.com", selfHosted)).resolves.toBe(false);
     expect(
       selfHosted.credential.isUserVerifyingPlatformAuthenticatorAvailable,
     ).not.toHaveBeenCalled();
   });
 
   it("leaves other desktop platforms to their own platform authenticator", async () => {
-    const windows = { ...browser("rakazo.example.com"), desktop: { platform: "win32" } };
-    await expect(passkeysSupported("rakazo.example.com", windows)).resolves.toBe(true);
+    const windows = { ...browser("zeyluna.example.com"), desktop: { platform: "win32" } };
+    await expect(passkeysSupported("zeyluna.example.com", windows)).resolves.toBe(true);
   });
 
   it("does not ask the authenticator when the host cannot use the relying party", async () => {

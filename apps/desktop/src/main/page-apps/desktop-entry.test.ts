@@ -19,7 +19,7 @@ describe("desktopEntry", () => {
         "Name=Deal Tracker",
         'Exec="/home/a/Apps/Zeyluna AI.AppImage" "--page-app=app1"',
         "Icon=/home/a/.config/Zeyluna AI Apps/app1/icon.png",
-        "StartupWMClass=rakazo-page-app-app1",
+        "StartupWMClass=zeyluna-page-app-app1",
         "Categories=Utility;",
         "Terminal=false",
         "",
@@ -31,12 +31,12 @@ describe("desktopEntry", () => {
     const entry = desktopEntry({
       appId: "app1",
       name: " Odd\\name",
-      executable: '/home/a/my "apps"/$HOME/100%/back\\slash/rakazo',
+      executable: '/home/a/my "apps"/$HOME/100%/back\\slash/zeyluna',
       icon: "/icon.png",
     });
     expect(entry).toContain("Name=\\sOdd\\\\name\n");
     expect(entry).toContain(
-      'Exec="/home/a/my \\\\"apps\\\\"/\\\\$HOME/100%%/back\\\\\\\\slash/rakazo" "--page-app=app1"\n',
+      'Exec="/home/a/my \\\\"apps\\\\"/\\\\$HOME/100%%/back\\\\\\\\slash/zeyluna" "--page-app=app1"\n',
     );
   });
 });

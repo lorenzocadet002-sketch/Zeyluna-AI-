@@ -1,8 +1,8 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { SpaceBot, SpaceGroup } from "@rakazo/contracts";
-import { enabledWorkspaceApps } from "@rakazo/contracts";
-import { accountDisplay, chatSnoozed } from "@rakazo/core";
+import type { SpaceBot, SpaceGroup } from "@zeyluna/contracts";
+import { enabledWorkspaceApps } from "@zeyluna/contracts";
+import { accountDisplay, chatSnoozed } from "@zeyluna/core";
 import type { Href } from "expo-router";
 import { Redirect, useGlobalSearchParams, useIsFocused, usePathname, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";

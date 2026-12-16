@@ -4,16 +4,16 @@ import {
   SandboxDiskTooLargeError,
   SandboxUnavailableError,
   SandboxUnresponsiveError,
-} from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
 import {
   COMPUTER_DAMAGED_ERROR,
   COMPUTER_RECOVERY_REQUIRED_ERROR,
   COMPUTER_START_FAILED_ERROR,
-} from "@rakazo/contracts";
-import { normalizeRunError } from "@rakazo/core";
-import { databaseOutage } from "@rakazo/db";
-import type { TestSink } from "@rakazo/logging";
-import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
+} from "@zeyluna/contracts";
+import { normalizeRunError } from "@zeyluna/core";
+import { databaseOutage } from "@zeyluna/db";
+import type { TestSink } from "@zeyluna/logging";
+import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ComputerBusyError,

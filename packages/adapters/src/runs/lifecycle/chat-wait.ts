@@ -4,10 +4,10 @@ import {
   isAppConnectionFollowUp,
   PERSON_RUN_TRIGGERS,
   QUEUE_HOLDING_RUN_STATUSES,
-} from "@rakazo/core";
-import type { Prisma } from "@rakazo/db";
-import { HOLDS_CHAT, handQueuedRunToWorkingRun } from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/core";
+import type { Prisma } from "@zeyluna/db";
+import { HOLDS_CHAT, handQueuedRunToWorkingRun } from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import { dueRoutineHandoverPrompt } from "../../routines/routine-conversation.prompt.js";
 import { ROUTINE_WATCH_NOTE_START } from "../../routines/routine-watch.prompt.js";
 import type { ExecutorDeps } from "../executor/executor-deps.js";

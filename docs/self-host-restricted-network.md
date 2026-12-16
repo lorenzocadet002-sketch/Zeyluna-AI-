@@ -4,12 +4,12 @@
 Use a mirror you control or pre-copy files when GitHub or container registries are unreachable.
 These settings change downloads; model and remote-computer providers still need network access.
 
-| Failure                            | Setting or action                                                                        |
-| ---------------------------------- | ---------------------------------------------------------------------------------------- |
-| Cannot fetch the installer         | Download it from your mirror or copy it locally                                          |
-| Cannot fetch Compose files         | `ZEYLUNA_DOWNLOAD_BASE`, `--local`, or `ZEYLUNA_DOWNLOAD_SKIP_EXISTING=1`                  |
+| Failure                            | Setting or action                                                                            |
+| ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| Cannot fetch the installer         | Download it from your mirror or copy it locally                                              |
+| Cannot fetch Compose files         | `ZEYLUNA_DOWNLOAD_BASE`, `--local`, or `ZEYLUNA_DOWNLOAD_SKIP_EXISTING=1`                    |
 | Cannot pull app or computer images | `ZEYLUNA_IMAGE`, `ZEYLUNA_IMAGE_TAG`, `ZEYLUNA_COMPUTER_IMAGE`, `ZEYLUNA_COMPUTER_IMAGE_TAG` |
-| Cannot pull Postgres or busybox    | `POSTGRES_IMAGE`, `BUSYBOX_IMAGE`, or Docker daemon `registry-mirrors`                   |
+| Cannot pull Postgres or busybox    | `POSTGRES_IMAGE`, `BUSYBOX_IMAGE`, or Docker daemon `registry-mirrors`                       |
 
 English | [简体中文](./zh-CN/self-host-restricted-network.md)
 
@@ -77,9 +77,9 @@ After `--prepare-only`, set image overrides in `.env`. For mirrored Postgres or 
 (keep `--local` if using pre-copied Compose files):
 
 ```env
-ZEYLUNA_IMAGE=registry.example.com/mirror/rakazo/app
+ZEYLUNA_IMAGE=registry.example.com/mirror/zeyluna/app
 ZEYLUNA_IMAGE_TAG=latest
-ZEYLUNA_COMPUTER_IMAGE=registry.example.com/mirror/rakazo/computer
+ZEYLUNA_COMPUTER_IMAGE=registry.example.com/mirror/zeyluna/computer
 ZEYLUNA_COMPUTER_IMAGE_TAG=latest
 POSTGRES_IMAGE=registry.example.com/library/postgres@sha256:<trusted-postgres-digest>
 BUSYBOX_IMAGE=registry.example.com/library/busybox@sha256:<trusted-busybox-digest>

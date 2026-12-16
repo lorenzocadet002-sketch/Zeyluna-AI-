@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useId, useMemo, useSyncExternalStore } from "react";
 import type { AutoReviewApprovalActionState } from "../auto-review-actions";
 import type { AutoReviewApproval, AutoReviewSurface } from "../protocol";
-import { projectLeafEntry, useTranscriptCardLeafProviders, type TranscriptCardLeafProps } from "./shared";
+import {
+  projectLeafEntry,
+  type TranscriptCardLeafProps,
+  useTranscriptCardLeafProviders,
+} from "./shared";
 
 // @evidence src/app/dist/renderer/assets/view-QqBtBG74.js#byteOffset=0 (auto-review approval leaf)
 // @evidence src/app/dist/renderer/assets/view-QqBtBG74.js#byteOffset=2575 (Always-allow persistence fallback)
@@ -48,7 +52,10 @@ function redactProposedRule(value: string | undefined): string | undefined {
         return candidate;
       }
     })
-    .replace(/((?:--)?(?:api[_-]?key|authorization|credential|password|secret|signature|token)\s*(?:=|:|\s)\s*)(?:"[^"]*"|'[^']*'|[^\s]+)/gi, "$1…")
+    .replace(
+      /((?:--)?(?:api[_-]?key|authorization|credential|password|secret|signature|token)\s*(?:=|:|\s)\s*)(?:"[^"]*"|'[^']*'|[^\s]+)/gi,
+      "$1…",
+    )
     .replace(/\bBearer\s+[^\s"'`]+/gi, "Bearer …")
     .replace(/\b(?:sk[-_]|gh[pousr]_|xox[baprs]-|AIza)[A-Za-z0-9+/_=-]+/gi, "…")
     .replace(/\s+/g, " ")
@@ -56,79 +63,170 @@ function redactProposedRule(value: string | undefined): string | undefined {
   return redacted.length > 0 ? redacted : undefined;
 }
 
-function statusLabel(status: AutoReviewApproval["status"] | "failed" | "stale" | "unavailable"): string | undefined {
+function statusLabel(
+  status: AutoReviewApproval["status"] | "failed" | "stale" | "unavailable",
+): string | undefined {
   switch (status) {
-    case "approved": return "Allowed once";
-    case "always": return "Always allowed";
-    case "denied": return "Denied";
-    case "expired": return "Expired";
-    case "failed": return "Status unavailable";
-    case "stale": return "Expired";
-    default: return undefined;
+    case "approved":
+      return "Allowed once";
+    case "always":
+      return "Always allowed";
+    case "denied":
+      return "Denied";
+    case "expired":
+      return "Expired";
+    case "failed":
+      return "Status unavailable";
+    case "stale":
+      return "Expired";
+    default:
+      return undefined;
   }
 }
 
 function useApprovalActionState(
-  action: ReturnType<NonNullable<NonNullable<ReturnType<typeof useTranscriptCardLeafProviders>>["autoReviewApproval"]>> | null,
+  action: ReturnType<
+    NonNullable<
+      NonNullable<ReturnType<typeof useTranscriptCardLeafProviders>>["autoReviewApproval"]
+    >
+  > | null,
   initial: AutoReviewApprovalActionState,
 ): AutoReviewApprovalActionState {
-  const subscribe = useCallback((listener: () => void) => action?.subscribe(listener) ?? NOOP_SUBSCRIBE(), [action]);
+  const subscribe = useCallback(
+    (listener: () => void) => action?.subscribe(listener) ?? NOOP_SUBSCRIBE(),
+    [action],
+  );
   const read = useCallback(() => action?.getState() ?? initial, [action, initial]);
   return useSyncExternalStore(subscribe, read, read);
 }
 
-function ApprovalStatus({ state, rawStatus }: { state: AutoReviewApprovalActionState; rawStatus: AutoReviewApproval["status"] }) {
-  const status = state.status === "settled" ? state.resolution : state.status === "failed" || state.status === "stale" ? state.status : rawStatus;
+function ApprovalStatus({
+  state,
+  rawStatus,
+}: {
+  state: AutoReviewApprovalActionState;
+  rawStatus: AutoReviewApproval["status"];
+}) {
+  const status =
+    state.status === "settled"
+      ? state.resolution
+      : state.status === "failed" || state.status === "stale"
+        ? state.status
+        : rawStatus;
   const label = statusLabel(status);
   return label == null ? null : <span role="status">{label}</span>;
 }
 
-function AutoReviewApprovalBody({ approval, entryId, isStale }: { approval: AutoReviewApproval; entryId: string; isStale: boolean }) {
+function AutoReviewApprovalBody({
+  approval,
+  entryId,
+  isStale,
+}: {
+  approval: AutoReviewApproval;
+  entryId: string;
+  isStale: boolean;
+}) {
   const providers = useTranscriptCardLeafProviders();
   const titleId = useId();
-  const actionInput = useMemo(() => ({
-    entryId,
-    requestId: approval.requestId,
-    agentId: providers?.scope.agentId ?? null,
-    status: approval.status,
-    proposedRule: approval.proposedRule,
-  }), [approval, entryId, providers?.scope.agentId]);
-  const action = useMemo(() => providers?.autoReviewApproval?.(actionInput) ?? null, [actionInput, providers?.autoReviewApproval]);
+  const actionInput = useMemo(
+    () => ({
+      entryId,
+      requestId: approval.requestId,
+      agentId: providers?.scope.agentId ?? null,
+      status: approval.status,
+      proposedRule: approval.proposedRule,
+    }),
+    [approval, entryId, providers?.scope.agentId],
+  );
+  const action = useMemo(
+    () => providers?.autoReviewApproval?.(actionInput) ?? null,
+    [actionInput, providers?.autoReviewApproval],
+  );
   useEffect(() => () => action?.dispose(), [action]);
-  const initialState = useMemo<AutoReviewApprovalActionState>(() => approval.status === "pending" ? PENDING_STATE : { status: "settled", resolution: approval.status }, [approval.status]);
+  const initialState = useMemo<AutoReviewApprovalActionState>(
+    () =>
+      approval.status === "pending"
+        ? PENDING_STATE
+        : { status: "settled", resolution: approval.status },
+    [approval.status],
+  );
   const state = useApprovalActionState(action, initialState);
-  const canAct = approval.status === "pending" && state.status === "pending" && action != null && providers?.scope.agentId != null && !isStale;
+  const canAct =
+    approval.status === "pending" &&
+    state.status === "pending" &&
+    action != null &&
+    providers?.scope.agentId != null &&
+    !isStale;
   const copy = surfaceCopy(approval.surface);
   const summary = approval.command ?? approval.summary;
-  const hideSummary = approval.command === undefined || approval.summary === "Run a command on your local computer" || approval.summary === "Run a command on Zeyluna AI's computer" || approval.summary === "Run a command on the agent's VM" || /^Run [“"]/.test(approval.summary) || /^Use .+ tool .+ with /.test(approval.summary);
+  const hideSummary =
+    approval.command === undefined ||
+    approval.summary === "Run a command on your local computer" ||
+    approval.summary === "Run a command on Zeyluna AI's computer" ||
+    approval.summary === "Run a command on the agent's VM" ||
+    /^Run [“"]/.test(approval.summary) ||
+    /^Use .+ tool .+ with /.test(approval.summary);
   const redactedRule = redactProposedRule(approval.proposedRule);
-  const settledNote = state.status === "settled" && state.resolution === "always"
-    ? `A rule always allowing this was added to your Auto-review settings${redactedRule === undefined ? "" : `: “${redactedRule}”`}`
-    : undefined;
+  const settledNote =
+    state.status === "settled" && state.resolution === "always"
+      ? `A rule always allowing this was added to your Auto-review settings${redactedRule === undefined ? "" : `: “${redactedRule}”`}`
+      : undefined;
   const resolve = (resolution: "approved" | "always" | "denied") => {
     if (!canAct) return;
     void action.resolve(resolution);
   };
-  const status = state.status === "failed" ? "unavailable" : state.status === "stale" ? "expired" : state.status === "settled" ? state.resolution : approval.status;
+  const status =
+    state.status === "failed"
+      ? "unavailable"
+      : state.status === "stale"
+        ? "expired"
+        : state.status === "settled"
+          ? state.resolution
+          : approval.status;
 
-  return <section aria-labelledby={titleId} aria-label="Auto-review approval">
-    <h3 id={titleId}>{copy.title}</h3>
-    {approval.reason == null ? null : <p>{approval.reason}</p>}
-    {locationForSurface(approval.surface) == null ? null : <p>{locationForSurface(approval.surface)}</p>}
-    {hideSummary ? null : <details><summary>{copy.subject}</summary><p>{truncateSummary(summary)}</p></details>}
-    {settledNote == null ? null : <p>{settledNote}</p>}
-    {status === "pending" ? <div>
-      <button disabled={!canAct} onClick={() => resolve("approved")} type="button">Allow once</button>
-      <button disabled={!canAct} onClick={() => resolve("always")} type="button">Always allow</button>
-      <button disabled={!canAct} onClick={() => resolve("denied")} type="button">Deny</button>
-    </div> : <ApprovalStatus state={state} rawStatus={approval.status} />}
-  </section>;
+  return (
+    <section aria-labelledby={titleId} aria-label="Auto-review approval">
+      <h3 id={titleId}>{copy.title}</h3>
+      {approval.reason == null ? null : <p>{approval.reason}</p>}
+      {locationForSurface(approval.surface) == null ? null : (
+        <p>{locationForSurface(approval.surface)}</p>
+      )}
+      {hideSummary ? null : (
+        <details>
+          <summary>{copy.subject}</summary>
+          <p>{truncateSummary(summary)}</p>
+        </details>
+      )}
+      {settledNote == null ? null : <p>{settledNote}</p>}
+      {status === "pending" ? (
+        <div>
+          <button disabled={!canAct} onClick={() => resolve("approved")} type="button">
+            Allow once
+          </button>
+          <button disabled={!canAct} onClick={() => resolve("always")} type="button">
+            Always allow
+          </button>
+          <button disabled={!canAct} onClick={() => resolve("denied")} type="button">
+            Deny
+          </button>
+        </div>
+      ) : (
+        <ApprovalStatus state={state} rawStatus={approval.status} />
+      )}
+    </section>
+  );
 }
 
 export function AutoReviewApprovalTranscriptCard(props: TranscriptCardLeafProps) {
   const entry = projectLeafEntry(props.entry);
   if (entry == null || entry.message.type !== "auto-review-approval") return null;
-  return <AutoReviewApprovalBody approval={entry.message.approval} entryId={entry.id} isStale={props.isStale === true} />;
+  return (
+    <AutoReviewApprovalBody
+      approval={entry.message.approval}
+      entryId={entry.id}
+      isStale={props.isStale === true}
+    />
+  );
 }
 
 export default AutoReviewApprovalTranscriptCard;

@@ -10,10 +10,11 @@ export const PRIVACY_SETTINGS_URL = "#zeyluna-local";
 
 export const PRIVACY_BLOCK_LABELS = {
   title: "Update Privacy Mode",
-  description: "Privacy Mode (Legacy) isn’t compatible with Zeyluna AI. Switch to Privacy Mode to start using Zeyluna AI — data still isn’t used for training.",
+  description:
+    "Privacy Mode (Legacy) isn’t compatible with Zeyluna AI. Switch to Privacy Mode to start using Zeyluna AI — data still isn’t used for training.",
   support: "This setting is shared locally. Leaving Legacy can’t be undone.",
   signOut: "Sign out",
-  openSettings: "Open Privacy Settings"
+  openSettings: "Open Privacy Settings",
 } as const;
 
 export function isRosterPrivacyBlockFailure(value: unknown): boolean {
@@ -33,7 +34,8 @@ export function PrivacyBlockedDialog({ bridge, onStatus }: PrivacyBlockedDialogP
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     openSettingsRef.current?.focus();
     return () => {
       if (previouslyFocused?.isConnected) previouslyFocused.focus();
@@ -47,7 +49,9 @@ export function PrivacyBlockedDialog({ bridge, onStatus }: PrivacyBlockedDialogP
         return;
       }
       if (event.key !== "Tab") return;
-      const buttons = Array.from(dialogRef.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])") ?? []);
+      const buttons = Array.from(
+        dialogRef.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])") ?? [],
+      );
       if (buttons.length === 0) return;
       const first = buttons[0];
       const last = buttons[buttons.length - 1];
@@ -82,15 +86,29 @@ export function PrivacyBlockedDialog({ bridge, onStatus }: PrivacyBlockedDialogP
   };
 
   return (
-    <section aria-label={PRIVACY_BLOCK_LABELS.title} aria-modal="true" className="sand-privacy-blocked-dialog" ref={dialogRef} role="alertdialog">
+    <section
+      aria-label={PRIVACY_BLOCK_LABELS.title}
+      aria-modal="true"
+      className="sand-privacy-blocked-dialog"
+      ref={dialogRef}
+      role="alertdialog"
+    >
       <header>
         <h2>{PRIVACY_BLOCK_LABELS.title}</h2>
         <p>{PRIVACY_BLOCK_LABELS.description}</p>
       </header>
       <p>{PRIVACY_BLOCK_LABELS.support}</p>
       <footer>
-        <SandButton disabled={busy} onClick={() => void signOut()} sentiment="danger" size="sm">{PRIVACY_BLOCK_LABELS.signOut}</SandButton>
-        <SandButton disabled={busy} onClick={() => void bridge.openExternal(PRIVACY_SETTINGS_URL)} ref={openSettingsRef} size="sm" variant="secondary">
+        <SandButton disabled={busy} onClick={() => void signOut()} sentiment="danger" size="sm">
+          {PRIVACY_BLOCK_LABELS.signOut}
+        </SandButton>
+        <SandButton
+          disabled={busy}
+          onClick={() => void bridge.openExternal(PRIVACY_SETTINGS_URL)}
+          ref={openSettingsRef}
+          size="sm"
+          variant="secondary"
+        >
           {PRIVACY_BLOCK_LABELS.openSettings}
         </SandButton>
       </footer>

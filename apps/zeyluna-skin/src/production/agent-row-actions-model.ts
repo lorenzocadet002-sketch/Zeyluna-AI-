@@ -5,44 +5,78 @@
 export const AGENT_ROW_ACTIONS_LABEL = "Agent actions";
 
 export interface AgentRowAction {
-  id: "pin-agent" | "unpin-agent" | "hide-from-sidebar" | "delete-agent" | "copy-conversation-id" | "duplicate-agent" | "mark-read" | "mark-unread";
-  label: "Pin" | "Unpin" | "Hide from sidebar" | "Delete" | "Copy conversation ID" | "Duplicate" | "Mark as Read" | "Mark as Unread";
+  id:
+    | "pin-agent"
+    | "unpin-agent"
+    | "hide-from-sidebar"
+    | "delete-agent"
+    | "copy-conversation-id"
+    | "duplicate-agent"
+    | "mark-read"
+    | "mark-unread";
+  label:
+    | "Pin"
+    | "Unpin"
+    | "Hide from sidebar"
+    | "Delete"
+    | "Copy conversation ID"
+    | "Duplicate"
+    | "Mark as Read"
+    | "Mark as Unread";
 }
 
 const PIN_AGENT_ACTION: AgentRowAction = {
   id: "pin-agent",
-  label: "Pin"
+  label: "Pin",
 };
 const UNPIN_AGENT_ACTION: AgentRowAction = {
   id: "unpin-agent",
-  label: "Unpin"
+  label: "Unpin",
 };
 const HIDE_FROM_SIDEBAR_ACTION: AgentRowAction = {
   id: "hide-from-sidebar",
-  label: "Hide from sidebar"
+  label: "Hide from sidebar",
 };
 const DELETE_AGENT_ACTION: AgentRowAction = {
   id: "delete-agent",
-  label: "Delete"
+  label: "Delete",
 };
 const COPY_CONVERSATION_ID_ACTION: AgentRowAction = {
   id: "copy-conversation-id",
-  label: "Copy conversation ID"
+  label: "Copy conversation ID",
 };
 const DUPLICATE_AGENT_ACTION: AgentRowAction = {
   id: "duplicate-agent",
-  label: "Duplicate"
+  label: "Duplicate",
 };
 const MARK_READ_ACTION: AgentRowAction = {
   id: "mark-read",
-  label: "Mark as Read"
+  label: "Mark as Read",
 };
 const MARK_UNREAD_ACTION: AgentRowAction = {
   id: "mark-unread",
-  label: "Mark as Unread"
+  label: "Mark as Unread",
 };
 
-export function agentRowActions({ isHidden, isPinned = false, hasUnread = false, includeCopy = false, includeDelete = false, includeDuplicate = false, includeMarkUnread = false, includePin = false }: { isHidden: boolean; isPinned?: boolean; hasUnread?: boolean; includeCopy?: boolean; includeDelete?: boolean; includeDuplicate?: boolean; includeMarkUnread?: boolean; includePin?: boolean }): readonly AgentRowAction[] {
+export function agentRowActions({
+  isHidden,
+  isPinned = false,
+  hasUnread = false,
+  includeCopy = false,
+  includeDelete = false,
+  includeDuplicate = false,
+  includeMarkUnread = false,
+  includePin = false,
+}: {
+  isHidden: boolean;
+  isPinned?: boolean;
+  hasUnread?: boolean;
+  includeCopy?: boolean;
+  includeDelete?: boolean;
+  includeDuplicate?: boolean;
+  includeMarkUnread?: boolean;
+  includePin?: boolean;
+}): readonly AgentRowAction[] {
   if (isHidden) return [];
   return [
     ...(includePin ? [isPinned ? UNPIN_AGENT_ACTION : PIN_AGENT_ACTION] : []),
@@ -50,7 +84,7 @@ export function agentRowActions({ isHidden, isPinned = false, hasUnread = false,
     ...(includeDuplicate ? [DUPLICATE_AGENT_ACTION] : []),
     ...(includeCopy ? [COPY_CONVERSATION_ID_ACTION] : []),
     HIDE_FROM_SIDEBAR_ACTION,
-    ...(includeDelete ? [DELETE_AGENT_ACTION] : [])
+    ...(includeDelete ? [DELETE_AGENT_ACTION] : []),
   ];
 }
 

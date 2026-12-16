@@ -1,9 +1,9 @@
 import { i18n } from "@lingui/core";
 import { plural, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { Bot, BotSection, Group, Me, Space, ThreadSnapshot } from "@rakazo/contracts";
-import { formatShortHistoryDate } from "@rakazo/core";
-import type { RosterDropAction, RosterDropTarget } from "@rakazo/core/bot-sections";
+import type { Bot, BotSection, Group, Me, Space, ThreadSnapshot } from "@zeyluna/contracts";
+import { formatShortHistoryDate } from "@zeyluna/core";
+import type { RosterDropAction, RosterDropTarget } from "@zeyluna/core/bot-sections";
 import {
   BotAvatar,
   Button,
@@ -18,7 +18,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@rakazo/ui-web";
+} from "@zeyluna/ui-web";
 import {
   ChevronDown,
   CircleAlert,

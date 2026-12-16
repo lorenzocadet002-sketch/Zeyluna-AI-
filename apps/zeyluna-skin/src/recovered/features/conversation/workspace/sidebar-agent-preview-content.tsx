@@ -1,10 +1,16 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import {
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { RendererAgentLastEntry } from "../../../../production/model";
 import {
-  AgentPreviewHeader,
-  type AgentPreviewAvatarProjection,
   type AgentPreviewAgent,
-  type AgentPreviewStatusProjection
+  type AgentPreviewAvatarProjection,
+  AgentPreviewHeader,
+  type AgentPreviewStatusProjection,
 } from "./sidebar-agent-preview-header";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=2408096 (waiting/draft/last-entry preview precedence; Mac SHA256 ef4e9831b65d39633f09c9ad0c083b98b7ebf52e3bb558182aee5bde31f876fa)
@@ -28,7 +34,7 @@ const markdownPreviewReplacements: readonly [RegExp, string][] = [
   [/~~([^~]+)~~/g, "$1"],
   [/\*([^*\n]+)\*/g, "$1"],
   [new RegExp("(?<!\\w)_([^_\\n]+)_(?!\\w)", "g"), "$1"],
-  [/\|/g, " " ]
+  [/\|/g, " "],
 ];
 
 const attachmentLabels: Readonly<Record<string, { singular: string; plural: string }>> = {
@@ -42,7 +48,7 @@ const attachmentLabels: Readonly<Record<string, { singular: string; plural: stri
   text: { singular: "text file", plural: "text files" },
   document: { singular: "document", plural: "documents" },
   archive: { singular: "archive", plural: "archives" },
-  file: { singular: "file", plural: "files" }
+  file: { singular: "file", plural: "files" },
 };
 
 function attachmentLabel(kind: string, count: number): string {
@@ -54,7 +60,10 @@ function previewAttachment(entry: Extract<RendererAgentLastEntry, { kind: "attac
   const count = Math.max(1, Math.floor(entry.count));
   const kinds = Object.entries(entry.kinds)
     .filter(([, value]) => value > 0)
-    .map(([kind, value]) => ({ kind: attachmentLabels[kind] == null ? "file" : kind, count: value }));
+    .map(([kind, value]) => ({
+      kind: attachmentLabels[kind] == null ? "file" : kind,
+      count: value,
+    }));
   if (kinds.length === 0) return `Sent ${attachmentLabel("file", count)}`;
   if (kinds.length === 1) return `Sent ${attachmentLabel(kinds[0].kind, count)}`;
   return `Sent ${attachmentLabel("file", count)} · ${kinds.map(({ kind, count: kindCount }) => attachmentLabel(kind, kindCount)).join(", ")}`;
@@ -64,7 +73,10 @@ export function previewTextFromLastEntry(entry: RendererAgentLastEntry | null): 
   if (entry == null) return "";
   if (entry.kind === "link") return `Sent a link · ${entry.url}`;
   if (entry.kind === "attachment") return previewAttachment(entry);
-  return markdownPreviewReplacements.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), entry.text).replace(/\s+/g, " ").trim();
+  return markdownPreviewReplacements
+    .reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), entry.text)
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export interface AgentPreviewContentProps {
@@ -79,10 +91,19 @@ export interface AgentPreviewContentProps {
   readonly now?: number;
 }
 
-function waitingReason(agent: { readonly awaitingUserResponse?: unknown | null; readonly waitingReason?: string }): string | null {
+function waitingReason(agent: {
+  readonly awaitingUserResponse?: unknown | null;
+  readonly waitingReason?: string;
+}): string | null {
   if (agent.waitingReason != null) return agent.waitingReason;
   const value = agent.awaitingUserResponse;
-  if (typeof value === "object" && value != null && "reason" in value && typeof value.reason === "string") return value.reason;
+  if (
+    typeof value === "object" &&
+    value != null &&
+    "reason" in value &&
+    typeof value.reason === "string"
+  )
+    return value.reason;
   return null;
 }
 
@@ -99,20 +120,56 @@ function previewTime(updatedAt: number, now: number): string {
 }
 
 /** The shipped hover-card content leaf, kept separate from its popover owner. */
-export function AgentPreviewContent({ agent, isHostReachable, draftPreview, isPinned, renderAvatar, renderStatus, renderPinnedIcon, announceStatus = false, now = Date.now() }: AgentPreviewContentProps) {
+export function AgentPreviewContent({
+  agent,
+  isHostReachable,
+  draftPreview,
+  isPinned,
+  renderAvatar,
+  renderStatus,
+  renderPinnedIcon,
+  announceStatus = false,
+  now = Date.now(),
+}: AgentPreviewContentProps) {
   const reason = waitingReason(agent);
-  const preview = reason != null
-    ? `Waiting for you: ${reason}`
-    : draftPreview.length > 0
-      ? null
-      : previewTextFromLastEntry(agent.lastEntry ?? null) || "No messages yet";
-  return <div className="sand-agent-hover-card">
-    <AgentPreviewHeader agent={agent} isHostReachable={isHostReachable} isPinned={isPinned} renderAvatar={renderAvatar} renderStatus={renderStatus} renderPinnedIcon={renderPinnedIcon} announceStatus={announceStatus} />
-    {agent.updatedAt == null ? null : <time className="sand-agent-hover-card__time" dateTime={new Date(agent.updatedAt).toISOString()}>{previewTime(agent.updatedAt, now)}</time>}
-    <span className="sand-agent-hover-card__preview">
-      {reason != null ? preview : draftPreview.length > 0 ? <><span className="sand-agent-hover-card__draft-label">Draft:</span> {draftPreview}</> : preview}
-    </span>
-  </div>;
+  const preview =
+    reason != null
+      ? `Waiting for you: ${reason}`
+      : draftPreview.length > 0
+        ? null
+        : previewTextFromLastEntry(agent.lastEntry ?? null) || "No messages yet";
+  return (
+    <div className="sand-agent-hover-card">
+      <AgentPreviewHeader
+        agent={agent}
+        isHostReachable={isHostReachable}
+        isPinned={isPinned}
+        renderAvatar={renderAvatar}
+        renderStatus={renderStatus}
+        renderPinnedIcon={renderPinnedIcon}
+        announceStatus={announceStatus}
+      />
+      {agent.updatedAt == null ? null : (
+        <time
+          className="sand-agent-hover-card__time"
+          dateTime={new Date(agent.updatedAt).toISOString()}
+        >
+          {previewTime(agent.updatedAt, now)}
+        </time>
+      )}
+      <span className="sand-agent-hover-card__preview">
+        {reason != null ? (
+          preview
+        ) : draftPreview.length > 0 ? (
+          <>
+            <span className="sand-agent-hover-card__draft-label">Draft:</span> {draftPreview}
+          </>
+        ) : (
+          preview
+        )}
+      </span>
+    </div>
+  );
 }
 
 export interface AgentPreviewCompositorProps extends Omit<AgentPreviewContentProps, "now"> {
@@ -126,7 +183,11 @@ export interface AgentPreviewCompositorProps extends Omit<AgentPreviewContentPro
  * boundary owns only the documented hover/focus, outside/Escape, and cleanup
  * lifecycle while reusing the typed content leaf above.
  */
-export function AgentPreviewCompositor({ children, isEnabled = true, ...contentProps }: AgentPreviewCompositorProps) {
+export function AgentPreviewCompositor({
+  children,
+  isEnabled = true,
+  ...contentProps
+}: AgentPreviewCompositorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -168,26 +229,48 @@ export function AgentPreviewCompositor({ children, isEnabled = true, ...contentP
     setIsOpen(false);
   };
 
-  return <div
-    aria-label={`${contentProps.agent.name} chat preview`}
-    data-preview-open={isOpen || undefined}
-    onBlurCapture={(event) => {
-      const next = event.relatedTarget;
-      if (!(next instanceof Node) || !rootRef.current?.contains(next)) setIsOpen(false);
-    }}
-    onFocusCapture={(event) => {
-      if (!isEnabled) return;
-      if (event.target instanceof HTMLElement) triggerRef.current = event.target;
-      setIsOpen(true);
-    }}
-    onPointerEnter={open}
-    onPointerLeave={closeIfLeaving}
-    ref={rootRef}
-    style={{ minWidth: 0, position: "relative" }}
-  >
-    {children}
-    {isEnabled && isOpen ? <div aria-label={`${contentProps.agent.name} chat preview`} className="sand-agent-hover-card" ref={contentRef} role="tooltip" style={{ background: "#20231f", border: "1px solid #3a4036", borderRadius: 10, boxShadow: "0 12px 30px rgb(0 0 0 / 28%)", color: "#dcdfd8", left: "calc(100% + 8px)", padding: 10, position: "absolute", top: 0, width: 260, zIndex: 3100 }}>
-      <AgentPreviewContent {...contentProps} now={Date.now()} />
-    </div> : null}
-  </div>;
+  return (
+    <div
+      aria-label={`${contentProps.agent.name} chat preview`}
+      data-preview-open={isOpen || undefined}
+      onBlurCapture={(event) => {
+        const next = event.relatedTarget;
+        if (!(next instanceof Node) || !rootRef.current?.contains(next)) setIsOpen(false);
+      }}
+      onFocusCapture={(event) => {
+        if (!isEnabled) return;
+        if (event.target instanceof HTMLElement) triggerRef.current = event.target;
+        setIsOpen(true);
+      }}
+      onPointerEnter={open}
+      onPointerLeave={closeIfLeaving}
+      ref={rootRef}
+      style={{ minWidth: 0, position: "relative" }}
+    >
+      {children}
+      {isEnabled && isOpen ? (
+        <div
+          aria-label={`${contentProps.agent.name} chat preview`}
+          className="sand-agent-hover-card"
+          ref={contentRef}
+          role="tooltip"
+          style={{
+            background: "#20231f",
+            border: "1px solid #3a4036",
+            borderRadius: 10,
+            boxShadow: "0 12px 30px rgb(0 0 0 / 28%)",
+            color: "#dcdfd8",
+            left: "calc(100% + 8px)",
+            padding: 10,
+            position: "absolute",
+            top: 0,
+            width: 260,
+            zIndex: 3100,
+          }}
+        >
+          <AgentPreviewContent {...contentProps} now={Date.now()} />
+        </div>
+      ) : null}
+    </div>
+  );
 }

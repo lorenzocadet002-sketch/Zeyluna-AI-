@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { deferred, flush } from "@rakazo/core/test-async";
+
 import { useQuery } from "@tanstack/react-query";
+import { deferred, flush } from "@zeyluna/core/test-async";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
@@ -23,7 +24,7 @@ vi.mock("../api/api", () => ({
     scope.pinned ?? {
       apiBase: "https://app.example.test",
       sessionGeneration: scope.generation,
-      headers: spaceId ? { "x-rakazo-space-id": spaceId } : {},
+      headers: spaceId ? { "x-zeyluna-space-id": spaceId } : {},
     },
   rpc: scope.rpc,
 }));
@@ -240,7 +241,7 @@ const pinnedTo = (spaceId: string, sessionGeneration = 1) => ({
   requestContext: {
     apiBase: "https://app.example.test",
     sessionGeneration,
-    headers: { "x-rakazo-space-id": spaceId },
+    headers: { "x-zeyluna-space-id": spaceId },
   },
 });
 

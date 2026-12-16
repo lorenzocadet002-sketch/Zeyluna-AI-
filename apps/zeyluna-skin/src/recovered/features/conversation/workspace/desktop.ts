@@ -39,7 +39,9 @@ function isVideoFileName(name: string): boolean {
   return dot > 0 && VIDEO_EXTENSIONS.has(base.slice(dot + 1));
 }
 
-export function formatStageAttachmentFailureNotice(failures: readonly StageFileFailure[]): string | null {
+export function formatStageAttachmentFailureNotice(
+  failures: readonly StageFileFailure[],
+): string | null {
   if (failures.length === 0) return null;
   const first = failures[0];
   if (failures.length === 1 && first != null) {
@@ -50,27 +52,43 @@ export function formatStageAttachmentFailureNotice(failures: readonly StageFileF
     if (first.reason === "empty") return `"${first.name}" is empty, so it wasn't attached.`;
     return `Couldn't attach "${first.name}".`;
   }
-  if (failures.every((failure) => failure.reason === "too-large")) return `${failures.length} files are too large to attach (max 25 MB, or 200 MB for video).`;
+  if (failures.every((failure) => failure.reason === "too-large"))
+    return `${failures.length} files are too large to attach (max 25 MB, or 200 MB for video).`;
   return `${failures.length} files couldn't be attached.`;
 }
 
 export async function stageComposerFiles(
   bridge: Pick<DesktopBridge, "stageAttachmentBytes">,
-  files: readonly StageableFile[]
+  files: readonly StageableFile[],
 ): Promise<StageFilesResult> {
-  const results = await Promise.all(files.map(async (file) => {
-    const name = stageFileName(file);
-    try {
-      const result = await bridge.stageAttachmentBytes(name, new Uint8Array(await file.arrayBuffer()));
-      return result.ok
-        ? { kind: "attachment" as const, attachment: { path: result.path, name, size: file.size, ...(file.type ? { mimeType: file.type } : {}) } }
-        : { kind: "failure" as const, failure: { name, reason: result.reason } };
-    } catch {
-      return { kind: "failure" as const, failure: { name, reason: "failed" as const } };
-    }
-  }));
-  const attachments = results.flatMap((result) => result.kind === "attachment" ? [result.attachment] : []);
-  const failures = results.flatMap((result) => result.kind === "failure" ? [result.failure] : []);
+  const results = await Promise.all(
+    files.map(async (file) => {
+      const name = stageFileName(file);
+      try {
+        const result = await bridge.stageAttachmentBytes(
+          name,
+          new Uint8Array(await file.arrayBuffer()),
+        );
+        return result.ok
+          ? {
+              kind: "attachment" as const,
+              attachment: {
+                path: result.path,
+                name,
+                size: file.size,
+                ...(file.type ? { mimeType: file.type } : {}),
+              },
+            }
+          : { kind: "failure" as const, failure: { name, reason: result.reason } };
+      } catch {
+        return { kind: "failure" as const, failure: { name, reason: "failed" as const } };
+      }
+    }),
+  );
+  const attachments = results.flatMap((result) =>
+    result.kind === "attachment" ? [result.attachment] : [],
+  );
+  const failures = results.flatMap((result) => (result.kind === "failure" ? [result.failure] : []));
   return { attachments, failures, notice: formatStageAttachmentFailureNotice(failures) };
 }
 
@@ -79,19 +97,23 @@ export function createFixtureAttachments(files: readonly StageableFile[]): Draft
     path: `fixture://composer/${encodeURIComponent(file.name)}`,
     name: file.name,
     size: file.size,
-    ...(file.type ? { mimeType: file.type } : {})
+    ...(file.type ? { mimeType: file.type } : {}),
   }));
 }
 
 export async function commitComposerAttachments(
   bridge: Pick<DesktopBridge, "commitStagedAttachments">,
-  attachments: readonly DraftAttachment[]
+  attachments: readonly DraftAttachment[],
 ): Promise<DraftAttachment[]> {
   if (attachments.length === 0) return [];
   const committed = await bridge.commitStagedAttachments(
     attachments.map((attachment) => attachment.path),
-    attachments.map((attachment) => attachment.name)
+    attachments.map((attachment) => attachment.name),
   );
-  if (committed == null || committed.length !== attachments.length) throw new Error("The desktop bridge could not commit the staged attachments.");
-  return attachments.map((attachment, index) => ({ ...attachment, path: committed[index] ?? attachment.path }));
+  if (committed == null || committed.length !== attachments.length)
+    throw new Error("The desktop bridge could not commit the staged attachments.");
+  return attachments.map((attachment, index) => ({
+    ...attachment,
+    path: committed[index] ?? attachment.path,
+  }));
 }

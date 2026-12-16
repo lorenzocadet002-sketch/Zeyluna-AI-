@@ -47,7 +47,9 @@
   appearance: none;
   -webkit-app-region: no-drag;
   app-region: no-drag;
-  transition: background-color .12s ease, color .12s ease;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 
 .sand-window-controls button:hover {

@@ -7,15 +7,15 @@ import type {
   BotAvatarSet,
   CreateRoutineInput,
   McpServerConfigInput,
-  RakazoBotImport,
-} from "@rakazo/contracts";
+  ZeylunaBotImport,
+} from "@zeyluna/contracts";
 import {
   AGENT_IMPORT_MAX_FILE_LENGTH,
   isValidTimeZone,
   McpServerConfigInput as McpServerConfigSchema,
-  RAKAZO_BOT_EXPORT_PATH,
-} from "@rakazo/contracts";
-import type { GrokBot, RoutineTriggersAvailable } from "@rakazo/core";
+  ZEYLUNA_BOT_EXPORT_PATH,
+} from "@zeyluna/contracts";
+import type { GrokBot, RoutineTriggersAvailable } from "@zeyluna/core";
 import {
   AGENT_IMPORT_PROVIDER_KEYS,
   grokRoutineTrigger,
@@ -26,12 +26,12 @@ import {
   nextCronDateAcrossStrict,
   normalizeImportProvider,
   parseDotEnv,
-  rakazoRoutineName,
-  rakazoRoutineSchedulable,
   readAgentImportConfig,
   readGrokBotExportJson,
-  readRakazoBotImportJson,
-} from "@rakazo/core";
+  readZeylunaBotImportJson,
+  zeylunaRoutineName,
+  zeylunaRoutineSchedulable,
+} from "@zeyluna/core";
 import { isCatalogProviderBaseUrl, listPiCatalog } from "../runtime/pi/models/pi-models.js";
 
 /**
@@ -202,22 +202,22 @@ export function readBotExportImportSettings(
   file: AgentImportFile,
   triggers: RoutineTriggersAvailable,
 ): (AgentImportSettings & { keyValues: Map<string, string> }) | null {
-  if (file.path === RAKAZO_BOT_EXPORT_PATH) {
-    const exported = readRakazoBotImportJson(file.content);
-    return exported ? readRakazoBotImportSettings(exported) : null;
+  if (file.path === ZEYLUNA_BOT_EXPORT_PATH) {
+    const exported = readZeylunaBotImportJson(file.content);
+    return exported ? readZeylunaBotImportSettings(exported) : null;
   }
   const [bot] = readGrokBotExportJson(file.content);
   return bot ? readGrokBotImportSettings(bot, triggers) : null;
 }
 
 /** A Zeyluna AI bot's routines on schedules a save accepts; the others go to its chat. */
-function readRakazoBotImportSettings(
-  exported: RakazoBotImport,
+function readZeylunaBotImportSettings(
+  exported: ZeylunaBotImport,
 ): AgentImportSettings & { keyValues: Map<string, string> } {
   const routines = exported.routines.flatMap((source, index): ImportedRoutine[] => {
-    if (!source.prompt.trim() || !rakazoRoutineSchedulable(source)) return [];
+    if (!source.prompt.trim() || !zeylunaRoutineSchedulable(source)) return [];
     const timezone = isValidTimeZone(source.timezone) ? source.timezone : null;
-    const name = rakazoRoutineName(source, index);
+    const name = zeylunaRoutineName(source, index);
     return [
       {
         id: `routine:${index}`,

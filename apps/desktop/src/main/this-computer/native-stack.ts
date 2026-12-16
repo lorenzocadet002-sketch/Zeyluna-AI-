@@ -9,8 +9,8 @@ import type {
   DesktopLocalStackPhase,
   DesktopLocalStackState,
   DesktopUpdateState,
-} from "@rakazo/contracts";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/contracts";
+import { bestEffort } from "@zeyluna/logging";
 import { t } from "../i18n.js";
 import { readPrivateFile, writePrivateFile } from "../setup/setup-store.js";
 import type { RunDocker } from "./docker-cli.js";
@@ -56,15 +56,15 @@ import { desktopServerEnv } from "./stack-config.js";
 /** Phases between `up-start` and a stop or failure, while the stack runs or restarts. */
 const ACTIVE_PHASES = new Set<DesktopLocalStackPhase>(["starting", "waiting-healthy", "ready"]);
 export const NATIVE_PORTS_FILE = ".native-ports";
-/** The database VM, its network and its volume; computers are `rakazo-<uuid>` with a bot label. */
-export const DATABASE_CONTAINER = "rakazo-postgres";
+/** The database VM, its network and its volume; computers are `zeyluna-<uuid>` with a bot label. */
+export const DATABASE_CONTAINER = "zeyluna-postgres";
 /** The image and digest Compose runs, so both stacks run the same database. */
 export const POSTGRES_IMAGE =
   "postgres:16@sha256:e17e86066e5ef83e0952a9347f5c792b7ece00972e2aa787a6986f471b3dd3d5";
 const POSTGRES_PLATFORM = "linux/arm64";
 /** The owner and database. Fixed, so the owner can never be the runtime login whatever the `.env` names. */
-const NATIVE_OWNER = "rakazo";
-const NATIVE_DATABASE = "rakazo";
+const NATIVE_OWNER = "zeyluna";
+const NATIVE_DATABASE = "zeyluna";
 /** Written once a Docker move has copied everything, so a cut-short move reruns. */
 const DOCKER_IMPORTED = ".docker-imported";
 const COMPUTER_IMAGE = "ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer";
@@ -181,14 +181,14 @@ const INHERITED_ENV = [
 ];
 /** `.env` lines only Compose reads; the database owner login never reaches the API or worker. */
 const COMPOSE_ONLY =
-  /^(?:POSTGRES_\w+|DATABASE_MIGRATION_URL|SANDBOX_SUPERVISOR_TOKEN|RAKAZO_(?:COMPUTER_)?IMAGE(?:_TAG)?|BUSYBOX_IMAGE|RAKAZO_WEB_BIND)$/;
+  /^(?:POSTGRES_\w+|DATABASE_MIGRATION_URL|SANDBOX_SUPERVISOR_TOKEN|ZEYLUNA_(?:COMPUTER_)?IMAGE(?:_TAG)?|BUSYBOX_IMAGE|ZEYLUNA_WEB_BIND)$/;
 /** What Compose hands the web service from `.env`. */
 const WEB_ENV = [
-  "RAKAZO_HOST",
-  "RAKAZO_ALLOWED_HOSTS",
-  "RAKAZO_CSP_SCRIPT_SRC",
-  "RAKAZO_CSP_CONNECT_SRC",
-  "RAKAZO_THEME",
+  "ZEYLUNA_HOST",
+  "ZEYLUNA_ALLOWED_HOSTS",
+  "ZEYLUNA_CSP_SCRIPT_SRC",
+  "ZEYLUNA_CSP_CONNECT_SRC",
+  "ZEYLUNA_THEME",
   "CRISP_WEBSITE_ID",
   "LOG_LEVEL",
   "LOG_FORMAT",
@@ -501,7 +501,7 @@ export class NativeStackController extends StackLifecycle {
           ...this.nodeEnv(),
           DATABASE_URL: databaseUrl,
           DATABASE_MIGRATION_URL: at(user, password),
-          RAKAZO_DB_PACKAGE_DIR: path.join(server.dir, "packages", "db"),
+          ZEYLUNA_DB_PACKAGE_DIR: path.join(server.dir, "packages", "db"),
         },
         timeoutMs: MIGRATE_TIMEOUT_MS,
         signal,
@@ -518,12 +518,12 @@ export class NativeStackController extends StackLifecycle {
     await writePrivateFile(this.dir(STACK_WEB_URL_FILE), this.currentWebUrl);
 
     const phoneNet = await resolveNativePhoneAccessEnv(this.deps, this.currentWebUrl, stackEnv);
-    const computerImage = `${stackEnv.get("RAKAZO_COMPUTER_IMAGE") || COMPUTER_IMAGE}:${this.deps.imageTag}`;
+    const computerImage = `${stackEnv.get("ZEYLUNA_COMPUTER_IMAGE") || COMPUTER_IMAGE}:${this.deps.imageTag}`;
     const appEnv = this.appEnv(stackEnv, {
       DATABASE_URL: databaseUrl,
       LOCAL_VM_CLI: runtime.cli,
       LOCAL_VM_COMPUTER_IMAGE: computerImage,
-      RAKAZO_DESKTOP_STACK_TOKEN: stackToken,
+      ZEYLUNA_DESKTOP_STACK_TOKEN: stackToken,
       ...phoneNet.apiEnv,
     });
     const entry = (name: keyof ServerManifest["entrypoints"]) =>
@@ -559,8 +559,8 @@ export class NativeStackController extends StackLifecycle {
       SCREEN_PROXY_SECRET: stackEnv.get("SCREEN_PROXY_SECRET") ?? "",
       ...phoneNet.webEnv,
       WEB_PORT: String(chosenWeb),
-      RAKAZO_DESKTOP_STACK_TOKEN: stackToken,
-      RAKAZO_IMAGE_TAG: this.deps.imageTag,
+      ZEYLUNA_DESKTOP_STACK_TOKEN: stackToken,
+      ZEYLUNA_IMAGE_TAG: this.deps.imageTag,
     });
     for (const service of [api, worker, web]) service.start();
 
@@ -640,7 +640,9 @@ export class NativeStackController extends StackLifecycle {
     let existing = await this.inspectDatabase(cli, signal);
     if (existing === null && ports.database !== undefined && ports.database !== holder) {
       throw new StartFailure(
-        t("Your Zeyluna AI data is in a different computer runtime. Quit the one running, then retry."),
+        t(
+          "Your Zeyluna AI data is in a different computer runtime. Quit the one running, then retry.",
+        ),
       );
     }
     if (ports.database === undefined) {
@@ -948,7 +950,7 @@ export class NativeStackController extends StackLifecycle {
       ...this.baseEnv(),
       ELECTRON_RUN_AS_NODE: "1",
       NODE_COMPILE_CACHE: this.dir("node-compile-cache"),
-      RAKAZO_ENV_FILE: "none",
+      ZEYLUNA_ENV_FILE: "none",
       NODE_ENV: "production",
     };
   }

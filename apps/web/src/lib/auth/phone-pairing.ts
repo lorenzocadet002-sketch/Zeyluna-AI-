@@ -3,8 +3,8 @@ import type {
   PairedPhoneSession,
   PhonePairingCodeResponse,
   PhonePairingListResponse,
-} from "@rakazo/contracts";
-import { readBoundedJsonResponse } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import { readBoundedJsonResponse } from "@zeyluna/core";
 import { authErrorText } from "../query/user-error";
 
 async function parseError(response: Response, fallback: string): Promise<Error> {

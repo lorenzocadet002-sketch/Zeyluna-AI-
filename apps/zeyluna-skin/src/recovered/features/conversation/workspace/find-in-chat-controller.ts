@@ -51,25 +51,36 @@ function cloneScope(scope: FindInChatScope): FindInChatScope {
 
 function searchableText(entry: ConversationTranscriptEntry): string {
   switch (entry.kind) {
-    case "message": return entry.text;
+    case "message":
+      return entry.text;
     case "send-message": {
       // The shipped find projection searches the user-visible payload of the
       // supported send-message cards, but deliberately ignores action-only
       // cards and other transcript rows.
       switch (entry.message.type) {
-        case "text": return entry.message.content;
-        case "widget": return entry.message.widget.prompt;
-        case "email-draft": return `${entry.message.draft.subject}\n${entry.message.draft.body}`;
-        case "slack-draft": return entry.message.draft.body;
-        default: return "";
+        case "text":
+          return entry.message.content;
+        case "widget":
+          return entry.message.widget.prompt;
+        case "email-draft":
+          return `${entry.message.draft.subject}\n${entry.message.draft.body}`;
+        case "slack-draft":
+          return entry.message.draft.body;
+        default:
+          return "";
       }
     }
-    case "notice": return entry.text;
-    default: return "";
+    case "notice":
+      return entry.text;
+    default:
+      return "";
   }
 }
 
-function projectMatches(entries: readonly ConversationTranscriptEntry[], query: string): FindInChatMatch[] {
+function projectMatches(
+  entries: readonly ConversationTranscriptEntry[],
+  query: string,
+): FindInChatMatch[] {
   const needle = query.toLowerCase();
   if (query.trim().length === 0) return [];
   const matches: FindInChatMatch[] = [];
@@ -91,7 +102,9 @@ function sameMatch(left: FindInChatMatch | null, right: FindInChatMatch | null):
   return left?.entryId === right?.entryId && left?.occurrence === right?.occurrence;
 }
 
-export function createFindInChatController(options: FindInChatControllerOptions = {}): FindInChatController {
+export function createFindInChatController(
+  options: FindInChatControllerOptions = {},
+): FindInChatController {
   const listeners = new Set<() => void>();
   let scope = cloneScope(options.scope ?? { accountSlot: null, agentId: null });
   let entries: readonly ConversationTranscriptEntry[] = [];
@@ -100,9 +113,17 @@ export function createFindInChatController(options: FindInChatControllerOptions 
   let current: FindInChatMatch | null = null;
   let generation = 0;
   let disposed = false;
-  const readSnapshot = (): FindInChatSnapshot => ({ generation, scope: cloneScope(scope), query, matches, current });
+  const readSnapshot = (): FindInChatSnapshot => ({
+    generation,
+    scope: cloneScope(scope),
+    query,
+    matches,
+    current,
+  });
   let snapshot = readSnapshot();
-  const refreshSnapshot = () => { snapshot = readSnapshot(); };
+  const refreshSnapshot = () => {
+    snapshot = readSnapshot();
+  };
 
   const emit = () => {
     if (disposed) return;
@@ -139,9 +160,13 @@ export function createFindInChatController(options: FindInChatControllerOptions 
     },
     step(delta) {
       if (disposed || matches.length === 0) return null;
-      const currentIndex = current == null
-        ? matches.length - 1
-        : Math.max(0, matches.findIndex((match) => sameMatch(match, current)));
+      const currentIndex =
+        current == null
+          ? matches.length - 1
+          : Math.max(
+              0,
+              matches.findIndex((match) => sameMatch(match, current)),
+            );
       const index = (currentIndex + delta + matches.length) % matches.length;
       const next = matches[index] ?? null;
       current = next;
@@ -179,7 +204,7 @@ export function createFindInChatController(options: FindInChatControllerOptions 
       current = null;
       refreshSnapshot();
       listeners.clear();
-    }
+    },
   };
 }
 

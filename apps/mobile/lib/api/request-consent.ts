@@ -1,5 +1,5 @@
-import type { AiDataUse, RpcPath } from "@rakazo/contracts";
-import { aiConsentTargets, ensureAiDataConsent } from "@rakazo/core";
+import type { AiDataUse, RpcPath } from "@zeyluna/contracts";
+import { aiConsentTargets, ensureAiDataConsent } from "@zeyluna/core";
 import { promptAiConsent, promptPageRevisionConsent } from "../settings/ai-consent";
 import type { ApiRequestContext } from "./api";
 

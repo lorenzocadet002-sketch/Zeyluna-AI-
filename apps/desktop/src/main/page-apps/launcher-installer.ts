@@ -2,8 +2,8 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { deadlineSignal } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging";
+import { deadlineSignal } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging";
 import { PAGE_APP_ID } from "./bundle-name.js";
 import { createOneAtATime } from "./one-at-a-time.js";
 import { createPageAppApi, revokePageAppToken } from "./page-app-api.js";

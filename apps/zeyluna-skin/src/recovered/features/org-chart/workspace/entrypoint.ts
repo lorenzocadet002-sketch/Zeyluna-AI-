@@ -1,4 +1,8 @@
-import { defineEntrypoint, type EntrypointAvailability, type EntrypointContext } from "../../../runtime/define-entrypoint";
+import {
+  defineEntrypoint,
+  type EntrypointAvailability,
+  type EntrypointContext,
+} from "../../../runtime/define-entrypoint";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L523 UTF-8 bytes 5376412 and 5376803
 
@@ -13,5 +17,5 @@ export function orgChartAvailability(context: EntrypointContext): EntrypointAvai
 
 export default defineEntrypoint<Record<string, never>>({
   availability: orgChartAvailability,
-  loadView: () => import("./view")
+  loadView: () => import("./view"),
 });

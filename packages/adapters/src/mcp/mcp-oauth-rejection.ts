@@ -1,4 +1,4 @@
-import { readBoundedResponseBytes } from "@rakazo/core";
+import { readBoundedResponseBytes } from "@zeyluna/core";
 import { sanitizeConnectorError } from "../integrations/connector-safety.js";
 export type OAuthRejection = { status: number; code: string; description: string };
 

@@ -1,5 +1,5 @@
 # Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
-appId: com.rakazo.app
+appId: com.zeyluna.app
 name: Auth
 ---
 - runFlow: ../subflows/launch-app.yaml
@@ -35,7 +35,7 @@ name: Auth
           timeout: 3000
 - takeScreenshot: 02-email-sign-in
 - tapOn: "Email"
-- inputText: ${RAKAZO_SCREENSHOT_EMAIL}
+- inputText: ${ZEYLUNA_SCREENSHOT_EMAIL}
 - tapOn: "Password"
 - inputText: "wrong-password"
 - hideKeyboard

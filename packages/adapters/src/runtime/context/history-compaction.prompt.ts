@@ -1,5 +1,5 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { escapePromptData } from "@rakazo/core";
+import { escapePromptData } from "@zeyluna/core";
 import { formatCurrentTimeInstruction } from "../../runs/assembly/current-time.prompt.js";
 import { RECALLED_MEMORY_LEAD } from "./runtime-context.prompt.js";
 

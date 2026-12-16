@@ -1,18 +1,18 @@
-import type { CalendarSource } from "@rakazo/adapter-kit";
+import type { CalendarSource } from "@zeyluna/adapter-kit";
 import type {
   Actor,
   CalendarEntry,
   CalendarRangeInput,
   CreateCalendarEntryInput,
   UpdateCalendarEntryInput,
-} from "@rakazo/contracts";
-import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@zeyluna/contracts";
+import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
 import {
   createWorkspaceCalendarEntry,
   deleteWorkspaceCalendarEntry,
   listWorkspaceCalendarRange,
   updateWorkspaceCalendarEntry,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { requireSpaceMembership } from "./space-membership.js";
 
 export async function listCalendarRange(

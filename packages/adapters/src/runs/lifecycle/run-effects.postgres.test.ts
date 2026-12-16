@@ -1,6 +1,6 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { randomUUID } from "node:crypto";
-import { createDb, createThreadEvents, RunHistoryWriteError, runAsSystem } from "@rakazo/db";
+import { createDb, createThreadEvents, RunHistoryWriteError, runAsSystem } from "@zeyluna/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { withRunLease } from "../assembly/run-messages.js";
 import type { ExecutorDeps } from "../executor/executor-deps.js";
@@ -21,7 +21,7 @@ postgres("tool effects under the run lease (PostgreSQL)", () => {
       const userId = `${id}-user`;
       const organizationId = `${id}-org`;
       await prisma.user.create({
-        data: { id: userId, name: "Effect tester", email: `${id}@rakazo.test` },
+        data: { id: userId, name: "Effect tester", email: `${id}@zeyluna.test` },
       });
       await prisma.organization.create({
         data: { id: organizationId, name: "Effect tests", slug: id, createdAt: new Date() },

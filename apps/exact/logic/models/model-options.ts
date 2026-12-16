@@ -1,8 +1,8 @@
-import type { ModelSettings, ThinkingLevel } from "@rakazo/contracts";
+import type { ModelSettings, ThinkingLevel } from "@zeyluna/contracts";
 import {
   MAX_MODEL_CONTEXT_WINDOW,
   MAX_MODEL_MAX_TOKENS,
-} from "@rakazo/contracts/model-connections";
+} from "@zeyluna/contracts/model-connections";
 import {
   catalogEntryFor,
   connectionServesModel,
@@ -14,7 +14,7 @@ import {
   modelSettingsFields,
   modelSettingsRequest,
   modelSettingsThinkingLevels,
-} from "@rakazo/core/model-settings-form";
+} from "@zeyluna/core/model-settings-form";
 import type { Result, Sources, Store } from "../../app.contract.d.ts";
 import { Refusal, reply, rpc } from "../api/client.ts";
 import { THINKING_LABELS } from "../bots/bot-model.ts";

@@ -4,15 +4,15 @@ import type {
   SignupSurvey as SignupSurveyAnswers,
   SignupSurveyTeamSize,
   SignupWalkthroughStep,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   resolveSignupWalkthroughStep,
   SIGNUP_SURVEY_TEAM_SIZE_CHOICES,
   signupSurveyAnswers,
   signupSurveyAsksTeamSize,
   signupWalkthroughSteps,
-} from "@rakazo/contracts";
-import { typeScale } from "@rakazo/ui-tokens";
+} from "@zeyluna/contracts";
+import { typeScale } from "@zeyluna/ui-tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useContext, useState } from "react";
 import {

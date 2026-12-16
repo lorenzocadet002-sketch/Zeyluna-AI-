@@ -32,7 +32,9 @@ export interface SecretRequestCallSource {
   call(method: string, args?: unknown): Promise<unknown>;
 }
 
-export function createSecretRequestTransport(source: SecretRequestCallSource): SecretRequestTransport {
+export function createSecretRequestTransport(
+  source: SecretRequestCallSource,
+): SecretRequestTransport {
   return {
     async submitSecret(input) {
       await source.call("submitSecret", input);
@@ -53,7 +55,11 @@ export type SecretRequestActionResult =
   | { readonly kind: "provided"; readonly snapshot: SecretRequestActionSnapshot }
   | { readonly kind: "stale"; readonly snapshot: SecretRequestActionSnapshot }
   | { readonly kind: "failed"; readonly snapshot: SecretRequestActionSnapshot }
-  | { readonly kind: "ignored"; readonly reason: "unavailable" | "not-secret-request" | "empty" | "pending" | "provided"; readonly snapshot: SecretRequestActionSnapshot };
+  | {
+      readonly kind: "ignored";
+      readonly reason: "unavailable" | "not-secret-request" | "empty" | "pending" | "provided";
+      readonly snapshot: SecretRequestActionSnapshot;
+    };
 
 export interface SecretRequestActionAdapterOptions {
   readonly scope: TranscriptCardScope;
@@ -81,11 +87,21 @@ function emptySnapshot(entryId: string, scope: TranscriptCardScope): SecretReque
   return { entryId, scope: cloneScope(scope), state: "idle" };
 }
 
-function snapshotForEntry(entry: SecretRequestEntry, scope: TranscriptCardScope, state: SecretRequestActionState = "idle"): SecretRequestActionSnapshot {
-  return { entryId: entry.id, scope: cloneScope(scope), state: entry.secretProvided === true ? "provided" : state };
+function snapshotForEntry(
+  entry: SecretRequestEntry,
+  scope: TranscriptCardScope,
+  state: SecretRequestActionState = "idle",
+): SecretRequestActionSnapshot {
+  return {
+    entryId: entry.id,
+    scope: cloneScope(scope),
+    state: entry.secretProvided === true ? "provided" : state,
+  };
 }
 
-export function createSecretRequestActionAdapter(options: SecretRequestActionAdapterOptions): SecretRequestActionAdapter {
+export function createSecretRequestActionAdapter(
+  options: SecretRequestActionAdapterOptions,
+): SecretRequestActionAdapter {
   let scope = cloneScope(options.scope);
   let entries = new Map<string, SecretRequestEntry>();
   let snapshots = new Map<string, SecretRequestActionSnapshot>();
@@ -97,7 +113,8 @@ export function createSecretRequestActionAdapter(options: SecretRequestActionAda
     if (disposed) return;
     for (const listener of [...listeners]) listener();
   };
-  const current = (entryId: string): SecretRequestActionSnapshot => snapshots.get(entryId) ?? emptySnapshot(entryId, scope);
+  const current = (entryId: string): SecretRequestActionSnapshot =>
+    snapshots.get(entryId) ?? emptySnapshot(entryId, scope);
   const secretEntry = (entryId: string): SecretRequestEntry | null => entries.get(entryId) ?? null;
   const isCurrent = (entryId: string, token: number, actionScope: TranscriptCardScope): boolean =>
     !disposed && token === generation && sameScope(actionScope, scope) && entries.has(entryId);
@@ -117,18 +134,31 @@ export function createSecretRequestActionAdapter(options: SecretRequestActionAda
       const nextSnapshots = new Map<string, SecretRequestActionSnapshot>();
       for (const entry of entries.values()) {
         const previous = snapshots.get(entry.id);
-        nextSnapshots.set(entry.id, snapshotForEntry(entry, scope, previous?.state === "pending" || previous?.state === "settled" ? previous.state : "idle"));
+        nextSnapshots.set(
+          entry.id,
+          snapshotForEntry(
+            entry,
+            scope,
+            previous?.state === "pending" || previous?.state === "settled"
+              ? previous.state
+              : "idle",
+          ),
+        );
       }
       snapshots = nextSnapshots;
       emit();
     },
     async submit(entryId, value) {
-      if (disposed || scope.agentId == null) return { kind: "ignored", reason: "unavailable", snapshot: current(entryId) };
+      if (disposed || scope.agentId == null)
+        return { kind: "ignored", reason: "unavailable", snapshot: current(entryId) };
       const entry = secretEntry(entryId);
-      if (entry == null) return { kind: "ignored", reason: "not-secret-request", snapshot: current(entryId) };
+      if (entry == null)
+        return { kind: "ignored", reason: "not-secret-request", snapshot: current(entryId) };
       const before = current(entryId);
-      if (before.state === "provided") return { kind: "ignored", reason: "provided", snapshot: before };
-      if (before.state === "pending") return { kind: "ignored", reason: "pending", snapshot: before };
+      if (before.state === "provided")
+        return { kind: "ignored", reason: "provided", snapshot: before };
+      if (before.state === "pending")
+        return { kind: "ignored", reason: "pending", snapshot: before };
       const trimmed = value.trim();
       if (trimmed.length === 0) return { kind: "ignored", reason: "empty", snapshot: before };
 
@@ -138,15 +168,23 @@ export function createSecretRequestActionAdapter(options: SecretRequestActionAda
       snapshots.set(entryId, pending);
       emit();
       try {
-        await options.transport.submitSecret({ entryId, value: trimmed, agentId: actionScope.agentId as string });
-        if (!isCurrent(entryId, token, actionScope)) return { kind: "stale", snapshot: current(entryId) };
+        await options.transport.submitSecret({
+          entryId,
+          value: trimmed,
+          agentId: actionScope.agentId as string,
+        });
+        if (!isCurrent(entryId, token, actionScope))
+          return { kind: "stale", snapshot: current(entryId) };
         const latestEntry = secretEntry(entryId);
         const settled = snapshotForEntry(latestEntry ?? entry, scope, "settled");
         snapshots.set(entryId, settled);
         emit();
-        return settled.state === "provided" ? { kind: "provided", snapshot: settled } : { kind: "settled", snapshot: settled };
+        return settled.state === "provided"
+          ? { kind: "provided", snapshot: settled }
+          : { kind: "settled", snapshot: settled };
       } catch {
-        if (!isCurrent(entryId, token, actionScope)) return { kind: "stale", snapshot: current(entryId) };
+        if (!isCurrent(entryId, token, actionScope))
+          return { kind: "stale", snapshot: current(entryId) };
         snapshots.set(entryId, { ...before, state: "idle" });
         emit();
         return { kind: "failed", snapshot: current(entryId) };

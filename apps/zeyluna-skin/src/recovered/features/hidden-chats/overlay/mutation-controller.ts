@@ -50,7 +50,7 @@ function isTransportFailure(reason: unknown): boolean {
 }
 
 export function createHiddenChatsMutationController(
-  options: HiddenChatsMutationControllerOptions
+  options: HiddenChatsMutationControllerOptions,
 ): HiddenChatsMutationController {
   const mutations = new Map<string, MutationRecord>();
   const held = new Map<string, HeldMutation>();
@@ -59,9 +59,14 @@ export function createHiddenChatsMutationController(
   let generation = 0;
   let disposed = false;
 
-  const isCurrent = (expectedGeneration: number): boolean => !disposed && expectedGeneration === generation;
+  const isCurrent = (expectedGeneration: number): boolean =>
+    !disposed && expectedGeneration === generation;
 
-  const finish = (agentId: string, expectedGeneration: number, outcome: "confirm" | "rollback"): void => {
+  const finish = (
+    agentId: string,
+    expectedGeneration: number,
+    outcome: "confirm" | "rollback",
+  ): void => {
     if (!isCurrent(expectedGeneration)) return;
     const mutation = mutations.get(agentId);
     if (mutation == null) return;
@@ -106,7 +111,7 @@ export function createHiddenChatsMutationController(
       const retry: MutationRecord = {
         ...current,
         inFlight: 1,
-        value: heldMutation.value
+        value: heldMutation.value,
       };
       mutations.set(retry.id, retry);
       void run(retry, expectedGeneration).catch(() => {});
@@ -115,7 +120,8 @@ export function createHiddenChatsMutationController(
 
   return {
     setScope(nextAccountSlot, nextActiveAgentId) {
-      if (disposed || (accountSlot === nextAccountSlot && activeAgentId === nextActiveAgentId)) return;
+      if (disposed || (accountSlot === nextAccountSlot && activeAgentId === nextActiveAgentId))
+        return;
       generation += 1;
       accountSlot = nextAccountSlot;
       activeAgentId = nextActiveAgentId;
@@ -148,7 +154,7 @@ export function createHiddenChatsMutationController(
         previousValue: current.isHidden,
         atRowUpdatedAt: current.updatedAt,
         inFlight: 1,
-        confirmed: null
+        confirmed: null,
       };
       mutations.set(agentId, mutation);
       options.onOptimisticChange(agentId, isHidden);
@@ -176,6 +182,6 @@ export function createHiddenChatsMutationController(
       activeAgentId = null;
       mutations.clear();
       held.clear();
-    }
+    },
   };
 }

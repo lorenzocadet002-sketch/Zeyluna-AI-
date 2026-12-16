@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { UsageBreakdownBot, UsageDateRange } from "@rakazo/contracts";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import type { UsageBreakdownBot, UsageDateRange } from "@zeyluna/contracts";
 import {
   usageBotLabel,
   usageFormatters,
@@ -7,7 +8,7 @@ import {
   usageModelCatalog,
   usageModelKey,
   usageModelLabels,
-} from "@rakazo/core/usage-model-labels";
+} from "@zeyluna/core/usage-model-labels";
 import {
   Field,
   FieldLabel,
@@ -19,7 +20,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@rakazo/ui-web";
+} from "@zeyluna/ui-web";
 import {
   Table,
   TableBody,
@@ -27,8 +28,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@rakazo/ui-web/components/ui/table";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web/components/ui/table";
 import type { RefObject } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useOwnSpaces } from "../../components/integrations/space-availability";

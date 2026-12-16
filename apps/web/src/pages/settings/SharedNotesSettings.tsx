@@ -1,11 +1,11 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { ORPCError } from "@orpc/client";
-import type { MemoryDocument } from "@rakazo/contracts";
-import { isDeletableMemoryDocument } from "@rakazo/contracts/bot-memory";
-import { fetchFresh, writeSaved } from "@rakazo/core/query";
-import { Button, FormActions, SectionHeading, Skeleton, Textarea } from "@rakazo/ui-web";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@rakazo/ui-web/components/ui/tooltip";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { MemoryDocument } from "@zeyluna/contracts";
+import { isDeletableMemoryDocument } from "@zeyluna/contracts/bot-memory";
+import { fetchFresh, writeSaved } from "@zeyluna/core/query";
+import { Button, FormActions, SectionHeading, Skeleton, Textarea } from "@zeyluna/ui-web";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@zeyluna/ui-web/components/ui/tooltip";
 import { Download, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useOwnSpaces } from "../../components/integrations/space-availability";

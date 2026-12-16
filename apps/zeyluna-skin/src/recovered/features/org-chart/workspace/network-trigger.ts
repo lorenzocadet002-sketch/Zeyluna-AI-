@@ -21,7 +21,9 @@ export const AGENT_NETWORK_TRIGGER = {
 
 export type AgentNetworkTrigger = () => boolean;
 
-export function createAgentNetworkTrigger(actions: AgentNetworkTriggerActions): AgentNetworkTrigger {
+export function createAgentNetworkTrigger(
+  actions: AgentNetworkTriggerActions,
+): AgentNetworkTrigger {
   return () => {
     if (!actions.isAvailable) return false;
     actions.closeChooser();

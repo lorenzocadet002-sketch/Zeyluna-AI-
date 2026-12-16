@@ -4,8 +4,8 @@ import {
   SandboxRateLimitError,
   SandboxUnavailableError,
   SandboxUnresponsiveError,
-} from "@rakazo/adapter-kit";
-import type { RunStatus } from "@rakazo/contracts";
+} from "@zeyluna/adapter-kit";
+import type { RunStatus } from "@zeyluna/contracts";
 import {
   assertTransition,
   BACKGROUND_HELPER_TRIGGER,
@@ -16,17 +16,17 @@ import {
   redactSecrets,
   truncatePlainText,
   userRunError,
-} from "@rakazo/core";
-import type { Prisma, PrismaClient } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { Prisma, PrismaClient } from "@zeyluna/db";
 import {
   databaseOutage,
   retryWhileDatabaseUnavailable,
   spaceTakesWork,
   THREAD_LOCK_TRANSACTION_OPTIONS,
   withTransactionRetry,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
-import { sanitizedError } from "@rakazo/logging/monitoring";
+} from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
+import { sanitizedError } from "@zeyluna/logging/monitoring";
 import {
   routineSleepNotAfter,
   scheduleComputerSleep,

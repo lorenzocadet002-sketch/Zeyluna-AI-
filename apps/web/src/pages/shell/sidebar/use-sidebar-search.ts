@@ -1,7 +1,7 @@
-import { useTimeout } from "@rakazo/chat-ui/hooks";
-import type { SearchHit } from "@rakazo/contracts";
-import { SEARCH_QUERY_MAX_LENGTH } from "@rakazo/contracts";
-import { sliceWellFormed } from "@rakazo/core";
+import { useTimeout } from "@zeyluna/chat-ui/hooks";
+import type { SearchHit } from "@zeyluna/contracts";
+import { SEARCH_QUERY_MAX_LENGTH } from "@zeyluna/contracts";
+import { sliceWellFormed } from "@zeyluna/core";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ActivityListFilters } from "../../../lib/activity-list-filters";
 import { emptyActivityFilters } from "../../../lib/activity-list-filters";

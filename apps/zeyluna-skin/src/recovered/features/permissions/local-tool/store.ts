@@ -50,7 +50,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function failureCode(reason: unknown): string | null {
   if (!isRecord(reason)) return null;
   if (typeof reason.code === "string") return reason.code;
-  return isRecord(reason.failure) && typeof reason.failure.code === "string" ? reason.failure.code : null;
+  return isRecord(reason.failure) && typeof reason.failure.code === "string"
+    ? reason.failure.code
+    : null;
 }
 
 function normalizePermission(value: unknown): LocalToolPermission | null {
@@ -61,11 +63,15 @@ function normalizeCeiling(value: unknown): LocalToolPermission | null {
   return normalizePermission(value);
 }
 
-function isReady(snapshot: LocalToolPermissionSnapshot): snapshot is { status: "ready"; value: LocalToolPermission } {
+function isReady(
+  snapshot: LocalToolPermissionSnapshot,
+): snapshot is { status: "ready"; value: LocalToolPermission } {
   return snapshot.status === "ready";
 }
 
-export function createLocalToolPermissionStore(bridge: LocalToolPermissionBridge): LocalToolPermissionStore {
+export function createLocalToolPermissionStore(
+  bridge: LocalToolPermissionBridge,
+): LocalToolPermissionStore {
   let permissionSnapshot: LocalToolPermissionSnapshot = PERMISSION_LOADING;
   let ceilingSnapshot: LocalToolPermissionCeilingSnapshot = CEILING_LOADING;
   const permissionListeners = new Set<() => void>();
@@ -94,27 +100,37 @@ export function createLocalToolPermissionStore(bridge: LocalToolPermissionBridge
     const version = ++permissionVersion;
     const previous = permissionValue;
     publishPermission(previous == null ? PERMISSION_LOADING : { status: "loading", previous });
-    const flight = bridge.get().then((raw) => {
-      if (disposed || version !== permissionVersion) return;
-      const value = normalizePermission(raw);
-      if (value == null) {
-        permissionValue = null;
-        publishPermission({ status: "empty" });
-      } else {
-        permissionValue = value;
-        publishPermission({ status: "ready", value });
-      }
-    }, (reason: unknown) => {
-      if (disposed || version !== permissionVersion) return;
-      const code = failureCode(reason);
-      if (code === CAPABILITY_UNAVAILABLE) {
-        publishPermission({ status: "unavailable", reason: code });
-      } else {
-        publishPermission(previous == null ? { status: "failed", failure: reason } : { status: "failed", previous, failure: reason });
-      }
-    }).finally(() => {
-      if (permissionFlight === flight) permissionFlight = null;
-    });
+    const flight = bridge
+      .get()
+      .then(
+        (raw) => {
+          if (disposed || version !== permissionVersion) return;
+          const value = normalizePermission(raw);
+          if (value == null) {
+            permissionValue = null;
+            publishPermission({ status: "empty" });
+          } else {
+            permissionValue = value;
+            publishPermission({ status: "ready", value });
+          }
+        },
+        (reason: unknown) => {
+          if (disposed || version !== permissionVersion) return;
+          const code = failureCode(reason);
+          if (code === CAPABILITY_UNAVAILABLE) {
+            publishPermission({ status: "unavailable", reason: code });
+          } else {
+            publishPermission(
+              previous == null
+                ? { status: "failed", failure: reason }
+                : { status: "failed", previous, failure: reason },
+            );
+          }
+        },
+      )
+      .finally(() => {
+        if (permissionFlight === flight) permissionFlight = null;
+      });
     permissionFlight = flight;
     return flight;
   };
@@ -122,19 +138,29 @@ export function createLocalToolPermissionStore(bridge: LocalToolPermissionBridge
     if (disposed) return Promise.resolve();
     if (ceilingFlight != null) return ceilingFlight;
     const version = ++ceilingVersion;
-    const flight = bridge.ceiling().then((raw) => {
-      if (disposed || version !== ceilingVersion) return;
-      publishCeiling({ status: "ready", value: normalizeCeiling(raw) });
-    }, () => {
-      // PUn deliberately fails the ceiling closed to an unconstrained value when the read is unavailable.
-      if (!disposed && version === ceilingVersion) publishCeiling({ status: "ready", value: null });
-    }).finally(() => {
-      if (ceilingFlight === flight) ceilingFlight = null;
-    });
+    const flight = bridge
+      .ceiling()
+      .then(
+        (raw) => {
+          if (disposed || version !== ceilingVersion) return;
+          publishCeiling({ status: "ready", value: normalizeCeiling(raw) });
+        },
+        () => {
+          // PUn deliberately fails the ceiling closed to an unconstrained value when the read is unavailable.
+          if (!disposed && version === ceilingVersion)
+            publishCeiling({ status: "ready", value: null });
+        },
+      )
+      .finally(() => {
+        if (ceilingFlight === flight) ceilingFlight = null;
+      });
     ceilingFlight = flight;
     return flight;
   };
-  const subscribe = <Value>(listeners: Set<() => void>, get: () => Value): PermissionSnapshotStore<Value> => ({
+  const subscribe = <Value>(
+    listeners: Set<() => void>,
+    get: () => Value,
+  ): PermissionSnapshotStore<Value> => ({
     get,
     subscribe(listener) {
       if (disposed) return () => {};
@@ -145,7 +171,7 @@ export function createLocalToolPermissionStore(bridge: LocalToolPermissionBridge
         active = false;
         listeners.delete(listener);
       };
-    }
+    },
   });
 
   return {
@@ -161,7 +187,8 @@ export function createLocalToolPermissionStore(bridge: LocalToolPermissionBridge
     noteReconnect() {
       if (disposed) return;
       const state = permissionSnapshot.status;
-      if (permissionValue != null || state === "failed" || state === "empty") void dispatchPermissionRead();
+      if (permissionValue != null || state === "failed" || state === "empty")
+        void dispatchPermissionRead();
     },
     setPermission(permission) {
       const version = ++writeVersion;
@@ -169,20 +196,29 @@ export function createLocalToolPermissionStore(bridge: LocalToolPermissionBridge
       const requested = permission;
       return Promise.resolve()
         .then(() => bridge.set(requested))
-        .then((raw) => {
-          const value = normalizePermission(raw) ?? requested;
-          if (!disposed && version === writeVersion && operationVersion === permissionVersion) {
-            permissionValue = value;
-            publishPermission({ status: "ready", value });
-          }
-          return value;
-        }, (reason: unknown) => {
-          if (!disposed && version === writeVersion && operationVersion === permissionVersion) {
-            const previous = permissionValue ?? (isReady(permissionSnapshot) ? permissionSnapshot.value : undefined);
-            publishPermission(previous == null ? { status: "failed", failure: reason } : { status: "failed", previous, failure: reason });
-          }
-          throw reason;
-        });
+        .then(
+          (raw) => {
+            const value = normalizePermission(raw) ?? requested;
+            if (!disposed && version === writeVersion && operationVersion === permissionVersion) {
+              permissionValue = value;
+              publishPermission({ status: "ready", value });
+            }
+            return value;
+          },
+          (reason: unknown) => {
+            if (!disposed && version === writeVersion && operationVersion === permissionVersion) {
+              const previous =
+                permissionValue ??
+                (isReady(permissionSnapshot) ? permissionSnapshot.value : undefined);
+              publishPermission(
+                previous == null
+                  ? { status: "failed", failure: reason }
+                  : { status: "failed", previous, failure: reason },
+              );
+            }
+            throw reason;
+          },
+        );
     },
     recordApproval(approvalId, action, target) {
       return bridge.recordApproval(approvalId, action, target);
@@ -198,6 +234,6 @@ export function createLocalToolPermissionStore(bridge: LocalToolPermissionBridge
       writeVersion += 1;
       permissionListeners.clear();
       ceilingListeners.clear();
-    }
+    },
   };
 }

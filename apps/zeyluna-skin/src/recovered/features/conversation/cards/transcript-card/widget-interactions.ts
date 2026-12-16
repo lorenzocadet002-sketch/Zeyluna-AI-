@@ -34,11 +34,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function actionReply(value: unknown, method: string): WidgetActionReply | null {
   if (value == null) return null;
-  if (!isRecord(value) || typeof value.accepted !== "boolean") throw new Error(`${method} returned a malformed widget reply`);
+  if (!isRecord(value) || typeof value.accepted !== "boolean")
+    throw new Error(`${method} returned a malformed widget reply`);
   return { accepted: value.accepted };
 }
 
-export function createWidgetInteractionTransport(source: WidgetInteractionCallSource): WidgetInteractionTransport {
+export function createWidgetInteractionTransport(
+  source: WidgetInteractionCallSource,
+): WidgetInteractionTransport {
   return {
     async respondToWidget(args) {
       return actionReply(await source.call("respondToWidget", args), "respondToWidget");
@@ -87,16 +90,35 @@ function cloneScope(scope: TranscriptCardScope): TranscriptCardScope {
   return { accountSlot: scope.accountSlot, agentId: scope.agentId };
 }
 
-function emptySnapshot(entryId: string, scope: TranscriptCardScope, replyToId: string | null = null): WidgetActionSnapshot {
+function emptySnapshot(
+  entryId: string,
+  scope: TranscriptCardScope,
+  replyToId: string | null = null,
+): WidgetActionSnapshot {
   return { entryId, replyToId, scope: cloneScope(scope), state: "idle", value: null };
 }
 
-function settledSnapshot(entry: TranscriptCardEntry, scope: TranscriptCardScope): WidgetActionSnapshot {
+function settledSnapshot(
+  entry: TranscriptCardEntry,
+  scope: TranscriptCardScope,
+): WidgetActionSnapshot {
   if (entry.respondedValue != null) {
-    return { entryId: entry.id, replyToId: entry.replyToId ?? null, scope: cloneScope(scope), state: "answered", value: entry.respondedValue };
+    return {
+      entryId: entry.id,
+      replyToId: entry.replyToId ?? null,
+      scope: cloneScope(scope),
+      state: "answered",
+      value: entry.respondedValue,
+    };
   }
   if (entry.widgetDismissed === true) {
-    return { entryId: entry.id, replyToId: entry.replyToId ?? null, scope: cloneScope(scope), state: "dismissed", value: null };
+    return {
+      entryId: entry.id,
+      replyToId: entry.replyToId ?? null,
+      scope: cloneScope(scope),
+      state: "dismissed",
+      value: null,
+    };
   }
   return emptySnapshot(entry.id, scope, entry.replyToId ?? null);
 }
@@ -105,7 +127,9 @@ function sameScope(left: TranscriptCardScope, right: TranscriptCardScope): boole
   return left.accountSlot === right.accountSlot && left.agentId === right.agentId;
 }
 
-export function createWidgetInteractionAdapter(options: WidgetInteractionAdapterOptions): WidgetInteractionAdapter {
+export function createWidgetInteractionAdapter(
+  options: WidgetInteractionAdapterOptions,
+): WidgetInteractionAdapter {
   let scope = cloneScope(options.scope);
   let entries = new Map<string, TranscriptCardEntry>();
   let snapshots = new Map<string, WidgetActionSnapshot>();
@@ -117,7 +141,9 @@ export function createWidgetInteractionAdapter(options: WidgetInteractionAdapter
     if (disposed) return;
     for (const listener of [...listeners]) listener();
   };
-  const current = (entryId: string): WidgetActionSnapshot => snapshots.get(entryId) ?? emptySnapshot(entryId, scope, entries.get(entryId)?.replyToId ?? null);
+  const current = (entryId: string): WidgetActionSnapshot =>
+    snapshots.get(entryId) ??
+    emptySnapshot(entryId, scope, entries.get(entryId)?.replyToId ?? null);
   const isWidget = (entryId: string): TranscriptCardEntry | null => {
     const entry = entries.get(entryId);
     return entry?.message.type === "widget" ? entry : null;
@@ -125,14 +151,23 @@ export function createWidgetInteractionAdapter(options: WidgetInteractionAdapter
 
   const replaceEntries = (nextEntries: readonly TranscriptCardEntry[]) => {
     if (disposed) return;
-    entries = new Map(nextEntries.filter((entry) => entry.message.type === "widget").map((entry) => [entry.id, entry]));
+    entries = new Map(
+      nextEntries
+        .filter((entry) => entry.message.type === "widget")
+        .map((entry) => [entry.id, entry]),
+    );
     const nextSnapshots = new Map<string, WidgetActionSnapshot>();
-    for (const entry of entries.values()) nextSnapshots.set(entry.id, settledSnapshot(entry, scope));
+    for (const entry of entries.values())
+      nextSnapshots.set(entry.id, settledSnapshot(entry, scope));
     snapshots = nextSnapshots;
     emit();
   };
 
-  const begin = (entryId: string): { entry: TranscriptCardEntry; token: number; before: WidgetActionSnapshot } | WidgetActionResult => {
+  const begin = (
+    entryId: string,
+  ):
+    | { entry: TranscriptCardEntry; token: number; before: WidgetActionSnapshot }
+    | WidgetActionResult => {
     if (disposed || scope.agentId == null) return { kind: "ignored", reason: "unavailable" };
     const entry = isWidget(entryId);
     if (entry == null) return { kind: "ignored", reason: "not-widget" };
@@ -144,7 +179,8 @@ export function createWidgetInteractionAdapter(options: WidgetInteractionAdapter
     return { entry, token, before };
   };
 
-  const isCurrent = (entryId: string, token: number, actionScope: TranscriptCardScope): boolean => !disposed && token === generation && sameScope(actionScope, scope) && entries.has(entryId);
+  const isCurrent = (entryId: string, token: number, actionScope: TranscriptCardScope): boolean =>
+    !disposed && token === generation && sameScope(actionScope, scope) && entries.has(entryId);
   const rollback = (entryId: string, before: WidgetActionSnapshot): WidgetActionResult => {
     snapshots.set(entryId, before);
     emit();
@@ -168,15 +204,25 @@ export function createWidgetInteractionAdapter(options: WidgetInteractionAdapter
       if (trimmed.length === 0) return rollback(entryId, started.before);
       const actionScope = cloneScope(scope);
       try {
-        const reply = await options.transport.respondToWidget({ entryId, value: trimmed, agentId: actionScope.agentId as string });
-        if (!isCurrent(entryId, started.token, actionScope)) return { kind: "stale", snapshot: current(entryId) };
+        const reply = await options.transport.respondToWidget({
+          entryId,
+          value: trimmed,
+          agentId: actionScope.agentId as string,
+        });
+        if (!isCurrent(entryId, started.token, actionScope))
+          return { kind: "stale", snapshot: current(entryId) };
         if (reply?.accepted !== true) return rollback(entryId, started.before);
-        const snapshot: WidgetActionSnapshot = { ...started.before, state: "answered", value: trimmed };
+        const snapshot: WidgetActionSnapshot = {
+          ...started.before,
+          state: "answered",
+          value: trimmed,
+        };
         snapshots.set(entryId, snapshot);
         emit();
         return { kind: "answered", snapshot };
       } catch {
-        if (!isCurrent(entryId, started.token, actionScope)) return { kind: "stale", snapshot: current(entryId) };
+        if (!isCurrent(entryId, started.token, actionScope))
+          return { kind: "stale", snapshot: current(entryId) };
         return rollback(entryId, started.before);
       }
     },
@@ -185,15 +231,24 @@ export function createWidgetInteractionAdapter(options: WidgetInteractionAdapter
       if ("kind" in started) return started;
       const actionScope = cloneScope(scope);
       try {
-        const reply = await options.transport.dismissWidget({ entryId, agentId: actionScope.agentId as string });
-        if (!isCurrent(entryId, started.token, actionScope)) return { kind: "stale", snapshot: current(entryId) };
+        const reply = await options.transport.dismissWidget({
+          entryId,
+          agentId: actionScope.agentId as string,
+        });
+        if (!isCurrent(entryId, started.token, actionScope))
+          return { kind: "stale", snapshot: current(entryId) };
         if (reply.accepted !== true) return rollback(entryId, started.before);
-        const snapshot: WidgetActionSnapshot = { ...started.before, state: "dismissed", value: null };
+        const snapshot: WidgetActionSnapshot = {
+          ...started.before,
+          state: "dismissed",
+          value: null,
+        };
         snapshots.set(entryId, snapshot);
         emit();
         return { kind: "dismissed", snapshot };
       } catch {
-        if (!isCurrent(entryId, started.token, actionScope)) return { kind: "stale", snapshot: current(entryId) };
+        if (!isCurrent(entryId, started.token, actionScope))
+          return { kind: "stale", snapshot: current(entryId) };
         return rollback(entryId, started.before);
       }
     },

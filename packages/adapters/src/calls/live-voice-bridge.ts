@@ -6,19 +6,19 @@ import type {
   RealtimeVoiceEvent,
   RealtimeVoiceSession,
   RealtimeVoiceSessionRequest,
-} from "@rakazo/adapter-kit";
-import type { Actor, MessageBlock } from "@rakazo/contracts";
-import type { LiveVoiceClientMessage, LiveVoiceServerMessage } from "@rakazo/contracts/voice-live";
-import { VOICE_LIVE_WS_PATH } from "@rakazo/contracts/voice-live";
-import { callClientNonce, newClientId } from "@rakazo/core";
-import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@zeyluna/adapter-kit";
+import type { Actor, MessageBlock } from "@zeyluna/contracts";
+import type { LiveVoiceClientMessage, LiveVoiceServerMessage } from "@zeyluna/contracts/voice-live";
+import { VOICE_LIVE_WS_PATH } from "@zeyluna/contracts/voice-live";
+import { callClientNonce, newClientId } from "@zeyluna/core";
+import type { Prisma, PrismaClient, ThreadEvents } from "@zeyluna/db";
 import {
   appendEventInTransaction,
   createThreadMessageInTransaction,
   runAsTenant,
   storedMessageBlocks,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import type { WebSocket } from "ws";
 import { WebSocketServer } from "ws";
 import { wakeRun } from "../runs/wakeups/wake-run.js";
@@ -64,7 +64,7 @@ function toFetchRequest(request: IncomingMessage, spaceId?: string): Request {
       headers.set(key, value);
     }
   }
-  if (spaceId) headers.set("x-rakazo-space-id", spaceId);
+  if (spaceId) headers.set("x-zeyluna-space-id", spaceId);
   const host = request.headers.host ?? "localhost";
   const url = `http://${host}${request.url ?? "/"}`;
   return new Request(url, { method: "GET", headers });

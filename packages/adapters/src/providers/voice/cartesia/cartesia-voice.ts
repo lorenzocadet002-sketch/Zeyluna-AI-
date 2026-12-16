@@ -7,8 +7,8 @@ import type {
   VoiceProvider,
   VoiceSynthesizeRequest,
   VoiceVerifyResult,
-} from "@rakazo/adapter-kit";
-import { deadlineSignal } from "@rakazo/core";
+} from "@zeyluna/adapter-kit";
+import { deadlineSignal } from "@zeyluna/core";
 import {
   readVoiceAudio,
   readVoiceJson,

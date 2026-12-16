@@ -33,7 +33,8 @@ export const KO_MESSAGES: Record<string, string> = {
     "모든 제출물을 검토하며, 검토가 끝나면 이메일로 알려 드립니다.",
   "If you did not submit a plugin, ignore this email.":
     "플러그인을 제출하지 않았다면 이 이메일을 무시하세요.",
-  "{name} is in the Zeyluna AI marketplace": "{name}이(가) Zeyluna AI 마켓플레이스에 등록되었습니다",
+  "{name} is in the Zeyluna AI marketplace":
+    "{name}이(가) Zeyluna AI 마켓플레이스에 등록되었습니다",
   "Your Zeyluna AI plugin submission: {name}": "Zeyluna AI 플러그인 제출: {name}",
   "{name} is now listed in the Zeyluna AI plugin marketplace.":
     "{name}이(가) 이제 Zeyluna AI 플러그인 마켓플레이스에 등록되었습니다.",
@@ -61,7 +62,8 @@ export const KO_MESSAGES: Record<string, string> = {
   "Join {organization}": "{organization} 참여하기",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "이 초대는 7일 후에 만료됩니다. 수락하려면 이 이메일 주소로 로그인하세요.",
-  "{inviter} invited you to {space} on Zeyluna AI": "{inviter}님이 Zeyluna AI의 {space}에 초대했습니다",
+  "{inviter} invited you to {space} on Zeyluna AI":
+    "{inviter}님이 Zeyluna AI의 {space}에 초대했습니다",
   "{inviter} invited you to join {space} on Zeyluna AI.":
     "{inviter}님이 Zeyluna AI의 {space}에 참여하도록 초대했습니다.",
   "Join {space}": "{space} 참여하기",

@@ -18,7 +18,7 @@ MOBILE_OTA = REPO / "scripts" / "release" / "mobile-ota.mjs"
 
 OLD_RUNTIME = "1.0.11"
 RUNTIME = "1.0.12"
-SWIFT_FILE = "apps/mobile/modules/rakazo-foo/ios/FooModule.swift"
+SWIFT_FILE = "apps/mobile/modules/zeyluna-foo/ios/FooModule.swift"
 
 
 def app_json(version, icon_key=None):
@@ -414,7 +414,7 @@ class OtaBaseStepTests(OtaBaseTestCase):
             "importers:\n"
             "  apps/mobile:\n"
             "    dependencies:\n"
-            "      '@rakazo/chat-ui':\n"
+            "      '@zeyluna/chat-ui':\n"
             "        specifier: workspace:*\n"
             "        version: link:../../packages/chat-ui\n"
             "  packages/chat-ui:\n"

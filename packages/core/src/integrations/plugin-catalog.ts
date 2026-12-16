@@ -4,8 +4,8 @@ import type {
   ConnectionCatalogItem,
   PluginMarketplaceEntry,
   PluginPart,
-} from "@rakazo/contracts";
-import { PluginPartSchema, PluginPreviewSchema } from "@rakazo/contracts";
+} from "@zeyluna/contracts";
+import { PluginPartSchema, PluginPreviewSchema } from "@zeyluna/contracts";
 import { catalogItemKey } from "./connection-catalog.js";
 
 export const PLUGIN_CATEGORIES = [
@@ -26,7 +26,7 @@ export type PluginCategory = (typeof PLUGIN_CATEGORIES)[number];
 /** The chip-less filter behind the uncategorized section's View all. */
 export const OTHER_PLUGINS = "other";
 
-export const BUILD_A_PLUGIN_DOCS_URL = "https://rakazo.com/docs/build-a-plugin/";
+export const BUILD_A_PLUGIN_DOCS_URL = "https://zeyluna.com/docs/build-a-plugin/";
 
 /** Registries use their own coarse labels; these are the ones that already say what a plugin is for. */
 const REGISTRY_CATEGORIES: Record<string, PluginCategory> = {
@@ -372,7 +372,7 @@ export function filterPluginBrands(
 /** Curated skill packs recommended by default in Skills. */
 export const CURATED_SKILL_PACKS: readonly PluginMarketplaceEntry[] = [
   {
-    id: "rakazo:find-skills",
+    id: "zeyluna:find-skills",
     name: "find-skills",
     displayName: "Find Skills",
     description: "Search skills.sh to find reusable skills for a task, or create a custom one.",
@@ -382,13 +382,13 @@ export const CURATED_SKILL_PACKS: readonly PluginMarketplaceEntry[] = [
     homepage: "https://skills.sh",
     domains: ["skills.sh"],
     registry: "Zeyluna AI",
-    source: "rakazo://skills/find-skills",
-    installedSource: "rakazo://skills/find-skills",
+    source: "zeyluna://skills/find-skills",
+    installedSource: "zeyluna://skills/find-skills",
     hasConnector: false,
     skillCount: 1,
   },
   {
-    id: "rakazo:find-a-domain",
+    id: "zeyluna:find-a-domain",
     name: "find-a-domain",
     displayName: "Find a Domain",
     description: "Search available domains and compare registration and renewal prices.",
@@ -398,13 +398,13 @@ export const CURATED_SKILL_PACKS: readonly PluginMarketplaceEntry[] = [
     homepage: "https://vercel.com/domains",
     domains: ["vercel.com"],
     registry: "Zeyluna AI",
-    source: "rakazo://skills/find-a-domain",
-    installedSource: "rakazo://skills/find-a-domain",
+    source: "zeyluna://skills/find-a-domain",
+    installedSource: "zeyluna://skills/find-a-domain",
     hasConnector: false,
     skillCount: 1,
   },
   {
-    id: "rakazo:last30days",
+    id: "zeyluna:last30days",
     name: "last30days",
     displayName: "last30days",
     description:

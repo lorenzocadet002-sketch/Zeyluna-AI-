@@ -2,13 +2,21 @@
 // MFe, Wmt, Wf, Pme, yFn, V2e, and NFn.
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L523
 
-import type { CommandPaletteRoutine } from "./command-palette-provider";
-import type { CommandPaletteFile } from "./command-palette-search-provider";
-import type { CommandPaletteMessage } from "./command-palette-message-provider";
 import type { CommandPaletteLink } from "./command-palette-link-provider";
 import { commandPaletteLinkDisplayUrl } from "./command-palette-link-provider";
+import type { CommandPaletteMessage } from "./command-palette-message-provider";
+import type { CommandPaletteRoutine } from "./command-palette-provider";
+import type { CommandPaletteFile } from "./command-palette-search-provider";
 
-export type CommandPaletteTab = "all" | "messages" | "agents" | "groups" | "files" | "links" | "routines" | "actions";
+export type CommandPaletteTab =
+  | "all"
+  | "messages"
+  | "agents"
+  | "groups"
+  | "files"
+  | "links"
+  | "routines"
+  | "actions";
 
 export interface CommandPaletteAgent {
   id: string;
@@ -50,7 +58,11 @@ export function normalizePaletteSearch(value: string): string {
   let normalized = "";
   let separated = false;
   for (let index = 0; index < value.length; index += 1) {
-    const character = value.charAt(index).normalize("NFKD").replace(COMBINING_MARKS, "").toLowerCase();
+    const character = value
+      .charAt(index)
+      .normalize("NFKD")
+      .replace(COMBINING_MARKS, "")
+      .toLowerCase();
     for (const unit of character) {
       if (!LETTER_OR_NUMBER.test(unit)) {
         separated = true;
@@ -81,8 +93,18 @@ export function fuzzyPaletteScore(value: string, query: string): number | null {
     if (lowerValue[index] !== query[queryIndex]) continue;
     if (firstMatch < 0) firstMatch = index;
     const previousCharacter = value.charAt(index - 1);
-    const isBoundary = index === 0 || previousCharacter === " " || previousCharacter === "-" || previousCharacter === "_" || previousCharacter === "/" || previousCharacter === ".";
-    const isCamelBoundary = previousCharacter >= "a" && previousCharacter <= "z" && value.charAt(index) >= "A" && value.charAt(index) <= "Z";
+    const isBoundary =
+      index === 0 ||
+      previousCharacter === " " ||
+      previousCharacter === "-" ||
+      previousCharacter === "_" ||
+      previousCharacter === "/" ||
+      previousCharacter === ".";
+    const isCamelBoundary =
+      previousCharacter >= "a" &&
+      previousCharacter <= "z" &&
+      value.charAt(index) >= "A" &&
+      value.charAt(index) <= "Z";
     let characterScore = 1;
     if (isBoundary || isCamelBoundary) characterScore += 4;
     if (previousMatch === index - 1) characterScore += 3;
@@ -91,17 +113,35 @@ export function fuzzyPaletteScore(value: string, query: string): number | null {
     lastMatch = index;
     queryIndex += 1;
   }
-  if (queryIndex < query.length || lastMatch - firstMatch + 1 > query.length * MAX_FUZZY_SPAN_MULTIPLIER) return null;
+  if (
+    queryIndex < query.length ||
+    lastMatch - firstMatch + 1 > query.length * MAX_FUZZY_SPAN_MULTIPLIER
+  )
+    return null;
   return score - firstMatch * 0.1 - lowerValue.length * 0.02;
 }
 
-function entryLabelAndKeywords(entry: CommandPaletteEntry): { label: string; keywords: readonly string[] } {
-  if (entry.kind === "agent") return { label: entry.agent.name, keywords: entry.agent.title?.trim() ? [entry.agent.title] : [] };
-  if (entry.kind === "command") return { label: entry.command.label, keywords: entry.command.keywords };
-  if (entry.kind === "message") return { label: entry.message.snippet, keywords: [entry.message.snippet] };
-  if (entry.kind === "file") return { label: entry.file.fileName, keywords: [entry.file.kind, entry.file.ext] };
-  if (entry.kind === "link") return { label: commandPaletteLinkDisplayUrl(entry.link.url), keywords: [entry.link.url] };
-  return { label: entry.routine.automation.name, keywords: [entry.routine.automation.triggerDescription] };
+function entryLabelAndKeywords(entry: CommandPaletteEntry): {
+  label: string;
+  keywords: readonly string[];
+} {
+  if (entry.kind === "agent")
+    return {
+      label: entry.agent.name,
+      keywords: entry.agent.title?.trim() ? [entry.agent.title] : [],
+    };
+  if (entry.kind === "command")
+    return { label: entry.command.label, keywords: entry.command.keywords };
+  if (entry.kind === "message")
+    return { label: entry.message.snippet, keywords: [entry.message.snippet] };
+  if (entry.kind === "file")
+    return { label: entry.file.fileName, keywords: [entry.file.kind, entry.file.ext] };
+  if (entry.kind === "link")
+    return { label: commandPaletteLinkDisplayUrl(entry.link.url), keywords: [entry.link.url] };
+  return {
+    label: entry.routine.automation.name,
+    keywords: [entry.routine.automation.triggerDescription],
+  };
 }
 
 function entryMatchesTab(entry: CommandPaletteEntry, tab: CommandPaletteTab): boolean {
@@ -114,7 +154,11 @@ function entryMatchesTab(entry: CommandPaletteEntry, tab: CommandPaletteTab): bo
   return entry.kind === "agent" && (tab === "groups" ? entry.agent.isGroup : !entry.agent.isGroup);
 }
 
-function scoreEntry(entry: CommandPaletteEntry, tokens: readonly string[], normalizedQuery: string): number | null {
+function scoreEntry(
+  entry: CommandPaletteEntry,
+  tokens: readonly string[],
+  normalizedQuery: string,
+): number | null {
   const { label, keywords } = entryLabelAndKeywords(entry);
   const normalizedLabel = normalizePaletteSearch(label);
   const candidates = [normalizedLabel, ...keywords.map(normalizePaletteSearch)];
@@ -123,7 +167,8 @@ function scoreEntry(entry: CommandPaletteEntry, tokens: readonly string[], norma
     let tokenScore: number | null = null;
     for (const candidate of candidates) {
       const candidateScore = fuzzyPaletteScore(candidate, token);
-      if (candidateScore != null && (tokenScore == null || candidateScore > tokenScore)) tokenScore = candidateScore;
+      if (candidateScore != null && (tokenScore == null || candidateScore > tokenScore))
+        tokenScore = candidateScore;
     }
     if (tokenScore == null) return null;
     score += tokenScore;
@@ -139,7 +184,7 @@ export function commandPaletteEntries({
   links = [],
   routines = [],
   query,
-  tab
+  tab,
 }: {
   agents: readonly CommandPaletteAgent[];
   commands: readonly CommandPaletteCommand[];
@@ -150,20 +195,41 @@ export function commandPaletteEntries({
   query: string;
   tab: CommandPaletteTab;
 }): CommandPaletteEntry[] {
-  const visibleAgents = agents.filter((agent) => !agent.isHidden).map((agent): CommandPaletteEntry => ({ kind: "agent", agent }));
-  const commandEntries = commands.map((command): CommandPaletteEntry => ({ kind: "command", command }));
-  const messageEntries = messages.map((message): CommandPaletteEntry => ({ kind: "message", message }));
+  const visibleAgents = agents
+    .filter((agent) => !agent.isHidden)
+    .map((agent): CommandPaletteEntry => ({ kind: "agent", agent }));
+  const commandEntries = commands.map(
+    (command): CommandPaletteEntry => ({ kind: "command", command }),
+  );
+  const messageEntries = messages.map(
+    (message): CommandPaletteEntry => ({ kind: "message", message }),
+  );
   const fileEntries = files.map((file): CommandPaletteEntry => ({ kind: "file", file }));
   const linkEntries = links.map((link): CommandPaletteEntry => ({ kind: "link", link }));
-  const routineEntries = routines.map((routine): CommandPaletteEntry => ({ kind: "routine", routine }));
-  const base = [...visibleAgents, ...routineEntries, ...fileEntries, ...linkEntries, ...messageEntries, ...commandEntries].filter((entry) => entryMatchesTab(entry, tab));
+  const routineEntries = routines.map(
+    (routine): CommandPaletteEntry => ({ kind: "routine", routine }),
+  );
+  const base = [
+    ...visibleAgents,
+    ...routineEntries,
+    ...fileEntries,
+    ...linkEntries,
+    ...messageEntries,
+    ...commandEntries,
+  ].filter((entry) => entryMatchesTab(entry, tab));
   const tokens = paletteSearchTokens(query);
   if (tokens.length === 0) return tab === "all" ? [...visibleAgents, ...commandEntries] : base;
-  const hiddenAgents = agents.filter((agent) => agent.isHidden).map((agent): CommandPaletteEntry => ({ kind: "agent", agent, isHidden: true }));
+  const hiddenAgents = agents
+    .filter((agent) => agent.isHidden)
+    .map((agent): CommandPaletteEntry => ({ kind: "agent", agent, isHidden: true }));
   const normalizedQuery = tokens.join(" ");
-  const score = (entries: CommandPaletteEntry[]) => entries
-    .map((entry) => ({ entry, score: scoreEntry(entry, tokens, normalizedQuery) }))
-    .filter((candidate): candidate is { entry: CommandPaletteEntry; score: number } => candidate.score != null);
+  const score = (entries: CommandPaletteEntry[]) =>
+    entries
+      .map((entry) => ({ entry, score: scoreEntry(entry, tokens, normalizedQuery) }))
+      .filter(
+        (candidate): candidate is { entry: CommandPaletteEntry; score: number } =>
+          candidate.score != null,
+      );
   const scored = score(base);
   const scoredHidden = score(hiddenAgents.filter((entry) => entryMatchesTab(entry, tab)));
   scored.sort((left, right) => right.score - left.score);
@@ -192,7 +258,7 @@ export function commandPaletteVirtualWindow({
   leadingOffsetPx,
   scrollTopPx,
   viewportPx,
-  overscanRows
+  overscanRows,
 }: {
   rowCount: number;
   rowPitchPx: number;
@@ -217,7 +283,7 @@ export function commandPaletteScrollTopForRow({
   leadingOffsetPx,
   scrollTopPx,
   viewportPx,
-  edgeInsetPx = 0
+  edgeInsetPx = 0,
 }: {
   rowIndex: number;
   rowPitchPx: number;
@@ -231,16 +297,25 @@ export function commandPaletteScrollTopForRow({
   const rowTopPx = leadingOffsetPx + rowIndex * rowPitchPx;
   const rowBottomPx = rowTopPx + rowHeightPx;
   if (rowTopPx < scrollTopPx + edgeInsetPx) return Math.max(0, rowTopPx - edgeInsetPx);
-  if (rowBottomPx > scrollTopPx + viewportPx - edgeInsetPx) return rowBottomPx - viewportPx + edgeInsetPx;
+  if (rowBottomPx > scrollTopPx + viewportPx - edgeInsetPx)
+    return rowBottomPx - viewportPx + edgeInsetPx;
   return null;
 }
 
-export function paletteShortcutNumber(rowIndex: number, isNested: boolean, isModifierHeld: boolean): number | null {
+export function paletteShortcutNumber(
+  rowIndex: number,
+  isNested: boolean,
+  isModifierHeld: boolean,
+): number | null {
   if (isNested || !isModifierHeld || rowIndex >= 9 || rowIndex < 0) return null;
   return rowIndex + 1;
 }
 
-export function paletteIndexedShortcutIndex(key: string, isNested: boolean, rowCount: number): number | null {
+export function paletteIndexedShortcutIndex(
+  key: string,
+  isNested: boolean,
+  rowCount: number,
+): number | null {
   if (isNested || !/^[1-9]$/.test(key)) return null;
   const index = Number(key) - 1;
   return index < rowCount ? index : null;
@@ -249,7 +324,16 @@ export function paletteIndexedShortcutIndex(key: string, isNested: boolean, rowC
 export function cyclePaletteTab(
   current: CommandPaletteTab,
   delta: -1 | 1,
-  tabs: readonly CommandPaletteTab[] = ["all", "messages", "agents", "groups", "files", "links", "routines", "actions"]
+  tabs: readonly CommandPaletteTab[] = [
+    "all",
+    "messages",
+    "agents",
+    "groups",
+    "files",
+    "links",
+    "routines",
+    "actions",
+  ],
 ): CommandPaletteTab {
   const currentIndex = tabs.indexOf(current);
   const nextIndex = (currentIndex + delta + tabs.length) % tabs.length;
@@ -262,7 +346,7 @@ export function activateCommandPaletteEntry(
   onOpenRoutine?: (agentId: string) => void,
   onOpenFile?: (file: CommandPaletteFile) => void,
   onOpenMessage?: (message: CommandPaletteMessage) => void,
-  onOpenLink?: (url: string) => void
+  onOpenLink?: (url: string) => void,
 ): void {
   if (entry.kind === "agent") onOpenAgent(entry.agent.id);
   else if (entry.kind === "command") entry.command.run();
@@ -276,11 +360,16 @@ export function commandPaletteHasChildren(command: CommandPaletteCommand): boole
   return command.children != null;
 }
 
-export function resolveCommandPaletteStep(commands: readonly CommandPaletteCommand[], trail: readonly string[]): CommandPaletteStep {
+export function resolveCommandPaletteStep(
+  commands: readonly CommandPaletteCommand[],
+  trail: readonly string[],
+): CommandPaletteStep {
   let current = commands;
   let depth = 0;
   for (const id of trail) {
-    const parent = current.find((command) => command.id === id && commandPaletteHasChildren(command));
+    const parent = current.find(
+      (command) => command.id === id && commandPaletteHasChildren(command),
+    );
     if (parent == null) break;
     current = parent.children ?? [];
     depth += 1;
@@ -288,12 +377,19 @@ export function resolveCommandPaletteStep(commands: readonly CommandPaletteComma
   return { commands: current, depth };
 }
 
-export function enterCommandPaletteStep(commands: readonly CommandPaletteCommand[], trail: readonly string[], commandId: string): string[] {
+export function enterCommandPaletteStep(
+  commands: readonly CommandPaletteCommand[],
+  trail: readonly string[],
+  commandId: string,
+): string[] {
   const { depth } = resolveCommandPaletteStep(commands, trail);
   return [...trail.slice(0, depth), commandId];
 }
 
-export function popCommandPaletteStep(commands: readonly CommandPaletteCommand[], trail: readonly string[]): string[] {
+export function popCommandPaletteStep(
+  commands: readonly CommandPaletteCommand[],
+  trail: readonly string[],
+): string[] {
   const { depth } = resolveCommandPaletteStep(commands, trail);
   return trail.slice(0, Math.max(0, depth - 1));
 }

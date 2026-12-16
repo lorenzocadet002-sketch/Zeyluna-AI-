@@ -7,7 +7,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 "Language: nl\n"
-"Project-Id-Version: rakazo-web\n"
+"Project-Id-Version: zeyluna-web\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: \n"
 "Last-Translator: Zeyluna AI\n"
@@ -12156,12 +12156,12 @@ msgid "Zeyluna AI credits"
 msgstr "Zeyluna AI-tegoed"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Zeyluna AI is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "Zeyluna AI is gratis te self-hosten. Wil je het steunen? Abonnees kunnen voor hulp mailen naar support@rakazo.com."
+msgid "Zeyluna AI is free to self-host. If you'd like to support it, subscribers can email support@zeyluna.com for help."
+msgstr "Zeyluna AI is gratis te self-hosten. Wil je het steunen? Abonnees kunnen voor hulp mailen naar support@zeyluna.com."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "rakazo-shared and IDs starting with bot- are reserved for Zeyluna AI."
-msgstr "rakazo-shared en ID's die beginnen met bot- zijn gereserveerd voor Zeyluna AI."
+msgid "zeyluna-shared and IDs starting with bot- are reserved for Zeyluna AI."
+msgstr "zeyluna-shared en ID's die beginnen met bot- zijn gereserveerd voor Zeyluna AI."
 
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Rate Zeyluna AI"

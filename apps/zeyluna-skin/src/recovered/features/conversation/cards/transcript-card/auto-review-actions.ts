@@ -64,10 +64,14 @@ const MAX_INSTRUCTION_LENGTH = 1000;
 
 function boundedInstruction(value: string): string {
   const trimmed = value.trim();
-  return trimmed.length <= MAX_INSTRUCTION_LENGTH ? trimmed : trimmed.slice(0, MAX_INSTRUCTION_LENGTH);
+  return trimmed.length <= MAX_INSTRUCTION_LENGTH
+    ? trimmed
+    : trimmed.slice(0, MAX_INSTRUCTION_LENGTH);
 }
 
-function normalizedInstructions(value: DesktopAutoReviewInstructions): DesktopAutoReviewInstructions {
+function normalizedInstructions(
+  value: DesktopAutoReviewInstructions,
+): DesktopAutoReviewInstructions {
   const normalizeList = (items: unknown): string[] => {
     if (!Array.isArray(items)) return [];
     const result: string[] = [];
@@ -94,11 +98,15 @@ export function appendAutoReviewAllowInstruction(
   proposedRule: string,
 ): DesktopAutoReviewInstructions {
   const nextRule = boundedInstruction(proposedRule);
-  if (nextRule.length === 0 || instructions.allowInstructions.some((item) => item === nextRule)) return instructions;
+  if (nextRule.length === 0 || instructions.allowInstructions.some((item) => item === nextRule))
+    return instructions;
   const allowInstructions = [...instructions.allowInstructions, nextRule];
   return normalizedInstructions({
     ...instructions,
-    allowInstructions: allowInstructions.length <= MAX_INSTRUCTIONS ? allowInstructions : allowInstructions.slice(-MAX_INSTRUCTIONS),
+    allowInstructions:
+      allowInstructions.length <= MAX_INSTRUCTIONS
+        ? allowInstructions
+        : allowInstructions.slice(-MAX_INSTRUCTIONS),
   });
 }
 
@@ -112,7 +120,10 @@ function redactProposedRule(value: string): string | undefined {
         return candidate;
       }
     })
-    .replace(/((?:--)?(?:api[_-]?key|authorization|credential|password|secret|signature|token)\s*(?:=|:|\s)\s*)(?:"[^"]*"|'[^']*'|[^\s]+)/gi, "$1…")
+    .replace(
+      /((?:--)?(?:api[_-]?key|authorization|credential|password|secret|signature|token)\s*(?:=|:|\s)\s*)(?:"[^"]*"|'[^']*'|[^\s]+)/gi,
+      "$1…",
+    )
     .replace(/\bBearer\s+[^\s"'`]+/gi, "Bearer …")
     .replace(/\b(?:sk[-_]|gh[pousr]_|xox[baprs]-|AIza)[A-Za-z0-9+/_=-]+/gi, "…")
     .replace(/\s+/g, " ")
@@ -120,7 +131,9 @@ function redactProposedRule(value: string): string | undefined {
   return redacted.length > 0 ? redacted : undefined;
 }
 
-function snapshotValue(resource: AutoReviewInstructionsResource): DesktopAutoReviewInstructions | undefined {
+function snapshotValue(
+  resource: AutoReviewInstructionsResource,
+): DesktopAutoReviewInstructions | undefined {
   const snapshot = resource.snapshots.get();
   if (snapshot.status === "ready") return snapshot.value;
   if (snapshot.status === "loading" || snapshot.status === "failed") return snapshot.previous;
@@ -129,11 +142,15 @@ function snapshotValue(resource: AutoReviewInstructionsResource): DesktopAutoRev
 
 export function createAutoReviewApprovalActions(
   input: AutoReviewApprovalActionInput,
-  dependencies: { resolver: AutoReviewApprovalResolver; instructions: AutoReviewInstructionsResource },
+  dependencies: {
+    resolver: AutoReviewApprovalResolver;
+    instructions: AutoReviewInstructionsResource;
+  },
 ): AutoReviewApprovalActions {
-  let state: AutoReviewApprovalActionState = input.status === "pending"
-    ? { status: "pending" }
-    : { status: "settled", resolution: input.status };
+  let state: AutoReviewApprovalActionState =
+    input.status === "pending"
+      ? { status: "pending" }
+      : { status: "settled", resolution: input.status };
   const listeners = new Set<() => void>();
   let disposed = false;
   let generation = 0;
@@ -145,14 +162,20 @@ export function createAutoReviewApprovalActions(
     for (const listener of [...listeners]) listener();
   };
 
-  const loadAlwaysAllow = async (): Promise<{ transport: AutoReviewTransportResolution; settled: AutoReviewResolution }> => {
-    const proposedRule = input.proposedRule == null ? undefined : redactProposedRule(input.proposedRule);
+  const loadAlwaysAllow = async (): Promise<{
+    transport: AutoReviewTransportResolution;
+    settled: AutoReviewResolution;
+  }> => {
+    const proposedRule =
+      input.proposedRule == null ? undefined : redactProposedRule(input.proposedRule);
     if (proposedRule === undefined) return { transport: "approved", settled: "approved" };
     try {
       await dependencies.instructions.load();
       const current = snapshotValue(dependencies.instructions);
       if (current == null) return { transport: "approved", settled: "approved" };
-      await dependencies.instructions.setInstructions(appendAutoReviewAllowInstruction(current, proposedRule));
+      await dependencies.instructions.setInstructions(
+        appendAutoReviewAllowInstruction(current, proposedRule),
+      );
       return { transport: "approved", settled: "always" };
     } catch {
       return { transport: "approved", settled: "approved" };
@@ -168,13 +191,15 @@ export function createAutoReviewApprovalActions(
     },
     resolve(resolution) {
       if (inFlight != null) return inFlight;
-      if (disposed || input.agentId == null || state.status !== "pending") return Promise.resolve(state);
+      if (disposed || input.agentId == null || state.status !== "pending")
+        return Promise.resolve(state);
       const requestGeneration = generation;
       publish({ status: "submitting", resolution });
       const operation = (async () => {
-        const effective = resolution === "always"
-          ? await loadAlwaysAllow()
-          : { transport: resolution, settled: resolution };
+        const effective =
+          resolution === "always"
+            ? await loadAlwaysAllow()
+            : { transport: resolution, settled: resolution };
         try {
           const result = await dependencies.resolver.resolveAutoReviewApproval({
             agentId: input.agentId as string,
@@ -183,9 +208,10 @@ export function createAutoReviewApprovalActions(
             resolution: effective.transport,
           });
           if (disposed || requestGeneration !== generation) return state;
-          const next = result === "stale"
-            ? { status: "stale" as const }
-            : { status: "settled" as const, resolution: effective.settled };
+          const next =
+            result === "stale"
+              ? { status: "stale" as const }
+              : { status: "settled" as const, resolution: effective.settled };
           publish(next);
           return next;
         } catch (error) {

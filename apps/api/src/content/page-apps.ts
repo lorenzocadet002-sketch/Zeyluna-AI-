@@ -1,16 +1,16 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { JobPublisher } from "@rakazo/adapter-kit";
-import type { Actor, PageAbility, PageAppInstall } from "@rakazo/contracts";
+import type { JobPublisher } from "@zeyluna/adapter-kit";
+import type { Actor, PageAbility, PageAppInstall } from "@zeyluna/contracts";
 import {
   approvedPageAbilities,
   knownPageAbilities,
   PAGE_APP_TOKEN,
   PAGE_APP_TOKEN_PREFIX,
   PageIconColorSchema,
-} from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import type { Page, PrismaClient } from "@rakazo/db";
-import { IsolationError, requireMembership, runAsSystem } from "@rakazo/db";
+} from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
+import type { Page, PrismaClient } from "@zeyluna/db";
+import { IsolationError, requireMembership, runAsSystem } from "@zeyluna/db";
 import { actorFromMembership } from "../auth/request-session.js";
 
 /** Enough for every device someone keeps; a runaway client stops here. */

@@ -1,7 +1,7 @@
-import type { JobPublisher } from "@rakazo/adapter-kit";
-import type { Actor } from "@rakazo/contracts";
-import { ACTIVE_RUN_STATUSES, ClientError, canRetryRun } from "@rakazo/core";
-import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
+import type { JobPublisher } from "@zeyluna/adapter-kit";
+import type { Actor } from "@zeyluna/contracts";
+import { ACTIVE_RUN_STATUSES, ClientError, canRetryRun } from "@zeyluna/core";
+import type { Prisma, PrismaClient, ThreadEvents } from "@zeyluna/db";
 import {
   appendEventInTransaction,
   findNewerReplyInput,
@@ -12,7 +12,7 @@ import {
   THREAD_LOCK_TRANSACTION_OPTIONS,
   touchGroupUpdatedAt,
   withTransactionRetry,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import * as z from "zod";
 import { assertTeachingSendAllowed } from "../bots/taught-skills.js";
 import { enqueueRunsNeedingContinue } from "./send-receipt.js";

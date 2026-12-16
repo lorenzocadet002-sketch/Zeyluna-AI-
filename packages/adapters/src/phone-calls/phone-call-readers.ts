@@ -1,9 +1,9 @@
-import type { PhoneCallFact, PhoneCallLine } from "@rakazo/contracts";
+import type { PhoneCallFact, PhoneCallLine } from "@zeyluna/contracts";
 import {
   PhoneCallFact as PhoneCallFactSchema,
   PhoneCallLine as PhoneCallLineSchema,
-} from "@rakazo/contracts";
-import { readJsonColumn } from "@rakazo/db";
+} from "@zeyluna/contracts";
+import { readJsonColumn } from "@zeyluna/db";
 import { z } from "zod";
 
 export function readPhoneCallLines(call: { id: string; transcript: unknown }): PhoneCallLine[] {

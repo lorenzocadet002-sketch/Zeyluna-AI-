@@ -22,6 +22,6 @@ export function createStrictModeDisposalGuard() {
           current = null;
         });
       };
-    }
+    },
   };
 }

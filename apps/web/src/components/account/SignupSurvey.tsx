@@ -1,14 +1,18 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { SignupSurvey as SignupSurveyAnswers, SignupWalkthroughStep } from "@rakazo/contracts";
+import { useQuery } from "@tanstack/react-query";
+import type {
+  SignupSurvey as SignupSurveyAnswers,
+  SignupWalkthroughStep,
+} from "@zeyluna/contracts";
 import {
   resolveSignupWalkthroughStep,
   SIGNUP_SURVEY_TEAM_SIZES,
   signupSurveyAsksTeamSize,
   signupSurveyTeamSizeLabel,
   signupWalkthroughSteps,
-} from "@rakazo/contracts";
-import { bestEffort } from "@rakazo/logging/best-effort";
+} from "@zeyluna/contracts";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import {
   Button,
   Field,
@@ -20,8 +24,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   toast,
-} from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { useId, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useSignOut } from "../../lib/auth/sign-out";
@@ -424,7 +427,7 @@ function WalkthroughSignupSurvey({ onDone }: { onDone: () => void }) {
 export function PrePaymentSignupSurvey({ onDone }: { onDone: () => void }) {
   const { signingOut, logOut } = useSignOut("/sign-in", toast.error);
   return (
-    <div className="min-h-full bg-background px-6 py-12" data-rakazo-surface="onboarding">
+    <div className="min-h-full bg-background px-6 py-12" data-zeyluna-surface="onboarding">
       <AccountMenu signingOut={signingOut} onLogOut={() => void logOut()} />
       <div className="mx-auto w-full max-w-[560px]">
         <SignupSurvey onDone={onDone} />

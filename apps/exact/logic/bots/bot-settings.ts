@@ -1,8 +1,8 @@
-import type { Bot } from "@rakazo/contracts";
-import { BUILTIN_TOOL_NAMES, disabledBuiltinToolSet, isBuiltinToolName } from "@rakazo/contracts";
-import { parseBotEmailName, suggestedEmailName } from "@rakazo/contracts/bot-email";
-import { humanizeToolName } from "@rakazo/core/app-catalog";
-import { bestEffort } from "@rakazo/logging/best-effort";
+import type { Bot } from "@zeyluna/contracts";
+import { BUILTIN_TOOL_NAMES, disabledBuiltinToolSet, isBuiltinToolName } from "@zeyluna/contracts";
+import { parseBotEmailName, suggestedEmailName } from "@zeyluna/contracts/bot-email";
+import { humanizeToolName } from "@zeyluna/core/app-catalog";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import type { Result, Sources } from "../../app.contract.d.ts";
 import { Refusal, reply, rpc } from "../api/client.ts";
 import { keepMadeFile } from "../thread/attachments.ts";

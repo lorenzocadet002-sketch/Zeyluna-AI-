@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import type { PluginSubmission } from "@rakazo/contracts";
-import { deferred } from "@rakazo/core/test-async";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { PluginSubmission } from "@zeyluna/contracts";
+import { deferred } from "@zeyluna/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -45,7 +46,7 @@ vi.mock("../../lib/query/user-error", () => ({
     error instanceof Error ? error.message : fallback,
 }));
 vi.mock("../../components/integrations/plugin-marketplace", () => ({ PluginLogo: () => null }));
-vi.mock("@rakazo/ui-web", () => {
+vi.mock("@zeyluna/ui-web", () => {
   const Pass = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   return {
     Button: ({
@@ -186,13 +187,13 @@ it("shows the page a claim is for", async () => {
     );
   });
   await vi.waitFor(() => {
-    if (!container.querySelector('a[href="https://rakazo.com/integrations/notes/"]'))
+    if (!container.querySelector('a[href="https://zeyluna.com/integrations/notes/"]'))
       throw new Error("Loading");
   });
   const row = container.querySelector('[data-testid="plugin-submission"]');
   const links = [...(row?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"));
   expect(links).toEqual([
-    "https://rakazo.com/integrations/notes/",
+    "https://zeyluna.com/integrations/notes/",
     submission.website,
     "mailto:owner@notes.example.test",
   ]);

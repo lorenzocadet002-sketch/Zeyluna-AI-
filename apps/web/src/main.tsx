@@ -1,8 +1,8 @@
 import "./zod-config";
 import "./monitoring-bootstrap";
-import { rememberSignupAttribution } from "@rakazo/core/signup-attribution";
-import { BotAvatarActivityProvider, Toaster, TooltipProvider } from "@rakazo/ui-web";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { rememberSignupAttribution } from "@zeyluna/core/signup-attribution";
+import { BotAvatarActivityProvider, Toaster, TooltipProvider } from "@zeyluna/ui-web";
 import { StrictMode, useEffect, useLayoutEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, useLocation } from "react-router-dom";

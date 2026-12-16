@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { bestEffort } from "@rakazo/logging";
+import { bestEffort } from "@zeyluna/logging";
 import type { PageAppConfig } from "./page-app-files.js";
 import { PAGE_APP_CONFIG_FILE } from "./page-app-files.js";
 

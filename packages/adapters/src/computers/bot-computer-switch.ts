@@ -1,14 +1,14 @@
-import type { AgentHomeStore, SandboxProvider } from "@rakazo/adapter-kit";
-import { createAdapterContext } from "@rakazo/adapter-kit";
-import type { Actor, Bot, ComputerMode } from "@rakazo/contracts";
+import type { AgentHomeStore, SandboxProvider } from "@zeyluna/adapter-kit";
+import { createAdapterContext } from "@zeyluna/adapter-kit";
+import type { Actor, Bot, ComputerMode } from "@zeyluna/contracts";
 import {
   ACTIVE_RUN_STATUSES,
   ClientError,
   computerUsingRuns,
   controlAfterPause,
   stoppedComputer,
-} from "@rakazo/core";
-import type { createRepos, PrismaClient, ThreadEvents } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { createRepos, PrismaClient, ThreadEvents } from "@zeyluna/db";
 import {
   assertCanChangeBot,
   assertCanChangeLockedBot,
@@ -18,7 +18,7 @@ import {
   IsolationError,
   isRecordNotFound,
   recordComputerRunEnd,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { toComputerRef } from "./computer-lifecycle.js";
 import { checkpointAndStopComputer } from "./computer-workspace.js";
 import { endTeachingWithLease } from "./screens/computer-control.js";

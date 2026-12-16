@@ -33,7 +33,9 @@ export interface SidebarSearchTrigger {
   onKeyDown(event: SidebarSearchKeyEvent): void;
 }
 
-export function createSidebarSearchTrigger(actions: SidebarSearchTriggerActions): SidebarSearchTrigger {
+export function createSidebarSearchTrigger(
+  actions: SidebarSearchTriggerActions,
+): SidebarSearchTrigger {
   return {
     onClick: actions.openSearch,
     onKeyDown(event) {

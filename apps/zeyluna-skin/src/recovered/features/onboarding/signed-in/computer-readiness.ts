@@ -53,7 +53,8 @@ export function createOnboardingComputerStatusSource(
     getSnapshot() {
       const status = store.getMostRecentStatus();
       const pull = status?.pull;
-      const pullRecord = typeof pull === "object" && pull !== null ? pull as Record<string, unknown> : null;
+      const pullRecord =
+        typeof pull === "object" && pull !== null ? (pull as Record<string, unknown>) : null;
       return {
         computerState: typeof status?.state === "string" ? status.state : null,
         pullPercent: typeof pullRecord?.percent === "number" ? pullRecord.percent : null,
@@ -79,7 +80,9 @@ export function createOnboardingComputerReadiness(
   let retryTimer: unknown = null;
   let unsubscribeStatus: (() => void) | null = null;
 
-  const notify = () => { for (const listener of listeners) listener(); };
+  const notify = () => {
+    for (const listener of listeners) listener();
+  };
   const stopRetry = () => {
     if (retryTimer != null) clock.clearTimeout(retryTimer);
     retryTimer = null;
@@ -100,7 +103,10 @@ export function createOnboardingComputerReadiness(
       settleReady();
     } catch {
       if (!disposed && !ready && listeners.size > 0) {
-        retryTimer = clock.setTimeout(() => { retryTimer = null; void runProbe(); }, ONBOARDING_BOX_PROBE_MS);
+        retryTimer = clock.setTimeout(() => {
+          retryTimer = null;
+          void runProbe();
+        }, ONBOARDING_BOX_PROBE_MS);
       }
     } finally {
       polling = false;
@@ -130,7 +136,11 @@ export function createOnboardingComputerReadiness(
     waitForComputer() {
       if (ready || disposed) return Promise.resolve();
       return new Promise<void>((resolve) => {
-        const finish = () => { clock.clearTimeout(deadline); waiters.delete(onReady); resolve(); };
+        const finish = () => {
+          clock.clearTimeout(deadline);
+          waiters.delete(onReady);
+          resolve();
+        };
         const onReady = () => finish();
         const deadline = clock.setTimeout(finish, ONBOARDING_BOX_WAIT_TIMEOUT_MS);
         waiters.set(onReady, deadline);

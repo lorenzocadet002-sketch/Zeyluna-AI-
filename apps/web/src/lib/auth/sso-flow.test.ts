@@ -1,4 +1,4 @@
-import { deferred } from "@rakazo/core/test-async";
+import { deferred } from "@zeyluna/core/test-async";
 import { afterEach, expect, it, vi } from "vitest";
 import { cancelSsoFlow, completeSsoCallback, runSsoFlow, SSO_CALLBACK_PATH } from "./sso-flow";
 
@@ -25,15 +25,15 @@ function desktopWindow() {
   vi.stubGlobal("BroadcastChannel", FakeChannel);
   const popup = { closed: false, close: vi.fn(), location: { href: "about:blank" } };
   const location = {
-    href: "https://rakazo.example.test/sign-in",
-    origin: "https://rakazo.example.test",
+    href: "https://zeyluna.example.test/sign-in",
+    origin: "https://zeyluna.example.test",
     pathname: "/sign-in",
     search: "",
     assign: vi.fn(),
   };
   const open = vi.fn(() => popup);
   const close = vi.fn();
-  vi.stubGlobal("window", { rakazoDesktop: {}, location, open, close });
+  vi.stubGlobal("window", { zeylunaDesktop: {}, location, open, close });
   const begin = vi.fn(async (_disableRedirect: boolean, callbackURL: (url: string) => string) => {
     returnTo = callbackURL("/app");
     return result;
@@ -58,8 +58,8 @@ function browserDesktop() {
     throw new Error("Telemetry offline");
   };
   const location = {
-    href: "https://rakazo.example.test/sign-in",
-    origin: "https://rakazo.example.test",
+    href: "https://zeyluna.example.test/sign-in",
+    origin: "https://zeyluna.example.test",
     pathname: "/sign-in",
     search: "",
     assign: vi.fn(),
@@ -84,7 +84,7 @@ function browserDesktop() {
     }),
   );
   vi.stubGlobal("window", {
-    rakazoDesktop: { sso },
+    zeylunaDesktop: { sso },
     fetch,
     location,
     open: vi.fn(),
@@ -132,13 +132,13 @@ it.each(["/app", "/onboarding", "/app?settings=account", "/sign-in?error=SSO_UNA
       ["/app", "/onboarding", "/sign-in"],
     );
     await vi.advanceTimersByTimeAsync(30_000);
-    expect(open).toHaveBeenCalledWith("about:blank", "rakazo-sso-oauth", expect.any(String));
+    expect(open).toHaveBeenCalledWith("about:blank", "zeyluna-sso-oauth", expect.any(String));
     expect(popup.location.href).toBe(result.data.url);
     expect(location.assign).not.toHaveBeenCalled();
     if (callback.includes("?error=")) landing += "&error=SSO_UNAVAILABLE";
     expect(land(landing)).toBe(true);
     await expect(flow).resolves.toBe(result);
-    expect(location.assign).toHaveBeenCalledWith(`https://rakazo.example.test${callback}`);
+    expect(location.assign).toHaveBeenCalledWith(`https://zeyluna.example.test${callback}`);
     expect(close).toHaveBeenCalled();
     expect(popup.close).toHaveBeenCalled();
     expect(channels[0]?.close).toHaveBeenCalled();
@@ -156,9 +156,9 @@ it("ignores spoofed messages, mismatched nonces, foreign URLs and unrelated path
     null,
     {},
     { type: "mcp-oauth-complete", nonce },
-    { type: "sso-complete", nonce: "another-attempt", url: "https://rakazo.example.test/app" },
+    { type: "sso-complete", nonce: "another-attempt", url: "https://zeyluna.example.test/app" },
     { type: "sso-complete", nonce, url: "https://other.example.test/app" },
-    { type: "sso-complete", nonce, url: "https://rakazo.example.test/unrelated" },
+    { type: "sso-complete", nonce, url: "https://zeyluna.example.test/unrelated" },
     { type: "sso-complete", nonce, url: "invalid" },
   ])
     channels[0]?.onmessage?.({ data });
@@ -221,9 +221,9 @@ it("only broadcasts well-formed same-origin callback landings", () => {
     "?nonce=attempt",
     "?nonce=attempt&returnTo=invalid",
     "?nonce=attempt&returnTo=https://other.example.test/app",
-    `?nonce=attempt&returnTo=https://rakazo.example.test${SSO_CALLBACK_PATH}`,
+    `?nonce=attempt&returnTo=https://zeyluna.example.test${SSO_CALLBACK_PATH}`,
   ]) {
-    expect(land(`https://rakazo.example.test${SSO_CALLBACK_PATH}${query}`)).toBe(true);
+    expect(land(`https://zeyluna.example.test${SSO_CALLBACK_PATH}${query}`)).toBe(true);
   }
   expect(channels).toHaveLength(0);
 });
@@ -253,14 +253,14 @@ it("completes desktop SSO without crypto.randomUUID, as on a plain-HTTP server",
   expect(desktop.popup.location.href).toBe(result.data.url);
   desktop.land(landing);
   await expect(flow).resolves.toBe(result);
-  expect(desktop.location.assign).toHaveBeenCalledWith("https://rakazo.example.test/app");
+  expect(desktop.location.assign).toHaveBeenCalledWith("https://zeyluna.example.test/app");
 });
 
 it("opens synchronously before beginning authorization", async () => {
   const { open, popup } = desktopWindow();
   await expect(
     runSsoFlow(async () => {
-      expect(open).toHaveBeenCalledWith("about:blank", "rakazo-sso-oauth", expect.any(String));
+      expect(open).toHaveBeenCalledWith("about:blank", "zeyluna-sso-oauth", expect.any(String));
       expect(popup.location.href).toBe("about:blank");
       return { data: null, error: { code: "SSO_UNAVAILABLE" } };
     }, ["/app"]),
@@ -284,7 +284,7 @@ it.each([false, true])(
     await vi.advanceTimersByTimeAsync(0);
     expect(popup.location.href).toBe(result.data.url);
     channels[0]?.onmessage?.({
-      data: { type: "sso-complete", nonce: "old", url: "https://rakazo.example.test/app" },
+      data: { type: "sso-complete", nonce: "old", url: "https://zeyluna.example.test/app" },
     });
     expect(location.assign).not.toHaveBeenCalled();
     land();
@@ -344,17 +344,17 @@ it.each<[string, string]>([
   await vi.waitFor(() => expect(desktop.sso.open).toHaveBeenCalledOnce());
   const nonce = new URL(built).searchParams.get("nonce");
   expect(built).toBe(
-    `rakazo://sso?nonce=${nonce}&returnTo=${encodeURIComponent(`https://rakazo.example.test${callback}`)}&challenge=challenge_1`,
+    `zeyluna://sso?nonce=${nonce}&returnTo=${encodeURIComponent(`https://zeyluna.example.test${callback}`)}&challenge=challenge_1`,
   );
   expect(desktop.sso.open).toHaveBeenCalledExactlyOnceWith(result.data.url, nonce);
   expect(desktop.listening()).toBe(true);
   expect(desktop.location.assign).not.toHaveBeenCalled();
 
-  desktop.complete({ nonce: nonce!, url: `https://rakazo.example.test${landing}` });
+  desktop.complete({ nonce: nonce!, url: `https://zeyluna.example.test${landing}` });
 
   await expect(flow).resolves.toBe(result);
   expect(desktop.location.assign).toHaveBeenCalledExactlyOnceWith(
-    `https://rakazo.example.test${landing}`,
+    `https://zeyluna.example.test${landing}`,
   );
   expect(desktop.listening()).toBe(false);
   const attempt = desktop.reports[0]?.attempt;
@@ -377,15 +377,15 @@ it("ignores browser returns for other attempts, other origins and pages this flo
   await vi.waitFor(() => expect(desktop.sso.open).toHaveBeenCalledOnce());
   const nonce = new URL(desktop.callback()).searchParams.get("nonce");
   for (const returned of [
-    { nonce: "another-attempt", url: "https://rakazo.example.test/app" },
+    { nonce: "another-attempt", url: "https://zeyluna.example.test/app" },
     { nonce, url: "https://other.example.test/app" },
-    { nonce, url: "https://rakazo.example.test/unrelated" },
+    { nonce, url: "https://zeyluna.example.test/unrelated" },
     { nonce, url: "invalid" },
   ])
     desktop.complete(returned as SsoResult);
   expect(desktop.location.assign).not.toHaveBeenCalled();
 
-  desktop.complete({ nonce: nonce!, url: "https://rakazo.example.test/app" });
+  desktop.complete({ nonce: nonce!, url: "https://zeyluna.example.test/app" });
   await flow;
   expect(desktop.location.assign).toHaveBeenCalledOnce();
   expect(desktop.reports.map((r) => r.name)).toEqual([
@@ -440,12 +440,12 @@ it.each<[string[], string]>([
 
     desktop.complete({
       nonce: "attempt",
-      url: "https://rakazo.example.test/app?error=INVALID_SIGN_IN_CODE",
+      url: "https://zeyluna.example.test/app?error=INVALID_SIGN_IN_CODE",
     });
 
     await flow;
     expect(desktop.location.assign).toHaveBeenCalledExactlyOnceWith(
-      `https://rakazo.example.test${landing}`,
+      `https://zeyluna.example.test${landing}`,
     );
   },
 );
@@ -454,7 +454,7 @@ it("keeps the popup for a flow whose callback must see the app's own session, ev
   vi.useFakeTimers();
   const { sso } = browserDesktop();
   const { begin, land, location, open } = desktopWindow();
-  (window as { rakazoDesktop: unknown }).rakazoDesktop = { sso };
+  (window as { zeylunaDesktop: unknown }).zeylunaDesktop = { sso };
 
   const flow = runSsoFlow(begin, ["/app"], { appSession: true });
   await vi.advanceTimersByTimeAsync(0);
@@ -463,7 +463,7 @@ it("keeps the popup for a flow whose callback must see the app's own session, ev
   expect(land()).toBe(true);
 
   await expect(flow).resolves.toBe(result);
-  expect(location.assign).toHaveBeenCalledExactlyOnceWith("https://rakazo.example.test/app");
+  expect(location.assign).toHaveBeenCalledExactlyOnceWith("https://zeyluna.example.test/app");
 });
 
 it("a server error or an unsafe provider page never reaches the browser", async () => {
@@ -562,11 +562,11 @@ it("retry cancels the attempt before it, even while begin is pending", async () 
     expect.anything(),
   );
   const nonce = desktop.sso.open.mock.calls[0]![1];
-  desktop.complete({ nonce: firstNonce, url: "https://rakazo.example.test/app" });
+  desktop.complete({ nonce: firstNonce, url: "https://zeyluna.example.test/app" });
   expect(desktop.location.assign).not.toHaveBeenCalled();
-  desktop.complete({ nonce, url: "https://rakazo.example.test/app" });
+  desktop.complete({ nonce, url: "https://zeyluna.example.test/app" });
   await expect(second).resolves.toBe(result);
   expect(desktop.location.assign).toHaveBeenCalledExactlyOnceWith(
-    "https://rakazo.example.test/app",
+    "https://zeyluna.example.test/app",
   );
 });

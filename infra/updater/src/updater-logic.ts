@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import path from "node:path";
-import type { ServerUpdateRun } from "@rakazo/contracts";
+import type { ServerUpdateRun } from "@zeyluna/contracts";
 import {
   DEFAULT_IMAGE_TAG,
   IMAGE_TAG_ENV,
@@ -11,8 +11,8 @@ import {
   PUBLISHED_IMAGE_REPO,
   RECREATED_SERVICES,
   resolveComposeProjectName,
-} from "@rakazo/core";
-import { resolveUpdaterToken } from "@rakazo/core/node/secrets-guard";
+} from "@zeyluna/core";
+import { resolveUpdaterToken } from "@zeyluna/core/node/secrets-guard";
 
 export const APPLICATION_IMAGE_ENV = "ZEYLUNA_IMAGE";
 export const COMPUTER_IMAGE_ENV = "ZEYLUNA_COMPUTER_IMAGE";
@@ -52,9 +52,9 @@ export interface UpdaterConfig {
  * `docker compose -p` stack is the one that is updated.
  */
 export function resolveUpdaterConfig(env: NodeJS.ProcessEnv): UpdaterConfig {
-  const deployDir = env.RAKAZO_DEPLOY_DIR?.trim() ?? "";
+  const deployDir = env.ZEYLUNA_DEPLOY_DIR?.trim() ?? "";
   if (deployDir === "" || !path.posix.isAbsolute(deployDir)) {
-    throw new Error("Set RAKAZO_DEPLOY_DIR to the absolute path of the deployment directory.");
+    throw new Error("Set ZEYLUNA_DEPLOY_DIR to the absolute path of the deployment directory.");
   }
   const image = env[APPLICATION_IMAGE_ENV]?.trim() || OFFICIAL_SERVER_IMAGE;
   if (!isValidImageName(image))
@@ -63,7 +63,7 @@ export function resolveUpdaterConfig(env: NodeJS.ProcessEnv): UpdaterConfig {
   // that layers an overlay must be reconciled with the same list the operator runs by hand. Every
   // entry is validated separately: one bad path in a list is still a path escape.
   const separator = env.COMPOSE_PATH_SEPARATOR?.trim() || DEFAULT_COMPOSE_PATH_SEPARATOR;
-  const composeFiles = (env.RAKAZO_COMPOSE_FILE?.trim() || DEFAULT_COMPOSE_FILE)
+  const composeFiles = (env.ZEYLUNA_COMPOSE_FILE?.trim() || DEFAULT_COMPOSE_FILE)
     .split(separator)
     .map((entry) => entry.trim())
     .filter((entry) => entry !== "");
@@ -78,7 +78,7 @@ export function resolveUpdaterConfig(env: NodeJS.ProcessEnv): UpdaterConfig {
   // An overlay that adds a service built from the application image has to be recreated with the
   // rest, or an update leaves it running the old code. These are appended to the built-in set
   // rather than replacing it, so a typo cannot drop `api` from an update.
-  const extraServices = (env.RAKAZO_UPDATE_SERVICES ?? "")
+  const extraServices = (env.ZEYLUNA_UPDATE_SERVICES ?? "")
     .split(",")
     .map((entry) => entry.trim())
     .filter((entry) => entry !== "");
@@ -99,11 +99,11 @@ export function resolveUpdaterConfig(env: NodeJS.ProcessEnv): UpdaterConfig {
     ...RECREATED_SERVICES,
     ...extraServices.filter((service) => !RECREATED_SERVICES.includes(service as never)),
   ];
-  const port = Number(env.RAKAZO_UPDATER_PORT ?? DEFAULT_UPDATER_PORT);
+  const port = Number(env.ZEYLUNA_UPDATER_PORT ?? DEFAULT_UPDATER_PORT);
   if (!Number.isInteger(port) || port <= 0 || port > 65_535) {
     throw new Error("ZEYLUNA_UPDATER_PORT is not a port number.");
   }
-  const hours = Number(env.RAKAZO_AUTO_UPDATE_INTERVAL_HOURS?.trim() || "0");
+  const hours = Number(env.ZEYLUNA_AUTO_UPDATE_INTERVAL_HOURS?.trim() || "0");
   if (!Number.isInteger(hours) || hours < 0 || hours > 168) {
     throw new Error("ZEYLUNA_AUTO_UPDATE_INTERVAL_HOURS must be 0 (disabled) or 1–168.");
   }
@@ -124,7 +124,7 @@ export function resolveUpdaterConfig(env: NodeJS.ProcessEnv): UpdaterConfig {
     projectName: resolveComposeProjectName(env),
     image,
     token: resolveUpdaterToken(env),
-    host: env.RAKAZO_UPDATER_HOST?.trim() || "127.0.0.1",
+    host: env.ZEYLUNA_UPDATER_HOST?.trim() || "127.0.0.1",
     port,
   };
 }

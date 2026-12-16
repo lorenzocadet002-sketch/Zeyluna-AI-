@@ -1,5 +1,5 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { BillingStatus } from "@rakazo/contracts";
+import type { BillingStatus } from "@zeyluna/contracts";
 import {
   ByokIntervalSchema,
   ByokPlanQuoteSchema,
@@ -12,14 +12,14 @@ import {
   MODEL_CREDIT_AMOUNTS,
   ModelCreditAmountSchema,
   paymentOverdue,
-} from "@rakazo/contracts/billing";
+} from "@zeyluna/contracts/billing";
 import {
   billingDate,
   ownKeySubscriptionCents,
   subscribedTier,
   subscriptionLive,
   tierPriceCents,
-} from "@rakazo/core/subscription";
+} from "@zeyluna/core/subscription";
 import type { Result, Sources } from "../../app.contract.d.ts";
 import { KEPT, Refusal, reply, rpc, serverBase } from "../api/client.ts";
 import { referralRewardLabel } from "./referral.ts";

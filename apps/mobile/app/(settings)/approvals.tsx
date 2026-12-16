@@ -1,15 +1,15 @@
 import { MenuView } from "@expo/ui/community/menu";
 import { useLingui } from "@lingui/react/macro";
-import type { ActionApprovalRule } from "@rakazo/contracts";
+import { useQuery } from "@tanstack/react-query";
+import type { ActionApprovalRule } from "@zeyluna/contracts";
 import {
   APPROVAL_RULE_EFFECTS,
   approvalRuleApplies,
   approvalRuleEffectChoices,
   approvalRulePath,
   withSavedApprovalRule,
-} from "@rakazo/core";
-import { approvalRuleTitle } from "@rakazo/i18n/approval-action";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/core";
+import { approvalRuleTitle } from "@zeyluna/i18n/approval-action";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { StyleSheet, Text } from "react-native";

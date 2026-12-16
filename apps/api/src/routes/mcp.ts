@@ -1,16 +1,16 @@
 import { ORPCError } from "@orpc/server";
-import type { McpServerHealthUpdate } from "@rakazo/adapters";
+import type { McpServerHealthUpdate } from "@zeyluna/adapters";
 import {
   McpOAuthClientRequiredError,
   persistPreparedSecret,
   recordMcpServerHealth,
   wakeRun,
   writeMcpServerHealth,
-} from "@rakazo/adapters";
-import type { Actor } from "@rakazo/contracts";
-import { MCP_OAUTH_REDIRECT_MISMATCH, McpServerConfigInput } from "@rakazo/contracts";
-import { ClientError, customMcpServerInput } from "@rakazo/core";
-import type { Prisma } from "@rakazo/db";
+} from "@zeyluna/adapters";
+import type { Actor } from "@zeyluna/contracts";
+import { MCP_OAUTH_REDIRECT_MISMATCH, McpServerConfigInput } from "@zeyluna/contracts";
+import { ClientError, customMcpServerInput } from "@zeyluna/core";
+import type { Prisma } from "@zeyluna/db";
 import {
   AVAILABILITY_SELECT,
   allowConnectedTool,
@@ -37,9 +37,9 @@ import {
   serverSecretOwner,
   THREAD_LOCK_TRANSACTION_OPTIONS,
   withMcpApprovalTransaction,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
-import { markExpectedFailure } from "@rakazo/logging/hono";
+} from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
+import { markExpectedFailure } from "@zeyluna/logging/hono";
 import {
   checkMcpSignInCard,
   lockApprovalServers,

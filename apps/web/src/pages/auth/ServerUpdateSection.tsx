@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@rakazo/chat-ui/hooks";
-import type { ServerUpdateStatus } from "@rakazo/contracts";
-import { Button, SectionHeading } from "@rakazo/ui-web";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useTimeout } from "@zeyluna/chat-ui/hooks";
+import type { ServerUpdateStatus } from "@zeyluna/contracts";
+import { Button, SectionHeading } from "@zeyluna/ui-web";
 import { useEffect, useState } from "react";
 import { ErrorNotice } from "../../components/ErrorNotice";
 import { Notice } from "../../components/Notice";

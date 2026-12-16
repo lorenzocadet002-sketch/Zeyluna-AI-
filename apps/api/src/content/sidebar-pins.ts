@@ -1,8 +1,8 @@
-import type { Actor, SidebarPin, SidebarPinTarget } from "@rakazo/contracts";
-import { PageIconColorSchema } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
-import { isUniqueViolation, signalPage, signalPageUsers } from "@rakazo/db";
+import type { Actor, SidebarPin, SidebarPinTarget } from "@zeyluna/contracts";
+import { PageIconColorSchema } from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
+import type { Prisma, PrismaClient, ThreadEvents } from "@zeyluna/db";
+import { isUniqueViolation, signalPage, signalPageUsers } from "@zeyluna/db";
 import { requireSpaceMembership } from "./space-membership.js";
 
 const POSITION_STEP = 1024;

@@ -1,13 +1,21 @@
-import { useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MutableRefObject, type Ref } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type MutableRefObject,
+  type Ref,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   createEmojiCatalogStore,
   EMOJI_SEARCH_LIMIT,
-  searchEmoji,
   type EmojiCatalog,
   type EmojiCatalogSnapshot,
   type EmojiCatalogStore,
   type EmojiCategory,
   type EmojiEntry,
+  searchEmoji,
 } from "./emoji-catalog";
 import "./emoji-picker-content.css";
 
@@ -55,18 +63,30 @@ export interface EmojiPickerContentViewProps {
   readonly autoFocus: boolean;
 }
 
-export function emojiGridDestination(index: number, key: string, count: number, columns = EMOJI_GRID_COLUMNS): number | null {
+export function emojiGridDestination(
+  index: number,
+  key: string,
+  count: number,
+  columns = EMOJI_GRID_COLUMNS,
+): number | null {
   if (count <= 0 || index < 0 || index >= count) return null;
   const row = Math.floor(index / columns);
   const column = index % columns;
   switch (key) {
-    case "ArrowLeft": return column > 0 ? index - 1 : index;
-    case "ArrowRight": return column < columns - 1 && index + 1 < count ? index + 1 : index;
-    case "ArrowUp": return row > 0 ? index - columns : index;
-    case "ArrowDown": return index + columns < count ? index + columns : index;
-    case "Home": return row * columns;
-    case "End": return Math.min(row * columns + columns - 1, count - 1);
-    default: return null;
+    case "ArrowLeft":
+      return column > 0 ? index - 1 : index;
+    case "ArrowRight":
+      return column < columns - 1 && index + 1 < count ? index + 1 : index;
+    case "ArrowUp":
+      return row > 0 ? index - columns : index;
+    case "ArrowDown":
+      return index + columns < count ? index + columns : index;
+    case "Home":
+      return row * columns;
+    case "End":
+      return Math.min(row * columns + columns - 1, count - 1);
+    default:
+      return null;
   }
 }
 
@@ -148,10 +168,24 @@ function EmojiGrid({
   );
 }
 
-function EmojiSection({ category, myReactions, onSelect }: { readonly category: EmojiCategory; readonly myReactions: ReadonlySet<string>; readonly onSelect: (emoji: string) => void }) {
-  const sectionStyle = { containIntrinsicHeight: `${EMOJI_SECTION_BASE_HEIGHT + Math.ceil(category.emojis.length / EMOJI_GRID_COLUMNS) * EMOJI_CELL_SIZE}px` } as CSSProperties;
+function EmojiSection({
+  category,
+  myReactions,
+  onSelect,
+}: {
+  readonly category: EmojiCategory;
+  readonly myReactions: ReadonlySet<string>;
+  readonly onSelect: (emoji: string) => void;
+}) {
+  const sectionStyle = {
+    containIntrinsicHeight: `${EMOJI_SECTION_BASE_HEIGHT + Math.ceil(category.emojis.length / EMOJI_GRID_COLUMNS) * EMOJI_CELL_SIZE}px`,
+  } as CSSProperties;
   return (
-    <section aria-label={category.label} className="sand-emoji-picker__section" style={sectionStyle}>
+    <section
+      aria-label={category.label}
+      className="sand-emoji-picker__section"
+      style={sectionStyle}
+    >
       <span>{category.label}</span>
       <EmojiGrid entries={category.emojis} myReactions={myReactions} onSelect={onSelect} />
     </section>
@@ -178,15 +212,29 @@ export function EmojiPickerContentView({
       value={query}
     />
   );
-  const contentStyle = { width: `${EMOJI_PICKER_WIDTH}px`, maxHeight: `${EMOJI_PICKER_MAX_HEIGHT}px`, overflowY: "auto" } as CSSProperties;
+  const contentStyle = {
+    width: `${EMOJI_PICKER_WIDTH}px`,
+    maxHeight: `${EMOJI_PICKER_MAX_HEIGHT}px`,
+    overflowY: "auto",
+  } as CSSProperties;
   if (snapshot.status !== "ready") {
-    return <div aria-label="Choose an emoji" ref={contentRef} style={contentStyle}>{input}{statusView(snapshot)}</div>;
+    return (
+      <div aria-label="Choose an emoji" ref={contentRef} style={contentStyle}>
+        {input}
+        {statusView(snapshot)}
+      </div>
+    );
   }
 
   if (query.trim().length > 0) {
     const results = searchEmoji(snapshot.catalog, query, EMOJI_SEARCH_LIMIT, recents);
     if (results.length === 0) {
-      return <div aria-label="Choose an emoji" ref={contentRef} style={contentStyle}>{input}<div>No emoji found</div></div>;
+      return (
+        <div aria-label="Choose an emoji" ref={contentRef} style={contentStyle}>
+          {input}
+          <div>No emoji found</div>
+        </div>
+      );
     }
     return (
       <div aria-label="Choose an emoji" ref={contentRef} style={contentStyle}>
@@ -203,7 +251,14 @@ export function EmojiPickerContentView({
     <div aria-label="Choose an emoji" ref={contentRef} style={contentStyle}>
       {input}
       <div className="sand-emoji-picker__results">
-        {snapshot.catalog.categories.map((category) => <EmojiSection category={category} key={category.id} myReactions={myReactions} onSelect={onSelect} />)}
+        {snapshot.catalog.categories.map((category) => (
+          <EmojiSection
+            category={category}
+            key={category.id}
+            myReactions={myReactions}
+            onSelect={onSelect}
+          />
+        ))}
       </div>
     </div>
   );
@@ -218,8 +273,12 @@ export function EmojiPickerContent({
   contentRef,
   autoFocus = true,
 }: EmojiPickerContentProps) {
-  const activeStore = catalog == null ? store ?? defaultStore : EMPTY_STORE;
-  const snapshot = useSyncExternalStore(activeStore.subscribe, activeStore.getSnapshot, activeStore.getSnapshot);
+  const activeStore = catalog == null ? (store ?? defaultStore) : EMPTY_STORE;
+  const snapshot = useSyncExternalStore(
+    activeStore.subscribe,
+    activeStore.getSnapshot,
+    activeStore.getSnapshot,
+  );
   const [query, setQuery] = useState("");
   return (
     <EmojiPickerContentView

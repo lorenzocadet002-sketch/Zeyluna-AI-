@@ -1,10 +1,10 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { Actor, Bot } from "@rakazo/contracts";
+import type { Actor, Bot } from "@zeyluna/contracts";
 import {
   AgentImportCreateInput,
   GROK_BOT_EXPORT_PATH,
-  RAKAZO_BOT_EXPORT_PATH,
-} from "@rakazo/contracts";
+  ZEYLUNA_BOT_EXPORT_PATH,
+} from "@zeyluna/contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { AgentImportServices } from "./agent-import.js";
 import {
@@ -324,7 +324,9 @@ describe("a Zeyluna AI bot's export", () => {
       }),
       actor,
       {
-        agents: [{ importKey: "import-key-1", files: [{ path: RAKAZO_BOT_EXPORT_PATH, content }] }],
+        agents: [
+          { importKey: "import-key-1", files: [{ path: ZEYLUNA_BOT_EXPORT_PATH, content }] },
+        ],
       },
     );
     expect(result).toEqual({ bot });
@@ -348,7 +350,7 @@ describe("a batch of Zeyluna AI exports", () => {
   it("refuses a bot with no name, as a single create would, and creates the others", async () => {
     const exported = (name: string) => [
       {
-        path: RAKAZO_BOT_EXPORT_PATH,
+        path: ZEYLUNA_BOT_EXPORT_PATH,
         content: JSON.stringify({
           version: 1,
           bot: { name, description: "", instructions: "Check the forecast first." },
@@ -517,7 +519,7 @@ describe("an imported server asked for twice", () => {
 });
 
 describe("portable avatar appearance on import", () => {
-  it.each([undefined, "organic", "rakazo"] as const)(
+  it.each([undefined, "organic", "zeyluna"] as const)(
     "preserves explicit sets and leaves the rest to the owner's default (set=%s)",
     async (avatarSet) => {
       const createBot = vi.fn<AgentImportServices["createBot"]>(async (_actor, request) => {

@@ -1,10 +1,10 @@
-import type { SecretStore } from "@rakazo/adapter-kit";
+import type { SecretStore } from "@zeyluna/adapter-kit";
 import type {
   CardSecretValue,
   LoginSecretValue,
   VaultPolicy,
   VaultPreview,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   BotSecretAuth,
   cardExpired,
@@ -14,11 +14,11 @@ import {
   decodeCardSecret,
   decodeContactSecret,
   decodeLoginSecret,
-} from "@rakazo/contracts";
-import { mapConcurrent } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { runAsSystem } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/contracts";
+import { mapConcurrent } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
+import { runAsSystem } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import { providerLoginListing } from "../../credential-providers/external-login-value.js";
 import {
   botSecretToolView,

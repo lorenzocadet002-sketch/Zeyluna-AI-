@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { AdapterContext } from "@rakazo/adapter-kit";
-import { WebProviderBusyError } from "@rakazo/adapter-kit";
-import { deferred } from "@rakazo/core/test-async";
+import type { AdapterContext } from "@zeyluna/adapter-kit";
+import { WebProviderBusyError } from "@zeyluna/adapter-kit";
+import { deferred } from "@zeyluna/core/test-async";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWebProvider, resolveWebProviderKind } from "../../../web/web-provider-factory.js";
 import { webFetchFromTool, webSearchFromTool } from "../../../web/web-tools.js";
@@ -45,7 +45,7 @@ describe("optional Keenable web provider", () => {
     expect(peer.requests.length).toBeGreaterThan(1);
     for (const request of peer.requests) {
       expect(request.url).toBe("https://api.keenable.ai/mcp");
-      expect(request.headers.get("x-keenable-title")).toBe("rakazo");
+      expect(request.headers.get("x-keenable-title")).toBe("zeyluna");
       expect(request.headers.get("user-agent")).toBe(
         "Zeyluna AI/0.1 (+https://github.com/elie222/rakazo; web tools)",
       );
@@ -63,7 +63,7 @@ describe("optional Keenable web provider", () => {
     for (const request of peer.requests) {
       expect(request.url).toBe("https://api.keenable.ai/mcp");
       expect(request.headers.get("x-api-key")).toBe("synthetic-key");
-      expect(request.headers.get("x-keenable-title")).toBe("rakazo");
+      expect(request.headers.get("x-keenable-title")).toBe("zeyluna");
     }
   });
 

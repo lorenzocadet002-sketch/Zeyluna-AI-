@@ -1,15 +1,20 @@
-import type { BackgroundJob, JobTransaction } from "@rakazo/adapter-kit";
+import type { BackgroundJob, JobTransaction } from "@zeyluna/adapter-kit";
 import {
   messagingReplyJob,
   messagingReplyJobKey,
   teamChatAmbientJob,
   teamChatEngageJob,
   teamChatEngageJobKey,
-} from "@rakazo/adapter-kit";
-import type { MessageBlock } from "@rakazo/contracts";
-import { promptTextForAttachments, teamChatAmbientPrompt, teamChatPrompt } from "@rakazo/core";
-import type { Prisma, PrismaClient, SendUserMessageInput, SendUserMessageResult } from "@rakazo/db";
-import { SendClaimLostError, SpaceDeletionInProgressError } from "@rakazo/db";
+} from "@zeyluna/adapter-kit";
+import type { MessageBlock } from "@zeyluna/contracts";
+import { promptTextForAttachments, teamChatAmbientPrompt, teamChatPrompt } from "@zeyluna/core";
+import type {
+  Prisma,
+  PrismaClient,
+  SendUserMessageInput,
+  SendUserMessageResult,
+} from "@zeyluna/db";
+import { SendClaimLostError, SpaceDeletionInProgressError } from "@zeyluna/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   inboundDeliveryClientNonce,

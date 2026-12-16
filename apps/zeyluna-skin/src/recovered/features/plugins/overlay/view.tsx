@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
-import type { PluginsOverlayParams } from "./entrypoint";
 import { PluginsBrowser, type PluginsBrowserProps } from "./browser";
+import type { PluginsOverlayParams } from "./entrypoint";
 
 export interface PluginsDialogProps extends PluginsOverlayParams {
   agentId?: string;
@@ -11,18 +11,20 @@ export interface PluginsDialogProps extends PluginsOverlayParams {
 
 export type PluginsOverlayContext = Omit<PluginsDialogProps, keyof PluginsOverlayParams | "isOpen">;
 
-export function normalizePluginsOverlayParams(params: PluginsOverlayParams): Required<PluginsOverlayParams> {
+export function normalizePluginsOverlayParams(
+  params: PluginsOverlayParams,
+): Required<PluginsOverlayParams> {
   return {
     focusBrowseQuery: params.focusBrowseQuery ?? "",
     focusPlugin: params.focusPlugin ?? "",
     focusServerId: params.focusServerId ?? "",
-    focusWorkflowId: params.focusWorkflowId ?? ""
+    focusWorkflowId: params.focusWorkflowId ?? "",
   };
 }
 
 export function createPluginsOverlayView(
   useOverlayContext: () => PluginsOverlayContext,
-  PluginsDialog: ComponentType<PluginsDialogProps>
+  PluginsDialog: ComponentType<PluginsDialogProps>,
 ) {
   return function PluginsOverlayView({ params }: { params: PluginsOverlayParams }) {
     const context = useOverlayContext();
@@ -39,7 +41,14 @@ export function PluginsDialogShell({ isOpen, onClose, ...browserProps }: Plugins
   if (!isOpen) return null;
   return (
     <div aria-label="Extensions" aria-modal="true" className="sand-plugins-dialog" role="dialog">
-      <button aria-label="Close" className="sand-plugins-dialog__close" onClick={onClose} type="button">×</button>
+      <button
+        aria-label="Close"
+        className="sand-plugins-dialog__close"
+        onClick={onClose}
+        type="button"
+      >
+        ×
+      </button>
       <PluginsBrowser {...browserProps} />
     </div>
   );

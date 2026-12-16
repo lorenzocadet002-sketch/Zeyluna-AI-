@@ -14,13 +14,25 @@ const SETUP_LABEL = "Setting up Zeyluna AI's computer";
 const EMPTY_WORKSPACE_LABEL = "New chat";
 const EMPTY_WORKSPACE_COPY = "No chats yet";
 const ROOT_ERROR_TITLE = "Something went wrong";
-const ROOT_ERROR_DETAIL = "Zeyluna AI hit an unexpected error while rendering. Reloading usually fixes it.";
+const ROOT_ERROR_DETAIL =
+  "Zeyluna AI hit an unexpected error while rendering. Reloading usually fixes it.";
 const ROOT_ERROR_RELOAD = "Reload";
 const ROOT_ERROR_COPY = "Copy error";
 const ROOT_ERROR_COPIED = "Copied";
 const ROOT_ERROR_SURFACE_CLASS = "sand-error-boundary--app";
 
-export type RootShellShortcut = "new-agent" | "command-palette" | "focus-search" | "focus-prompt" | "open-settings" | "open-tools" | "navigate-back" | "navigate-forward" | "previous-agent" | "next-agent" | `focus-agent-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
+export type RootShellShortcut =
+  | "new-agent"
+  | "command-palette"
+  | "focus-search"
+  | "focus-prompt"
+  | "open-settings"
+  | "open-tools"
+  | "navigate-back"
+  | "navigate-forward"
+  | "previous-agent"
+  | "next-agent"
+  | `focus-agent-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
 
 export interface RootShellShortcutEvent {
   defaultPrevented: boolean;
@@ -67,9 +79,13 @@ export function createRootShellNavigationState(): RootShellNavigationState {
   return { entries: [], cursor: -1, pendingTarget: null, appliedAgentId: null };
 }
 
-export function recordRootShellAgentSelection(state: RootShellNavigationState, agentId: string): RootShellNavigationState {
+export function recordRootShellAgentSelection(
+  state: RootShellNavigationState,
+  agentId: string,
+): RootShellNavigationState {
   if (agentId === state.appliedAgentId) return state;
-  if (agentId === state.pendingTarget) return { ...state, pendingTarget: null, appliedAgentId: agentId };
+  if (agentId === state.pendingTarget)
+    return { ...state, pendingTarget: null, appliedAgentId: agentId };
   const entries = [...state.entries.slice(0, state.cursor + 1), agentId];
   return { entries, cursor: entries.length - 1, pendingTarget: null, appliedAgentId: agentId };
 }
@@ -77,10 +93,10 @@ export function recordRootShellAgentSelection(state: RootShellNavigationState, a
 export function resolveRootShellNavigation(
   state: RootShellNavigationState,
   availableAgentIds: ReadonlySet<string>,
-  direction: "back" | "forward"
+  direction: "back" | "forward",
 ): { state: RootShellNavigationState; targetId: string } | null {
   const step = direction === "back" ? -1 : 1;
-  const current = state.cursor >= 0 ? state.entries[state.cursor] ?? null : null;
+  const current = state.cursor >= 0 ? (state.entries[state.cursor] ?? null) : null;
   for (let index = state.cursor + step; index >= 0 && index < state.entries.length; index += step) {
     const targetId = state.entries[index];
     if (targetId != null && availableAgentIds.has(targetId) && targetId !== current) {
@@ -93,7 +109,7 @@ export function resolveRootShellNavigation(
 export function resolveAdjacentAgentId(
   agentIds: readonly string[],
   activeAgentId: string,
-  direction: "previous" | "next"
+  direction: "previous" | "next",
 ): string | null {
   const activeIndex = agentIds.indexOf(activeAgentId);
   if (activeIndex < 0) return null;
@@ -107,12 +123,16 @@ export interface RootShellLoadingProps {
 
 export function RootShellLoading({ isVisible }: RootShellLoadingProps) {
   if (!isVisible) return null;
-  return <div aria-label={SETUP_LABEL} className="sand-loading" role="status">
-    <div className="sand-loading__content">
-      <span aria-hidden="true" className="sand-loading__mark" />
-      <span aria-hidden="true" className="sand-loading__heading">{SETUP_LABEL}</span>
+  return (
+    <div aria-label={SETUP_LABEL} className="sand-loading" role="status">
+      <div className="sand-loading__content">
+        <span aria-hidden="true" className="sand-loading__mark" />
+        <span aria-hidden="true" className="sand-loading__heading">
+          {SETUP_LABEL}
+        </span>
+      </div>
     </div>
-  </div>;
+  );
 }
 
 export interface RootShellEmptyWorkspaceProps {
@@ -121,9 +141,16 @@ export interface RootShellEmptyWorkspaceProps {
 
 export function RootShellEmptyWorkspace({ isVisible }: RootShellEmptyWorkspaceProps) {
   if (!isVisible) return null;
-  return <main aria-label={EMPTY_WORKSPACE_LABEL} className="sand-chat" data-empty="true" style={{ display: "grid", height: "100%", placeItems: "center" }}>
-    <p>{EMPTY_WORKSPACE_COPY}</p>
-  </main>;
+  return (
+    <main
+      aria-label={EMPTY_WORKSPACE_LABEL}
+      className="sand-chat"
+      data-empty="true"
+      style={{ display: "grid", height: "100%", placeItems: "center" }}
+    >
+      <p>{EMPTY_WORKSPACE_COPY}</p>
+    </main>
+  );
 }
 
 export interface RootShellFatalErrorProps {
@@ -133,11 +160,19 @@ export interface RootShellFatalErrorProps {
 
 export function RootShellFatalError({ error, componentStack }: RootShellFatalErrorProps) {
   void ROOT_ERROR_SURFACE_CLASS;
-  return <ErrorBoundarySurface
-    componentStack={componentStack}
-    error={error}
-    labels={{ copied: ROOT_ERROR_COPIED, copyError: ROOT_ERROR_COPY, detail: ROOT_ERROR_DETAIL, reload: ROOT_ERROR_RELOAD, title: ROOT_ERROR_TITLE }}
-  />;
+  return (
+    <ErrorBoundarySurface
+      componentStack={componentStack}
+      error={error}
+      labels={{
+        copied: ROOT_ERROR_COPIED,
+        copyError: ROOT_ERROR_COPY,
+        detail: ROOT_ERROR_DETAIL,
+        reload: ROOT_ERROR_RELOAD,
+        title: ROOT_ERROR_TITLE,
+      }}
+    />
+  );
 }
 
 interface RootShellErrorBoundaryProps {
@@ -149,7 +184,10 @@ interface RootShellErrorBoundaryState {
   componentStack: string | null;
 }
 
-export class RootShellErrorBoundary extends Component<RootShellErrorBoundaryProps, RootShellErrorBoundaryState> {
+export class RootShellErrorBoundary extends Component<
+  RootShellErrorBoundaryProps,
+  RootShellErrorBoundaryState
+> {
   state: RootShellErrorBoundaryState = { error: null, componentStack: null };
 
   static getDerivedStateFromError(error: Error): RootShellErrorBoundaryState {
@@ -162,8 +200,10 @@ export class RootShellErrorBoundary extends Component<RootShellErrorBoundaryProp
   }
 
   render() {
-    return this.state.error == null
-      ? this.props.children
-      : <RootShellFatalError componentStack={this.state.componentStack} error={this.state.error} />;
+    return this.state.error == null ? (
+      this.props.children
+    ) : (
+      <RootShellFatalError componentStack={this.state.componentStack} error={this.state.error} />
+    );
   }
 }

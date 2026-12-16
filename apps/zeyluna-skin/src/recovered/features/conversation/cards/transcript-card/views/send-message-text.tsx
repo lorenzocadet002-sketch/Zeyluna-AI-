@@ -1,7 +1,11 @@
 import { AssistantMessageContent } from "../../../workspace/transcript";
 import { classifySendMessageTextUrl } from "../send-message-text";
-import { projectLeafEntry, useTranscriptCardLeafProviders, type TranscriptCardLeafProps } from "./shared";
 import LinkCardView from "./link-card";
+import {
+  projectLeafEntry,
+  type TranscriptCardLeafProps,
+  useTranscriptCardLeafProviders,
+} from "./shared";
 
 // @evidence src/app/dist/renderer/assets/view-BuhxMXKm.js#byteOffset=0 (send-message:text lazy leaf)
 // @evidence src/app/dist/renderer/assets/view-BuhxMXKm.js#byteOffset=267 (content/images/streaming projection)
@@ -25,18 +29,33 @@ export function SendMessageTextTranscriptCard(props: TranscriptCardLeafProps) {
     ...(streaming ? { streaming } : {}),
   });
   if (url != null && providers?.urlCards != null) {
-    return <LinkCardView isGroupStart={props.adjacency?.isGroupStart} provider={providers.urlCards} url={url} whenUnavailable="url-card" />;
+    return (
+      <LinkCardView
+        isGroupStart={props.adjacency?.isGroupStart}
+        provider={providers.urlCards}
+        url={url}
+        whenUnavailable="url-card"
+      />
+    );
   }
 
-  return <div aria-label="Agent message" className="sand-message" data-group-start={props.adjacency?.isGroupStart || undefined} data-role="assistant" role="group">
-    <AssistantMessageContent
-      channel={message.channel}
-      images={message.images}
-      isSourceTrusted={true}
-      isStreaming={streaming}
-      text={message.content}
-    />
-  </div>;
+  return (
+    <div
+      aria-label="Agent message"
+      className="sand-message"
+      data-group-start={props.adjacency?.isGroupStart || undefined}
+      data-role="assistant"
+      role="group"
+    >
+      <AssistantMessageContent
+        channel={message.channel}
+        images={message.images}
+        isSourceTrusted={true}
+        isStreaming={streaming}
+        text={message.content}
+      />
+    </div>
+  );
 }
 
 export default SendMessageTextTranscriptCard;

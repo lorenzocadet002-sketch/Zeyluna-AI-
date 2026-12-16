@@ -1,6 +1,6 @@
-import type { Routine, RpcInput } from "@rakazo/contracts";
-import { filtersForActiveTriggers, routineEventTriggers } from "@rakazo/contracts";
-import type { RoutineDraft } from "@rakazo/core";
+import type { Routine, RpcInput } from "@zeyluna/contracts";
+import { filtersForActiveTriggers, routineEventTriggers } from "@zeyluna/contracts";
+import type { RoutineDraft } from "@zeyluna/core";
 import {
   cronFromPreset,
   draftFromRoutine,
@@ -11,7 +11,7 @@ import {
   routineEndUpdate,
   routineEventTriggered,
   routineItemTrackingUpdate,
-} from "@rakazo/core";
+} from "@zeyluna/core";
 import type { RoutineWebTrigger } from "./routine";
 import { routineWebTriggers } from "./routine";
 

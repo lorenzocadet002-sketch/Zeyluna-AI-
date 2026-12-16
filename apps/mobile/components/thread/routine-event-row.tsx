@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { botInboundUrl, isIdentityConfirmationRequired } from "@rakazo/contracts";
-import { errorCode } from "@rakazo/core";
-import { bestEffort } from "@rakazo/logging/best-effort";
+import { botInboundUrl, isIdentityConfirmationRequired } from "@zeyluna/contracts";
+import { errorCode } from "@zeyluna/core";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import * as Clipboard from "expo-clipboard";
 import { useIsFocused } from "expo-router";
 import { useRef } from "react";

@@ -11,7 +11,7 @@ export const UI_LAYOUT_SLICE = {
   slice: "ui-layout",
   schemaVersion: 3,
   scope: "client-persisted",
-  accountSensitive: false
+  accountSensitive: false,
 } as const;
 
 export const LEGACY_UI_LAYOUT_KEYS = {
@@ -19,28 +19,28 @@ export const LEGACY_UI_LAYOUT_KEYS = {
   sidebarCollapsed: "sand.sidebar.collapsed",
   infoPaneOpen: "sand.infoPane.open",
   infoPaneWidth: "sand.infoPane.width",
-  boxDesktopModalHeight: "sand.boxDesktopModal.stageHeight"
+  boxDesktopModalHeight: "sand.boxDesktopModal.stageHeight",
 } as const;
 
 export const SIDEBAR_LAYOUT_DEFAULTS = {
   expandedWidth: 280,
-  isCollapsed: false
+  isCollapsed: false,
 } as const;
 
 export const SIDEBAR_LAYOUT_BOUNDS = {
   minExpandedWidth: 240,
   maxExpandedWidth: 400,
-  collapsedWidth: 88
+  collapsedWidth: 88,
 } as const;
 
 export const INFO_PANE_LAYOUT_DEFAULTS = {
   isOpen: false,
-  width: 320
+  width: 320,
 } as const;
 
 export const INFO_PANE_LAYOUT_BOUNDS = {
   minWidth: 280,
-  maxWidth: 480
+  maxWidth: 480,
 } as const;
 
 export interface SidebarLayoutState {
@@ -60,7 +60,7 @@ export interface UiLayoutState {
 
 export const DEFAULT_UI_LAYOUT_STATE: UiLayoutState = {
   sidebar: { ...SIDEBAR_LAYOUT_DEFAULTS },
-  infoPane: { ...INFO_PANE_LAYOUT_DEFAULTS }
+  infoPane: { ...INFO_PANE_LAYOUT_DEFAULTS },
 };
 
 export const UI_LAYOUT_PERSISTENCE_KEY = "sand.client.slice.ui-layout";
@@ -102,21 +102,25 @@ function projectSidebarLayout(value: unknown): SidebarLayoutState {
     expandedWidth: clamp(
       finiteNumber(sidebar.expandedWidth, SIDEBAR_LAYOUT_DEFAULTS.expandedWidth),
       SIDEBAR_LAYOUT_BOUNDS.minExpandedWidth,
-      SIDEBAR_LAYOUT_BOUNDS.maxExpandedWidth
+      SIDEBAR_LAYOUT_BOUNDS.maxExpandedWidth,
     ),
-    isCollapsed: typeof sidebar.isCollapsed === "boolean" ? sidebar.isCollapsed : SIDEBAR_LAYOUT_DEFAULTS.isCollapsed
+    isCollapsed:
+      typeof sidebar.isCollapsed === "boolean"
+        ? sidebar.isCollapsed
+        : SIDEBAR_LAYOUT_DEFAULTS.isCollapsed,
   };
 }
 
 function projectInfoPaneLayout(value: unknown): InfoPaneLayoutState {
   const infoPane = isRecord(value) ? value : {};
   return {
-    isOpen: typeof infoPane.isOpen === "boolean" ? infoPane.isOpen : INFO_PANE_LAYOUT_DEFAULTS.isOpen,
+    isOpen:
+      typeof infoPane.isOpen === "boolean" ? infoPane.isOpen : INFO_PANE_LAYOUT_DEFAULTS.isOpen,
     width: clamp(
       finiteNumber(infoPane.width, INFO_PANE_LAYOUT_DEFAULTS.width),
       INFO_PANE_LAYOUT_BOUNDS.minWidth,
-      INFO_PANE_LAYOUT_BOUNDS.maxWidth
-    )
+      INFO_PANE_LAYOUT_BOUNDS.maxWidth,
+    ),
   };
 }
 
@@ -125,7 +129,7 @@ export function projectUiLayout(value: unknown): UiLayoutState | null {
   if (!isRecord(value)) return null;
   return {
     sidebar: projectSidebarLayout(value.sidebar),
-    infoPane: projectInfoPaneLayout(value.infoPane)
+    infoPane: projectInfoPaneLayout(value.infoPane),
   };
 }
 
@@ -137,33 +141,49 @@ export function projectLegacyUiLayout(value: unknown): UiLayoutState | null {
       expandedWidth: clamp(
         finiteNumber(value.sidebarWidth, SIDEBAR_LAYOUT_DEFAULTS.expandedWidth),
         SIDEBAR_LAYOUT_BOUNDS.minExpandedWidth,
-        SIDEBAR_LAYOUT_BOUNDS.maxExpandedWidth
+        SIDEBAR_LAYOUT_BOUNDS.maxExpandedWidth,
       ),
-      isCollapsed: typeof value.sidebarCollapsed === "boolean" ? value.sidebarCollapsed : SIDEBAR_LAYOUT_DEFAULTS.isCollapsed
+      isCollapsed:
+        typeof value.sidebarCollapsed === "boolean"
+          ? value.sidebarCollapsed
+          : SIDEBAR_LAYOUT_DEFAULTS.isCollapsed,
     },
     infoPane: {
-      isOpen: typeof value.infoPaneOpen === "boolean" ? value.infoPaneOpen : INFO_PANE_LAYOUT_DEFAULTS.isOpen,
+      isOpen:
+        typeof value.infoPaneOpen === "boolean"
+          ? value.infoPaneOpen
+          : INFO_PANE_LAYOUT_DEFAULTS.isOpen,
       width: clamp(
         finiteNumber(value.infoPaneWidth, INFO_PANE_LAYOUT_DEFAULTS.width),
         INFO_PANE_LAYOUT_BOUNDS.minWidth,
-        INFO_PANE_LAYOUT_BOUNDS.maxWidth
-      )
-    }
+        INFO_PANE_LAYOUT_BOUNDS.maxWidth,
+      ),
+    },
   };
 }
 
 /** Mirrors uiState.setSidebarLayout while preserving the unrelated info-pane state. */
 export function applySidebarLayout(state: UiLayoutState, next: SidebarLayoutState): UiLayoutState {
   const sidebar = projectSidebarLayout(next);
-  if (state.sidebar.expandedWidth === sidebar.expandedWidth && state.sidebar.isCollapsed === sidebar.isCollapsed) return state;
+  if (
+    state.sidebar.expandedWidth === sidebar.expandedWidth &&
+    state.sidebar.isCollapsed === sidebar.isCollapsed
+  )
+    return state;
   return { ...state, sidebar };
 }
 
-function parseEnvelope(value: string | null): { kind: "absent" } | { kind: "corrupt" } | { kind: "envelope"; schemaVersion: number; value: unknown } {
+function parseEnvelope(
+  value: string | null,
+):
+  | { kind: "absent" }
+  | { kind: "corrupt" }
+  | { kind: "envelope"; schemaVersion: number; value: unknown } {
   if (value == null) return { kind: "absent" };
   try {
     const parsed: unknown = JSON.parse(value);
-    if (!isRecord(parsed) || typeof parsed.schemaVersion !== "number" || !("value" in parsed)) return { kind: "corrupt" };
+    if (!isRecord(parsed) || typeof parsed.schemaVersion !== "number" || !("value" in parsed))
+      return { kind: "corrupt" };
     return { kind: "envelope", schemaVersion: parsed.schemaVersion, value: parsed.value };
   } catch {
     return { kind: "corrupt" };
@@ -179,13 +199,21 @@ function parseLegacyNumber(value: string | null, fallback: number): number {
 function projectLegacyValues(values: readonly (string | null)[]): UiLayoutState {
   return {
     sidebar: {
-      expandedWidth: clamp(parseLegacyNumber(values[0], SIDEBAR_LAYOUT_DEFAULTS.expandedWidth), SIDEBAR_LAYOUT_BOUNDS.minExpandedWidth, SIDEBAR_LAYOUT_BOUNDS.maxExpandedWidth),
-      isCollapsed: values[1] === "1"
+      expandedWidth: clamp(
+        parseLegacyNumber(values[0], SIDEBAR_LAYOUT_DEFAULTS.expandedWidth),
+        SIDEBAR_LAYOUT_BOUNDS.minExpandedWidth,
+        SIDEBAR_LAYOUT_BOUNDS.maxExpandedWidth,
+      ),
+      isCollapsed: values[1] === "1",
     },
     infoPane: {
       isOpen: values[2] === "1",
-      width: clamp(parseLegacyNumber(values[3], INFO_PANE_LAYOUT_DEFAULTS.width), INFO_PANE_LAYOUT_BOUNDS.minWidth, INFO_PANE_LAYOUT_BOUNDS.maxWidth)
-    }
+      width: clamp(
+        parseLegacyNumber(values[3], INFO_PANE_LAYOUT_DEFAULTS.width),
+        INFO_PANE_LAYOUT_BOUNDS.minWidth,
+        INFO_PANE_LAYOUT_BOUNDS.maxWidth,
+      ),
+    },
   };
 }
 
@@ -211,14 +239,16 @@ export function createUiLayoutStateStore(persistence: UiLayoutPersistencePort): 
   };
   const enqueueWrite = (): void => {
     const value = current();
-    writes = writes.then(() => persistence.write(UI_LAYOUT_PERSISTENCE_KEY, serializedLayout(value))).catch(() => {});
+    writes = writes
+      .then(() => persistence.write(UI_LAYOUT_PERSISTENCE_KEY, serializedLayout(value)))
+      .catch(() => {});
   };
   const legacyKeys = [
     LEGACY_UI_LAYOUT_KEYS.sidebarWidth,
     LEGACY_UI_LAYOUT_KEYS.sidebarCollapsed,
     LEGACY_UI_LAYOUT_KEYS.infoPaneOpen,
     LEGACY_UI_LAYOUT_KEYS.infoPaneWidth,
-    LEGACY_UI_LAYOUT_KEYS.boxDesktopModalHeight
+    LEGACY_UI_LAYOUT_KEYS.boxDesktopModalHeight,
   ] as const;
 
   return {
@@ -235,8 +265,16 @@ export function createUiLayoutStateStore(persistence: UiLayoutPersistencePort): 
         return;
       }
       if (stored.kind === "envelope") {
-        if (stored.schemaVersion !== 1 && stored.schemaVersion !== 2 && stored.schemaVersion !== UI_LAYOUT_SLICE.schemaVersion) return;
-        const projected = stored.schemaVersion === 1 ? projectLegacyUiLayout(stored.value) : projectUiLayout(stored.value);
+        if (
+          stored.schemaVersion !== 1 &&
+          stored.schemaVersion !== 2 &&
+          stored.schemaVersion !== UI_LAYOUT_SLICE.schemaVersion
+        )
+          return;
+        const projected =
+          stored.schemaVersion === 1
+            ? projectLegacyUiLayout(stored.value)
+            : projectUiLayout(stored.value);
         if (projected != null && isCurrent()) replace(projected);
         return;
       }
@@ -265,7 +303,11 @@ export function createUiLayoutStateStore(persistence: UiLayoutPersistencePort): 
     },
     setInfoPaneWidth(width) {
       if (disposed) return;
-      const nextWidth = clamp(width, INFO_PANE_LAYOUT_BOUNDS.minWidth, INFO_PANE_LAYOUT_BOUNDS.maxWidth);
+      const nextWidth = clamp(
+        width,
+        INFO_PANE_LAYOUT_BOUNDS.minWidth,
+        INFO_PANE_LAYOUT_BOUNDS.maxWidth,
+      );
       if (infoPane.get().width === nextWidth) return;
       replace({ ...current(), infoPane: { ...infoPane.get(), width: nextWidth } });
       enqueueWrite();
@@ -273,6 +315,6 @@ export function createUiLayoutStateStore(persistence: UiLayoutPersistencePort): 
     dispose() {
       disposed = true;
       restoreGeneration += 1;
-    }
+    },
   };
 }

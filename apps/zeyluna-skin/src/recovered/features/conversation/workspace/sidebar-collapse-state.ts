@@ -10,13 +10,13 @@ export const UI_AGENT_REFS_SLICE = {
   slice: "ui-agent-refs",
   schemaVersion: 1,
   scope: "client-persisted",
-  accountSensitive: true
+  accountSensitive: true,
 } as const;
 
 export const LEGACY_SIDEBAR_KEYS = {
   pinnedAgents: "sand.pinnedAgentIds",
   reactionPins: "sand.reactions.pinned",
-  mentionRecents: "sand.mention.recents"
+  mentionRecents: "sand.mention.recents",
 } as const;
 
 const MAX_MENTION_RECENTS = 20;
@@ -65,7 +65,7 @@ export const EMPTY_UI_AGENT_REFS_STATE: UiAgentRefsState = {
   pinnedAgentIds: [],
   collapsedSectionIds: [],
   mentionRecents: [],
-  emojiRecents: []
+  emojiRecents: [],
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -73,7 +73,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function stringArray(value: unknown, fallback: string[] = []): string[] {
-  return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : fallback;
+  return Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === "string")
+    : fallback;
 }
 
 function mentionRecents(value: unknown): UiAgentMentionRecent[] {
@@ -83,7 +85,12 @@ function mentionRecents(value: unknown): UiAgentMentionRecent[] {
     if (!isRecord(entry)) continue;
     const category = entry.category;
     const id = entry.id;
-    if ((category !== "assistants" && category !== "automations" && category !== "tools") || typeof id !== "string" || id.length === 0) continue;
+    if (
+      (category !== "assistants" && category !== "automations" && category !== "tools") ||
+      typeof id !== "string" ||
+      id.length === 0
+    )
+      continue;
     result.push({ category, id });
     if (result.length >= MAX_MENTION_RECENTS) break;
   }
@@ -114,7 +121,7 @@ function projectUiAgentRefs(value: unknown): UiAgentRefsState | null {
     pinnedAgentIds: stringArray(value.pinnedAgentIds),
     collapsedSectionIds: stringArray(value.collapsedSectionIds),
     mentionRecents: mentionRecents(value.mentionRecents),
-    emojiRecents: stringArray(value.emojiRecents).slice(0, MAX_EMOJI_RECENTS)
+    emojiRecents: stringArray(value.emojiRecents).slice(0, MAX_EMOJI_RECENTS),
   };
 }
 
@@ -122,8 +129,12 @@ function parseEnvelope(value: string | null): ClientSliceRead {
   if (value == null) return { kind: "absent" };
   try {
     const parsed: unknown = JSON.parse(value);
-    if (!isRecord(parsed) || typeof parsed.schemaVersion !== "number" || !("value" in parsed)) return { kind: "corrupt" };
-    return { kind: "envelope", envelope: { schemaVersion: parsed.schemaVersion, value: parsed.value } };
+    if (!isRecord(parsed) || typeof parsed.schemaVersion !== "number" || !("value" in parsed))
+      return { kind: "corrupt" };
+    return {
+      kind: "envelope",
+      envelope: { schemaVersion: parsed.schemaVersion, value: parsed.value },
+    };
   } catch {
     return { kind: "corrupt" };
   }
@@ -138,40 +149,51 @@ export function uiAgentRefsPersistenceKey(accountSlot: string): string {
   return `sand.client.slice.account.${encodeAccountSlot(accountSlot)}.${UI_AGENT_REFS_SLICE.slice}`;
 }
 
-export function createSidebarCollapsePersistence(clientPersistence: AgentDesktopBridge["clientPersistence"]): SidebarCollapsePersistence {
+export function createSidebarCollapsePersistence(
+  clientPersistence: AgentDesktopBridge["clientPersistence"],
+): SidebarCollapsePersistence {
   return {
     slice: {
       async read(accountSlot) {
         return parseEnvelope(await clientPersistence.read(uiAgentRefsPersistenceKey(accountSlot)));
       },
       async write({ accountSlot, value }) {
-        await clientPersistence.write(uiAgentRefsPersistenceKey(accountSlot), JSON.stringify({ schemaVersion: UI_AGENT_REFS_SLICE.schemaVersion, value }));
+        await clientPersistence.write(
+          uiAgentRefsPersistenceKey(accountSlot),
+          JSON.stringify({ schemaVersion: UI_AGENT_REFS_SLICE.schemaVersion, value }),
+        );
       },
       async clear(accountSlot) {
         await clientPersistence.remove(uiAgentRefsPersistenceKey(accountSlot));
-      }
+      },
     },
     legacy: {
       read: (key) => clientPersistence.read(key),
-      remove: (key) => clientPersistence.remove(key)
-    }
+      remove: (key) => clientPersistence.remove(key),
+    },
   };
 }
 
-async function readLegacyUiAgentRefs(persistence: LegacyUiAgentRefsPersistence): Promise<{ value: UiAgentRefsState; keys: string[] }> {
+async function readLegacyUiAgentRefs(
+  persistence: LegacyUiAgentRefsPersistence,
+): Promise<{ value: UiAgentRefsState; keys: string[] }> {
   const entries = await Promise.all([
     persistence.read(LEGACY_SIDEBAR_KEYS.pinnedAgents),
     persistence.read(LEGACY_SIDEBAR_KEYS.reactionPins),
-    persistence.read(LEGACY_SIDEBAR_KEYS.mentionRecents)
+    persistence.read(LEGACY_SIDEBAR_KEYS.mentionRecents),
   ]);
   return {
     value: {
       pinnedAgentIds: parseLegacyStringArray(entries[0]),
       collapsedSectionIds: [],
       mentionRecents: parseLegacyMentionRecents(entries[2]),
-      emojiRecents: []
+      emojiRecents: [],
     },
-    keys: [LEGACY_SIDEBAR_KEYS.pinnedAgents, LEGACY_SIDEBAR_KEYS.reactionPins, LEGACY_SIDEBAR_KEYS.mentionRecents].filter((_, index) => entries[index] != null)
+    keys: [
+      LEGACY_SIDEBAR_KEYS.pinnedAgents,
+      LEGACY_SIDEBAR_KEYS.reactionPins,
+      LEGACY_SIDEBAR_KEYS.mentionRecents,
+    ].filter((_, index) => entries[index] != null),
   };
 }
 
@@ -179,7 +201,11 @@ function statesEqual(left: readonly string[], right: readonly string[]): boolean
   return left.length === right.length && left.every((entry, index) => entry === right[index]);
 }
 
-export function setCollapsedSectionIds(current: readonly string[], sectionId: string, collapsed: boolean): string[] {
+export function setCollapsedSectionIds(
+  current: readonly string[],
+  sectionId: string,
+  collapsed: boolean,
+): string[] {
   if (sectionId.length === 0) return [...current];
   if (current.includes(sectionId) === collapsed) return [...current];
   return collapsed ? [...current, sectionId] : current.filter((entry) => entry !== sectionId);
@@ -198,30 +224,35 @@ export interface SidebarCollapseStateStore {
   dispose(): void;
 }
 
-export function createSidebarCollapseStateStore(persistence: SidebarCollapsePersistence): SidebarCollapseStateStore {
+export function createSidebarCollapseStateStore(
+  persistence: SidebarCollapsePersistence,
+): SidebarCollapseStateStore {
   const stateStore = createSnapshotStore<UiAgentRefsState>({
     pinnedAgentIds: [],
     collapsedSectionIds: [],
     mentionRecents: [],
-    emojiRecents: []
+    emojiRecents: [],
   });
   let accountSlot: string | null = null;
   let generation = 0;
   let disposed = false;
   let writes = Promise.resolve();
 
-  const isCurrent = (expectedGeneration: number): boolean => !disposed && generation === expectedGeneration;
+  const isCurrent = (expectedGeneration: number): boolean =>
+    !disposed && generation === expectedGeneration;
   const enqueueWrite = (value: UiAgentRefsState): void => {
     if (accountSlot == null) return;
     const slot = accountSlot;
-    writes = writes.then(() => persistence.slice.write({ accountSlot: slot, value })).catch(() => {});
+    writes = writes
+      .then(() => persistence.slice.write({ accountSlot: slot, value }))
+      .catch(() => {});
   };
   const replaceState = (next: UiAgentRefsState): void => {
     stateStore.set({
       pinnedAgentIds: [...next.pinnedAgentIds],
       collapsedSectionIds: [...next.collapsedSectionIds],
       mentionRecents: next.mentionRecents.map((entry) => ({ ...entry })),
-      emojiRecents: [...next.emojiRecents]
+      emojiRecents: [...next.emojiRecents],
     });
   };
 
@@ -233,7 +264,11 @@ export function createSidebarCollapseStateStore(persistence: SidebarCollapsePers
     setSectionCollapsed(sectionId, collapsed) {
       if (disposed || sectionId.length === 0) return;
       const state = stateStore.get();
-      const nextCollapsedSectionIds = setCollapsedSectionIds(state.collapsedSectionIds, sectionId, collapsed);
+      const nextCollapsedSectionIds = setCollapsedSectionIds(
+        state.collapsedSectionIds,
+        sectionId,
+        collapsed,
+      );
       if (statesEqual(state.collapsedSectionIds, nextCollapsedSectionIds)) return;
       const next = { ...state, collapsedSectionIds: nextCollapsedSectionIds };
       stateStore.set(next);
@@ -241,12 +276,21 @@ export function createSidebarCollapseStateStore(persistence: SidebarCollapsePers
     },
     toggleSectionCollapsed(sectionId) {
       if (disposed || sectionId.length === 0) return;
-      this.setSectionCollapsed(sectionId, !stateStore.get().collapsedSectionIds.includes(sectionId));
+      this.setSectionCollapsed(
+        sectionId,
+        !stateStore.get().collapsedSectionIds.includes(sectionId),
+      );
     },
     recordEmojiRecent(emoji) {
       if (disposed || emoji.length === 0) return;
       const state = stateStore.get();
-      const next = { ...state, emojiRecents: [emoji, ...state.emojiRecents.filter((entry) => entry !== emoji)].slice(0, MAX_EMOJI_RECENTS) };
+      const next = {
+        ...state,
+        emojiRecents: [emoji, ...state.emojiRecents.filter((entry) => entry !== emoji)].slice(
+          0,
+          MAX_EMOJI_RECENTS,
+        ),
+      };
       stateStore.set(next);
       enqueueWrite(next);
     },
@@ -260,7 +304,8 @@ export function createSidebarCollapseStateStore(persistence: SidebarCollapsePers
       if (!isCurrent(expectedGeneration) || accountSlot !== nextAccountSlot) return;
       if (stored.kind === "corrupt") {
         await persistence.slice.clear(nextAccountSlot);
-        if (isCurrent(expectedGeneration) && accountSlot === nextAccountSlot) replaceState(EMPTY_UI_AGENT_REFS_STATE);
+        if (isCurrent(expectedGeneration) && accountSlot === nextAccountSlot)
+          replaceState(EMPTY_UI_AGENT_REFS_STATE);
         return;
       }
       if (stored.kind === "absent") {
@@ -277,7 +322,8 @@ export function createSidebarCollapseStateStore(persistence: SidebarCollapsePers
       const projected = projectUiAgentRefs(stored.envelope.value);
       if (projected == null) {
         await persistence.slice.clear(nextAccountSlot);
-        if (isCurrent(expectedGeneration) && accountSlot === nextAccountSlot) replaceState(EMPTY_UI_AGENT_REFS_STATE);
+        if (isCurrent(expectedGeneration) && accountSlot === nextAccountSlot)
+          replaceState(EMPTY_UI_AGENT_REFS_STATE);
         return;
       }
       replaceState(projected);
@@ -294,6 +340,6 @@ export function createSidebarCollapseStateStore(persistence: SidebarCollapsePers
       if (disposed) return;
       disposed = true;
       generation += 1;
-    }
+    },
   };
 }

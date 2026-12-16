@@ -8,9 +8,9 @@ import type {
   AgentToolExecutionResult,
   ConnectorTool,
   ModelCallObserver,
-} from "@rakazo/adapter-kit";
-import { FLEET_TOOL_NAMES } from "@rakazo/contracts";
-import { batchActions, humanizeToolName, redactSecrets } from "@rakazo/core";
+} from "@zeyluna/adapter-kit";
+import { FLEET_TOOL_NAMES } from "@zeyluna/contracts";
+import { batchActions, humanizeToolName, redactSecrets } from "@zeyluna/core";
 import { MAX_APPROVAL_DETAIL_LENGTH } from "../../../approvals/approval-ask.js";
 import {
   isInternalAgentToolResult,

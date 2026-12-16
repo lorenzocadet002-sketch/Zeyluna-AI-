@@ -1,13 +1,13 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useQuery } from "@tanstack/react-query";
 import {
   PAGE_WEB_APP_SPACE_PARAM,
   pageWebAppIconUrl,
   pageWebAppManifestUrl,
-} from "@rakazo/contracts";
-import { followStream } from "@rakazo/core";
-import { Button, SectionHeading } from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/contracts";
+import { followStream } from "@zeyluna/core";
+import { Button, SectionHeading } from "@zeyluna/ui-web";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { DownloadPdfButton } from "../components/pages/DownloadPdfButton";

@@ -8,11 +8,11 @@ import type {
   JobTransaction,
   JobWorkerHost,
   QueuedAhead,
-} from "@rakazo/adapter-kit";
-import { jobDeferral, RetryJobLaterError } from "@rakazo/adapter-kit";
-import type { DatabaseOutage, PrismaClient } from "@rakazo/db";
-import { databaseCapacityBackoffMs, databaseOutage } from "@rakazo/db";
-import { getLogger, runCorrelatedJob, unwrapJobPayload, wrapJobPayload } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import { jobDeferral, RetryJobLaterError } from "@zeyluna/adapter-kit";
+import type { DatabaseOutage, PrismaClient } from "@zeyluna/db";
+import { databaseCapacityBackoffMs, databaseOutage } from "@zeyluna/db";
+import { getLogger, runCorrelatedJob, unwrapJobPayload, wrapJobPayload } from "@zeyluna/logging";
 import type { JobHelpers, Runner, WorkerUtils } from "graphile-worker";
 import { Logger, makeWorkerUtils, run } from "graphile-worker";
 import type { Pool } from "pg";

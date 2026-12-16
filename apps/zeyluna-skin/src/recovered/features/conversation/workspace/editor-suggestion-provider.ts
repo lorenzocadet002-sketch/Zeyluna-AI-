@@ -1,8 +1,8 @@
 import type { RawPortCoordinatorSource } from "../../../runtime/coordinator-source";
 import {
-  searchEmoji,
   type EmojiCatalog,
   type EmojiEntry,
+  searchEmoji,
 } from "../cards/transcript-card/emoji-catalog";
 
 // Immutable prompt suggestion contracts:
@@ -57,7 +57,13 @@ export interface EditorWorkflowSuggestion {
   readonly keywords: readonly string[];
   readonly trigger: { readonly schedule: string; readonly isEnabled: boolean } | null;
   readonly icon: EditorSuggestionIcon;
-  readonly insert: { readonly type: "workflow"; readonly id: string; readonly label: string; readonly iconId?: string; readonly iconUrl?: string };
+  readonly insert: {
+    readonly type: "workflow";
+    readonly id: string;
+    readonly label: string;
+    readonly iconId?: string;
+    readonly iconUrl?: string;
+  };
 }
 
 export interface EditorMcpSuggestion {
@@ -68,10 +74,19 @@ export interface EditorMcpSuggestion {
   readonly subtitle?: string;
   readonly keywords: readonly string[];
   readonly icon: EditorSuggestionIcon;
-  readonly insert: { readonly type: "workflow"; readonly id: string; readonly label: string; readonly iconId?: string; readonly iconUrl?: string };
+  readonly insert: {
+    readonly type: "workflow";
+    readonly id: string;
+    readonly label: string;
+    readonly iconId?: string;
+    readonly iconUrl?: string;
+  };
 }
 
-export type EditorSuggestionEntry = EditorMentionSuggestion | EditorWorkflowSuggestion | EditorMcpSuggestion;
+export type EditorSuggestionEntry =
+  | EditorMentionSuggestion
+  | EditorWorkflowSuggestion
+  | EditorMcpSuggestion;
 export type EditorSuggestionInsert = EditorSuggestionEntry["insert"];
 
 export interface EditorSuggestionRecents {
@@ -81,23 +96,60 @@ export interface EditorSuggestionRecents {
   recordEmoji?(id: string): void;
 }
 
-export interface EditorSuggestionSource extends Pick<RawPortCoordinatorSource, "listAgents" | "getAgentWorkflows"> {
+export interface EditorSuggestionSource
+  extends Pick<RawPortCoordinatorSource, "listAgents" | "getAgentWorkflows"> {
   readonly subscribeTransportState?: RawPortCoordinatorSource["subscribeTransportState"];
 }
 
 export type EditorSuggestionSnapshot =
-  | { readonly status: "idle"; readonly entries: readonly EditorSuggestionEntry[]; readonly prReferences: readonly never[] }
-  | { readonly status: "loading"; readonly entries: readonly EditorSuggestionEntry[]; readonly prReferences: readonly never[] }
-  | { readonly status: "ready"; readonly entries: readonly EditorSuggestionEntry[]; readonly prReferences: readonly never[] }
-  | { readonly status: "empty"; readonly entries: readonly []; readonly prReferences: readonly never[] }
-  | { readonly status: "failed"; readonly entries: readonly EditorSuggestionEntry[]; readonly prReferences: readonly never[]; readonly error: unknown }
-  | { readonly status: "unavailable"; readonly entries: readonly []; readonly prReferences: readonly never[] }
-  | { readonly status: "cancelled"; readonly entries: readonly EditorSuggestionEntry[]; readonly prReferences: readonly never[] };
+  | {
+      readonly status: "idle";
+      readonly entries: readonly EditorSuggestionEntry[];
+      readonly prReferences: readonly never[];
+    }
+  | {
+      readonly status: "loading";
+      readonly entries: readonly EditorSuggestionEntry[];
+      readonly prReferences: readonly never[];
+    }
+  | {
+      readonly status: "ready";
+      readonly entries: readonly EditorSuggestionEntry[];
+      readonly prReferences: readonly never[];
+    }
+  | {
+      readonly status: "empty";
+      readonly entries: readonly [];
+      readonly prReferences: readonly never[];
+    }
+  | {
+      readonly status: "failed";
+      readonly entries: readonly EditorSuggestionEntry[];
+      readonly prReferences: readonly never[];
+      readonly error: unknown;
+    }
+  | {
+      readonly status: "unavailable";
+      readonly entries: readonly [];
+      readonly prReferences: readonly never[];
+    }
+  | {
+      readonly status: "cancelled";
+      readonly entries: readonly EditorSuggestionEntry[];
+      readonly prReferences: readonly never[];
+    };
 
 export interface EditorSuggestionController {
   getSnapshot(): EditorSuggestionSnapshot;
   subscribe(listener: () => void): () => void;
-  setScope(scope: { readonly accountKey: string | null; readonly agentId: string | null; readonly allowEveryone?: boolean }, recents?: Partial<EditorSuggestionRecents>): void;
+  setScope(
+    scope: {
+      readonly accountKey: string | null;
+      readonly agentId: string | null;
+      readonly allowEveryone?: boolean;
+    },
+    recents?: Partial<EditorSuggestionRecents>,
+  ): void;
   refresh(): Promise<EditorSuggestionSnapshot>;
   mentionRows(query: string): readonly EditorSuggestionEntry[];
   workflowRows(query: string): readonly EditorWorkflowSuggestion[];
@@ -119,15 +171,24 @@ function nonEmptyString(value: unknown): string | null {
 }
 
 function stringArray(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string" && entry.length > 0) : [];
+  return Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === "string" && entry.length > 0)
+    : [];
 }
 
 function finiteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
-function projectTrigger(value: unknown): { readonly schedule: string; readonly isEnabled: boolean } | null {
-  if (!isRecord(value) || typeof value.schedule !== "string" || typeof value.isEnabled !== "boolean") return null;
+function projectTrigger(
+  value: unknown,
+): { readonly schedule: string; readonly isEnabled: boolean } | null {
+  if (
+    !isRecord(value) ||
+    typeof value.schedule !== "string" ||
+    typeof value.isEnabled !== "boolean"
+  )
+    return null;
   return { schedule: value.schedule, isEnabled: value.isEnabled };
 }
 
@@ -149,9 +210,14 @@ function projectWorkflow(value: unknown): EditorWorkflowSuggestion | null {
     ...(scheduleDescription == null ? {} : { subtitle: scheduleDescription }),
     keywords: [name, scheduleDescription ?? ""].filter((entry) => entry.length > 0),
     trigger,
-    icon: iconId != null || iconUrl != null
-      ? { type: "tool", ...(iconId == null ? {} : { iconId }), ...(iconUrl == null ? {} : { iconUrl }) }
-      : { type: "tool", fallback: "clock" },
+    icon:
+      iconId != null || iconUrl != null
+        ? {
+            type: "tool",
+            ...(iconId == null ? {} : { iconId }),
+            ...(iconUrl == null ? {} : { iconUrl }),
+          }
+        : { type: "tool", fallback: "clock" },
     insert: {
       type: "workflow",
       id,
@@ -163,7 +229,10 @@ function projectWorkflow(value: unknown): EditorWorkflowSuggestion | null {
 }
 
 /** Projects only the trusted, renderer-safe member fields from listAgents. */
-export function projectMentionMembers(value: unknown, allowEveryone = true): EditorMentionSuggestion[] {
+export function projectMentionMembers(
+  value: unknown,
+  allowEveryone = true,
+): EditorMentionSuggestion[] {
   if (!Array.isArray(value)) return [];
   const result: EditorMentionSuggestion[] = [];
   const seen = new Set<string>();
@@ -182,7 +251,9 @@ export function projectMentionMembers(value: unknown, allowEveryone = true): Edi
       category: "assistants",
       label,
       ...(isGroup && members.length > 0 ? { subtitle: `${members.length} agents` } : {}),
-      keywords: [label, typeof candidate.title === "string" ? candidate.title : ""].filter((entry) => entry.length > 0),
+      keywords: [label, typeof candidate.title === "string" ? candidate.title : ""].filter(
+        (entry) => entry.length > 0,
+      ),
       icon: isGroup ? { type: "group" } : { type: "agent" },
       isGroup,
       insert: { type: "mention", id, label },
@@ -221,7 +292,12 @@ function recencyKey(entry: EditorSuggestionEntry): string {
 }
 
 function normalizeSuggestionText(value: string): string {
-  return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
 }
 
 function fuzzySuggestionScore(value: string, token: string): number | null {
@@ -235,8 +311,15 @@ function fuzzySuggestionScore(value: string, token: string): number | null {
     if (lower[index] !== token[matched]) continue;
     if (first < 0) first = index;
     const previous = index === 0 ? "" : value[index - 1]!;
-    const boundary = index === 0 || previous === " " || previous === "-" || previous === "_" || previous === "/" || previous === ".";
-    const camelBoundary = previous >= "a" && previous <= "z" && value[index]! >= "A" && value[index]! <= "Z";
+    const boundary =
+      index === 0 ||
+      previous === " " ||
+      previous === "-" ||
+      previous === "_" ||
+      previous === "/" ||
+      previous === ".";
+    const camelBoundary =
+      previous >= "a" && previous <= "z" && value[index]! >= "A" && value[index]! <= "Z";
     let weight = 1;
     if (boundary || camelBoundary) weight += 4;
     if (last === index - 1) weight += 3;
@@ -267,7 +350,11 @@ function entryScore(entry: EditorSuggestionEntry, query: string): number | null 
 }
 
 /** Exact first-seen dedupe plus recent-first ranking used by the shipped rows. */
-export function filterEditorSuggestionEntries(entries: readonly EditorSuggestionEntry[], query: string, recentKeys: readonly string[] = []): EditorSuggestionEntry[] {
+export function filterEditorSuggestionEntries(
+  entries: readonly EditorSuggestionEntry[],
+  query: string,
+  recentKeys: readonly string[] = [],
+): EditorSuggestionEntry[] {
   const seen = new Set<string>();
   const unique = entries.filter((entry) => {
     const key = recencyKey(entry);
@@ -276,27 +363,50 @@ export function filterEditorSuggestionEntries(entries: readonly EditorSuggestion
     return entryScore(entry, query) != null;
   });
   const recent = new Map<string, number>();
-  recentKeys.forEach((key, index) => { if (!recent.has(key)) recent.set(key, index); });
+  recentKeys.forEach((key, index) => {
+    if (!recent.has(key)) recent.set(key, index);
+  });
   const scores = new Map(unique.map((entry) => [recencyKey(entry), entryScore(entry, query) ?? 0]));
   const normalizedQuery = normalizeSuggestionText(query);
   if (normalizedQuery.length === 0) {
-    return unique.sort((left, right) => (recent.get(recencyKey(left)) ?? Number.POSITIVE_INFINITY) - (recent.get(recencyKey(right)) ?? Number.POSITIVE_INFINITY));
+    return unique.sort(
+      (left, right) =>
+        (recent.get(recencyKey(left)) ?? Number.POSITIVE_INFINITY) -
+        (recent.get(recencyKey(right)) ?? Number.POSITIVE_INFINITY),
+    );
   }
   return unique.sort((left, right) => {
-    const scoreDifference = (scores.get(recencyKey(right)) ?? 0) - (scores.get(recencyKey(left)) ?? 0);
+    const scoreDifference =
+      (scores.get(recencyKey(right)) ?? 0) - (scores.get(recencyKey(left)) ?? 0);
     if (scoreDifference !== 0) return scoreDifference;
-    const recencyDifference = (recent.get(recencyKey(right)) ?? -1) - (recent.get(recencyKey(left)) ?? -1);
+    const recencyDifference =
+      (recent.get(recencyKey(right)) ?? -1) - (recent.get(recencyKey(left)) ?? -1);
     return recencyDifference;
   });
 }
 
-export function selectEditorSuggestion(entries: readonly EditorSuggestionEntry[], activeIndex: number, key: string): { readonly kind: "move"; readonly activeIndex: number } | { readonly kind: "select"; readonly entry: EditorSuggestionEntry } | { readonly kind: "dismiss" } | { readonly kind: "noop" } {
+export function selectEditorSuggestion(
+  entries: readonly EditorSuggestionEntry[],
+  activeIndex: number,
+  key: string,
+):
+  | { readonly kind: "move"; readonly activeIndex: number }
+  | { readonly kind: "select"; readonly entry: EditorSuggestionEntry }
+  | { readonly kind: "dismiss" }
+  | { readonly kind: "noop" } {
   if (entries.length === 0) return key === "Escape" ? { kind: "dismiss" } : { kind: "noop" };
   if (key === "ArrowDown" || key === "ArrowUp") {
     const delta = key === "ArrowDown" ? 1 : -1;
-    return { kind: "move", activeIndex: (Math.max(0, activeIndex) + delta + entries.length) % entries.length };
+    return {
+      kind: "move",
+      activeIndex: (Math.max(0, activeIndex) + delta + entries.length) % entries.length,
+    };
   }
-  if (key === "Enter" || key === "Tab") return { kind: "select", entry: entries[Math.min(Math.max(activeIndex, 0), entries.length - 1)]! };
+  if (key === "Enter" || key === "Tab")
+    return {
+      kind: "select",
+      entry: entries[Math.min(Math.max(activeIndex, 0), entries.length - 1)]!,
+    };
   return key === "Escape" ? { kind: "dismiss" } : { kind: "noop" };
 }
 
@@ -313,7 +423,9 @@ function isUnavailable(error: unknown): boolean {
   return isRecord(error) && error.code === "source/capability-unavailable";
 }
 
-export function createEditorSuggestionController(source: EditorSuggestionSource): EditorSuggestionController {
+export function createEditorSuggestionController(
+  source: EditorSuggestionSource,
+): EditorSuggestionController {
   const listeners = new Set<() => void>();
   let snapshot: EditorSuggestionSnapshot = { status: "idle", entries: [], prReferences: [] };
   let accountKey: string | null = null;
@@ -360,14 +472,23 @@ export function createEditorSuggestionController(source: EditorSuggestionSource)
       accountKey = scope.accountKey;
       agentId = scope.agentId;
       allowEveryone = scope.allowEveryone ?? true;
-      mentionRecents = (recents.mention ?? []).filter((entry) => typeof entry.id === "string" && typeof entry.category === "string").map((entry) => ({ category: entry.category!, id: entry.id }));
-      emojiRecents = (recents.emoji ?? []).filter((entry): entry is string => typeof entry === "string" && entry.length > 0);
+      mentionRecents = (recents.mention ?? [])
+        .filter((entry) => typeof entry.id === "string" && typeof entry.category === "string")
+        .map((entry) => ({ category: entry.category!, id: entry.id }));
+      emojiRecents = (recents.emoji ?? []).filter(
+        (entry): entry is string => typeof entry === "string" && entry.length > 0,
+      );
       onRecordMention = recents.recordMention;
       onRecordEmoji = recents.recordEmoji;
-      publish(accountKey == null || agentId == null ? { status: "unavailable", entries: [], prReferences: [] } : { status: "idle", entries: [], prReferences: [] });
+      publish(
+        accountKey == null || agentId == null
+          ? { status: "unavailable", entries: [], prReferences: [] }
+          : { status: "idle", entries: [], prReferences: [] },
+      );
     },
     async refresh() {
-      if (disposed || accountKey == null || agentId == null) return { status: "unavailable", entries: [], prReferences: [] };
+      if (disposed || accountKey == null || agentId == null)
+        return { status: "unavailable", entries: [], prReferences: [] };
       controller?.abort();
       const nextController = new AbortController();
       controller = nextController;
@@ -380,16 +501,23 @@ export function createEditorSuggestionController(source: EditorSuggestionSource)
           source.listAgents({ signal: nextController.signal }),
           source.getAgentWorkflows({ id: agentId }, { signal: nextController.signal }),
         ]);
-        if (!isCurrent(scope, request) || nextController.signal.aborted) return { status: "cancelled", entries: previous, prReferences: [] };
+        if (!isCurrent(scope, request) || nextController.signal.aborted)
+          return { status: "cancelled", entries: previous, prReferences: [] };
         const mentionMembers = projectMentionMembers(members, allowEveryone);
         const workflowEntries = projectWorkflowSuggestions(workflows);
         const entries = [...mentionMembers, ...workflowEntries];
-        const next: EditorSuggestionSnapshot = entries.length === 0 ? { status: "empty", entries: [], prReferences: [] } : { status: "ready", entries, prReferences: [] };
+        const next: EditorSuggestionSnapshot =
+          entries.length === 0
+            ? { status: "empty", entries: [], prReferences: [] }
+            : { status: "ready", entries, prReferences: [] };
         publish(next);
         return next;
       } catch (error) {
-        if (!isCurrent(scope, request) || nextController.signal.aborted) return { status: "cancelled", entries: previous, prReferences: [] };
-        const next: EditorSuggestionSnapshot = isUnavailable(error) ? { status: "unavailable", entries: [], prReferences: [] } : { status: "failed", entries: previous, prReferences: [], error };
+        if (!isCurrent(scope, request) || nextController.signal.aborted)
+          return { status: "cancelled", entries: previous, prReferences: [] };
+        const next: EditorSuggestionSnapshot = isUnavailable(error)
+          ? { status: "unavailable", entries: [], prReferences: [] }
+          : { status: "failed", entries: previous, prReferences: [], error };
         publish(next);
         return next;
       } finally {
@@ -397,20 +525,44 @@ export function createEditorSuggestionController(source: EditorSuggestionSource)
       }
     },
     mentionRows(query) {
-      return filterEditorSuggestionEntries(snapshot.entries.filter((entry) => entry.category === "assistants" || entry.category === "automations" && entry.trigger != null), query, mentionRecents.map((entry) => `${entry.category}:${entry.id}`));
+      return filterEditorSuggestionEntries(
+        snapshot.entries.filter(
+          (entry) =>
+            entry.category === "assistants" ||
+            (entry.category === "automations" && entry.trigger != null),
+        ),
+        query,
+        mentionRecents.map((entry) => `${entry.category}:${entry.id}`),
+      );
     },
     workflowRows(query) {
-      return filterEditorSuggestionEntries(snapshot.entries.filter((entry): entry is EditorWorkflowSuggestion => entry.category === "automations" && entry.trigger == null), query, mentionRecents.map((entry) => `${entry.category}:${entry.id}`)).filter((entry): entry is EditorWorkflowSuggestion => entry.category === "automations");
+      return filterEditorSuggestionEntries(
+        snapshot.entries.filter(
+          (entry): entry is EditorWorkflowSuggestion =>
+            entry.category === "automations" && entry.trigger == null,
+        ),
+        query,
+        mentionRecents.map((entry) => `${entry.category}:${entry.id}`),
+      ).filter((entry): entry is EditorWorkflowSuggestion => entry.category === "automations");
     },
     emojiRows(catalog, query, limit = 96) {
       if (catalog == null) return [];
-      const recentEntries = emojiRecents.flatMap((id) => catalog.categories.flatMap((category) => category.emojis.filter((emoji) => emoji.id === id)));
+      const recentEntries = emojiRecents.flatMap((id) =>
+        catalog.categories.flatMap((category) =>
+          category.emojis.filter((emoji) => emoji.id === id),
+        ),
+      );
       return searchEmoji(catalog, query, limit, recentEntries);
     },
     recordMentionRecent(entry) {
       if (disposed) return;
       const value = { category: entry.category, id: entry.id };
-      mentionRecents = [value, ...mentionRecents.filter((candidate) => candidate.category !== value.category || candidate.id !== value.id)].slice(0, 20);
+      mentionRecents = [
+        value,
+        ...mentionRecents.filter(
+          (candidate) => candidate.category !== value.category || candidate.id !== value.id,
+        ),
+      ].slice(0, 20);
       onRecordMention?.(value);
     },
     recordEmojiRecent(id) {

@@ -21,9 +21,9 @@ import type {
   SecretStore,
   TransactionalEmailProvider,
   WebProvider,
-} from "@rakazo/adapter-kit";
-import type { IntegrationCatalogResult, LabFeature, McpSourcePreset } from "@rakazo/contracts";
-import type { PrismaClient, RunLease, ThreadEvents } from "@rakazo/db";
+} from "@zeyluna/adapter-kit";
+import type { IntegrationCatalogResult, LabFeature, McpSourcePreset } from "@zeyluna/contracts";
+import type { PrismaClient, RunLease, ThreadEvents } from "@zeyluna/db";
 import type {
   CloudAgentConnection,
   UserCloudAgents,

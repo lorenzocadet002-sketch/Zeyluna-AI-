@@ -22,7 +22,7 @@
 
 .ui-progress-ring-track {
   color: var(--cursor-stroke-secondary);
-  opacity: .72;
+  opacity: 0.72;
 }
 
 .ui-progress-ring-fill {
@@ -82,7 +82,9 @@
 }
 
 @keyframes sand-status-spinner {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

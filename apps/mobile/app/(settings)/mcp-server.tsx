@@ -1,7 +1,7 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { mcpServerConnection, mcpServerNeedsSignIn } from "@rakazo/contracts";
-import type { McpServerAccess, RemoteMcpServerEdit } from "@rakazo/core";
+import { mcpServerConnection, mcpServerNeedsSignIn } from "@zeyluna/contracts";
+import type { McpServerAccess, RemoteMcpServerEdit } from "@zeyluna/core";
 import {
   mcpAdvancedInUse,
   mcpHeaderEditValid,
@@ -10,8 +10,8 @@ import {
   remoteMcpServerEdit,
   remoteMcpServerUpdate,
   sameMcpServerAccess,
-} from "@rakazo/core";
-import { mcpServerStatusLabel } from "@rakazo/i18n/plugin-catalog";
+} from "@zeyluna/core";
+import { mcpServerStatusLabel } from "@zeyluna/i18n/plugin-catalog";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";

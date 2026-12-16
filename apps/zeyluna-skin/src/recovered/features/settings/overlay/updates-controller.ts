@@ -1,4 +1,9 @@
-import type { DesktopBridge, DesktopUpdateStatus, DesktopUpdateTrack, Unsubscribe } from "../../../contracts/desktop-bridge";
+import type {
+  DesktopBridge,
+  DesktopUpdateStatus,
+  DesktopUpdateTrack,
+  Unsubscribe,
+} from "../../../contracts/desktop-bridge";
 
 // @evidence src/app/dist/renderer/assets/index-BlqerJhg.js#byteOffset=25821 (update resource/loading and retry branch)
 // @evidence recovered/frontend/app/assets/index-BlqerJhg.js#byteOffset=32239 (Windows update resource/loading and retry branch)
@@ -33,13 +38,13 @@ export interface SettingsUpdateController {
 const EMPTY_PENDING: ReadonlySet<SettingsUpdateAction> = new Set();
 
 export function createSettingsUpdateController(
-  bridge: Pick<DesktopBridge, "update">
+  bridge: Pick<DesktopBridge, "update">,
 ): SettingsUpdateController {
   let snapshot: SettingsUpdateSnapshot = {
     status: null,
     isLoading: false,
     failure: null,
-    pending: EMPTY_PENDING
+    pending: EMPTY_PENDING,
   };
   const listeners = new Set<() => void>();
   let disposed = false;
@@ -93,7 +98,7 @@ export function createSettingsUpdateController(
   const run = async <Action extends SettingsUpdateAction, Value>(
     action: Action,
     operation: () => Promise<Value>,
-    apply: (value: Value) => void
+    apply: (value: Value) => void,
   ): Promise<Value> => {
     if (disposed) return Promise.reject(new Error("Settings update controller disposed"));
     const requestGeneration = ++actionGeneration;
@@ -111,14 +116,30 @@ export function createSettingsUpdateController(
     }
   };
 
-  const check = () => run("check", () => bridge.update.check(), (status) => updateStatus(status));
-  const setTrack = (track: DesktopUpdateTrack) => run("set-track", () => bridge.update.setTrack(track), (status) => updateStatus(status));
-  const setAutoUpdateWhenIdle = (enabled: boolean) => run(
-    "set-auto-update-when-idle",
-    () => bridge.update.setAutoUpdateWhenIdleOptIn(enabled),
-    (status) => updateStatus(status)
-  );
-  const install = () => run("install", () => bridge.update.quitAndInstall(), () => undefined);
+  const check = () =>
+    run(
+      "check",
+      () => bridge.update.check(),
+      (status) => updateStatus(status),
+    );
+  const setTrack = (track: DesktopUpdateTrack) =>
+    run(
+      "set-track",
+      () => bridge.update.setTrack(track),
+      (status) => updateStatus(status),
+    );
+  const setAutoUpdateWhenIdle = (enabled: boolean) =>
+    run(
+      "set-auto-update-when-idle",
+      () => bridge.update.setAutoUpdateWhenIdleOptIn(enabled),
+      (status) => updateStatus(status),
+    );
+  const install = () =>
+    run(
+      "install",
+      () => bridge.update.quitAndInstall(),
+      () => undefined,
+    );
 
   return {
     getSnapshot: () => snapshot,
@@ -147,6 +168,6 @@ export function createSettingsUpdateController(
       unsubscribe?.();
       unsubscribe = null;
       listeners.clear();
-    }
+    },
   };
 }

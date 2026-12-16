@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import type { RakazoDesktop, RakazoSetup } from "@rakazo/contracts";
+import type { ZeylunaDesktop, ZeylunaSetup } from "@zeyluna/contracts";
 import { describe, expect, it, vi } from "vitest";
 
 function runPreload(
@@ -42,19 +42,19 @@ describe("desktop preload bridge", () => {
     "advertises native framing only on Windows (%s)",
     (platform) => {
       const { exposeInMainWorld } = runPreload("preload.cjs", {}, platform);
-      const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
+      const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, ZeylunaDesktop];
       expect(bridge.nativeWindowFrame).toBe(platform === "win32");
     },
   );
 
   it("exposes the scoped desktop bridges", async () => {
     const { invoke, exposeInMainWorld } = runPreload("preload.cjs", {}, "linux", [
-      "--rakazo-sso-browser",
+      "--zeyluna-sso-browser",
     ]);
 
     expect(exposeInMainWorld).toHaveBeenCalledTimes(1);
-    const [globalName, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
-    expect(globalName).toBe("rakazoDesktop");
+    const [globalName, bridge] = exposeInMainWorld.mock.calls[0] as [string, ZeylunaDesktop];
+    expect(globalName).toBe("zeylunaDesktop");
     expect(bridge.platform).toBe("linux");
     expect(Object.keys(bridge).sort()).toEqual([
       "appIcon",
@@ -162,7 +162,7 @@ describe("desktop preload bridge", () => {
     });
     const off = vi.fn();
     const { invoke, exposeInMainWorld } = runPreload("preload.cjs", { on, off });
-    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
+    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, ZeylunaDesktop];
     const browser = bridge.mcpBrowser!;
 
     await browser.clear("clx123abc");
@@ -189,7 +189,7 @@ describe("desktop preload bridge", () => {
     const off = vi.fn();
     const { exposeInMainWorld } = runPreload("preload.cjs", { on, off });
 
-    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
+    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, ZeylunaDesktop];
     const received: unknown[] = [];
     const unsubscribe = bridge.oauth.onCallback((callback) => received.push(callback));
 
@@ -207,7 +207,7 @@ describe("desktop preload bridge", () => {
   it("delivers Settings signals before and after the page subscribes without passing the IPC event", () => {
     const on = vi.fn<(channel: string, handler: (event: unknown) => void) => void>();
     const { exposeInMainWorld } = runPreload("preload.cjs", { on });
-    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
+    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, ZeylunaDesktop];
     const signal = on.mock.calls.find(([channel]) => channel === "desktop.settings.open")![1];
 
     signal({ sender: "ipc-event" });
@@ -229,7 +229,7 @@ describe("desktop preload bridge", () => {
     });
     const off = vi.fn();
     const { exposeInMainWorld } = runPreload("preload.cjs", { on, off });
-    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
+    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, ZeylunaDesktop];
 
     const received: unknown[] = [];
     const unsubscribe = bridge.menu!.onCommand((command) => received.push(command));
@@ -244,32 +244,32 @@ describe("desktop preload bridge", () => {
 
   it.each(["win32", "linux"])("offers system speech only on macOS (%s)", (platform) => {
     const { exposeInMainWorld } = runPreload("preload.cjs", {}, platform);
-    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
+    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, ZeylunaDesktop];
     expect(bridge.speech).toBeUndefined();
   });
 
   it("offers installing pages as apps only to a window main started for it", async () => {
     const plain = runPreload("preload.cjs", {}, "darwin");
-    expect((plain.exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop])[1].pageApps).toBe(
+    expect((plain.exposeInMainWorld.mock.calls[0] as [string, ZeylunaDesktop])[1].pageApps).toBe(
       undefined,
     );
     const { invoke, exposeInMainWorld } = runPreload("preload.cjs", {}, "darwin", [
-      "--rakazo-page-apps",
+      "--zeyluna-page-apps",
     ]);
-    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
+    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, ZeylunaDesktop];
     await bridge.pageApps!.open("app-1");
     expect(invoke).toHaveBeenCalledWith("desktop.pageApps.open", "app-1");
   });
 
-  it("offers browser single sign-on only to a window main started where rakazo:// returns reach it", async () => {
+  it("offers browser single sign-on only to a window main started where zeyluna:// returns reach it", async () => {
     const plain = runPreload("preload.cjs");
-    expect((plain.exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop])[1].sso).toBe(
+    expect((plain.exposeInMainWorld.mock.calls[0] as [string, ZeylunaDesktop])[1].sso).toBe(
       undefined,
     );
     const { invoke, exposeInMainWorld } = runPreload("preload.cjs", {}, "linux", [
-      "--rakazo-sso-browser",
+      "--zeyluna-sso-browser",
     ]);
-    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
+    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, ZeylunaDesktop];
     await bridge.sso!.prepare();
     await bridge.sso!.open("https://provider.example.com/authorize", "nonce_1");
     expect(invoke.mock.calls).toEqual([
@@ -285,7 +285,7 @@ describe("desktop preload bridge", () => {
     });
     const off = vi.fn();
     const { invoke, exposeInMainWorld } = runPreload("preload.cjs", { on, off }, "darwin");
-    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop];
+    const [, bridge] = exposeInMainWorld.mock.calls[0] as [string, ZeylunaDesktop];
     const speech = bridge.speech!;
 
     await speech.start("es-CL", 3);
@@ -329,17 +329,17 @@ describe("setup preload bridge", () => {
   it("offers This computer everywhere but a Snap", () => {
     const bridgeFor = (env: Record<string, string>) =>
       runPreload("setup-preload.cjs", {}, "linux", [], env).exposeInMainWorld.mock
-        .calls[0]?.[1] as RakazoSetup;
+        .calls[0]?.[1] as ZeylunaSetup;
     expect(bridgeFor({}).thisComputer).toBe(true);
-    expect(bridgeFor({ SNAP: "/snap/rakazo/1" }).thisComputer).toBe(false);
+    expect(bridgeFor({ SNAP: "/snap/zeyluna/1" }).thisComputer).toBe(false);
   });
 
   it("exposes only the first-run setup operations", async () => {
     const { invoke, on, exposeInMainWorld } = runPreload("setup-preload.cjs");
 
     expect(exposeInMainWorld).toHaveBeenCalledTimes(1);
-    const [globalName, bridge] = exposeInMainWorld.mock.calls[0] as [string, RakazoSetup];
-    expect(globalName).toBe("rakazoSetup");
+    const [globalName, bridge] = exposeInMainWorld.mock.calls[0] as [string, ZeylunaSetup];
+    expect(globalName).toBe("zeylunaSetup");
     expect(bridge.platform).toBe("linux");
     expect(Object.keys(bridge).sort()).toEqual([
       "locale",
@@ -384,13 +384,13 @@ describe("setup preload bridge", () => {
     const locale = { lang: "es", dir: "ltr", messages: { Continue: "Continuar" } };
     const sendSync = vi.fn(() => locale);
     const [, bridge] = runPreload("setup-preload.cjs", { sendSync }).exposeInMainWorld.mock
-      .calls[0] as [string, RakazoSetup];
+      .calls[0] as [string, ZeylunaSetup];
     expect(sendSync).toHaveBeenCalledWith("desktop.setup.locale");
     expect(bridge.locale).toEqual(locale);
 
     const [, refused] = runPreload("setup-preload.cjs").exposeInMainWorld.mock.calls[0] as [
       string,
-      RakazoSetup,
+      ZeylunaSetup,
     ];
     expect(refused.locale).toEqual({ lang: "en", dir: "ltr", messages: {} });
   });

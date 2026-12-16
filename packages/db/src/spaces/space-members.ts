@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { JobPublisher } from "@rakazo/adapter-kit";
-import { ClientError, displayName } from "@rakazo/core";
+import type { JobPublisher } from "@zeyluna/adapter-kit";
+import { ClientError, displayName } from "@zeyluna/core";
 import { GUEST_ROLE, isOwnerRole } from "../billing/billing.js";
 import type { RetiredMemberComputer } from "../computers/computers.js";
 import {

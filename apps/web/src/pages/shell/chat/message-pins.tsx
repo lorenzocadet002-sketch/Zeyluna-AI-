@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { PinnedMessage } from "@rakazo/contracts";
+import { useQuery } from "@tanstack/react-query";
+import type { PinnedMessage } from "@zeyluna/contracts";
 import {
   Button,
   DropdownMenu,
@@ -7,8 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   toast,
-} from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { Pin } from "lucide-react";
 import type { ReactNode } from "react";
 import { createContext, useContext, useMemo, useRef } from "react";

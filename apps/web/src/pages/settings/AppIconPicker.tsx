@@ -1,12 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { AppIcon } from "@rakazo/contracts";
-import { APP_ICONS, isAppIcon } from "@rakazo/contracts";
-import { appIconLabel } from "@rakazo/i18n/app-icon";
-import { ToggleGroup, ToggleGroupItem, toast } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { AppIcon } from "@zeyluna/contracts";
+import { APP_ICONS, isAppIcon } from "@zeyluna/contracts";
+import { appIconLabel } from "@zeyluna/i18n/app-icon";
+import { ToggleGroup, ToggleGroupItem, toast } from "@zeyluna/ui-web";
 import { useId } from "react";
 import { SettingsRow } from "../../components/settings/SettingsRows";
-import type { RakazoDesktop } from "../../lib/platform/desktop";
+import type { ZeylunaDesktop } from "../../lib/platform/desktop";
 import { desktopBridge } from "../../lib/platform/desktop";
 import { useSave } from "../../lib/query/query";
 
@@ -19,7 +19,7 @@ export function AppIconPicker() {
   return bridge ? <DesktopAppIconPicker bridge={bridge} /> : null;
 }
 
-function DesktopAppIconPicker({ bridge }: { bridge: NonNullable<RakazoDesktop["appIcon"]> }) {
+function DesktopAppIconPicker({ bridge }: { bridge: NonNullable<ZeylunaDesktop["appIcon"]> }) {
   const { t } = useLingui();
   const labelId = useId();
   const queryClient = useQueryClient();

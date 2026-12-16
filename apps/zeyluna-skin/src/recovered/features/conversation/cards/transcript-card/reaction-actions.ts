@@ -83,7 +83,13 @@ export function projectTranscriptReactions(value: unknown): TranscriptReactionPr
   for (const candidate of value) {
     if (typeof candidate !== "object" || candidate == null || Array.isArray(candidate)) continue;
     const reaction = candidate as { emoji?: unknown; by?: unknown };
-    if (typeof reaction.emoji !== "string" || reaction.emoji.length === 0 || typeof reaction.by !== "string" || reaction.by.length === 0) continue;
+    if (
+      typeof reaction.emoji !== "string" ||
+      reaction.emoji.length === 0 ||
+      typeof reaction.by !== "string" ||
+      reaction.by.length === 0
+    )
+      continue;
     const projected = { emoji: reaction.emoji, by: reaction.by };
     reactions.push(projected);
     if (reaction.by === SAND_REACTION_SELF) myReactions.add(reaction.emoji);
@@ -91,7 +97,9 @@ export function projectTranscriptReactions(value: unknown): TranscriptReactionPr
   return { reactions, myReactions };
 }
 
-export function createReactionActionController(options: ReactionActionControllerOptions): ReactionActionController {
+export function createReactionActionController(
+  options: ReactionActionControllerOptions,
+): ReactionActionController {
   let scope = cloneScope(options.scope);
   let generation = 0;
   let disposed = false;

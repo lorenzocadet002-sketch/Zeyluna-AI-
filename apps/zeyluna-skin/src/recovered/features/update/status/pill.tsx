@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import type { DesktopBridge, DesktopUpdateStatus } from "../../../contracts/desktop-bridge";
 import { SandButton } from "../../../ui/sand-kit-primitives";
 
@@ -31,7 +31,7 @@ const UPDATE_PROGRESS_STYLE: CSSProperties = {
   flexShrink: 0,
   height: 24,
   justifyContent: "center",
-  width: 24
+  width: 24,
 };
 
 export function UpdatePill({ bridge, labels, initialStatus = null }: UpdatePillProps) {
@@ -40,27 +40,51 @@ export function UpdatePill({ bridge, labels, initialStatus = null }: UpdatePillP
 
   useEffect(() => {
     let active = true;
-    void bridge.update.getStatus().then((next) => active && setStatus(next)).catch(() => undefined);
+    void bridge.update
+      .getStatus()
+      .then((next) => active && setStatus(next))
+      .catch(() => undefined);
     const stop = bridge.update.onStatusEvent((next) => setStatus(next));
-    return () => { active = false; stop(); };
+    return () => {
+      active = false;
+      stop();
+    };
   }, [bridge]);
 
   if (status == null || status.isBelowMinimumVersion) return null;
   if (status.state.type === "downloading" || status.state.type === "staging") {
     const label = progressLabel(status, labels);
-    return <span aria-label={label} className="sand-update-pill" role="status" style={UPDATE_PROGRESS_STYLE}><span aria-hidden="true" data-icon-name="loading" style={{ fontFamily: "cursor-icons" }}>{String.fromCodePoint(0xedca)}</span></span>;
+    return (
+      <span
+        aria-label={label}
+        className="sand-update-pill"
+        role="status"
+        style={UPDATE_PROGRESS_STYLE}
+      >
+        <span aria-hidden="true" data-icon-name="loading" style={{ fontFamily: "cursor-icons" }}>
+          {String.fromCodePoint(0xedca)}
+        </span>
+      </span>
+    );
   }
   if (status.state.type !== "ready") return null;
-  return <SandButton
-    aria-label={labels.available}
-    className="sand-update-pill"
-    disabled={pending}
-    onClick={() => {
-      setPending(true);
-      void bridge.update.quitAndInstall().catch(() => undefined).finally(() => setPending(false));
-    }}
-    size="sm"
-    type="button"
-    variant="secondary"
-  >{pending ? labels.restarting : labels.update}</SandButton>;
+  return (
+    <SandButton
+      aria-label={labels.available}
+      className="sand-update-pill"
+      disabled={pending}
+      onClick={() => {
+        setPending(true);
+        void bridge.update
+          .quitAndInstall()
+          .catch(() => undefined)
+          .finally(() => setPending(false));
+      }}
+      size="sm"
+      type="button"
+      variant="secondary"
+    >
+      {pending ? labels.restarting : labels.update}
+    </SandButton>
+  );
 }

@@ -1,4 +1,4 @@
-import { DEFAULT_COMPOSE_PROJECT_NAME, isLocalImageTag } from "@rakazo/core";
+import { DEFAULT_COMPOSE_PROJECT_NAME, isLocalImageTag } from "@zeyluna/core";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_COMPOSE_FILE,
@@ -11,33 +11,33 @@ import {
 } from "./updater-logic.js";
 
 const base = {
-  RAKAZO_DEPLOY_DIR: "/srv/rakazo",
-  RAKAZO_UPDATER_TOKEN: "fake-review-updater-token-000000000000",
+  ZEYLUNA_DEPLOY_DIR: "/srv/zeyluna",
+  ZEYLUNA_UPDATER_TOKEN: "fake-review-updater-token-000000000000",
 } as const;
 
 describe("resolveUpdaterConfig", () => {
   it("derives the compose file, env file, and defaults from the deployment directory", () => {
     const config = resolveUpdaterConfig({ ...base });
     expect(config).toMatchObject({
-      deployDir: "/srv/rakazo",
-      composeFiles: [`/srv/rakazo/${DEFAULT_COMPOSE_FILE}`],
+      deployDir: "/srv/zeyluna",
+      composeFiles: [`/srv/zeyluna/${DEFAULT_COMPOSE_FILE}`],
       updateServices: ["api", "worker", "web"],
-      envFile: "/srv/rakazo/.env",
+      envFile: "/srv/zeyluna/.env",
       projectName: DEFAULT_COMPOSE_PROJECT_NAME,
-      token: base.RAKAZO_UPDATER_TOKEN,
+      token: base.ZEYLUNA_UPDATER_TOKEN,
       port: DEFAULT_UPDATER_PORT,
       autoUpdateIntervalMs: 0,
     });
   });
 
   it("only schedules when an operator explicitly selects a valid interval", () => {
-    expect(resolveUpdaterConfig({ ...base, RAKAZO_AUTO_UPDATE_INTERVAL_HOURS: "6" })).toMatchObject(
-      { autoUpdateIntervalMs: 6 * 3_600_000 },
-    );
+    expect(
+      resolveUpdaterConfig({ ...base, ZEYLUNA_AUTO_UPDATE_INTERVAL_HOURS: "6" }),
+    ).toMatchObject({ autoUpdateIntervalMs: 6 * 3_600_000 });
     for (const hours of ["true", "-1", "0.5", "169", "Infinity"]) {
       expect(() =>
-        resolveUpdaterConfig({ ...base, RAKAZO_AUTO_UPDATE_INTERVAL_HOURS: hours }),
-      ).toThrow(/RAKAZO_AUTO_UPDATE_INTERVAL_HOURS/);
+        resolveUpdaterConfig({ ...base, ZEYLUNA_AUTO_UPDATE_INTERVAL_HOURS: hours }),
+      ).toThrow(/ZEYLUNA_AUTO_UPDATE_INTERVAL_HOURS/);
     }
   });
 
@@ -45,7 +45,7 @@ describe("resolveUpdaterConfig", () => {
     const config = resolveUpdaterConfig({
       ...base,
       ZEYLUNA_IMAGE: "registry.example.com/custom/app",
-      RAKAZO_AUTO_UPDATE_INTERVAL_HOURS: "6",
+      ZEYLUNA_AUTO_UPDATE_INTERVAL_HOURS: "6",
     });
     expect(config.autoUpdateIntervalMs).toBe(0);
     expect(config.autoUpdateDisabledReason).toMatch(/manual controls remain available/);
@@ -57,11 +57,11 @@ describe("resolveUpdaterConfig", () => {
   it("disables scheduling for a managed mirrored computer repository", () => {
     const env = {
       ...base,
-      RAKAZO_COMPUTER_IMAGE: "registry.example.com/mirror/computer",
-      RAKAZO_AUTO_UPDATE_INTERVAL_HOURS: "6",
+      ZEYLUNA_COMPUTER_IMAGE: "registry.example.com/mirror/computer",
+      ZEYLUNA_AUTO_UPDATE_INTERVAL_HOURS: "6",
     };
     expect(
-      resolveUpdaterConfig({ ...env, RAKAZO_UPDATE_SERVICES: "supervisor,computer" }),
+      resolveUpdaterConfig({ ...env, ZEYLUNA_UPDATE_SERVICES: "supervisor,computer" }),
     ).toMatchObject({
       autoUpdateIntervalMs: 0,
       autoUpdateDisabledReason: expect.stringContaining("managed computer"),
@@ -77,7 +77,7 @@ describe("resolveUpdaterConfig", () => {
       resolveUpdaterConfig({ ...base, COMPOSE_PROJECT_NAME: "operator-stack" }).projectName,
     ).toBe("operator-stack");
     expect(
-      resolveUpdaterConfig({ ...base, RAKAZO_COMPOSE_PROJECT_NAME: "manual-stack" }).projectName,
+      resolveUpdaterConfig({ ...base, ZEYLUNA_COMPOSE_PROJECT_NAME: "manual-stack" }).projectName,
     ).toBe("manual-stack");
   });
 
@@ -89,20 +89,22 @@ describe("resolveUpdaterConfig", () => {
 
   it("binds to loopback unless the deployment says otherwise, so a stray port is not a door", () => {
     expect(resolveUpdaterConfig({ ...base }).host).toBe("127.0.0.1");
-    expect(resolveUpdaterConfig({ ...base, RAKAZO_UPDATER_HOST: "0.0.0.0" }).host).toBe("0.0.0.0");
+    expect(resolveUpdaterConfig({ ...base, ZEYLUNA_UPDATER_HOST: "0.0.0.0" }).host).toBe("0.0.0.0");
   });
 
   it("refuses a deployment directory that is missing or relative", () => {
-    expect(() => resolveUpdaterConfig({ RAKAZO_UPDATER_TOKEN: "t" })).toThrow(/RAKAZO_DEPLOY_DIR/);
-    expect(() => resolveUpdaterConfig({ ...base, RAKAZO_DEPLOY_DIR: "srv/rakazo" })).toThrow(
-      /RAKAZO_DEPLOY_DIR/,
+    expect(() => resolveUpdaterConfig({ ZEYLUNA_UPDATER_TOKEN: "t" })).toThrow(
+      /ZEYLUNA_DEPLOY_DIR/,
+    );
+    expect(() => resolveUpdaterConfig({ ...base, ZEYLUNA_DEPLOY_DIR: "srv/zeyluna" })).toThrow(
+      /ZEYLUNA_DEPLOY_DIR/,
     );
   });
 
   it("refuses a compose path that escapes the deployment directory", () => {
     for (const composeFile of ["/etc/compose.yml", "../../etc/compose.yml", "a/../../b.yml"]) {
-      expect(() => resolveUpdaterConfig({ ...base, RAKAZO_COMPOSE_FILE: composeFile })).toThrow(
-        /RAKAZO_COMPOSE_FILE/,
+      expect(() => resolveUpdaterConfig({ ...base, ZEYLUNA_COMPOSE_FILE: composeFile })).toThrow(
+        /ZEYLUNA_COMPOSE_FILE/,
       );
     }
   });
@@ -111,9 +113,12 @@ describe("resolveUpdaterConfig", () => {
     expect(
       resolveUpdaterConfig({
         ...base,
-        RAKAZO_COMPOSE_FILE: "infra/compose/docker-compose.prod.yml:ops/overlay.yml",
+        ZEYLUNA_COMPOSE_FILE: "infra/compose/docker-compose.prod.yml:ops/overlay.yml",
       }).composeFiles,
-    ).toEqual(["/srv/rakazo/infra/compose/docker-compose.prod.yml", "/srv/rakazo/ops/overlay.yml"]);
+    ).toEqual([
+      "/srv/zeyluna/infra/compose/docker-compose.prod.yml",
+      "/srv/zeyluna/ops/overlay.yml",
+    ]);
   });
 
   it("honours COMPOSE_PATH_SEPARATOR the way Compose does", () => {
@@ -121,63 +126,64 @@ describe("resolveUpdaterConfig", () => {
       resolveUpdaterConfig({
         ...base,
         COMPOSE_PATH_SEPARATOR: ",",
-        RAKAZO_COMPOSE_FILE: "a.yml,b.yml",
+        ZEYLUNA_COMPOSE_FILE: "a.yml,b.yml",
       }).composeFiles,
-    ).toEqual(["/srv/rakazo/a.yml", "/srv/rakazo/b.yml"]);
+    ).toEqual(["/srv/zeyluna/a.yml", "/srv/zeyluna/b.yml"]);
   });
 
   it("checks every entry in a list, not just the first", () => {
     expect(() =>
       resolveUpdaterConfig({
         ...base,
-        RAKAZO_COMPOSE_FILE: "infra/compose/docker-compose.prod.yml:../../etc/compose.yml",
+        ZEYLUNA_COMPOSE_FILE: "infra/compose/docker-compose.prod.yml:../../etc/compose.yml",
       }),
-    ).toThrow(/RAKAZO_COMPOSE_FILE/);
+    ).toThrow(/ZEYLUNA_COMPOSE_FILE/);
     expect(() =>
       resolveUpdaterConfig({
         ...base,
-        RAKAZO_COMPOSE_FILE: "infra/compose/docker-compose.prod.yml:/etc/compose.yml",
+        ZEYLUNA_COMPOSE_FILE: "infra/compose/docker-compose.prod.yml:/etc/compose.yml",
       }),
-    ).toThrow(/RAKAZO_COMPOSE_FILE/);
+    ).toThrow(/ZEYLUNA_COMPOSE_FILE/);
   });
 
   it("refuses a Compose file list that names nothing", () => {
-    expect(() => resolveUpdaterConfig({ ...base, RAKAZO_COMPOSE_FILE: ":  :" })).toThrow(
-      /RAKAZO_COMPOSE_FILE/,
+    expect(() => resolveUpdaterConfig({ ...base, ZEYLUNA_COMPOSE_FILE: ":  :" })).toThrow(
+      /ZEYLUNA_COMPOSE_FILE/,
     );
   });
 
   it("appends the deployment's extra services to the built-in set", () => {
     expect(
-      resolveUpdaterConfig({ ...base, RAKAZO_UPDATE_SERVICES: "supervisor, caddy" }).updateServices,
+      resolveUpdaterConfig({ ...base, ZEYLUNA_UPDATE_SERVICES: "supervisor, caddy" })
+        .updateServices,
     ).toEqual(["api", "worker", "web", "supervisor", "caddy"]);
   });
 
-  it("cannot drop a built-in service, however RAKAZO_UPDATE_SERVICES is written", () => {
+  it("cannot drop a built-in service, however ZEYLUNA_UPDATE_SERVICES is written", () => {
     const services = resolveUpdaterConfig({
       ...base,
-      RAKAZO_UPDATE_SERVICES: "web,supervisor",
+      ZEYLUNA_UPDATE_SERVICES: "web,supervisor",
     }).updateServices;
     expect(services).toEqual(["api", "worker", "web", "supervisor"]);
   });
 
   it("refuses to recreate the updater, which would kill the run mid-flight", () => {
     expect(() =>
-      resolveUpdaterConfig({ ...base, RAKAZO_UPDATE_SERVICES: "supervisor,updater" }),
+      resolveUpdaterConfig({ ...base, ZEYLUNA_UPDATE_SERVICES: "supervisor,updater" }),
     ).toThrow(/updater/);
   });
 
   it("refuses a service name it would not hand to compose as one argument", () => {
     for (const service of ["--build", "a b", "-f", "api;rm"]) {
       expect(() =>
-        resolveUpdaterConfig({ ...base, RAKAZO_UPDATE_SERVICES: `supervisor,${service}` }),
-      ).toThrow(/RAKAZO_UPDATE_SERVICES/);
+        resolveUpdaterConfig({ ...base, ZEYLUNA_UPDATE_SERVICES: `supervisor,${service}` }),
+      ).toThrow(/ZEYLUNA_UPDATE_SERVICES/);
     }
   });
 
   it("refuses an image name it would not be willing to hand to compose", () => {
     expect(() => resolveUpdaterConfig({ ...base, ZEYLUNA_IMAGE: "Bad Name" })).toThrow(
-      /RAKAZO_IMAGE/,
+      /ZEYLUNA_IMAGE/,
     );
     expect(resolveUpdaterConfig({ ...base, ZEYLUNA_IMAGE: "ghcr.io/me/app" }).image).toBe(
       "ghcr.io/me/app",
@@ -185,8 +191,8 @@ describe("resolveUpdaterConfig", () => {
   });
 
   it("refuses a port that is not a port", () => {
-    expect(() => resolveUpdaterConfig({ ...base, RAKAZO_UPDATER_PORT: "0" })).toThrow(/port/);
-    expect(() => resolveUpdaterConfig({ ...base, RAKAZO_UPDATER_PORT: "seven" })).toThrow(/port/);
+    expect(() => resolveUpdaterConfig({ ...base, ZEYLUNA_UPDATER_PORT: "0" })).toThrow(/port/);
+    expect(() => resolveUpdaterConfig({ ...base, ZEYLUNA_UPDATER_PORT: "seven" })).toThrow(/port/);
   });
 });
 

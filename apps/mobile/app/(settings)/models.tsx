@@ -1,21 +1,21 @@
 import { useLingui } from "@lingui/react/macro";
+import { isCancelledError, useQuery } from "@tanstack/react-query";
 import {
   canonicalPiProviderId,
   compatibleEndpointPresets,
   OPENAI_COMPATIBLE_PROVIDER_ID,
   providerDisplayName,
   savedCompatibleEndpointMatches,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   isFirstModelConnection,
   MAIN_MODEL_PROVIDER_OPTIONS,
   modelMark,
   popularModelProvidersFirst,
-} from "@rakazo/core";
-import { fetchFresh } from "@rakazo/core/query";
-import { localizeModelEntry } from "@rakazo/i18n/model-provider";
-import { bestEffort } from "@rakazo/logging/best-effort";
-import { isCancelledError, useQuery } from "@tanstack/react-query";
+} from "@zeyluna/core";
+import { fetchFresh } from "@zeyluna/core/query";
+import { localizeModelEntry } from "@zeyluna/i18n/model-provider";
+import { bestEffort } from "@zeyluna/logging/best-effort";
 import type { Href } from "expo-router";
 import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

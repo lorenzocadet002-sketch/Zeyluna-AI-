@@ -7,8 +7,8 @@ import type {
   WebProvider,
   WebSearchHit,
   WebSearchRequest,
-} from "@rakazo/adapter-kit";
-import { WebProviderBusyError } from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
+import { WebProviderBusyError } from "@zeyluna/adapter-kit";
 import { isToolImage } from "../../../media/tool-result-image.js";
 import {
   clampMaxChars,
@@ -78,7 +78,8 @@ export class KeylessHttpWebProvider implements WebProvider {
     this.fetchTimeoutMs = options.fetchTimeoutMs ?? 15_000;
     this.maxBufferBytes = options.maxBufferBytes ?? 5 * 1024 * 1024;
     this.userAgent =
-      options.userAgent ?? "Zeyluna AI/0.1 (+https://github.com/lorenzocadet002-sketch/Zeyluna-AI-; web tools)";
+      options.userAgent ??
+      "Zeyluna AI/0.1 (+https://github.com/lorenzocadet002-sketch/Zeyluna-AI-; web tools)";
   }
 
   describe() {

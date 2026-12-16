@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import type { ConversationMode } from "@rakazo/contracts";
-import { isEmptyBotMemory } from "@rakazo/contracts";
-import { isServerUnreachable, shownOpenWork } from "@rakazo/core";
-import { writeSaved } from "@rakazo/core/query";
+import type { ConversationMode } from "@zeyluna/contracts";
+import { isEmptyBotMemory } from "@zeyluna/contracts";
+import { isServerUnreachable, shownOpenWork } from "@zeyluna/core";
+import { writeSaved } from "@zeyluna/core/query";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";

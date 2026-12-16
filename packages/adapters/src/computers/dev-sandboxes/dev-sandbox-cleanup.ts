@@ -3,11 +3,11 @@ import type {
   DevSandboxTemplateTarget,
   JobPublisher,
   SandboxProvider,
-} from "@rakazo/adapter-kit";
-import { devSandboxCleanupJob } from "@rakazo/adapter-kit";
-import { DevSandboxSizeSchema } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { recordComputerRunEnd, runAsSystem, withTransactionRetry } from "@rakazo/db";
+} from "@zeyluna/adapter-kit";
+import { devSandboxCleanupJob } from "@zeyluna/adapter-kit";
+import { DevSandboxSizeSchema } from "@zeyluna/contracts";
+import type { PrismaClient } from "@zeyluna/db";
+import { recordComputerRunEnd, runAsSystem, withTransactionRetry } from "@zeyluna/db";
 import {
   DEV_SANDBOX_IDLE_TTL_SECONDS,
   DEV_SANDBOX_PROVISION_TIMEOUT_MS,

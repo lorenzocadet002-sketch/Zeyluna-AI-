@@ -1,4 +1,4 @@
-import type { CollectionField, CollectionRecord } from "@rakazo/contracts";
+import type { CollectionField, CollectionRecord } from "@zeyluna/contracts";
 
 export function collectionRecordTitle(
   fields: readonly CollectionField[],

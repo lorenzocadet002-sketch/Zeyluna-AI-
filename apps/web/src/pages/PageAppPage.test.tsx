@@ -18,8 +18,8 @@ vi.mock("../lib/pages/pages", () => ({
 vi.mock("../lib/pages/page-state", () => ({
   usePageStateSaver: () => ({ save: () => undefined, failed: false }),
 }));
-vi.mock("@rakazo/core", async (original) => ({
-  ...(await original<typeof import("@rakazo/core")>()),
+vi.mock("@zeyluna/core", async (original) => ({
+  ...(await original<typeof import("@zeyluna/core")>()),
   followStream: () => () => undefined,
 }));
 const read = vi.hoisted(() => ({ fails: false }));

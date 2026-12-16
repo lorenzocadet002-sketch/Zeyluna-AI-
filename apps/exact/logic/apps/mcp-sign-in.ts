@@ -1,6 +1,6 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { RpcOutput } from "@rakazo/contracts";
-import { isLocalhostOrLoopbackIp } from "@rakazo/contracts";
+import type { RpcOutput } from "@zeyluna/contracts";
+import { isLocalhostOrLoopbackIp } from "@zeyluna/contracts";
 import * as z from "zod";
 import type { Sources, Store } from "../../app.contract.d.ts";
 import { KEPT, Refusal, reply, rpc, serverBase } from "../api/client.ts";

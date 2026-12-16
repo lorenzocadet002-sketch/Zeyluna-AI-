@@ -1,14 +1,25 @@
-import { Extension, Node as TiptapNode, mergeAttributes, type Editor, type NodeViewRenderer } from "@tiptap/core";
-import { Placeholder } from "@tiptap/extension-placeholder";
+import {
+  type Editor,
+  Extension,
+  mergeAttributes,
+  type NodeViewRenderer,
+  Node as TiptapNode,
+} from "@tiptap/core";
 import { Link } from "@tiptap/extension-link";
 import { Mention } from "@tiptap/extension-mention";
-import { useEditor, EditorContent, type EditorContentProps } from "@tiptap/react";
+import { Placeholder } from "@tiptap/extension-placeholder";
+import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
+import { EditorContent, type EditorContentProps, useEditor } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import { Suggestion, type SuggestionMatch, type SuggestionOptions } from "@tiptap/suggestion";
-import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { type RefObject, useEffect, useMemo, useRef } from "react";
 import type { EmojiEntry } from "../cards/transcript-card/emoji-catalog";
-import type { EditorMcpSuggestion, EditorMentionSuggestion, EditorSuggestionEntry, EditorWorkflowSuggestion } from "./editor-suggestion-provider";
+import type {
+  EditorMcpSuggestion,
+  EditorMentionSuggestion,
+  EditorSuggestionEntry,
+  EditorWorkflowSuggestion,
+} from "./editor-suggestion-provider";
 
 // Immutable editor closure: e9n/hft in index-UbX-y3il.js. The package graph
 // is intentionally owned by B6; this leaf only imports the released graph.
@@ -31,7 +42,7 @@ const EMOJI_PLUGIN_KEY = new PluginKey("sand-emoji-suggestion");
 const PromptLink = Link.extend({
   inclusive() {
     return false;
-  }
+  },
 });
 
 export interface PromptEditorPrReference {
@@ -114,7 +125,12 @@ export function promptEditorContent(prompt: string, richText?: string): Record<s
   if (richText != null && richText.length > 0) {
     try {
       const parsed: unknown = JSON.parse(richText);
-      if (typeof parsed === "object" && parsed != null && (parsed as { type?: unknown }).type === "doc") return parsed as Record<string, unknown>;
+      if (
+        typeof parsed === "object" &&
+        parsed != null &&
+        (parsed as { type?: unknown }).type === "doc"
+      )
+        return parsed as Record<string, unknown>;
     } catch {
       // Invalid persisted JSON falls back to the plain prompt, matching rVe.
     }
@@ -123,22 +139,32 @@ export function promptEditorContent(prompt: string, richText?: string): Record<s
     type: "doc",
     content: prompt.split("\n").map((line) => ({
       type: "paragraph",
-      ...(line.length === 0 ? {} : { content: [{ type: "text", text: line }] })
-    }))
+      ...(line.length === 0 ? {} : { content: [{ type: "text", text: line }] }),
+    })),
   };
 }
 
 function linkHref(node: import("@tiptap/pm/model").Node): string | null {
-  for (const mark of node.marks) if (mark.type.name === "link" && typeof mark.attrs.href === "string") return mark.attrs.href;
+  for (const mark of node.marks)
+    if (mark.type.name === "link" && typeof mark.attrs.href === "string") return mark.attrs.href;
   return null;
 }
 
 function linkTextMatches(text: string, href: string): boolean {
   const normalized = text.trim();
-  return normalized === href || normalized === `https://${href}` || normalized === `http://${href}` || normalized === `mailto:${href}`;
+  return (
+    normalized === href ||
+    normalized === `https://${href}` ||
+    normalized === `http://${href}` ||
+    normalized === `mailto:${href}`
+  );
 }
 
-function serializePromptNode(node: import("@tiptap/pm/model").Node, parent?: import("@tiptap/pm/model").Node, index = 0): string {
+function serializePromptNode(
+  node: import("@tiptap/pm/model").Node,
+  parent?: import("@tiptap/pm/model").Node,
+  index = 0,
+): string {
   if (node.isText) {
     const text = node.text ?? "";
     const href = linkHref(node);
@@ -162,11 +188,19 @@ export function promptEditorText(editor: Editor): string {
   return serializePromptNode(editor.state.doc);
 }
 
-function simpleNodeView(className: string, text: (node: { attrs: Record<string, unknown> }) => string): NodeViewRenderer {
+function simpleNodeView(
+  className: string,
+  text: (node: { attrs: Record<string, unknown> }) => string,
+): NodeViewRenderer {
   return ({ node }: { node: { attrs: Record<string, unknown> } }) => {
     const dom = document.createElement("span");
     dom.className = className;
-    dom.dataset.type = className === "sand-mention" ? "mention" : className === "sand-workflow-chip" ? "workflow-reference" : "pr-reference";
+    dom.dataset.type =
+      className === "sand-mention"
+        ? "mention"
+        : className === "sand-workflow-chip"
+          ? "workflow-reference"
+          : "pr-reference";
     dom.textContent = text(node);
     return { dom };
   };
@@ -175,8 +209,11 @@ function simpleNodeView(className: string, text: (node: { attrs: Record<string, 
 const PromptMention = Mention.extend({
   selectable: true,
   addNodeView() {
-    return simpleNodeView("sand-mention", (node) => `@${String(node.attrs.label ?? node.attrs.id ?? "")}`);
-  }
+    return simpleNodeView(
+      "sand-mention",
+      (node) => `@${String(node.attrs.label ?? node.attrs.id ?? "")}`,
+    );
+  },
 });
 
 const WorkflowReference = TiptapNode.create({
@@ -187,24 +224,51 @@ const WorkflowReference = TiptapNode.create({
   selectable: true,
   addAttributes() {
     return {
-      id: { default: null, parseHTML: (element: HTMLElement) => element.getAttribute("data-id"), renderHTML: (attributes: Record<string, unknown>) => typeof attributes.id === "string" ? { "data-id": attributes.id } : {} },
-      label: { default: null, parseHTML: (element: HTMLElement) => element.getAttribute("data-label"), renderHTML: (attributes: Record<string, unknown>) => typeof attributes.label === "string" ? { "data-label": attributes.label } : {} },
-      iconId: { default: null, parseHTML: (element: HTMLElement) => element.getAttribute("data-icon-id"), renderHTML: (attributes: Record<string, unknown>) => typeof attributes.iconId === "string" ? { "data-icon-id": attributes.iconId } : {} },
-      iconUrl: { default: null, parseHTML: (element: HTMLElement) => element.getAttribute("data-icon-url"), renderHTML: (attributes: Record<string, unknown>) => typeof attributes.iconUrl === "string" ? { "data-icon-url": attributes.iconUrl } : {} }
+      id: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.getAttribute("data-id"),
+        renderHTML: (attributes: Record<string, unknown>) =>
+          typeof attributes.id === "string" ? { "data-id": attributes.id } : {},
+      },
+      label: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.getAttribute("data-label"),
+        renderHTML: (attributes: Record<string, unknown>) =>
+          typeof attributes.label === "string" ? { "data-label": attributes.label } : {},
+      },
+      iconId: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.getAttribute("data-icon-id"),
+        renderHTML: (attributes: Record<string, unknown>) =>
+          typeof attributes.iconId === "string" ? { "data-icon-id": attributes.iconId } : {},
+      },
+      iconUrl: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.getAttribute("data-icon-url"),
+        renderHTML: (attributes: Record<string, unknown>) =>
+          typeof attributes.iconUrl === "string" ? { "data-icon-url": attributes.iconUrl } : {},
+      },
     };
   },
   parseHTML() {
     return [{ tag: 'span[data-type="workflow-reference"]' }];
   },
   renderHTML({ node, HTMLAttributes }) {
-    return ["span", mergeAttributes(HTMLAttributes, { "data-type": "workflow-reference", class: "sand-workflow-chip" }), `@${node.attrs.label ?? ""}`];
+    return [
+      "span",
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "workflow-reference",
+        class: "sand-workflow-chip",
+      }),
+      `@${node.attrs.label ?? ""}`,
+    ];
   },
   renderText({ node }) {
     return `@${node.attrs.label ?? ""}`;
   },
   addNodeView() {
     return simpleNodeView("sand-workflow-chip", (node) => `@${String(node.attrs.label ?? "")}`);
-  }
+  },
 });
 
 const PullRequestReference = TiptapNode.create({
@@ -215,23 +279,49 @@ const PullRequestReference = TiptapNode.create({
   selectable: true,
   addAttributes() {
     return {
-      prNumber: { default: null, parseHTML: (element: HTMLElement) => { const value = Number(element.getAttribute("data-pr-number")); return Number.isInteger(value) && value > 0 ? value : null; }, renderHTML: (attributes: Record<string, unknown>) => typeof attributes.prNumber === "number" ? { "data-pr-number": String(attributes.prNumber) } : {} },
-      title: { default: null, parseHTML: (element: HTMLElement) => element.getAttribute("data-title"), renderHTML: (attributes: Record<string, unknown>) => typeof attributes.title === "string" ? { "data-title": attributes.title } : {} },
-      url: { default: null, parseHTML: (element: HTMLElement) => element.getAttribute("data-url"), renderHTML: (attributes: Record<string, unknown>) => typeof attributes.url === "string" ? { "data-url": attributes.url } : {} }
+      prNumber: {
+        default: null,
+        parseHTML: (element: HTMLElement) => {
+          const value = Number(element.getAttribute("data-pr-number"));
+          return Number.isInteger(value) && value > 0 ? value : null;
+        },
+        renderHTML: (attributes: Record<string, unknown>) =>
+          typeof attributes.prNumber === "number"
+            ? { "data-pr-number": String(attributes.prNumber) }
+            : {},
+      },
+      title: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.getAttribute("data-title"),
+        renderHTML: (attributes: Record<string, unknown>) =>
+          typeof attributes.title === "string" ? { "data-title": attributes.title } : {},
+      },
+      url: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.getAttribute("data-url"),
+        renderHTML: (attributes: Record<string, unknown>) =>
+          typeof attributes.url === "string" ? { "data-url": attributes.url } : {},
+      },
     };
   },
   parseHTML() {
     return [{ tag: 'span[data-type="pr-reference"]' }];
   },
   renderHTML({ node, HTMLAttributes }) {
-    return ["span", mergeAttributes(HTMLAttributes, { "data-type": "pr-reference" }), formatPullRequestReference(node.attrs.prNumber)];
+    return [
+      "span",
+      mergeAttributes(HTMLAttributes, { "data-type": "pr-reference" }),
+      formatPullRequestReference(node.attrs.prNumber),
+    ];
   },
   renderText({ node }) {
     return formatPullRequestReference(node.attrs.prNumber);
   },
   addNodeView() {
-    return simpleNodeView("sand-pr-reference", (node) => formatPullRequestReference(node.attrs.prNumber));
-  }
+    return simpleNodeView("sand-pr-reference", (node) =>
+      formatPullRequestReference(node.attrs.prNumber),
+    );
+  },
 });
 
 function formatPullRequestReference(value: unknown): string {
@@ -243,7 +333,9 @@ function rowLabel(row: SuggestionRow): string {
   return row.subtitle == null ? row.label : `${row.label} — ${row.subtitle}`;
 }
 
-type SuggestionMatchInput = Parameters<NonNullable<SuggestionOptions<unknown>["findSuggestionMatch"]>>[0];
+type SuggestionMatchInput = Parameters<
+  NonNullable<SuggestionOptions<unknown>["findSuggestionMatch"]>
+>[0];
 
 const SUGGESTION_CONTEXT_LIMIT = 200;
 const SUGGESTION_QUERY_LIMIT = 50;
@@ -253,11 +345,15 @@ function escapeSuggestionChar(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-export function findSpaceSuggestionMatch({ char, $position }: SuggestionMatchInput): SuggestionMatch {
+export function findSpaceSuggestionMatch({
+  char,
+  $position,
+}: SuggestionMatchInput): SuggestionMatch {
   const position = $position.pos;
   const before = $position.nodeBefore?.isText ? $position.nodeBefore.text : undefined;
   if (!before) return null;
-  const context = before.length > SUGGESTION_CONTEXT_LIMIT ? before.slice(-SUGGESTION_CONTEXT_LIMIT) : before;
+  const context =
+    before.length > SUGGESTION_CONTEXT_LIMIT ? before.slice(-SUGGESTION_CONTEXT_LIMIT) : before;
   const contextStart = position - context.length;
   const after = $position.nodeAfter?.isText ? ($position.nodeAfter.text ?? "") : "";
   const continuationEnd = after.search(/\s/);
@@ -267,7 +363,9 @@ export function findSpaceSuggestionMatch({ char, $position }: SuggestionMatchInp
   const token = `[^${escapedChar}${SUGGESTION_PUNCTUATION}\\s]`;
   const boundary = `(?:\\.[ |$]| |[${SUGGESTION_PUNCTUATION}/]|)`;
   const multiWord = new RegExp(`(^|\\s|\\()(${escapedChar}((?:${token}${boundary}){0,120}))$`);
-  const singleWord = new RegExp(`(^|\\s|\\()(${escapedChar}((?:${token}){0,${SUGGESTION_QUERY_LIMIT}}))$`);
+  const singleWord = new RegExp(
+    `(^|\\s|\\()(${escapedChar}((?:${token}){0,${SUGGESTION_QUERY_LIMIT}}))$`,
+  );
   const match = multiWord.exec(searchable) ?? singleWord.exec(searchable);
   if (match == null || match.index == null) return null;
   const leadOffset = match.index + match[1]!.length;
@@ -281,12 +379,16 @@ export function findEmojiSuggestionMatch({ $position }: SuggestionMatchInput): S
   const position = $position.pos;
   const before = $position.nodeBefore?.isText ? $position.nodeBefore.text : undefined;
   if (!before) return null;
-  const context = before.length > SUGGESTION_CONTEXT_LIMIT ? before.slice(-SUGGESTION_CONTEXT_LIMIT) : before;
+  const context =
+    before.length > SUGGESTION_CONTEXT_LIMIT ? before.slice(-SUGGESTION_CONTEXT_LIMIT) : before;
   const contextStart = position - context.length;
   const after = $position.nodeAfter?.isText ? ($position.nodeAfter.text ?? "") : "";
   const continuationEnd = after.search(/[^a-z0-9_+\-]/i);
   const continuation = continuationEnd === -1 ? after : after.slice(0, continuationEnd);
-  const match = new RegExp(`(^|[^\\p{L}\\p{N}_:/])(:([a-z0-9_+\\-]{0,${SUGGESTION_QUERY_LIMIT}}))$`, "iu").exec(context + continuation);
+  const match = new RegExp(
+    `(^|[^\\p{L}\\p{N}_:/])(:([a-z0-9_+\\-]{0,${SUGGESTION_QUERY_LIMIT}}))$`,
+    "iu",
+  ).exec(context + continuation);
   if (match == null || match[3]!.length < 2) return null;
   const from = contextStart + match.index! + match[1]!.length;
   const to = from + match[2]!.length;
@@ -302,7 +404,15 @@ function collapseDomSelectionToEnd(): void {
 
 let suggestionListboxId = 0;
 
-function createSuggestionRenderer(className: string, optionClassName: string, ariaLabel: string, onSelect: (value: unknown) => void, onOpenChange?: (open: boolean) => void, onVisibleChange?: (visible: boolean) => void, emptyMessage?: (query: string) => string | null) {
+function createSuggestionRenderer(
+  className: string,
+  optionClassName: string,
+  ariaLabel: string,
+  onSelect: (value: unknown) => void,
+  onOpenChange?: (open: boolean) => void,
+  onVisibleChange?: (visible: boolean) => void,
+  emptyMessage?: (query: string) => string | null,
+) {
   let wrapper: HTMLDivElement | null = null;
   let element: HTMLUListElement | null = null;
   let rows: SuggestionRow[] = [];
@@ -327,7 +437,10 @@ function createSuggestionRenderer(className: string, optionClassName: string, ar
   const render = () => {
     if (element == null) return;
     element.replaceChildren();
-    element.setAttribute("aria-activedescendant", rows.length === 0 ? "" : `${listboxId}-option-${activeIndex}`);
+    element.setAttribute(
+      "aria-activedescendant",
+      rows.length === 0 ? "" : `${listboxId}-option-${activeIndex}`,
+    );
     const empty = emptyMessage?.(query) ?? null;
     if (rows.length === 0) {
       if (empty == null) return;
@@ -354,8 +467,13 @@ function createSuggestionRenderer(className: string, optionClassName: string, ar
         collapseDomSelectionToEnd();
       };
       button.addEventListener("mousedown", activate);
-      button.addEventListener("click", (event) => { if (event.detail === 0) select(row.value); });
-      button.addEventListener("pointermove", () => { activeIndex = index; render(); });
+      button.addEventListener("click", (event) => {
+        if (event.detail === 0) select(row.value);
+      });
+      button.addEventListener("pointermove", () => {
+        activeIndex = index;
+        render();
+      });
       option.append(button);
       element?.append(option);
     });
@@ -368,7 +486,13 @@ function createSuggestionRenderer(className: string, optionClassName: string, ar
     onOpenChange?.(false);
   };
   return {
-    onStart(props: { items: readonly SuggestionRow[]; query?: string; command?: (value: unknown) => void; clientRect?: (() => DOMRect | null) | null; editor?: Pick<Editor, "on" | "off"> }) {
+    onStart(props: {
+      items: readonly SuggestionRow[];
+      query?: string;
+      command?: (value: unknown) => void;
+      clientRect?: (() => DOMRect | null) | null;
+      editor?: Pick<Editor, "on" | "off">;
+    }) {
       rows = [...props.items];
       query = props.query ?? "";
       select = props.command ?? onSelect;
@@ -397,7 +521,13 @@ function createSuggestionRenderer(className: string, optionClassName: string, ar
       setVisible(true);
       onOpenChange?.(rows.length > 0);
     },
-    onUpdate(props: { items: readonly SuggestionRow[]; query?: string; command?: (value: unknown) => void; clientRect?: (() => DOMRect | null) | null; editor?: Pick<Editor, "on" | "off"> }) {
+    onUpdate(props: {
+      items: readonly SuggestionRow[];
+      query?: string;
+      command?: (value: unknown) => void;
+      clientRect?: (() => DOMRect | null) | null;
+      editor?: Pick<Editor, "on" | "off">;
+    }) {
       rows = [...props.items];
       query = props.query ?? query;
       select = props.command ?? select;
@@ -443,11 +573,13 @@ function createSuggestionRenderer(className: string, optionClassName: string, ar
       activeEditor?.off("blur", onEditorBlur);
       activeEditor = null;
       dismiss();
-    }
+    },
   };
 }
 
-function mentionSuggestion(providers: PromptEditorProviders["mention"]): Omit<SuggestionOptions<EditorSuggestionEntry>, "editor"> {
+function mentionSuggestion(
+  providers: PromptEditorProviders["mention"],
+): Omit<SuggestionOptions<EditorSuggestionEntry>, "editor"> {
   return {
     char: "@",
     pluginKey: MENTION_PLUGIN_KEY,
@@ -456,7 +588,8 @@ function mentionSuggestion(providers: PromptEditorProviders["mention"]): Omit<Su
     findSuggestionMatch: findSpaceSuggestionMatch,
     items: ({ query }) => {
       const members = providers?.getMembers(query) ?? [];
-      const workflows = providers?.getWorkflows?.(query).filter((entry) => entry.trigger != null) ?? [];
+      const workflows =
+        providers?.getWorkflows?.(query).filter((entry) => entry.trigger != null) ?? [];
       const mcpReferences = providers?.getMcpReferences?.() ?? [];
       return [...members, ...workflows, ...mcpReferences] as EditorSuggestionEntry[];
     },
@@ -464,9 +597,31 @@ function mentionSuggestion(providers: PromptEditorProviders["mention"]): Omit<Su
       const entry = props as EditorSuggestionEntry;
       providers?.recordRecent?.({ category: entry.category, id: entry.id });
       if (entry.insert.type === "mention") {
-        editor.chain().focus().insertContentAt(range, [{ type: "mention", attrs: { id: entry.insert.id, label: entry.insert.label } }, { type: "text", text: " " }]).run();
+        editor
+          .chain()
+          .focus()
+          .insertContentAt(range, [
+            { type: "mention", attrs: { id: entry.insert.id, label: entry.insert.label } },
+            { type: "text", text: " " },
+          ])
+          .run();
       } else {
-        editor.chain().focus().insertContentAt(range, [{ type: "workflowReference", attrs: { id: entry.insert.id, label: entry.insert.label, iconId: entry.insert.iconId ?? null, iconUrl: entry.insert.iconUrl ?? null } }, { type: "text", text: " " }]).run();
+        editor
+          .chain()
+          .focus()
+          .insertContentAt(range, [
+            {
+              type: "workflowReference",
+              attrs: {
+                id: entry.insert.id,
+                label: entry.insert.label,
+                iconId: entry.insert.iconId ?? null,
+                iconUrl: entry.insert.iconUrl ?? null,
+              },
+            },
+            { type: "text", text: " " },
+          ])
+          .run();
       }
       collapseDomSelectionToEnd();
     },
@@ -474,70 +629,204 @@ function mentionSuggestion(providers: PromptEditorProviders["mention"]): Omit<Su
       let renderer: ReturnType<typeof createSuggestionRenderer> | null = null;
       return {
         onStart: (props) => {
-          renderer = createSuggestionRenderer("sand-mention-listbox", "sand-mention-option", "Mention", (value) => props.command(value), providers?.onOpenChange, providers?.onVisibleChange, (query) => query.trim().length > 0 ? `No matches for "${query.trim()}"` : "Nothing to mention yet");
-          renderer.onStart({ editor: props.editor, query: props.query, command: props.command, clientRect: props.clientRect, items: props.items.map((entry) => ({ id: entry.id, label: entry.label, subtitle: entry.subtitle, value: entry })) });
+          renderer = createSuggestionRenderer(
+            "sand-mention-listbox",
+            "sand-mention-option",
+            "Mention",
+            (value) => props.command(value),
+            providers?.onOpenChange,
+            providers?.onVisibleChange,
+            (query) =>
+              query.trim().length > 0
+                ? `No matches for "${query.trim()}"`
+                : "Nothing to mention yet",
+          );
+          renderer.onStart({
+            editor: props.editor,
+            query: props.query,
+            command: props.command,
+            clientRect: props.clientRect,
+            items: props.items.map((entry) => ({
+              id: entry.id,
+              label: entry.label,
+              subtitle: entry.subtitle,
+              value: entry,
+            })),
+          });
         },
-        onUpdate: (props) => renderer?.onUpdate({ editor: props.editor, query: props.query, command: props.command, clientRect: props.clientRect, items: props.items.map((entry) => ({ id: entry.id, label: entry.label, subtitle: entry.subtitle, value: entry })) }),
+        onUpdate: (props) =>
+          renderer?.onUpdate({
+            editor: props.editor,
+            query: props.query,
+            command: props.command,
+            clientRect: props.clientRect,
+            items: props.items.map((entry) => ({
+              id: entry.id,
+              label: entry.label,
+              subtitle: entry.subtitle,
+              value: entry,
+            })),
+          }),
         onKeyDown: (props) => renderer?.onKeyDown(props) ?? false,
-        onExit: () => renderer?.onExit()
+        onExit: () => renderer?.onExit(),
       };
-    }
+    },
   };
 }
 
-function workflowSuggestion(providers: PromptEditorProviders["workflow"]): Omit<SuggestionOptions<EditorWorkflowSuggestion>, "editor"> {
+function workflowSuggestion(
+  providers: PromptEditorProviders["workflow"],
+): Omit<SuggestionOptions<EditorWorkflowSuggestion>, "editor"> {
   return {
     char: "/",
     pluginKey: WORKFLOW_PLUGIN_KEY,
     allowSpaces: true,
     allowedPrefixes: null,
     findSuggestionMatch: findSpaceSuggestionMatch,
-    items: ({ query }) => [...(providers?.getWorkflows(query) ?? []), ...(providers?.getActions?.() ?? [])].filter((entry) => entry.trigger == null),
+    items: ({ query }) =>
+      [...(providers?.getWorkflows(query) ?? []), ...(providers?.getActions?.() ?? [])].filter(
+        (entry) => entry.trigger == null,
+      ),
     command: ({ editor, range, props }) => {
       const entry = props as EditorWorkflowSuggestion;
-      editor.chain().focus().insertContentAt(range, [{ type: "workflowReference", attrs: { id: entry.id, label: entry.label, iconId: entry.insert.iconId ?? null, iconUrl: entry.insert.iconUrl ?? null } }, { type: "text", text: " " }]).run();
+      editor
+        .chain()
+        .focus()
+        .insertContentAt(range, [
+          {
+            type: "workflowReference",
+            attrs: {
+              id: entry.id,
+              label: entry.label,
+              iconId: entry.insert.iconId ?? null,
+              iconUrl: entry.insert.iconUrl ?? null,
+            },
+          },
+          { type: "text", text: " " },
+        ])
+        .run();
       collapseDomSelectionToEnd();
     },
     render: () => {
       let renderer: ReturnType<typeof createSuggestionRenderer> | null = null;
       return {
         onStart: (props) => {
-          renderer = createSuggestionRenderer("sand-workflow-listbox", "sand-workflow-option", "Reference a skill", (value) => props.command(value), providers?.onOpenChange, providers?.onVisibleChange, (query) => query.trim().length > 0 ? `No matches for "${query.trim()}"` : "Nothing to reference yet");
-          renderer.onStart({ editor: props.editor, query: props.query, command: props.command, clientRect: props.clientRect, items: props.items.map((entry) => ({ id: entry.id, label: entry.label, subtitle: entry.subtitle, value: entry })) });
+          renderer = createSuggestionRenderer(
+            "sand-workflow-listbox",
+            "sand-workflow-option",
+            "Reference a skill",
+            (value) => props.command(value),
+            providers?.onOpenChange,
+            providers?.onVisibleChange,
+            (query) =>
+              query.trim().length > 0
+                ? `No matches for "${query.trim()}"`
+                : "Nothing to reference yet",
+          );
+          renderer.onStart({
+            editor: props.editor,
+            query: props.query,
+            command: props.command,
+            clientRect: props.clientRect,
+            items: props.items.map((entry) => ({
+              id: entry.id,
+              label: entry.label,
+              subtitle: entry.subtitle,
+              value: entry,
+            })),
+          });
         },
-        onUpdate: (props) => renderer?.onUpdate({ editor: props.editor, query: props.query, command: props.command, clientRect: props.clientRect, items: props.items.map((entry) => ({ id: entry.id, label: entry.label, subtitle: entry.subtitle, value: entry })) }),
+        onUpdate: (props) =>
+          renderer?.onUpdate({
+            editor: props.editor,
+            query: props.query,
+            command: props.command,
+            clientRect: props.clientRect,
+            items: props.items.map((entry) => ({
+              id: entry.id,
+              label: entry.label,
+              subtitle: entry.subtitle,
+              value: entry,
+            })),
+          }),
         onKeyDown: (props) => renderer?.onKeyDown(props) ?? false,
-        onExit: () => renderer?.onExit()
+        onExit: () => renderer?.onExit(),
       };
-    }
+    },
   };
 }
 
-function prSuggestion(providers: PromptEditorProviders["prReference"]): Omit<SuggestionOptions<PromptEditorPrReference>, "editor"> {
+function prSuggestion(
+  providers: PromptEditorProviders["prReference"],
+): Omit<SuggestionOptions<PromptEditorPrReference>, "editor"> {
   return {
     char: "#",
     pluginKey: PR_PLUGIN_KEY,
     allowSpaces: true,
     allowedPrefixes: null,
     findSuggestionMatch: findSpaceSuggestionMatch,
-    items: ({ query }) => (providers?.getCandidates() ?? []).filter((candidate) => String(candidate.prNumber).includes(query.trim()) || (candidate.title ?? "").toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8),
+    items: ({ query }) =>
+      (providers?.getCandidates() ?? [])
+        .filter(
+          (candidate) =>
+            String(candidate.prNumber).includes(query.trim()) ||
+            (candidate.title ?? "").toLowerCase().includes(query.trim().toLowerCase()),
+        )
+        .slice(0, 8),
     command: ({ editor, range, props }) => {
       const candidate = props as PromptEditorPrReference;
-      editor.chain().focus().insertContentAt(range, [{ type: "prReference", attrs: candidate }, { type: "text", text: " " }]).run();
+      editor
+        .chain()
+        .focus()
+        .insertContentAt(range, [
+          { type: "prReference", attrs: candidate },
+          { type: "text", text: " " },
+        ])
+        .run();
       collapseDomSelectionToEnd();
     },
     render: () => {
       let renderer: ReturnType<typeof createSuggestionRenderer> | null = null;
       return {
         onStart: (props) => {
-          renderer = createSuggestionRenderer("sand-pr-listbox", "sand-pr-option", "Pull request", (value) => props.command(value), providers?.onOpenChange, providers?.onVisibleChange);
-          renderer.onStart({ editor: props.editor, query: props.query, command: props.command, clientRect: props.clientRect, items: props.items.map((entry) => ({ id: String(entry.prNumber), label: `#${entry.prNumber}`, subtitle: entry.title ?? undefined, value: entry })) });
+          renderer = createSuggestionRenderer(
+            "sand-pr-listbox",
+            "sand-pr-option",
+            "Pull request",
+            (value) => props.command(value),
+            providers?.onOpenChange,
+            providers?.onVisibleChange,
+          );
+          renderer.onStart({
+            editor: props.editor,
+            query: props.query,
+            command: props.command,
+            clientRect: props.clientRect,
+            items: props.items.map((entry) => ({
+              id: String(entry.prNumber),
+              label: `#${entry.prNumber}`,
+              subtitle: entry.title ?? undefined,
+              value: entry,
+            })),
+          });
         },
-        onUpdate: (props) => renderer?.onUpdate({ editor: props.editor, query: props.query, command: props.command, clientRect: props.clientRect, items: props.items.map((entry) => ({ id: String(entry.prNumber), label: `#${entry.prNumber}`, subtitle: entry.title ?? undefined, value: entry })) }),
+        onUpdate: (props) =>
+          renderer?.onUpdate({
+            editor: props.editor,
+            query: props.query,
+            command: props.command,
+            clientRect: props.clientRect,
+            items: props.items.map((entry) => ({
+              id: String(entry.prNumber),
+              label: `#${entry.prNumber}`,
+              subtitle: entry.title ?? undefined,
+              value: entry,
+            })),
+          }),
         onKeyDown: (props) => renderer?.onKeyDown(props) ?? false,
-        onExit: () => renderer?.onExit()
+        onExit: () => renderer?.onExit(),
       };
-    }
+    },
   };
 }
 
@@ -545,64 +834,109 @@ function emojiExtension(providers: PromptEditorProviders["emoji"]): Extension {
   return Extension.create({
     name: "sandEmojiSuggestion",
     addProseMirrorPlugins() {
-      return [Suggestion({
-        editor: this.editor,
-        char: ":",
-        pluginKey: EMOJI_PLUGIN_KEY,
-        allowSpaces: false,
-        allowedPrefixes: null,
-        findSuggestionMatch: findEmojiSuggestionMatch,
-        items: ({ query }) => providers?.getRows(query).slice(0, 96) ?? [],
-        command: ({ editor, range, props }) => {
-          const entry = props as EmojiEntry;
-          providers?.recordRecent?.(entry.id);
-          editor.chain().focus().insertContentAt(range, `${entry.native} `).run();
-          collapseDomSelectionToEnd();
-        },
-        render: () => {
-          let renderer: ReturnType<typeof createSuggestionRenderer> | null = null;
-          return {
-            onStart: (props) => {
-              renderer = createSuggestionRenderer("sand-emoji-listbox", "sand-emoji-option", "Emoji", (value) => props.command(value), providers?.onOpenChange, providers?.onVisibleChange);
-              renderer.onStart({ editor: props.editor, query: props.query, command: props.command, clientRect: props.clientRect, items: props.items.map((entry) => ({ id: entry.id, label: `${entry.native} ${entry.name}`, value: entry })) });
-            },
-            onUpdate: (props) => renderer?.onUpdate({ editor: props.editor, query: props.query, command: props.command, clientRect: props.clientRect, items: props.items.map((entry) => ({ id: entry.id, label: `${entry.native} ${entry.name}`, value: entry })) }),
-            onKeyDown: (props) => renderer?.onKeyDown(props) ?? false,
-            onExit: () => renderer?.onExit()
-          };
-        }
-      })];
-    }
+      return [
+        Suggestion({
+          editor: this.editor,
+          char: ":",
+          pluginKey: EMOJI_PLUGIN_KEY,
+          allowSpaces: false,
+          allowedPrefixes: null,
+          findSuggestionMatch: findEmojiSuggestionMatch,
+          items: ({ query }) => providers?.getRows(query).slice(0, 96) ?? [],
+          command: ({ editor, range, props }) => {
+            const entry = props as EmojiEntry;
+            providers?.recordRecent?.(entry.id);
+            editor.chain().focus().insertContentAt(range, `${entry.native} `).run();
+            collapseDomSelectionToEnd();
+          },
+          render: () => {
+            let renderer: ReturnType<typeof createSuggestionRenderer> | null = null;
+            return {
+              onStart: (props) => {
+                renderer = createSuggestionRenderer(
+                  "sand-emoji-listbox",
+                  "sand-emoji-option",
+                  "Emoji",
+                  (value) => props.command(value),
+                  providers?.onOpenChange,
+                  providers?.onVisibleChange,
+                );
+                renderer.onStart({
+                  editor: props.editor,
+                  query: props.query,
+                  command: props.command,
+                  clientRect: props.clientRect,
+                  items: props.items.map((entry) => ({
+                    id: entry.id,
+                    label: `${entry.native} ${entry.name}`,
+                    value: entry,
+                  })),
+                });
+              },
+              onUpdate: (props) =>
+                renderer?.onUpdate({
+                  editor: props.editor,
+                  query: props.query,
+                  command: props.command,
+                  clientRect: props.clientRect,
+                  items: props.items.map((entry) => ({
+                    id: entry.id,
+                    label: `${entry.native} ${entry.name}`,
+                    value: entry,
+                  })),
+                }),
+              onKeyDown: (props) => renderer?.onKeyDown(props) ?? false,
+              onExit: () => renderer?.onExit(),
+            };
+          },
+        }),
+      ];
+    },
   });
 }
 
 const ScrollCaretIntoView = Extension.create({
   name: "sandScrollCaretIntoView",
   addProseMirrorPlugins() {
-    return [new Plugin({
-      key: new PluginKey("sand-scroll-caret-into-view"),
-      appendTransaction(transactions, _oldState, state) {
-        return transactions.some((transaction) => transaction.docChanged) && state.selection.empty && !transactions.some((transaction) => transaction.scrolledIntoView)
-          ? state.tr.scrollIntoView()
-          : null;
-      }
-    })];
-  }
+    return [
+      new Plugin({
+        key: new PluginKey("sand-scroll-caret-into-view"),
+        appendTransaction(transactions, _oldState, state) {
+          return transactions.some((transaction) => transaction.docChanged) &&
+            state.selection.empty &&
+            !transactions.some((transaction) => transaction.scrolledIntoView)
+            ? state.tr.scrollIntoView()
+            : null;
+        },
+      }),
+    ];
+  },
 });
 
-function macLineMotionAction(event: KeyboardEvent, isMac: boolean): { alter: "extend" | "move"; direction: "forward" | "backward" } | null {
+function macLineMotionAction(
+  event: KeyboardEvent,
+  isMac: boolean,
+): { alter: "extend" | "move"; direction: "forward" | "backward" } | null {
   if (!isMac || !event.ctrlKey || event.metaKey || event.altKey) return null;
   const key = event.key.toLowerCase();
   if (key !== "a" && key !== "e") return null;
-  return { alter: event.shiftKey ? "extend" : "move", direction: key === "e" ? "forward" : "backward" };
+  return {
+    alter: event.shiftKey ? "extend" : "move",
+    direction: key === "e" ? "forward" : "backward",
+  };
 }
 
-function lineBoundary(parent: import("@tiptap/pm/model").Node, offset: number, direction: "forward" | "backward"): number {
+function lineBoundary(
+  parent: import("@tiptap/pm/model").Node,
+  offset: number,
+  direction: "forward" | "backward",
+): number {
   const hardBreak = parent.type.schema.nodes.hardBreak;
   if (direction === "backward") {
     let boundary = 0;
     parent.forEach((node, position) => {
-      if (hardBreak != null && node.type === hardBreak && position + node.nodeSize <= offset) boundary = position + node.nodeSize;
+      if (hardBreak != null && node.type === hardBreak && position + node.nodeSize <= offset)
+        boundary = position + node.nodeSize;
     });
     return boundary;
   }
@@ -620,39 +954,55 @@ function lineBoundary(parent: import("@tiptap/pm/model").Node, offset: number, d
 const MacEmacsLineMotion = Extension.create({
   name: "sandMacEmacsLineMotion",
   addProseMirrorPlugins() {
-    return [new Plugin({
-      key: new PluginKey("sand-mac-emacs-line-motion"),
-      props: {
-        handleKeyDown: (view, event) => {
-          const action = macLineMotionAction(event, typeof navigator !== "undefined" && /mac/i.test(navigator.platform));
-          if (action == null) return false;
-          const { state } = view;
-          const head = state.selection.$head;
-          if (!head.parent.isTextblock) return false;
-          const offset = lineBoundary(head.parent, head.parentOffset, action.direction);
-          const position = head.start() + offset;
-          const anchor = action.alter === "extend" ? state.selection.anchor : position;
-          view.dispatch(state.tr.setSelection(TextSelection.create(state.doc, anchor, position)).scrollIntoView());
-          return true;
-        }
-      }
-    })];
-  }
+    return [
+      new Plugin({
+        key: new PluginKey("sand-mac-emacs-line-motion"),
+        props: {
+          handleKeyDown: (view, event) => {
+            const action = macLineMotionAction(
+              event,
+              typeof navigator !== "undefined" && /mac/i.test(navigator.platform),
+            );
+            if (action == null) return false;
+            const { state } = view;
+            const head = state.selection.$head;
+            if (!head.parent.isTextblock) return false;
+            const offset = lineBoundary(head.parent, head.parentOffset, action.direction);
+            const position = head.start() + offset;
+            const anchor = action.alter === "extend" ? state.selection.anchor : position;
+            view.dispatch(
+              state.tr
+                .setSelection(TextSelection.create(state.doc, anchor, position))
+                .scrollIntoView(),
+            );
+            return true;
+          },
+        },
+      }),
+    ];
+  },
 });
 
-export function createPromptEditorExtensions(placeholder: string, providers?: PromptEditorProviders) {
+export function createPromptEditorExtensions(
+  placeholder: string,
+  providers?: PromptEditorProviders,
+) {
   const mention = providers?.mention;
   const workflow = providers?.workflow;
   const prReference = providers?.prReference;
   const workflowNode = WorkflowReference.extend({
     addProseMirrorPlugins() {
-      return workflow == null ? [] : [Suggestion({ editor: this.editor, ...workflowSuggestion(workflow) })];
-    }
+      return workflow == null
+        ? []
+        : [Suggestion({ editor: this.editor, ...workflowSuggestion(workflow) })];
+    },
   });
   const prNode = PullRequestReference.extend({
     addProseMirrorPlugins() {
-      return prReference == null ? [] : [Suggestion({ editor: this.editor, ...prSuggestion(prReference) })];
-    }
+      return prReference == null
+        ? []
+        : [Suggestion({ editor: this.editor, ...prSuggestion(prReference) })];
+    },
   });
   const extensions = [
     StarterKit.configure({
@@ -668,20 +1018,28 @@ export function createPromptEditorExtensions(placeholder: string, providers?: Pr
       orderedList: false,
       paragraph: { HTMLAttributes: { class: PROMPT_PARAGRAPH_CLASS } },
       strike: false,
-      undoRedo: { newGroupDelay: 100 }
+      undoRedo: { newGroupDelay: 100 },
     }),
     PromptLink.configure({ openOnClick: false, defaultProtocol: "https" }),
     ScrollCaretIntoView,
     MacEmacsLineMotion,
-    Placeholder.configure({ placeholder, emptyEditorClass: PROMPT_EMPTY_EDITOR_CLASS, showOnlyWhenEditable: false }),
+    Placeholder.configure({
+      placeholder,
+      emptyEditorClass: PROMPT_EMPTY_EDITOR_CLASS,
+      showOnlyWhenEditable: false,
+    }),
     PromptMention.configure({
       HTMLAttributes: { class: "sand-mention" },
       renderText: ({ node }) => `@${node.attrs.label ?? node.attrs.id ?? ""}`,
-      renderHTML: ({ options, node }) => ["span", mergeAttributes({ "data-type": "mention" }, options.HTMLAttributes), `@${node.attrs.label ?? node.attrs.id ?? ""}`],
-      suggestion: mentionSuggestion(mention)
+      renderHTML: ({ options, node }) => [
+        "span",
+        mergeAttributes({ "data-type": "mention" }, options.HTMLAttributes),
+        `@${node.attrs.label ?? node.attrs.id ?? ""}`,
+      ],
+      suggestion: mentionSuggestion(mention),
     }),
     workflowNode,
-    prNode
+    prNode,
   ];
   if (providers?.emoji != null) extensions.push(emojiExtension(providers.emoji));
   return extensions;
@@ -699,7 +1057,12 @@ function filesFromClipboard(event: globalThis.ClipboardEvent): File[] {
 
 function isPromptEditingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement;
+  return (
+    target.isContentEditable ||
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement
+  );
 }
 
 // Immutable r9n global clipboard bridge: when focus is outside the prompt,
@@ -708,10 +1071,27 @@ function isPromptEditingTarget(target: EventTarget | null): boolean {
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=4742034
 // @evidence recovered/frontend/app/assets/index-UbX-y3il.js#byteOffset=5953061
 
-export function PromptRichTextEditor({ prompt, richText, scopeKey = "", clearGeneration = 0, disabled = false, placeholder, providers, canSubmit, onChange, onSubmit, onEscape, onPasteFiles, onControls }: PromptRichTextEditorProps) {
+export function PromptRichTextEditor({
+  prompt,
+  richText,
+  scopeKey = "",
+  clearGeneration = 0,
+  disabled = false,
+  placeholder,
+  providers,
+  canSubmit,
+  onChange,
+  onSubmit,
+  onEscape,
+  onPasteFiles,
+  onControls,
+}: PromptRichTextEditorProps) {
   const callbacks = useRef({ canSubmit, onChange, onSubmit, onEscape, onPasteFiles });
   callbacks.current = { canSubmit, onChange, onSubmit, onEscape, onPasteFiles };
-  const extensions = useMemo(() => createPromptEditorExtensions(placeholder, providers), [placeholder, providers]);
+  const extensions = useMemo(
+    () => createPromptEditorExtensions(placeholder, providers),
+    [placeholder, providers],
+  );
   const initialContent = useMemo(() => promptEditorContent(prompt, richText), []);
   const previousExternalContent = useRef({ prompt, richText });
   const clearFence = useRef<{ generation: number; before: string } | null>(null);
@@ -730,7 +1110,7 @@ export function PromptRichTextEditor({ prompt, richText, scopeKey = "", clearGen
         spellcheck: "false",
         "aria-label": "Prompt",
         "aria-multiline": "true",
-        role: "textbox"
+        role: "textbox",
       },
       handleKeyDown: (_view, event) => {
         if (event.isComposing) return false;
@@ -752,7 +1132,7 @@ export function PromptRichTextEditor({ prompt, richText, scopeKey = "", clearGen
         event.preventDefault();
         callbacks.current.onPasteFiles(files);
         return true;
-      }
+      },
     },
     onUpdate: ({ editor: current, transaction }) => {
       const fence = clearFence.current;
@@ -779,14 +1159,18 @@ export function PromptRichTextEditor({ prompt, richText, scopeKey = "", clearGen
       const text = promptEditorText(current);
       const json = current.isEmpty ? undefined : JSON.stringify(current.getJSON());
       callbacks.current.onChange({ prompt: text, ...(json == null ? {} : { richText: json }) });
-    }
+    },
   });
 
   // This runs during render so the fence is installed before the child
   // editor's external-content effect can observe the accepted empty draft.
   if (observedClearGeneration.current !== clearGeneration) {
     observedClearGeneration.current = clearGeneration;
-    if (editor != null) clearFence.current = { generation: clearGeneration, before: JSON.stringify(editor.getJSON()) };
+    if (editor != null)
+      clearFence.current = {
+        generation: clearGeneration,
+        before: JSON.stringify(editor.getJSON()),
+      };
   }
   if (observedScopeKey.current !== scopeKey) {
     observedScopeKey.current = scopeKey;
@@ -802,13 +1186,25 @@ export function PromptRichTextEditor({ prompt, richText, scopeKey = "", clearGen
   useEffect(() => {
     if (editor == null || disabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || !(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== "v") return;
-      if (isPromptEditingTarget(event.target) || isPromptEditingTarget(document.activeElement)) return;
+      if (
+        event.defaultPrevented ||
+        !(event.metaKey || event.ctrlKey) ||
+        event.altKey ||
+        event.key.toLowerCase() !== "v"
+      )
+        return;
+      if (isPromptEditingTarget(event.target) || isPromptEditingTarget(document.activeElement))
+        return;
       editor.commands.focus("end");
       editor.view.focus();
     };
     const onPaste = (event: ClipboardEvent) => {
-      if (event.defaultPrevented || isPromptEditingTarget(event.target) || isPromptEditingTarget(document.activeElement)) return;
+      if (
+        event.defaultPrevented ||
+        isPromptEditingTarget(event.target) ||
+        isPromptEditingTarget(document.activeElement)
+      )
+        return;
       const files = filesFromClipboard(event);
       if (files.length > 0) {
         event.preventDefault();
@@ -838,11 +1234,19 @@ export function PromptRichTextEditor({ prompt, richText, scopeKey = "", clearGen
     const wasPopulated = previous.prompt.length > 0 || (previous.richText?.length ?? 0) > 0;
     const isEmpty = prompt.length === 0 && (richText == null || richText.length === 0);
     if (wasPopulated && isEmpty) {
-      clearFence.current = { generation: clearGeneration, before: JSON.stringify(editor.getJSON()) };
-      editor.chain().command(({ tr }) => {
-        tr.setMeta("sand-field-cleared", true);
-        return true;
-      }).clearContent(false).focus("end").run();
+      clearFence.current = {
+        generation: clearGeneration,
+        before: JSON.stringify(editor.getJSON()),
+      };
+      editor
+        .chain()
+        .command(({ tr }) => {
+          tr.setMeta("sand-field-cleared", true);
+          return true;
+        })
+        .clearContent(false)
+        .focus("end")
+        .run();
       return;
     }
     editor.commands.setContent(expected, { emitUpdate: false });
@@ -855,16 +1259,36 @@ export function PromptRichTextEditor({ prompt, richText, scopeKey = "", clearGen
       focus: () => editor.commands.focus("end"),
       blur: () => editor.view.dom.blur(),
       clear: () => {
-        clearFence.current = { generation: clearGeneration, before: JSON.stringify(editor.getJSON()) };
-        editor.chain().command(({ tr }) => { tr.setMeta("sand-field-cleared", true); return true; }).clearContent(false).focus("end").run();
+        clearFence.current = {
+          generation: clearGeneration,
+          before: JSON.stringify(editor.getJSON()),
+        };
+        editor
+          .chain()
+          .command(({ tr }) => {
+            tr.setMeta("sand-field-cleared", true);
+            return true;
+          })
+          .clearContent(false)
+          .focus("end")
+          .run();
       },
-      restore: (value) => { editor.commands.setContent(promptEditorContent(value.prompt, value.richText), { emitUpdate: false }); editor.commands.focus("end"); },
+      restore: (value) => {
+        editor.commands.setContent(promptEditorContent(value.prompt, value.richText), {
+          emitUpdate: false,
+        });
+        editor.commands.focus("end");
+      },
       insertText: (value) => {
         const before = editor.state.doc.textBetween(0, editor.state.selection.from, "\n");
         const needsSpace = before.length > 0 && !/\s$/.test(before) && !/^\s/.test(value);
-        editor.chain().focus().insertContent(`${needsSpace ? " " : ""}${value}`).run();
+        editor
+          .chain()
+          .focus()
+          .insertContent(`${needsSpace ? " " : ""}${value}`)
+          .run();
       },
-      getJSON: () => editor.getJSON() as Record<string, unknown>
+      getJSON: () => editor.getJSON() as Record<string, unknown>,
     };
     onControls?.(controls);
     return () => onControls?.(null);

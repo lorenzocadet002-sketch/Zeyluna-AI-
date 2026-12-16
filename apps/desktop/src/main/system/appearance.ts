@@ -1,4 +1,4 @@
-import { bestEffort } from "@rakazo/logging";
+import { bestEffort } from "@zeyluna/logging";
 import { handleIpc } from "../ipc/ipc.js";
 import type { DesktopAppearancePreference } from "../setup/setup-store.js";
 import {

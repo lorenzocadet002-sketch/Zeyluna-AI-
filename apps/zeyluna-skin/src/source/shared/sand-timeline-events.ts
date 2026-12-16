@@ -17,10 +17,7 @@ export type SandTimelineEvent =
     }
   | { readonly type: string; readonly [key: string]: unknown };
 
-export function fallbackForUnknownTimelineEvent(
-  _event: unknown,
-  fallback: string,
-): string {
+export function fallbackForUnknownTimelineEvent(_event: unknown, fallback: string): string {
   return fallback;
 }
 
@@ -41,9 +38,7 @@ export function describeTimelineEvent(event: SandTimelineEvent): string {
 
 export const TIMELINE_EVENT_WAKE_CUE = "[event]";
 
-export function buildTimelineEventWakePrompt(
-  events: readonly SandTimelineEvent[],
-): string {
+export function buildTimelineEventWakePrompt(events: readonly SandTimelineEvent[]): string {
   const lines = events.map((event) => `- ${describeTimelineEvent(event)}`);
   return [
     `${TIMELINE_EVENT_WAKE_CUE} Something about this conversation just changed.`,

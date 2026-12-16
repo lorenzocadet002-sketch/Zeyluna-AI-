@@ -1,8 +1,18 @@
-import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from "react";
-import type { TimelineEventData, TimelineEventMetadata, TimelineEventProtocolKey, TimelineEventRegistry } from "./timeline-event-registry";
-import { createTimelineEventRegistry, timelineEventActionVerb, timelineEventDescription, timelineEventProtocolKey } from "./timeline-event-registry";
+import { type ComponentType, type LazyExoticComponent, lazy, Suspense } from "react";
 import { TimelineEventCard } from "./timeline-event";
 import { AutomationChangedTimelineEventCard } from "./timeline-event-automation";
+import type {
+  TimelineEventData,
+  TimelineEventMetadata,
+  TimelineEventProtocolKey,
+  TimelineEventRegistry,
+} from "./timeline-event-registry";
+import {
+  createTimelineEventRegistry,
+  timelineEventActionVerb,
+  timelineEventDescription,
+  timelineEventProtocolKey,
+} from "./timeline-event-registry";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5107516 (event lazy view map)
 // @evidence src/app/dist/renderer/assets/view-BEocLLTG.js#route=/src/electron-renderer/features/channels/cards/event/channel-connected/view.tsx
@@ -25,7 +35,9 @@ export interface TimelineEventViewModule {
 }
 
 export type TimelineEventViewLoader = () => Promise<TimelineEventViewModule>;
-export type TimelineEventViewLoaders = Partial<Record<TimelineEventProtocolKey, TimelineEventViewLoader>>;
+export type TimelineEventViewLoaders = Partial<
+  Record<TimelineEventProtocolKey, TimelineEventViewLoader>
+>;
 
 const TIMELINE_EVENT_VIEW_LOADERS: Record<TimelineEventProtocolKey, TimelineEventViewLoader> = {
   "event:channel-connected": async () => ({ default: TimelineEventCard }),
@@ -39,7 +51,9 @@ export interface TimelineEventResolver extends TimelineEventRegistry {
   load(protocolKey: TimelineEventProtocolKey): Promise<TimelineEventViewModule | null>;
 }
 
-export function createTimelineEventResolver(loaders: TimelineEventViewLoaders = TIMELINE_EVENT_VIEW_LOADERS): TimelineEventResolver {
+export function createTimelineEventResolver(
+  loaders: TimelineEventViewLoaders = TIMELINE_EVENT_VIEW_LOADERS,
+): TimelineEventResolver {
   const registry = createTimelineEventRegistry();
   return {
     loaders,
@@ -51,23 +65,39 @@ export function createTimelineEventResolver(loaders: TimelineEventViewLoaders = 
   };
 }
 
-const lazyLeaves = new Map<TimelineEventProtocolKey, LazyExoticComponent<ComponentType<TimelineEventViewProps>>>();
-function leafFor(protocolKey: TimelineEventProtocolKey): LazyExoticComponent<ComponentType<TimelineEventViewProps>> {
+const lazyLeaves = new Map<
+  TimelineEventProtocolKey,
+  LazyExoticComponent<ComponentType<TimelineEventViewProps>>
+>();
+function leafFor(
+  protocolKey: TimelineEventProtocolKey,
+): LazyExoticComponent<ComponentType<TimelineEventViewProps>> {
   const existing = lazyLeaves.get(protocolKey);
   if (existing != null) return existing;
-  const created = lazy(async () => (await createTimelineEventResolver().load(protocolKey)) ?? { default: () => null });
+  const created = lazy(
+    async () => (await createTimelineEventResolver().load(protocolKey)) ?? { default: () => null },
+  );
   lazyLeaves.set(protocolKey, created);
   return created;
 }
 
-export function TimelineEventRootEntry({ id, event, onOpenAutomation, timestampMs }: TimelineEventViewProps) {
+export function TimelineEventRootEntry({
+  id,
+  event,
+  onOpenAutomation,
+  timestampMs,
+}: TimelineEventViewProps) {
   const protocolKey = timelineEventProtocolKey(event);
   if (protocolKey == null) return null;
   const metadata: TimelineEventMetadata = createTimelineEventRegistry().metadata(protocolKey);
   const Leaf = leafFor(protocolKey);
   const automation = protocolKey === "event:automation-changed";
   return (
-    <Suspense fallback={<div aria-hidden="true" style={{ height: metadata.placeholderHeight, width: "100%" }} />}>
+    <Suspense
+      fallback={
+        <div aria-hidden="true" style={{ height: metadata.placeholderHeight, width: "100%" }} />
+      }
+    >
       <Leaf
         actionVerb={automation ? timelineEventActionVerb(event) : null}
         description={automation ? timelineEventDescription(event) : ""}

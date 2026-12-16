@@ -1,27 +1,32 @@
+import type { ReactionActionController } from "../cards/transcript-card/reaction-actions";
+import {
+  createReactionFeedAdapter,
+  type ReactionFeedAdapter,
+  type TranscriptFeedSource,
+} from "../cards/transcript-card/reaction-feed";
+import type { FindInChatController, FindInChatTranscriptHandle } from "./find-in-chat-controller";
+import type {
+  ComposerDraft,
+  ConversationTranscriptEntry,
+  TranscriptMessage,
+  TranscriptReplyPreview,
+} from "./model";
+import {
+  createTranscriptPaginationController,
+  type TranscriptHistoryFetcher,
+  type TranscriptHistoryPage,
+  type TranscriptPaginationRootHandoff,
+  type TranscriptPaginationSnapshot,
+} from "./pagination";
 import type { ComposerReplyTarget } from "./reply-preview";
 import {
   createReplyThreadController,
   type ReplySelection,
   type ReplyTargetResolution,
   type ReplyThreadController,
-  type ReplyThreadScope
+  type ReplyThreadScope,
 } from "./reply-thread-controller";
-import {
-  createTranscriptPaginationController,
-  type TranscriptHistoryFetcher,
-  type TranscriptHistoryPage,
-  type TranscriptPaginationRootHandoff,
-  type TranscriptPaginationSnapshot
-} from "./pagination";
 import type { ComposerSubmission } from "./submission";
-import type { ConversationTranscriptEntry, ComposerDraft, TranscriptMessage, TranscriptReplyPreview } from "./model";
-import type { FindInChatController, FindInChatTranscriptHandle } from "./find-in-chat-controller";
-import {
-  createReactionFeedAdapter,
-  type ReactionFeedAdapter,
-  type TranscriptFeedSource,
-} from "../cards/transcript-card/reaction-feed";
-import type { ReactionActionController } from "../cards/transcript-card/reaction-actions";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5323918
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5306234
@@ -85,12 +90,17 @@ export interface ConversationWorkspaceController {
   applyReplyToDraft(draft: ComposerDraft): ComposerDraft;
   projectSubmission(submission: ComposerSubmission): ComposerSubmission;
   projectForkSubmission(submission: ComposerSubmission, rootId: string): ComposerSubmission;
-  send<T>(submission: ComposerSubmission, dispatch: (submission: ComposerSubmission) => T | Promise<T>): T | Promise<T>;
+  send<T>(
+    submission: ComposerSubmission,
+    dispatch: (submission: ComposerSubmission) => T | Promise<T>,
+  ): T | Promise<T>;
   setScope(accountSlot: string | null, agentId: string | null): void;
   dispose(): void;
 }
 
-export function createConversationWorkspaceController(options: ConversationWorkspaceControllerOptions): ConversationWorkspaceController {
+export function createConversationWorkspaceController(
+  options: ConversationWorkspaceControllerOptions,
+): ConversationWorkspaceController {
   const listeners = new Set<() => void>();
   let disposed = false;
   const emit = () => {
@@ -105,23 +115,25 @@ export function createConversationWorkspaceController(options: ConversationWorks
     scope: { accountSlot: options.accountSlot ?? null, agentId: options.agentId ?? null },
     onSelectionChange: notifySelection,
     onNavigate: options.onNavigateReply,
-    onRestoreFocus: options.onRestoreReplyFocus
+    onRestoreFocus: options.onRestoreReplyFocus,
   });
   const paginationController = createTranscriptPaginationController({
     accountSlot: options.accountSlot,
     agentId: options.agentId,
     fetchPage: options.fetchTranscriptPage,
-    pageLimit: options.pageLimit
+    pageLimit: options.pageLimit,
   });
   const findInChat = options.findInChat ?? null;
-  const reactionFeedAdapter = options.reactionFeed == null
-    ? null
-    : createReactionFeedAdapter({
-      scope: { accountSlot: options.accountSlot ?? null, agentId: options.agentId ?? null },
-      feed: options.reactionFeed.feed,
-      controller: options.reactionFeed.controller,
-    });
-  const syncReplyEntries = () => replyController.replaceEntries(paginationController.getSnapshot().entries);
+  const reactionFeedAdapter =
+    options.reactionFeed == null
+      ? null
+      : createReactionFeedAdapter({
+          scope: { accountSlot: options.accountSlot ?? null, agentId: options.agentId ?? null },
+          feed: options.reactionFeed.feed,
+          controller: options.reactionFeed.controller,
+        });
+  const syncReplyEntries = () =>
+    replyController.replaceEntries(paginationController.getSnapshot().entries);
   const unsubscribePagination = paginationController.subscribe(() => {
     const snapshot = paginationController.getSnapshot();
     syncReplyEntries();
@@ -143,7 +155,9 @@ export function createConversationWorkspaceController(options: ConversationWorks
     onReply(entry) {
       replyController.selectReply(entry.id);
     },
-    ...(options.onStartThread == null ? {} : { onStartThread: (entry: TranscriptMessage) => options.onStartThread?.(entry) })
+    ...(options.onStartThread == null
+      ? {}
+      : { onStartThread: (entry: TranscriptMessage) => options.onStartThread?.(entry) }),
   };
 
   return {
@@ -159,8 +173,10 @@ export function createConversationWorkspaceController(options: ConversationWorks
     getComposerProps() {
       const selection = replyController.getSelection();
       return {
-        ...(selection == null ? {} : { replyTarget: { targetId: selection.targetId, preview: selection.preview } }),
-        onClearReplyTarget: clearReply
+        ...(selection == null
+          ? {}
+          : { replyTarget: { targetId: selection.targetId, preview: selection.preview } }),
+        onClearReplyTarget: clearReply,
       };
     },
     getFindController: () => findInChat?.controller ?? null,
@@ -180,7 +196,8 @@ export function createConversationWorkspaceController(options: ConversationWorks
     projectSubmission: (submission) => replyController.projectSubmission(submission),
     projectForkSubmission(submission, rootId) {
       const scope = replyController.getScope();
-      if (rootId.length === 0 || scope.agentId == null || submission.agentId !== scope.agentId) return { ...submission };
+      if (rootId.length === 0 || scope.agentId == null || submission.agentId !== scope.agentId)
+        return { ...submission };
       return { ...submission, replyToId: rootId, isFork: true };
     },
     send(submission, dispatch) {
@@ -203,6 +220,6 @@ export function createConversationWorkspaceController(options: ConversationWorks
       options.reactionFeed?.controller.dispose();
       replyController.dispose();
       listeners.clear();
-    }
+    },
   };
 }

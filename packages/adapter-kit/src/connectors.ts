@@ -1,4 +1,4 @@
-import type { ConnectionCatalogItem } from "@rakazo/contracts";
+import type { ConnectionCatalogItem } from "@zeyluna/contracts";
 
 export interface ConnectorTool {
   name: string;

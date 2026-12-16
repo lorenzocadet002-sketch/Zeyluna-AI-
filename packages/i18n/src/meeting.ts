@@ -1,15 +1,15 @@
 import { i18n } from "@lingui/core";
-import type { MeetingPlatform, MeetingStatus } from "@rakazo/contracts";
-import type { MeetingCalendarAction } from "@rakazo/core";
-import { meetingPlatformNames } from "@rakazo/core";
+import type { MeetingPlatform, MeetingStatus } from "@zeyluna/contracts";
+import type { MeetingCalendarAction } from "@zeyluna/core";
+import { meetingPlatformNames } from "@zeyluna/core";
 import {
   meetingCalendarActionMessages,
   meetingCalendarStatusMessage,
   meetingStatusMessages,
 } from "./meeting-status.js";
 
-export type { MeetingCalendarAction } from "@rakazo/core";
-export { meetingCalendarActions, transcriptTime } from "@rakazo/core";
+export type { MeetingCalendarAction } from "@zeyluna/core";
+export { meetingCalendarActions, transcriptTime } from "@zeyluna/core";
 
 export function meetingPlatformLabel(platform: MeetingPlatform): string {
   return meetingPlatformNames[platform];

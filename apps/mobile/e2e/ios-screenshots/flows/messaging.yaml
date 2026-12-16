@@ -1,11 +1,11 @@
-appId: com.rakazo.app
+appId: com.zeyluna.app
 name: Messaging
 ---
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
-      RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
-- openLink: "rakazo:///messaging"
+      ZEYLUNA_ACTIVE_EMAIL: ${ZEYLUNA_SCREENSHOT_EMAIL}
+- openLink: "zeyluna:///messaging"
 - extendedWaitUntil:
     visible: ".*#launch.*"
     timeout: 15000

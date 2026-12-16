@@ -28,7 +28,11 @@
   color: var(--cursor-text-primary);
   font-size: var(--cursor-font-size-base);
   line-height: var(--cursor-line-height-base);
-  transition: background-color var(--cursor-duration-fast), border-color var(--cursor-duration-fast), color var(--cursor-duration-fast), opacity var(--cursor-duration-fast);
+  transition:
+    background-color var(--cursor-duration-fast),
+    border-color var(--cursor-duration-fast),
+    color var(--cursor-duration-fast),
+    opacity var(--cursor-duration-fast);
 }
 
 .sand-1iorvi4 {
@@ -98,7 +102,7 @@
 .sand-kit-button:disabled,
 .sand-kit-icon-button:disabled {
   cursor: default;
-  opacity: .56;
+  opacity: 0.56;
 }
 
 .sand-kit-icon-button {
@@ -113,7 +117,10 @@
   justify-content: center;
   padding: 0;
   width: var(--cursor-height-base);
-  transition: background-color var(--cursor-duration-fast), color var(--cursor-duration-fast), opacity var(--cursor-duration-fast);
+  transition:
+    background-color var(--cursor-duration-fast),
+    color var(--cursor-duration-fast),
+    opacity var(--cursor-duration-fast);
 }
 
 .sand-vy4d1p {

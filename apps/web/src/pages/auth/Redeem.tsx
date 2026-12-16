@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatBillingAmount } from "@rakazo/i18n/billing";
-import { Button, cn, Field, FieldLabel, Input } from "@rakazo/ui-web";
+import { formatBillingAmount } from "@zeyluna/i18n/billing";
+import { Button, cn, Field, FieldLabel, Input } from "@zeyluna/ui-web";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { EMAIL_CODE_LENGTH, EmailCodeInput } from "../../components/account/EmailCodeInput";

@@ -1,10 +1,10 @@
-import type { IncomingBotCall, PageAskEvent, PageSourceTick } from "@rakazo/contracts";
+import type { IncomingBotCall, PageAskEvent, PageSourceTick } from "@zeyluna/contracts";
 import {
   IncomingBotCallSchema,
   PageAskEventSchema,
   PageSourceTickSchema,
   SpaceChangeKind,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   cancelResponseBody,
   displayIdentityEvent,
@@ -13,8 +13,8 @@ import {
   isUnreachableStatus,
   MAX_RPC_RESPONSE_BYTES,
   newClientId,
-} from "@rakazo/core";
-import { identityLabels } from "@rakazo/i18n/identity-display";
+} from "@zeyluna/core";
+import { identityLabels } from "@zeyluna/i18n/identity-display";
 import {
   beginMobileAvatarFeed,
   mobileLogoAvatarActivity,
@@ -202,7 +202,7 @@ async function subscribeRpcEvents<Event = ThreadEvent>(
       headers: {
         "content-type": "application/json",
         accept: "text/event-stream",
-        origin: "rakazo://",
+        origin: "zeyluna://",
         ...context.headers,
       },
       body: JSON.stringify({ json: input }),

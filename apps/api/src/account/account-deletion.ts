@@ -1,13 +1,13 @@
-import type { AdapterContext } from "@rakazo/adapter-kit";
-import { devSandboxTemplateDeleteJob } from "@rakazo/adapter-kit";
+import type { AdapterContext } from "@zeyluna/adapter-kit";
+import { devSandboxTemplateDeleteJob } from "@zeyluna/adapter-kit";
 import {
   destroyBot,
   forgetPageShareSecrets,
   removeDeletedBotsFromLegacyTeamHome,
   toComputerRef,
-} from "@rakazo/adapters";
-import { requestDeadline } from "@rakazo/core";
-import type { HeldLease, Prisma, ThreadEvents } from "@rakazo/db";
+} from "@zeyluna/adapters";
+import { requestDeadline } from "@zeyluna/core";
+import type { HeldLease, Prisma, ThreadEvents } from "@zeyluna/db";
 import {
   accountDepartureTransferSpaces,
   assertLeaseHeld,
@@ -33,8 +33,8 @@ import {
   setOrganizationDeletionLease,
   withLease,
   withTransactionRetry,
-} from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import type { BillingService } from "../billing/billing.js";
 import { DELETABLE_COMPUTER_SELECT, deleteUnusedComputer } from "../computers/computer-deletion.js";
 import { cleanOrganizationConnections } from "../integrations/organization-connection-deletion.js";

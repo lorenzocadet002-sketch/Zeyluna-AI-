@@ -1,11 +1,11 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { ChatMarkdown, MarkdownLongPressContext, withBlockMentions } from "@rakazo/chat-ui/native";
-import type { LoginFieldInput, MessageBlock } from "@rakazo/contracts";
-import { isAttachmentAudioMimeType } from "@rakazo/contracts";
-import type { ChildBotBlock, PeerExchange } from "@rakazo/core";
-import { isApprovalAskBlock, isQuestionAskBlock, messagingProviderLabel } from "@rakazo/core";
-import { fontWeight, typeScale } from "@rakazo/ui-tokens";
+import { ChatMarkdown, MarkdownLongPressContext, withBlockMentions } from "@zeyluna/chat-ui/native";
+import type { LoginFieldInput, MessageBlock } from "@zeyluna/contracts";
+import { isAttachmentAudioMimeType } from "@zeyluna/contracts";
+import type { ChildBotBlock, PeerExchange } from "@zeyluna/core";
+import { isApprovalAskBlock, isQuestionAskBlock, messagingProviderLabel } from "@zeyluna/core";
+import { fontWeight, typeScale } from "@zeyluna/ui-tokens";
 import type { ComponentProps } from "react";
 import { memo, useContext, useMemo, useState } from "react";
 import type { PressableProps, TextProps } from "react-native";

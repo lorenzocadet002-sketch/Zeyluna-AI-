@@ -1,7 +1,7 @@
-import type { SecretStore } from "@rakazo/adapter-kit";
-import type { Actor, ModelCredential } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { comparePreferenceOrder, newestModelCredentialOrder } from "@rakazo/db";
+import type { SecretStore } from "@zeyluna/adapter-kit";
+import type { Actor, ModelCredential } from "@zeyluna/contracts";
+import type { PrismaClient } from "@zeyluna/db";
+import { comparePreferenceOrder, newestModelCredentialOrder } from "@zeyluna/db";
 import { modelCredentialDto } from "./model-connect.js";
 import { loadModelDetails } from "./model-display.js";
 import { modelProviderAllowed, modelProviderAllowlist } from "./model-provider-allowlist.js";

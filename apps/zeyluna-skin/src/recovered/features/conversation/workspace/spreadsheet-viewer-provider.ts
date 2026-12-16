@@ -1,5 +1,5 @@
 import type { AttachmentBytesResult } from "../../../contracts/desktop-bridge";
-import { attachmentBasename, inferAttachmentKind, type DraftAttachment } from "./model";
+import { attachmentBasename, type DraftAttachment, inferAttachmentKind } from "./model";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=4705034 (file-kind table dispatch)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=4566629 (attachment byte resource)
@@ -15,7 +15,10 @@ export interface SpreadsheetViewerEntryProjection {
 }
 
 export interface SpreadsheetViewerActions {
-  readonly readAttachmentBytes: (source: string, maxBytes: number) => Promise<AttachmentBytesResult | null>;
+  readonly readAttachmentBytes: (
+    source: string,
+    maxBytes: number,
+  ) => Promise<AttachmentBytesResult | null>;
   readonly downloadAttachment: (source: string, suggestedName?: string) => Promise<boolean>;
 }
 
@@ -25,7 +28,10 @@ export interface SpreadsheetViewerActions {
  */
 export interface SpreadsheetViewerMount {
   readonly entry: SpreadsheetViewerEntryProjection;
-  readonly readAttachmentBytes: (source: string, maxBytes: number) => Promise<AttachmentBytesResult | null>;
+  readonly readAttachmentBytes: (
+    source: string,
+    maxBytes: number,
+  ) => Promise<AttachmentBytesResult | null>;
   readonly onDownload: () => Promise<boolean>;
   readonly close: () => void;
   readonly isOpen: () => boolean;
@@ -39,8 +45,14 @@ export interface SpreadsheetViewerProvider {
   dispose(): void;
 }
 
-export function projectSpreadsheetViewerEntry(attachment: DraftAttachment): SpreadsheetViewerEntryProjection | null {
-  const kind = inferAttachmentKind({ mimeType: attachment.mimeType, fileName: attachment.name, urlOrPath: attachment.path });
+export function projectSpreadsheetViewerEntry(
+  attachment: DraftAttachment,
+): SpreadsheetViewerEntryProjection | null {
+  const kind = inferAttachmentKind({
+    mimeType: attachment.mimeType,
+    fileName: attachment.name,
+    urlOrPath: attachment.path,
+  });
   if (kind !== "table") return null;
   const name = attachment.name || attachmentBasename(attachment.path);
   return {
@@ -52,12 +64,18 @@ export function projectSpreadsheetViewerEntry(attachment: DraftAttachment): Spre
   };
 }
 
-export function createSpreadsheetViewerProvider(actions: SpreadsheetViewerActions): SpreadsheetViewerProvider {
+export function createSpreadsheetViewerProvider(
+  actions: SpreadsheetViewerActions,
+): SpreadsheetViewerProvider {
   let generation = 0;
-  let active: { readonly generation: number; readonly entry: SpreadsheetViewerEntryProjection } | null = null;
+  let active: {
+    readonly generation: number;
+    readonly entry: SpreadsheetViewerEntryProjection;
+  } | null = null;
   let disposed = false;
 
-  const isCurrent = (entryGeneration: number): boolean => !disposed && active?.generation === entryGeneration;
+  const isCurrent = (entryGeneration: number): boolean =>
+    !disposed && active?.generation === entryGeneration;
   const invalidate = (): void => {
     generation += 1;
     active = null;
@@ -75,7 +93,10 @@ export function createSpreadsheetViewerProvider(actions: SpreadsheetViewerAction
         if (!isCurrent(entryGeneration)) return;
         invalidate();
       };
-      const readAttachmentBytes = async (source: string, maxBytes: number): Promise<AttachmentBytesResult | null> => {
+      const readAttachmentBytes = async (
+        source: string,
+        maxBytes: number,
+      ): Promise<AttachmentBytesResult | null> => {
         if (!isCurrent(entryGeneration) || source !== entry.source) return null;
         try {
           const result = await actions.readAttachmentBytes(source, maxBytes);
@@ -95,7 +116,13 @@ export function createSpreadsheetViewerProvider(actions: SpreadsheetViewerAction
           throw error;
         }
       };
-      return { entry, readAttachmentBytes, onDownload, close, isOpen: () => isCurrent(entryGeneration) };
+      return {
+        entry,
+        readAttachmentBytes,
+        onDownload,
+        close,
+        isOpen: () => isCurrent(entryGeneration),
+      };
     },
     close: invalidate,
     reset: invalidate,

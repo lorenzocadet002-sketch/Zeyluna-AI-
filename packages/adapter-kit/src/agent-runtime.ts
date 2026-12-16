@@ -2,7 +2,7 @@ import type {
   CacheCapabilities as ConnectionCacheCapabilities,
   HistoryToolStep,
   ModelApiProtocol,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import type { ConnectorRoute, ConnectorTool } from "./connectors.js";
 
 /**

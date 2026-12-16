@@ -9,7 +9,12 @@
  * @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5705447 (fVn transcript overlay reconciliation)
  */
 
-export type AcknowledgementPhase = "pending" | "queued" | "dispatching" | "accepted-awaiting-echo" | "failed";
+export type AcknowledgementPhase =
+  | "pending"
+  | "queued"
+  | "dispatching"
+  | "accepted-awaiting-echo"
+  | "failed";
 export type AcknowledgementEntryKind = "message" | "user-attachment";
 
 export interface AcknowledgementEntry {
@@ -54,7 +59,9 @@ export interface TranscriptAcknowledgementController {
   getSnapshot(): AcknowledgementSnapshot;
   subscribe(listener: () => void): () => void;
   setScope(accountSlot: string | null, agentId: string | null): void;
-  insertOptimistic(record: Omit<AcknowledgementRecord, "priorNonces"> & { priorNonces?: readonly string[] }): boolean;
+  insertOptimistic(
+    record: Omit<AcknowledgementRecord, "priorNonces"> & { priorNonces?: readonly string[] },
+  ): boolean;
   markDispatching(accountSlot: string | null, nonce: string): boolean;
   markAcceptedAwaitingEcho(accountSlot: string | null, nonce: string): boolean;
   markFailed(accountSlot: string | null, nonce: string, failedAtMs: number): boolean;
@@ -66,8 +73,17 @@ export interface TranscriptAcknowledgementController {
     entries: readonly AcknowledgementEntry[];
     phase?: Exclude<AcknowledgementPhase, "accepted-awaiting-echo" | "failed">;
   }): boolean;
-  ingestTranscriptEvent(input: { accountSlot: string | null; agentId: string; entry: TranscriptAcknowledgementEvent }): boolean;
-  reconcileEcho(input: { accountSlot: string | null; agentId: string; nonce: string; echoedNonce?: string }): boolean;
+  ingestTranscriptEvent(input: {
+    accountSlot: string | null;
+    agentId: string;
+    entry: TranscriptAcknowledgementEvent;
+  }): boolean;
+  reconcileEcho(input: {
+    accountSlot: string | null;
+    agentId: string;
+    nonce: string;
+    echoedNonce?: string;
+  }): boolean;
   removeOptimistic(input: { accountSlot: string | null; nonce: string }): boolean;
   reset(): void;
   dispose(): void;
@@ -95,9 +111,13 @@ function scopeKey(accountSlot: string | null, agentId: string): string {
 
 function recordMatches(record: AcknowledgementRecord, nonce: string): boolean {
   const eventLogicalNonce = logicalNonce(nonce);
-  return record.nonce === nonce
-    || logicalNonce(record.nonce) === eventLogicalNonce
-    || record.priorNonces.some((candidate) => candidate === nonce || logicalNonce(candidate) === eventLogicalNonce);
+  return (
+    record.nonce === nonce ||
+    logicalNonce(record.nonce) === eventLogicalNonce ||
+    record.priorNonces.some(
+      (candidate) => candidate === nonce || logicalNonce(candidate) === eventLogicalNonce,
+    )
+  );
 }
 
 function cloneRecord(record: AcknowledgementRecord): AcknowledgementRecord {
@@ -121,7 +141,10 @@ export function createTranscriptAcknowledgementController(): TranscriptAcknowled
     seenEchoKinds.delete(key);
     return removed;
   };
-  const findRecord = (slot: string | null, nonce: string): [string, AcknowledgementRecord] | null => {
+  const findRecord = (
+    slot: string | null,
+    nonce: string,
+  ): [string, AcknowledgementRecord] | null => {
     for (const [key, record] of records) {
       if (record.accountSlot === slot && recordMatches(record, nonce)) return [key, record];
     }
@@ -132,13 +155,23 @@ export function createTranscriptAcknowledgementController(): TranscriptAcknowled
     return changed;
   };
   const getSnapshot = (): AcknowledgementSnapshot => {
-    const visible = [...records.values()].filter((record) => record.accountSlot === accountSlot && record.agentId === agentId);
+    const visible = [...records.values()].filter(
+      (record) => record.accountSlot === accountSlot && record.agentId === agentId,
+    );
     return {
       generation,
       accountSlot,
       agentId,
       records: visible.map(cloneRecord),
-      optimisticEntries: visible.flatMap((record) => record.entries.map((entry) => ({ entry: { ...entry }, accountSlot: record.accountSlot, agentId: record.agentId, nonce: record.nonce, phase: record.phase })))
+      optimisticEntries: visible.flatMap((record) =>
+        record.entries.map((entry) => ({
+          entry: { ...entry },
+          accountSlot: record.accountSlot,
+          agentId: record.agentId,
+          nonce: record.nonce,
+          phase: record.phase,
+        })),
+      ),
     };
   };
 
@@ -161,11 +194,30 @@ export function createTranscriptAcknowledgementController(): TranscriptAcknowled
       emit();
     },
     insertOptimistic(input) {
-      if (disposed || input.nonce.length === 0 || input.agentId.length === 0 || records.has(scopeKey(input.accountSlot, input.agentId) + `\u0000${input.nonce}`)) return false;
-      if (input.entries.length === 0 || input.entries.some((entry) => entry.clientNonce !== input.nonce)) return false;
-      if (input.entries.some((entry) => entry.kind === "user-attachment" && !entry.id.includes(input.nonce))) return false;
+      if (
+        disposed ||
+        input.nonce.length === 0 ||
+        input.agentId.length === 0 ||
+        records.has(scopeKey(input.accountSlot, input.agentId) + `\u0000${input.nonce}`)
+      )
+        return false;
+      if (
+        input.entries.length === 0 ||
+        input.entries.some((entry) => entry.clientNonce !== input.nonce)
+      )
+        return false;
+      if (
+        input.entries.some(
+          (entry) => entry.kind === "user-attachment" && !entry.id.includes(input.nonce),
+        )
+      )
+        return false;
       const key = scopeKey(input.accountSlot, input.agentId) + `\u0000${input.nonce}`;
-      records.set(key, { ...input, priorNonces: [...(input.priorNonces ?? [])], entries: [...input.entries] });
+      records.set(key, {
+        ...input,
+        priorNonces: [...(input.priorNonces ?? [])],
+        entries: [...input.entries],
+      });
       seenEchoKinds.set(key, new Map());
       return publish(true);
     },
@@ -191,16 +243,36 @@ export function createTranscriptAcknowledgementController(): TranscriptAcknowled
     },
     retryFailed(input) {
       const match = findRecord(input.accountSlot, input.nonce);
-      if (match == null || match[1].agentId !== input.agentId || match[1].phase !== "failed" || input.freshNonce.length === 0 || input.entries.length === 0) return false;
+      if (
+        match == null ||
+        match[1].agentId !== input.agentId ||
+        match[1].phase !== "failed" ||
+        input.freshNonce.length === 0 ||
+        input.entries.length === 0
+      )
+        return false;
       if (input.entries.some((entry) => entry.clientNonce !== input.freshNonce)) return false;
       removeRecord(match[0]);
       const key = scopeKey(input.accountSlot, input.agentId) + `\u0000${input.freshNonce}`;
-      records.set(key, { accountSlot: input.accountSlot, agentId: input.agentId, nonce: input.freshNonce, priorNonces: [...match[1].priorNonces, match[1].nonce], entries: [...input.entries], phase: input.phase ?? "pending" });
+      records.set(key, {
+        accountSlot: input.accountSlot,
+        agentId: input.agentId,
+        nonce: input.freshNonce,
+        priorNonces: [...match[1].priorNonces, match[1].nonce],
+        entries: [...input.entries],
+        phase: input.phase ?? "pending",
+      });
       seenEchoKinds.set(key, new Map());
       return publish(true);
     },
     ingestTranscriptEvent(input) {
-      if (disposed || input.accountSlot !== accountSlot || input.agentId !== agentId || input.entry.clientNonce == null) return false;
+      if (
+        disposed ||
+        input.accountSlot !== accountSlot ||
+        input.agentId !== agentId ||
+        input.entry.clientNonce == null
+      )
+        return false;
       const match = findRecord(input.accountSlot, input.entry.clientNonce);
       if (match == null) return false;
       const [key, record] = match;
@@ -210,9 +282,15 @@ export function createTranscriptAcknowledgementController(): TranscriptAcknowled
       seenEchoKinds.set(key, seen);
       const hasMessage = record.entries.some((entry) => entry.kind === "message");
       const echoedMessages = input.entry.kind === "message";
-      const attachmentCount = [...seen.values()].filter((kind) => kind === "user-attachment").length;
-      const expectedAttachments = record.entries.filter((entry) => entry.kind === "user-attachment").length;
-      const complete = echoedMessages || (!hasMessage && expectedAttachments > 0 && attachmentCount >= expectedAttachments);
+      const attachmentCount = [...seen.values()].filter(
+        (kind) => kind === "user-attachment",
+      ).length;
+      const expectedAttachments = record.entries.filter(
+        (entry) => entry.kind === "user-attachment",
+      ).length;
+      const complete =
+        echoedMessages ||
+        (!hasMessage && expectedAttachments > 0 && attachmentCount >= expectedAttachments);
       if (!complete) {
         publish(true);
         return false;
@@ -248,6 +326,6 @@ export function createTranscriptAcknowledgementController(): TranscriptAcknowled
       records.clear();
       seenEchoKinds.clear();
       listeners.clear();
-    }
+    },
   };
 }

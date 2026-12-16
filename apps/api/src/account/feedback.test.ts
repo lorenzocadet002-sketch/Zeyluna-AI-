@@ -1,5 +1,5 @@
-import { ClientError } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
+import { ClientError } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
 import { describe, expect, it, vi } from "vitest";
 import { submitFeedback } from "./feedback.js";
 

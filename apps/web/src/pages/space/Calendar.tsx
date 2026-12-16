@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { CalendarEntry, CalendarEntryStatus } from "@rakazo/contracts";
-import { ClientError, followStream } from "@rakazo/core";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { CalendarEntry, CalendarEntryStatus } from "@zeyluna/contracts";
+import { ClientError, followStream } from "@zeyluna/core";
 import {
   Badge,
   Button,
@@ -27,8 +28,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   toast,
-} from "@rakazo/ui-web";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import {
   Calendar as CalendarIcon,
   ChevronLeft,

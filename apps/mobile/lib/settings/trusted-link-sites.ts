@@ -1,5 +1,5 @@
-import { fetchFresh, writeSaved } from "@rakazo/core/query";
 import { useQuery } from "@tanstack/react-query";
+import { fetchFresh, writeSaved } from "@zeyluna/core/query";
 import { rpc } from "../api/api";
 import { loadSessionToken } from "../api/session";
 import { accountRpcQuery, queryClient } from "../query/query";

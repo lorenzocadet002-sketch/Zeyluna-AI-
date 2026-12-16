@@ -1,5 +1,5 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { ProviderSettingsField } from "@rakazo/contracts";
+import type { ProviderSettingsField } from "@zeyluna/contracts";
 import type { MemoryProviderDefinition } from "../../../memory/memory-provider-descriptor.js";
 import {
   connectionModeFields,
@@ -48,7 +48,7 @@ export const honchoMemory: MemoryProviderDefinition = {
         label: "Workspace",
         kind: "text",
         required: false,
-        placeholder: "rakazo-<space>",
+        placeholder: "zeyluna-<space>",
         maxLength: 512,
         checks: [RESOURCE_ID],
         advanced: true,
@@ -67,7 +67,7 @@ export const honchoMemory: MemoryProviderDefinition = {
           {
             // Zeyluna AI writes to these peers, so they cannot be read as the user's own peer.
             pattern: UNRESERVED_HONCHO_PEER_PATTERN,
-            message: "rakazo-shared and IDs starting with bot- are reserved for Zeyluna AI.",
+            message: "zeyluna-shared and IDs starting with bot- are reserved for Zeyluna AI.",
           },
         ],
         advanced: true,

@@ -9,5 +9,5 @@ export interface PluginsOverlayParams {
 
 export default defineEntrypoint<PluginsOverlayParams>({
   availability: alwaysAvailable,
-  loadView: () => import("./view")
+  loadView: () => import("./view"),
 });

@@ -17,20 +17,20 @@ describe("normalizeRepoUrl", () => {
     expect(normalizeRepoUrl(OFFICIAL_REPO_URL)).toEqual({
       url: "https://github.com/elie222/rakazo",
     });
-    expect(normalizeRepoUrl("  https://github.com/me/rakazo.git/  ")).toEqual({
-      url: "https://github.com/me/rakazo.git",
+    expect(normalizeRepoUrl("  https://github.com/me/zeyluna.git/  ")).toEqual({
+      url: "https://github.com/me/zeyluna.git",
     });
-    expect(normalizeRepoUrl("https://git.example.com:8443/team/rakazo.git")).toEqual({
-      url: "https://git.example.com:8443/team/rakazo.git",
+    expect(normalizeRepoUrl("https://git.example.com:8443/team/zeyluna.git")).toEqual({
+      url: "https://git.example.com:8443/team/zeyluna.git",
     });
   });
 
   it("accepts ssh remotes in both spellings", () => {
-    expect(normalizeRepoUrl("git@github.com:me/rakazo.git")).toEqual({
-      url: "git@github.com:me/rakazo.git",
+    expect(normalizeRepoUrl("git@github.com:me/zeyluna.git")).toEqual({
+      url: "git@github.com:me/zeyluna.git",
     });
-    expect(normalizeRepoUrl("ssh://git@github.com/me/rakazo.git")).toEqual({
-      url: "ssh://git@github.com/me/rakazo.git",
+    expect(normalizeRepoUrl("ssh://git@github.com/me/zeyluna.git")).toEqual({
+      url: "ssh://git@github.com/me/zeyluna.git",
     });
   });
 
@@ -38,29 +38,29 @@ describe("normalizeRepoUrl", () => {
     for (const input of [
       "",
       "   ",
-      "http://github.com/me/rakazo",
-      "git://github.com/me/rakazo",
+      "http://github.com/me/zeyluna",
+      "git://github.com/me/zeyluna",
       "file:///etc/passwd",
-      "/srv/rakazo",
+      "/srv/zeyluna",
       "https://github.com",
       "https://github.com/onlyone",
       "https://github.com/me/../../etc",
-      "https://user:secret@github.com/me/rakazo",
-      "https://token@github.com/me/rakazo",
-      "ssh://bad%0auser@github.com/me/rakazo",
-      "https://github.com/me/rakazo?x=1",
-      "https://github.com/me/rakazo#frag",
+      "https://user:secret@github.com/me/zeyluna",
+      "https://token@github.com/me/zeyluna",
+      "ssh://bad%0auser@github.com/me/zeyluna",
+      "https://github.com/me/zeyluna?x=1",
+      "https://github.com/me/zeyluna#frag",
       "https://github.com/me/rak azo",
       "--upload-pack=touch /tmp/pwned",
       "-o ProxyCommand=id",
-      `https://github.com/me/rakazo${"x".repeat(400)}`,
+      `https://github.com/me/zeyluna${"x".repeat(400)}`,
     ]) {
       expect(normalizeRepoUrl(input), input).toHaveProperty("error");
     }
   });
 
   it("rejects an embedded newline that could smuggle a second argument", () => {
-    expect(normalizeRepoUrl("https://github.com/me/rakazo\n--exec=id")).toHaveProperty("error");
+    expect(normalizeRepoUrl("https://github.com/me/zeyluna\n--exec=id")).toHaveProperty("error");
   });
 });
 
@@ -69,18 +69,18 @@ describe("repoIdentity", () => {
     const identity = "github.com/elie222/rakazo";
     expect(repoIdentity("https://github.com/elie222/rakazo")).toBe(identity);
     expect(repoIdentity("https://github.com/elie222/rakazo.git")).toBe(identity);
-    expect(repoIdentity("git@github.com:elie222/rakazo.git")).toBe(identity);
+    expect(repoIdentity("git@github.com:elie222/zeyluna.git")).toBe(identity);
     expect(repoIdentity("ssh://git@github.com/Elie222/Zeyluna AI")).toBe(identity);
     expect(repoIdentity("not a url")).toBeNull();
   });
 
   it("only calls the real upstream official", () => {
-    expect(isOfficialRepoUrl("git@github.com:elie222/rakazo.git")).toBe(true);
-    expect(isOfficialRepoUrl("https://github.com/rakazobot/rakazo.git")).toBe(true);
-    expect(isOfficialRepoUrl("git@github.com:rakazobot/rakazo.git")).toBe(true);
-    expect(isOfficialRepoUrl("https://github.com/attacker/rakazo")).toBe(false);
-    expect(isOfficialRepoUrl("https://github.com/rakazobot/rakazo-fork")).toBe(false);
-    expect(isOfficialRepoUrl("https://githubb.com/elie222/rakazo")).toBe(false);
+    expect(isOfficialRepoUrl("git@github.com:elie222/zeyluna.git")).toBe(true);
+    expect(isOfficialRepoUrl("https://github.com/zeylunabot/zeyluna.git")).toBe(true);
+    expect(isOfficialRepoUrl("git@github.com:zeylunabot/zeyluna.git")).toBe(true);
+    expect(isOfficialRepoUrl("https://github.com/attacker/zeyluna")).toBe(false);
+    expect(isOfficialRepoUrl("https://github.com/zeylunabot/zeyluna-fork")).toBe(false);
+    expect(isOfficialRepoUrl("https://githubb.com/elie222/zeyluna")).toBe(false);
   });
 });
 

@@ -173,23 +173,24 @@ describe("sandboxProviderOptionsFromEnv", () => {
   it("loads Kubernetes settings and parses labels, annotations and the ready timeout", () => {
     expect(
       sandboxProviderOptionsFromEnv({
-        KUBERNETES_SANDBOX_NAMESPACE: " rakazo-computers ",
+        KUBERNETES_SANDBOX_NAMESPACE: " zeyluna-computers ",
         KUBERNETES_SANDBOX_RUNTIME_CLASS_NAME: "kata",
-        KUBERNETES_SANDBOX_COMPUTER_IMAGE: "ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer@sha256:abc",
+        KUBERNETES_SANDBOX_COMPUTER_IMAGE:
+          "ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer@sha256:abc",
         KUBERNETES_SANDBOX_CPU_LIMIT: "2",
         KUBERNETES_SANDBOX_MEMORY_LIMIT: "4Gi",
         KUBERNETES_SANDBOX_POD_LABELS: '{"team":"bots"}',
-        KUBERNETES_SANDBOX_POD_ANNOTATIONS: '{"example.test/owner":"rakazo"}',
+        KUBERNETES_SANDBOX_POD_ANNOTATIONS: '{"example.test/owner":"zeyluna"}',
         KUBERNETES_SANDBOX_READY_TIMEOUT_MS: "90000",
       }),
     ).toMatchObject({
-      kubernetesNamespace: "rakazo-computers",
+      kubernetesNamespace: "zeyluna-computers",
       kubernetesRuntimeClassName: "kata",
       kubernetesComputerImage: "ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer@sha256:abc",
       kubernetesCpuLimit: "2",
       kubernetesMemoryLimit: "4Gi",
       kubernetesPodLabels: { team: "bots" },
-      kubernetesPodAnnotations: { "example.test/owner": "rakazo" },
+      kubernetesPodAnnotations: { "example.test/owner": "zeyluna" },
       kubernetesReadyTimeoutMs: 90_000,
     });
     expect(sandboxProviderOptionsFromEnv({}).kubernetesNamespace).toBeUndefined();
@@ -202,7 +203,7 @@ describe("sandboxProviderOptionsFromEnv", () => {
         INCUS_SANDBOX_CLIENT_CERT: "client-cert-line-1\\nclient-cert-line-2",
         INCUS_SANDBOX_CLIENT_KEY: "client-key-line-1\nclient-key-line-2",
         INCUS_SANDBOX_SERVER_CERT: "server-cert-line-1\\nserver-cert-line-2",
-        INCUS_SANDBOX_PROJECT: "rakazo",
+        INCUS_SANDBOX_PROJECT: "zeyluna",
         INCUS_SANDBOX_COMPUTER_IMAGE: "ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer:v1.2.3",
         INCUS_SANDBOX_CPU_LIMIT: "1",
         INCUS_SANDBOX_MEMORY_LIMIT: "1536MiB",
@@ -213,7 +214,7 @@ describe("sandboxProviderOptionsFromEnv", () => {
       incusClientCert: "client-cert-line-1\nclient-cert-line-2",
       incusClientKey: "client-key-line-1\nclient-key-line-2",
       incusServerCert: "server-cert-line-1\nserver-cert-line-2",
-      incusProject: "rakazo",
+      incusProject: "zeyluna",
       incusComputerImage: "ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer:v1.2.3",
       incusCpuLimit: "1",
       incusMemoryLimit: "1536MiB",
@@ -226,14 +227,14 @@ describe("sandboxProviderOptionsFromEnv", () => {
     expect(
       sandboxProviderOptionsFromEnv({
         EXE_SANDBOX_KEY: "exe1.test-key",
-        EXE_SANDBOX_TAG: "rakazo-computers",
+        EXE_SANDBOX_TAG: "zeyluna-computers",
         EXE_SANDBOX_COMPUTER_IMAGE: "ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer:v1.2.3",
         EXE_SANDBOX_CPUS: "4",
         EXE_SANDBOX_MEMORY: "8GB",
       }),
     ).toMatchObject({
       exeKey: "exe1.test-key",
-      exeTag: "rakazo-computers",
+      exeTag: "zeyluna-computers",
       exeComputerImage: "ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer:v1.2.3",
       exeCpus: 4,
       exeMemory: "8GB",
@@ -243,17 +244,17 @@ describe("sandboxProviderOptionsFromEnv", () => {
   it("loads the Kubernetes home claim and its pod-affinity target", () => {
     expect(
       sandboxProviderOptionsFromEnv({
-        KUBERNETES_SANDBOX_HOME_CLAIM: "rakazo-data",
-        KUBERNETES_SANDBOX_HOME_COLOCATE_NAMESPACE: "rakazo",
-        KUBERNETES_SANDBOX_HOME_COLOCATE_LABELS: '{"app":"rakazo-api"}',
+        KUBERNETES_SANDBOX_HOME_CLAIM: "zeyluna-data",
+        KUBERNETES_SANDBOX_HOME_COLOCATE_NAMESPACE: "zeyluna",
+        KUBERNETES_SANDBOX_HOME_COLOCATE_LABELS: '{"app":"zeyluna-api"}',
       }),
     ).toMatchObject({
-      kubernetesHomeClaim: "rakazo-data",
-      kubernetesHomeColocateNamespace: "rakazo",
-      kubernetesHomeColocateLabels: { app: "rakazo-api" },
+      kubernetesHomeClaim: "zeyluna-data",
+      kubernetesHomeColocateNamespace: "zeyluna",
+      kubernetesHomeColocateLabels: { app: "zeyluna-api" },
     });
     expect(() =>
-      sandboxProviderOptionsFromEnv({ KUBERNETES_SANDBOX_HOME_COLOCATE_LABELS: "rakazo-api" }),
+      sandboxProviderOptionsFromEnv({ KUBERNETES_SANDBOX_HOME_COLOCATE_LABELS: "zeyluna-api" }),
     ).toThrow("KUBERNETES_SANDBOX_HOME_COLOCATE_LABELS must be a JSON object of string values");
   });
 

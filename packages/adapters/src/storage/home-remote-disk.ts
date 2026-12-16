@@ -19,12 +19,12 @@ import type {
   RemoteDiskMount,
   RemoteDiskProvider,
   WorkspaceExportLimits,
-} from "@rakazo/adapter-kit";
-import { SandboxFileTooLargeError, WorkspaceTooLargeError } from "@rakazo/adapter-kit";
-import { deadlineSignal, mapConcurrent, retry } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { runAsSystem } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import { SandboxFileTooLargeError, WorkspaceTooLargeError } from "@zeyluna/adapter-kit";
+import { deadlineSignal, mapConcurrent, retry } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
+import { runAsSystem } from "@zeyluna/db";
+import { bestEffort } from "@zeyluna/logging";
 import { normalizeWorkspacePath } from "../computers/screens/computer-support.js";
 import { LocalAgentHomeStore, newRevision } from "./home.js";
 import {

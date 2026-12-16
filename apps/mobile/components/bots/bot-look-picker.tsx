@@ -1,16 +1,16 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { BotAvatarSet } from "@rakazo/contracts";
-import { BOT_COLORS } from "@rakazo/contracts";
+import type { BotAvatarSet } from "@zeyluna/contracts";
+import { BOT_COLORS } from "@zeyluna/contracts";
 import {
   botLookState,
   botLookWithColor,
   botLookWithShape,
   SHIPPED_BOT_AVATAR_SHAPE_KEYS,
-} from "@rakazo/core";
-import { wardrobeChoices } from "@rakazo/core/illustrated-avatar";
-import { avatarLabel } from "@rakazo/i18n/avatar-label";
-import { typeScale } from "@rakazo/ui-tokens";
+} from "@zeyluna/core";
+import { wardrobeChoices } from "@zeyluna/core/illustrated-avatar";
+import { avatarLabel } from "@zeyluna/i18n/avatar-label";
+import { typeScale } from "@zeyluna/ui-tokens";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 

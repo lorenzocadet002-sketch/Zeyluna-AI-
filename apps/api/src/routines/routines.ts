@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/server";
-import { routineWakeupJob } from "@rakazo/adapter-kit";
-import type { OwnerComputerRefusal } from "@rakazo/adapters";
+import { routineWakeupJob } from "@zeyluna/adapter-kit";
+import type { OwnerComputerRefusal } from "@zeyluna/adapters";
 import {
   botsWithEventRoutines,
   firstWatchCheck,
@@ -11,13 +11,13 @@ import {
   routineComputerFingerprint,
   routineGroupThreadId,
   routineRunModelPin,
-} from "@rakazo/adapters";
-import type { Actor, CreateRoutineInput, Routine } from "@rakazo/contracts";
+} from "@zeyluna/adapters";
+import type { Actor, CreateRoutineInput, Routine } from "@zeyluna/contracts";
 import {
   canonicalPiProviderId,
   RoutineEmailSendersSchema,
   RoutineEventFiltersSchema,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   ClientError,
   displayName,
@@ -25,15 +25,15 @@ import {
   isOneShotRoutineCrons,
   nextCronDateAcrossStrict,
   routineScheduleDelayed,
-} from "@rakazo/core";
-import type { Prisma, PrismaClient } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { Prisma, PrismaClient } from "@zeyluna/db";
 import {
   assertBotChatOpen,
   IsolationError,
   isPrivateBot,
   readJsonColumn,
   routineActorVisibleWhere,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import type { RouterDeps } from "../router.js";
 import type { RouterContext } from "../routes/context.js";
 

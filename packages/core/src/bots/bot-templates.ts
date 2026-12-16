@@ -1,4 +1,4 @@
-import type { BotTemplate, ConnectionCatalogItem } from "@rakazo/contracts";
+import type { BotTemplate, ConnectionCatalogItem } from "@zeyluna/contracts";
 import { matchConnectedAppCatalog } from "../integrations/app-connect.js";
 
 /**

@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { BotTemplateSharing } from "@rakazo/contracts";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { BotTemplateSharing } from "@zeyluna/contracts";
 import {
   Button,
   Dialog,
@@ -12,8 +13,7 @@ import {
   FieldLabel,
   Spinner,
   Textarea,
-} from "@rakazo/ui-web";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import type { FormEvent } from "react";
 import { useId, useState } from "react";
 import { useSave, useSpaceQueries } from "../../lib/query/query";

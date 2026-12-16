@@ -1,13 +1,13 @@
-import { errorHelpUrl } from "@rakazo/core";
-import { errorText } from "@rakazo/i18n/user-error";
+import { errorHelpUrl } from "@zeyluna/core";
+import { errorText } from "@zeyluna/i18n/user-error";
 
-export { errorCode } from "@rakazo/core";
+export { errorCode } from "@zeyluna/core";
 export {
   authErrorText,
   credentialIssueText,
   errorText,
   voiceAccountErrorText,
-} from "@rakazo/i18n/user-error";
+} from "@zeyluna/i18n/user-error";
 
 /** Keep the documented error code's help link when turning a failure into UI copy. */
 export function errorDetails(error: unknown, fallback?: string) {

@@ -23,7 +23,9 @@ export interface ReactionPickerExpansionContentOwner {
  * floating shell. The shell owns open/close state and supplies Content and
  * contentRef; this contract owns no portal, catalog store, or transport.
  */
-export interface ReactionPickerExpansionHandoff extends ReactionPickerExpansionInputs, ReactionPickerExpansionContentOwner {
+export interface ReactionPickerExpansionHandoff
+  extends ReactionPickerExpansionInputs,
+    ReactionPickerExpansionContentOwner {
   readonly scope: ReactionActionScope;
   readonly onExpandPicker: () => void;
   readonly onOpenChange: (open: boolean) => void;
@@ -33,8 +35,10 @@ export interface ReactionPickerExpansionHandoffInput extends ReactionPickerExpan
 
 function isContentOwner(value: ReactionPickerExpansionContentOwner): boolean {
   const contentRef = value.contentRef as unknown;
-  return (typeof value.Content === "function" || typeof value.Content === "string")
-    && (typeof contentRef === "function" || (typeof contentRef === "object" && contentRef !== null));
+  return (
+    (typeof value.Content === "function" || typeof value.Content === "string") &&
+    (typeof contentRef === "function" || (typeof contentRef === "object" && contentRef !== null))
+  );
 }
 
 /**
@@ -42,8 +46,17 @@ function isContentOwner(value: ReactionPickerExpansionContentOwner): boolean {
  * ambiguous floating/portal primitive. Missing agent scope or shell inputs
  * deliberately returns null so callers remain fail-closed.
  */
-export function projectReactionPickerExpansionHandoff(input: ReactionPickerExpansionHandoffInput): ReactionPickerExpansionHandoff | null {
-  if (input.scope.agentId == null || input.entryId.length === 0 || typeof input.onReacted !== "function" || typeof input.onExpandPicker !== "function" || typeof input.onOpenChange !== "function") return null;
+export function projectReactionPickerExpansionHandoff(
+  input: ReactionPickerExpansionHandoffInput,
+): ReactionPickerExpansionHandoff | null {
+  if (
+    input.scope.agentId == null ||
+    input.entryId.length === 0 ||
+    typeof input.onReacted !== "function" ||
+    typeof input.onExpandPicker !== "function" ||
+    typeof input.onOpenChange !== "function"
+  )
+    return null;
   if (typeof input.myReactions?.has !== "function" || !isContentOwner(input)) return null;
   return {
     scope: { accountSlot: input.scope.accountSlot, agentId: input.scope.agentId },

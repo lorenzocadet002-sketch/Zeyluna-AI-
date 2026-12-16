@@ -57,23 +57,23 @@ export function projectSidebarSections<Agent extends { id: string }>(args: {
   return sections
     .map((section) => {
       const isSynthetic = section.id === AGENTS_SECTION_ID;
-      const sectionAgents = unpinnedAgents.filter((agent) => (
-        isSynthetic
-          ? !agentToSection.has(agent.id)
-          : agentToSection.get(agent.id) === section.id
-      ));
+      const sectionAgents = unpinnedAgents.filter((agent) =>
+        isSynthetic ? !agentToSection.has(agent.id) : agentToSection.get(agent.id) === section.id,
+      );
       return {
         id: section.id,
         name: section.name,
         isSynthetic,
         isCollapsed: section.isCollapsed,
-        agents: sectionAgents
+        agents: sectionAgents,
       };
     })
     .filter((section) => section.agents.length > 0 || !section.isSynthetic);
 }
 
-export function projectSidebarSectionHeader(section: SidebarSectionProjection<{ id: string }>): SidebarSectionHeaderMetadata {
+export function projectSidebarSectionHeader(
+  section: SidebarSectionProjection<{ id: string }>,
+): SidebarSectionHeaderMetadata {
   return {
     id: section.id,
     label: section.name,
@@ -81,6 +81,6 @@ export function projectSidebarSectionHeader(section: SidebarSectionProjection<{ 
     isFolded: section.isCollapsed,
     isLocked: section.isSynthetic,
     ariaExpanded: !section.isCollapsed,
-    dataSectionId: section.id
+    dataSectionId: section.id,
   };
 }

@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
-import type { AgentRunRequest, AgentRuntime, AgentRuntimeEvent } from "@rakazo/adapter-kit";
-import { ModelAccountError, VoiceAccountError } from "@rakazo/adapter-kit";
+import type { AgentRunRequest, AgentRuntime, AgentRuntimeEvent } from "@zeyluna/adapter-kit";
+import { ModelAccountError, VoiceAccountError } from "@zeyluna/adapter-kit";
 import {
   isRetiredModelCredentialError,
   NoVoiceConfigured,
   UnavailableModelForAuthError,
-} from "@rakazo/adapters";
-import { parseModelJson } from "@rakazo/adapters/model-json";
-import type { Actor } from "@rakazo/contracts";
-import { ClientError, MISSING_MODEL_RUN_ERROR, truncatePlainText } from "@rakazo/core";
-import { LeaseHeldError, LeaseLostError, recordUsage, runAsTenant, withLease } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/adapters";
+import { parseModelJson } from "@zeyluna/adapters/model-json";
+import type { Actor } from "@zeyluna/contracts";
+import { ClientError, MISSING_MODEL_RUN_ERROR, truncatePlainText } from "@zeyluna/core";
+import { LeaseHeldError, LeaseLostError, recordUsage, runAsTenant, withLease } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import * as z from "zod";
 import type { VoiceDeps } from "../../calls/voice.js";
 import {

@@ -2,7 +2,7 @@ import type {
   AdapterContext,
   RealtimeVoiceSession,
   RealtimeVoiceSessionRequest,
-} from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
 import {
   openOpenAiStyleRealtimeSession,
   realtimeAudioFormatSpec,

@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import type { PageSectionAnchor, PageVisibility } from "@rakazo/contracts";
-import { pageOffersRoutine, pageReviewPath } from "@rakazo/contracts";
-import { pageReviewContent } from "@rakazo/core";
-import { Button } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { PageSectionAnchor, PageVisibility } from "@zeyluna/contracts";
+import { pageOffersRoutine, pageReviewPath } from "@zeyluna/contracts";
+import { pageReviewContent } from "@zeyluna/core";
+import { Button } from "@zeyluna/ui-web";
 import { Pin } from "lucide-react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";

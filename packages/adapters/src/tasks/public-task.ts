@@ -1,6 +1,6 @@
-import type { MessageBlock, PublicTask, TaskStatus } from "@rakazo/contracts";
-import type { Prisma, PrismaClient } from "@rakazo/db";
-import { safeIsSpaceOwner, storedMessageBlocks } from "@rakazo/db";
+import type { MessageBlock, PublicTask, TaskStatus } from "@zeyluna/contracts";
+import type { Prisma, PrismaClient } from "@zeyluna/db";
+import { safeIsSpaceOwner, storedMessageBlocks } from "@zeyluna/db";
 
 const RUN_TASK_STATUS: Record<string, TaskStatus> = {
   queued: "working",

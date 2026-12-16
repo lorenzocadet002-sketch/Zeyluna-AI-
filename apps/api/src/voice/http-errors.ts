@@ -1,12 +1,12 @@
 import { ORPCError } from "@orpc/server";
-import { VoiceAccountError } from "@rakazo/adapter-kit";
-import { NoVoiceConfigured, VoiceProviderRefusedError } from "@rakazo/adapters";
-import type { VoiceAccountErrorCode } from "@rakazo/contracts";
-import { ConnectionSetupError } from "@rakazo/contracts";
-import { ClientError, isAbortError, isTimeoutError } from "@rakazo/core";
-import { IsolationError } from "@rakazo/db";
-import { getLogContext, getLogger } from "@rakazo/logging";
-import { markExpectedFailure } from "@rakazo/logging/hono";
+import { VoiceAccountError } from "@zeyluna/adapter-kit";
+import { NoVoiceConfigured, VoiceProviderRefusedError } from "@zeyluna/adapters";
+import type { VoiceAccountErrorCode } from "@zeyluna/contracts";
+import { ConnectionSetupError } from "@zeyluna/contracts";
+import { ClientError, isAbortError, isTimeoutError } from "@zeyluna/core";
+import { IsolationError } from "@zeyluna/db";
+import { getLogContext, getLogger } from "@zeyluna/logging";
+import { markExpectedFailure } from "@zeyluna/logging/hono";
 import type { Context } from "hono";
 import { clientErrorStatus } from "../client-error-status.js";
 

@@ -1,9 +1,9 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { MessagingInstallProvider, SecretStore } from "@rakazo/adapter-kit";
-import { MessagingInstallRefusedError } from "@rakazo/adapter-kit";
-import type { Actor } from "@rakazo/contracts";
-import type { PrismaClient } from "@rakazo/db";
-import { IsolationError } from "@rakazo/db";
+import type { MessagingInstallProvider, SecretStore } from "@zeyluna/adapter-kit";
+import { MessagingInstallRefusedError } from "@zeyluna/adapter-kit";
+import type { Actor } from "@zeyluna/contracts";
+import type { PrismaClient } from "@zeyluna/db";
+import { IsolationError } from "@zeyluna/db";
 import { expect, it, vi } from "vitest";
 import { fakeCleanupJobs } from "../secrets/secret-cleanup.test-support.js";
 import { MessagingInstallations } from "./messaging-installations.js";

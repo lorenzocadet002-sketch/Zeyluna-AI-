@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
+import type { DataTag, QueryKey } from "@tanstack/react-query";
 import type {
   MediaModelChoice,
   MediaModelRole,
   MediaModelsView,
   SettingsScope,
-} from "@rakazo/contracts";
-import { withConnectionName } from "@rakazo/contracts";
-import type { DataTag, QueryKey } from "@tanstack/react-query";
+} from "@zeyluna/contracts";
+import { withConnectionName } from "@zeyluna/contracts";
 import { errorText } from "../../lib/api/user-error";
 import type { ModelPickerRequest } from "../../lib/models/model-picker-selection";
 import { useLiveModelPicker } from "../../lib/models/model-picker-selection";

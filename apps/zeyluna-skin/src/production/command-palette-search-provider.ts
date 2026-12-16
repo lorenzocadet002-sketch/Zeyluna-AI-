@@ -35,7 +35,11 @@ export type CommandPaletteFileSnapshot =
   | { readonly status: "loading"; readonly value: readonly CommandPaletteFile[] }
   | { readonly status: "ready"; readonly value: readonly CommandPaletteFile[] }
   | { readonly status: "empty"; readonly value: readonly [] }
-  | { readonly status: "failed"; readonly value: readonly CommandPaletteFile[]; readonly error: string }
+  | {
+      readonly status: "failed";
+      readonly value: readonly CommandPaletteFile[];
+      readonly error: string;
+    }
   | { readonly status: "unavailable"; readonly value: readonly [] }
   | { readonly status: "cancelled"; readonly value: readonly CommandPaletteFile[] };
 
@@ -52,7 +56,17 @@ export interface CommandPaletteFileProvider {
 type FileSource = Pick<RawPortCoordinatorSource, "searchMedia">;
 
 const FILE_KINDS = new Set<CommandPaletteFileKind>([
-  "image", "video", "audio", "pdf", "markdown", "table", "json", "text", "document", "archive", "file"
+  "image",
+  "video",
+  "audio",
+  "pdf",
+  "markdown",
+  "table",
+  "json",
+  "text",
+  "document",
+  "archive",
+  "file",
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -72,15 +86,21 @@ function fileFromCoordinator(value: unknown): CommandPaletteFile | null {
   const width = nullableNumber(value.width);
   const height = nullableNumber(value.height);
   if (
-    typeof value.agentId !== "string" || value.agentId.length === 0 ||
-    typeof value.entryId !== "string" || value.entryId.length === 0 ||
-    typeof value.fileName !== "string" || value.fileName.length === 0 ||
+    typeof value.agentId !== "string" ||
+    value.agentId.length === 0 ||
+    typeof value.entryId !== "string" ||
+    value.entryId.length === 0 ||
+    typeof value.fileName !== "string" ||
+    value.fileName.length === 0 ||
     typeof value.ext !== "string" ||
-    typeof value.mime !== "string" && value.mime !== null ||
-    typeof value.kind !== "string" || !FILE_KINDS.has(value.kind as CommandPaletteFileKind) ||
+    (typeof value.mime !== "string" && value.mime !== null) ||
+    typeof value.kind !== "string" ||
+    !FILE_KINDS.has(value.kind as CommandPaletteFileKind) ||
     !isFiniteNumber(value.timestampMs) ||
-    Number.isNaN(width) || Number.isNaN(height)
-  ) return null;
+    Number.isNaN(width) ||
+    Number.isNaN(height)
+  )
+    return null;
   return {
     agentId: value.agentId,
     entryId: value.entryId,
@@ -90,7 +110,7 @@ function fileFromCoordinator(value: unknown): CommandPaletteFile | null {
     kind: value.kind as CommandPaletteFileKind,
     timestampMs: value.timestampMs,
     width,
-    height
+    height,
   };
 }
 
@@ -119,7 +139,7 @@ function isUnavailable(error: unknown): boolean {
 
 export function createCommandPaletteFileProvider(
   source: FileSource,
-  limit = COMMAND_PALETTE_FILE_RESULT_LIMIT
+  limit = COMMAND_PALETTE_FILE_RESULT_LIMIT,
 ): CommandPaletteFileProvider {
   const listeners = new Set<() => void>();
   let snapshot: CommandPaletteFileSnapshot = { status: "unavailable", value: [] };
@@ -158,17 +178,27 @@ export function createCommandPaletteFileProvider(
       const previous = previousValue(snapshot);
       publish({ status: "loading", value: previous });
       try {
-        const raw = await source.searchMedia({ query: query.trim(), limit }, { signal: nextController.signal });
-        if (disposed || currentRequestId !== requestId || nextController.signal.aborted) return { status: "cancelled", value: previous };
+        const raw = await source.searchMedia(
+          { query: query.trim(), limit },
+          { signal: nextController.signal },
+        );
+        if (disposed || currentRequestId !== requestId || nextController.signal.aborted)
+          return { status: "cancelled", value: previous };
         const files = commandPaletteFilesFromCoordinator(raw);
-        const next: CommandPaletteFileSnapshot = files.length === 0 ? { status: "empty", value: [] } : { status: "ready", value: files };
+        const next: CommandPaletteFileSnapshot =
+          files.length === 0 ? { status: "empty", value: [] } : { status: "ready", value: files };
         publish(next);
         return next;
       } catch (error) {
-        if (disposed || currentRequestId !== requestId || nextController.signal.aborted) return { status: "cancelled", value: previous };
+        if (disposed || currentRequestId !== requestId || nextController.signal.aborted)
+          return { status: "cancelled", value: previous };
         const next: CommandPaletteFileSnapshot = isUnavailable(error)
           ? { status: "unavailable", value: [] }
-          : { status: "failed", value: previous, error: error instanceof Error ? error.message : String(error) };
+          : {
+              status: "failed",
+              value: previous,
+              error: error instanceof Error ? error.message : String(error),
+            };
         publish(next);
         return next;
       } finally {
@@ -191,6 +221,6 @@ export function createCommandPaletteFileProvider(
       disposed = true;
       cancelRequest();
       listeners.clear();
-    }
+    },
   };
 }

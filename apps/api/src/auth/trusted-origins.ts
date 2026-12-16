@@ -1,4 +1,4 @@
-import { buildTrustedOrigins } from "@rakazo/auth";
+import { buildTrustedOrigins } from "@zeyluna/auth";
 import type { AppEnv } from "../env.js";
 
 type OriginEnv = Pick<AppEnv, "webOrigin" | "apiUrl" | "authUrl"> & {
@@ -12,8 +12,10 @@ type OriginEnv = Pick<AppEnv, "webOrigin" | "apiUrl" | "authUrl"> & {
  * The loopback entries are the Expo web dev server, trusted only outside production.
  */
 export function mobileAuthOrigins(nodeEnv: string | undefined) {
-  if (nodeEnv === "production") return ["rakazo://"];
+  // compat-shim(after v0.31.0): native builds from before the rename send rakazo://.
+  if (nodeEnv === "production") return ["zeyluna://", "rakazo://"];
   return [
+    "zeyluna://",
     "rakazo://",
     "http://localhost:8081",
     "http://127.0.0.1:8081",
@@ -24,7 +26,7 @@ export function mobileAuthOrigins(nodeEnv: string | undefined) {
 
 export function isTrustedOrigin(origin: string, env: OriginEnv) {
   if (!origin) return true;
-  if (origin.startsWith("rakazo://")) return true;
+  if (origin.startsWith("zeyluna://") || origin.startsWith("rakazo://")) return true;
   return new Set(trustedRequestOrigins(env)).has(origin);
 }
 

@@ -1,15 +1,15 @@
-import type { ArtifactStore } from "@rakazo/adapter-kit";
-import { createAdapterContext } from "@rakazo/adapter-kit";
-import { ImageMarkupError, renderImageMarkup } from "@rakazo/adapters";
-import type { Actor, ImageMark } from "@rakazo/contracts";
+import type { ArtifactStore } from "@zeyluna/adapter-kit";
+import { createAdapterContext } from "@zeyluna/adapter-kit";
+import { ImageMarkupError, renderImageMarkup } from "@zeyluna/adapters";
+import type { Actor, ImageMark } from "@zeyluna/contracts";
 import {
   ARTIFACT_NAME_MAX_LENGTH,
   attachmentMaxCount,
   isAttachmentImageMimeType,
-} from "@rakazo/contracts";
-import { attachmentExtensionForMimeType, ClientError } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
-import { ChatMovedError } from "@rakazo/db";
+} from "@zeyluna/contracts";
+import { attachmentExtensionForMimeType, ClientError } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
+import { ChatMovedError } from "@zeyluna/db";
 import {
   createdArtifact,
   findClientArtifact,

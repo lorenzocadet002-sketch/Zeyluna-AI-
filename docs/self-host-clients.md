@@ -47,11 +47,11 @@ to `.env` (or the Docker panel's environment variables):
 ```bash
 COMPOSE_PROFILES=tailscale
 TAILSCALE_AUTH_KEY=tskey-auth-...
-TAILSCALE_HOSTNAME=rakazo
+TAILSCALE_HOSTNAME=zeyluna
 WEB_ORIGIN=https://github.com/lorenzocadet002-sketch/zeyluna-ai<tailnet>.ts.net
 BETTER_AUTH_URL=https://github.com/lorenzocadet002-sketch/zeyluna-ai<tailnet>.ts.net
 API_URL=https://github.com/lorenzocadet002-sketch/zeyluna-ai<tailnet>.ts.net
-ZEYLUNA_HOST=rakazo.<tailnet>.ts.net
+ZEYLUNA_HOST=zeyluna.<tailnet>.ts.net
 ```
 
 `<tailnet>` is your tailnet's DNS name (for example `tail1234`), and the first label is
@@ -72,7 +72,7 @@ profile; use the host's name (`<machine>.<tailnet>.ts.net`) in the settings abov
 To terminate TLS in your own reverse proxy instead, `tailscale cert <machine>.<tailnet>.ts.net`
 writes a certificate and key for that name. If browsers or the desktop app also use another
 address for the same install, list it in
-[`ZEYLUNA_EXTRA_AUTH_ORIGINS`](./self-host-configuration.md#reaching-rakazo-from-a-second-address).
+[`ZEYLUNA_EXTRA_AUTH_ORIGINS`](./self-host-configuration.md#reaching-zeyluna-from-a-second-address).
 
 ## Desktop "This computer" servers
 
@@ -90,7 +90,7 @@ On an always-on computer, you can explicitly turn on **Phone access** in desktop
   you already route to that loopback port (for example `tailscale serve --bg <port>` or your own
   HTTPS reverse proxy).
 
-Once enabled, choose **Pair phone** to generate a single-use QR code and `rakazo://pair` link
+Once enabled, choose **Pair phone** to generate a single-use QR code and `zeyluna://pair` link
 (valid for 5 minutes, hashed at rest, and scoped to your signed-in account). Scan the QR code on
 iOS or Android, or paste the link in **Pair with computer** on the sign-in screen. If a custom
 server is already selected, tap its address on sign-in to find **Pair with computer** on the
@@ -134,7 +134,7 @@ normal environment/secret manager:
 | `APNS_VOIP_TEAM_ID`     | `<APPLE_TEAM_ID>`                                                                  |
 | `APNS_VOIP_PRIVATE_KEY` | Contents of the `.p8` file; literal `\n` escapes are accepted                      |
 | `APNS_VOIP_ENVIRONMENT` | `sandbox` for development signing, `production` for TestFlight/App Store (default) |
-| `APNS_VOIP_BUNDLE_ID`   | Your iOS bundle identifier; defaults to `com.rakazo.app`                           |
+| `APNS_VOIP_BUNDLE_ID`   | Your iOS bundle identifier; defaults to `com.zeyluna.app`                          |
 
 Live Activities use the same APNs credentials for work-card updates. Self-hosters using the
 App Store build do not get Live Activities: sending updates requires APNs credentials authorized
@@ -167,15 +167,15 @@ and offline unit tests cannot validate APNs delivery or operating-system push th
 ## Client updates
 
 Every web build is named by the UTC time it was built (`YYYYMMDDHHMMSS`). The web app sends its
-build on each `/rpc` request in `x-rakazo-client-build` (`web/20261022093015`; the mobile app sends
+build on each `/rpc` request in `x-zeyluna-client-build` (`web/20261022093015`; the mobile app sends
 `mobile/` and the time its JavaScript bundle was built), and the API answers with the web build in
-its own image in `x-rakazo-build`. An open tab that sees a newer build reloads at a safe moment:
+its own image in `x-zeyluna-build`. An open tab that sees a newer build reloads at a safe moment:
 while hidden, on its next navigation, or after a few idle minutes with nothing typed.
 
 To retire old clients immediately, set `ZEYLUNA_MIN_CLIENT_BUILD` on the API, for example
 `web=20261022093015` or `web=20261022093015,mobile=20261001000000`, and restart it. Older clients
 get HTTP 426 `CLIENT_UPDATE_REQUIRED`: the web app reloads, and the mobile app offers its update.
-Read the current build from the `x-rakazo-build` header of any `/rpc` response. Requests that name
+Read the current build from the `x-zeyluna-build` header of any `/rpc` response. Requests that name
 no build, such as webhooks and API tools, are never refused. A malformed value stops the API from
 starting rather than being ignored.
 

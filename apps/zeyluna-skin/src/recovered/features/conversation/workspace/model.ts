@@ -1,7 +1,10 @@
-import type { TranscriptCardEntry } from "../cards/transcript-card/protocol";
 import type { TimelineEventData } from "../cards/timeline-event-registry";
+import type { TranscriptCardEntry } from "../cards/transcript-card/protocol";
+import type {
+  SendMessageTextAdjacency,
+  SendMessageTextImage,
+} from "../cards/transcript-card/send-message-text";
 import type { ToolResultCardSnapshot } from "../tool-results/model";
-import type { SendMessageTextAdjacency, SendMessageTextImage } from "../cards/transcript-card/send-message-text";
 
 export const COMPOSER_ATTACHMENT_LIMIT = 6;
 
@@ -37,7 +40,7 @@ export const COMPOSER_DRAFT_METADATA = {
   slice: "composer-drafts",
   schemaVersion: 1,
   scope: "client-persisted",
-  accountSensitive: true
+  accountSensitive: true,
 } as const;
 
 export function isComposerDraftEmpty(draft: ComposerDraft): boolean {
@@ -49,39 +52,51 @@ function emptyToNull(value: string | undefined): string | null {
 }
 
 export function areComposerDraftContentsEqual(left: ComposerDraft, right: ComposerDraft): boolean {
-  return left.prompt === right.prompt
-    && emptyToNull(left.richText) === emptyToNull(right.richText)
-    && left.attachments.length === right.attachments.length
-    && left.attachments.every((attachment, index) => {
+  return (
+    left.prompt === right.prompt &&
+    emptyToNull(left.richText) === emptyToNull(right.richText) &&
+    left.attachments.length === right.attachments.length &&
+    left.attachments.every((attachment, index) => {
       const candidate = right.attachments[index];
       return attachment.path === candidate?.path && attachment.name === candidate.name;
-    });
+    })
+  );
 }
 
 export function areComposerDraftsEqual(left: ComposerDraft, right: ComposerDraft): boolean {
-  return areComposerDraftContentsEqual(left, right)
-    && (left.replyToId ?? null) === (right.replyToId ?? null)
-    && (left.isFork ?? false) === (right.isFork ?? false);
+  return (
+    areComposerDraftContentsEqual(left, right) &&
+    (left.replyToId ?? null) === (right.replyToId ?? null) &&
+    (left.isFork ?? false) === (right.isFork ?? false)
+  );
 }
 
 export function parseComposerDraft(value: unknown): ComposerDraft | null {
   if (typeof value !== "object" || value == null) return null;
   const candidate = value as Record<string, unknown>;
   if (
-    typeof candidate.prompt !== "string"
-    || (candidate.richText !== undefined && typeof candidate.richText !== "string")
-    || (candidate.replyToId !== undefined && typeof candidate.replyToId !== "string")
-    || (candidate.isFork !== undefined && typeof candidate.isFork !== "boolean")
-    || !Array.isArray(candidate.attachments)
-  ) return null;
+    typeof candidate.prompt !== "string" ||
+    (candidate.richText !== undefined && typeof candidate.richText !== "string") ||
+    (candidate.replyToId !== undefined && typeof candidate.replyToId !== "string") ||
+    (candidate.isFork !== undefined && typeof candidate.isFork !== "boolean") ||
+    !Array.isArray(candidate.attachments)
+  )
+    return null;
 
   const attachments: DraftAttachment[] = [];
   for (const valueAttachment of candidate.attachments) {
     if (typeof valueAttachment !== "object" || valueAttachment == null) return null;
     const attachment = valueAttachment as Record<string, unknown>;
     if (typeof attachment.path !== "string" || typeof attachment.name !== "string") return null;
-    const size = typeof attachment.size === "number" && Number.isFinite(attachment.size) ? attachment.size : undefined;
-    attachments.push({ path: attachment.path, name: attachment.name, ...(size === undefined ? {} : { size }) });
+    const size =
+      typeof attachment.size === "number" && Number.isFinite(attachment.size)
+        ? attachment.size
+        : undefined;
+    attachments.push({
+      path: attachment.path,
+      name: attachment.name,
+      ...(size === undefined ? {} : { size }),
+    });
   }
 
   return {
@@ -89,7 +104,7 @@ export function parseComposerDraft(value: unknown): ComposerDraft | null {
     attachments,
     ...(candidate.richText === undefined ? {} : { richText: candidate.richText }),
     ...(candidate.replyToId === undefined ? {} : { replyToId: candidate.replyToId }),
-    ...(candidate.isFork === undefined ? {} : { isFork: candidate.isFork })
+    ...(candidate.isFork === undefined ? {} : { isFork: candidate.isFork }),
   };
 }
 
@@ -117,13 +132,93 @@ const audioExtensions = new Set(["aac", "flac", "m4a", "mp3", "oga", "ogg", "opu
 const markdownExtensions = new Set(["md", "markdown", "mdx"]);
 const tableExtensions = new Set(["csv", "tsv", "xlsx", "xls"]);
 const jsonExtensions = new Set(["json", "jsonc", "json5", "ndjson"]);
-const archiveExtensions = new Set(["zip", "tar", "gz", "tgz", "bz2", "tbz2", "xz", "txz", "zst", "7z", "rar"]);
+const archiveExtensions = new Set([
+  "zip",
+  "tar",
+  "gz",
+  "tgz",
+  "bz2",
+  "tbz2",
+  "xz",
+  "txz",
+  "zst",
+  "7z",
+  "rar",
+]);
 const textExtensions = new Set([
-  "txt", "text", "log", "rst", "adoc", "tex", "xml", "yaml", "yml", "toml", "ini", "cfg", "conf", "env",
-  "properties", "plist", "gradle", "html", "htm", "css", "scss", "sass", "less", "js", "jsx", "mjs", "cjs", "ts",
-  "tsx", "mts", "cts", "py", "pyi", "rb", "go", "rs", "java", "kt", "kts", "c", "h", "cc", "cpp", "cxx", "hpp",
-  "hh", "cs", "php", "swift", "scala", "dart", "lua", "pl", "pm", "r", "sql", "graphql", "gql", "proto", "vue", "svelte",
-  "astro", "sh", "bash", "zsh", "fish", "bat", "ps1", "tf", "tfvars", "dockerfile", "diff", "patch"
+  "txt",
+  "text",
+  "log",
+  "rst",
+  "adoc",
+  "tex",
+  "xml",
+  "yaml",
+  "yml",
+  "toml",
+  "ini",
+  "cfg",
+  "conf",
+  "env",
+  "properties",
+  "plist",
+  "gradle",
+  "html",
+  "htm",
+  "css",
+  "scss",
+  "sass",
+  "less",
+  "js",
+  "jsx",
+  "mjs",
+  "cjs",
+  "ts",
+  "tsx",
+  "mts",
+  "cts",
+  "py",
+  "pyi",
+  "rb",
+  "go",
+  "rs",
+  "java",
+  "kt",
+  "kts",
+  "c",
+  "h",
+  "cc",
+  "cpp",
+  "cxx",
+  "hpp",
+  "hh",
+  "cs",
+  "php",
+  "swift",
+  "scala",
+  "dart",
+  "lua",
+  "pl",
+  "pm",
+  "r",
+  "sql",
+  "graphql",
+  "gql",
+  "proto",
+  "vue",
+  "svelte",
+  "astro",
+  "sh",
+  "bash",
+  "zsh",
+  "fish",
+  "bat",
+  "ps1",
+  "tf",
+  "tfvars",
+  "dockerfile",
+  "diff",
+  "patch",
 ]);
 
 function extension(value: string): string | null {
@@ -145,10 +240,38 @@ function kindFromMimeType(mimeType: string): AttachmentKind | null {
   if (mime.startsWith("audio/")) return "audio";
   if (mime === "application/pdf") return "pdf";
   if (mime === "text/markdown") return "markdown";
-  if (["text/csv", "text/tab-separated-values", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"].includes(mime)) return "table";
+  if (
+    [
+      "text/csv",
+      "text/tab-separated-values",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ].includes(mime)
+  )
+    return "table";
   if (mime === "application/json" || mime.endsWith("+json")) return "json";
-  if (["application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(mime)) return "document";
-  if (["application/zip", "application/x-zip-compressed", "application/gzip", "application/x-tar", "application/x-bzip2", "application/x-xz", "application/zstd", "application/x-7z-compressed", "application/x-rar-compressed", "application/vnd.rar"].includes(mime)) return "archive";
+  if (
+    [
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ].includes(mime)
+  )
+    return "document";
+  if (
+    [
+      "application/zip",
+      "application/x-zip-compressed",
+      "application/gzip",
+      "application/x-tar",
+      "application/x-bzip2",
+      "application/x-xz",
+      "application/zstd",
+      "application/x-7z-compressed",
+      "application/x-rar-compressed",
+      "application/vnd.rar",
+    ].includes(mime)
+  )
+    return "archive";
   return mime.startsWith("text/") ? "text" : null;
 }
 
@@ -167,7 +290,11 @@ function kindFromPath(path: string): AttachmentKind | null {
   return textExtensions.has(ext) ? "text" : null;
 }
 
-export function inferAttachmentKind(input: { mimeType?: string; fileName?: string; urlOrPath?: string }): AttachmentKind {
+export function inferAttachmentKind(input: {
+  mimeType?: string;
+  fileName?: string;
+  urlOrPath?: string;
+}): AttachmentKind {
   if (input.mimeType) {
     const kind = kindFromMimeType(input.mimeType);
     if (kind != null) return kind;
@@ -209,7 +336,11 @@ export interface ConversationAgentSummary {
 
 export type ConversationAgentLastEntry =
   | { readonly kind: "text"; readonly text: string }
-  | { readonly kind: "attachment"; readonly count: number; readonly kinds: Readonly<Record<string, number>> }
+  | {
+      readonly kind: "attachment";
+      readonly count: number;
+      readonly kinds: Readonly<Record<string, number>>;
+    }
   | { readonly kind: "link"; readonly url: string };
 
 export type TranscriptDelivery = "sent" | "pending" | "queued" | "failed";
@@ -249,7 +380,13 @@ export interface TranscriptMessage {
   sendMessageText?: import("../cards/transcript-card/send-message-text").SendMessageTextProjection;
 }
 
-export type TranscriptToolCallStatus = "pending" | "running" | "done" | "failed" | "error" | "aborted";
+export type TranscriptToolCallStatus =
+  | "pending"
+  | "running"
+  | "done"
+  | "failed"
+  | "error"
+  | "aborted";
 
 export interface TranscriptToolCall {
   kind: "tool-call";
@@ -305,7 +442,13 @@ export interface TranscriptComputerHandoff {
   timestampMs: number;
 }
 
-export type TranscriptLocalToolPermissionAskStatus = "pending" | "always" | "never" | "denied" | "expired" | "allow-once";
+export type TranscriptLocalToolPermissionAskStatus =
+  | "pending"
+  | "always"
+  | "never"
+  | "denied"
+  | "expired"
+  | "allow-once";
 
 export interface TranscriptLocalToolPermission {
   kind: "local-tool-permission";
@@ -331,4 +474,15 @@ export interface TranscriptPermissionRequest {
   isGroupStart?: boolean;
 }
 
-export type ConversationTranscriptEntry = TranscriptMessage | TranscriptToolCall | TranscriptThinking | TranscriptNotice | TranscriptTimelineEvent | TranscriptTimeSeparator | TranscriptUnreadDivider | TranscriptComputerHandoff | TranscriptLocalToolPermission | TranscriptPermissionRequest | TranscriptCardEntry;
+export type ConversationTranscriptEntry =
+  | TranscriptMessage
+  | TranscriptToolCall
+  | TranscriptThinking
+  | TranscriptNotice
+  | TranscriptTimelineEvent
+  | TranscriptTimeSeparator
+  | TranscriptUnreadDivider
+  | TranscriptComputerHandoff
+  | TranscriptLocalToolPermission
+  | TranscriptPermissionRequest
+  | TranscriptCardEntry;

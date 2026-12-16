@@ -16,17 +16,27 @@ export interface SidebarSectionHeaderProps {
 }
 
 /** The shipped Zbe header: folded sections expose their count and the chevron carrier. */
-export function SidebarSectionHeader({ label, count, isFolded, isLocked = false, dataSectionId, renameField, onClick }: SidebarSectionHeaderProps) {
+export function SidebarSectionHeader({
+  label,
+  count,
+  isFolded,
+  isLocked = false,
+  dataSectionId,
+  renameField,
+  onClick,
+}: SidebarSectionHeaderProps) {
   void isLocked;
-  return <button
-    aria-expanded={!isFolded}
-    className="sand-agents-section__header"
-    data-section-id={dataSectionId}
-    onClick={onClick}
-    type="button"
-  >
-    {renameField ?? <span>{label}</span>}
-    {isFolded ? <span>{count}</span> : null}
-    <span aria-hidden="true" data-icon-name="chevron-right" data-size="sm" />
-  </button>;
+  return (
+    <button
+      aria-expanded={!isFolded}
+      className="sand-agents-section__header"
+      data-section-id={dataSectionId}
+      onClick={onClick}
+      type="button"
+    >
+      {renameField ?? <span>{label}</span>}
+      {isFolded ? <span>{count}</span> : null}
+      <span aria-hidden="true" data-icon-name="chevron-right" data-size="sm" />
+    </button>
+  );
 }

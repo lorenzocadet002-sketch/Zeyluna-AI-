@@ -1,6 +1,6 @@
 import { I18nProvider } from "@lingui/react";
-import type { MessageBlock, ThreadMessage } from "@rakazo/contracts";
 import { QueryClientProvider } from "@tanstack/react-query";
+import type { MessageBlock, ThreadMessage } from "@zeyluna/contracts";
 import { createRoot } from "react-dom/client";
 import { toolActivityPreference } from "../../src/lib/chat/tool-activity-preference";
 import { bootstrapI18n, i18n } from "../../src/lib/locale/i18n";

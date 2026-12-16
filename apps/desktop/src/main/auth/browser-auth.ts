@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { Server } from "node:http";
 import { createServer } from "node:http";
-import type { RakazoDesktopOAuthCallback } from "@rakazo/contracts";
+import type { ZeylunaDesktopOAuthCallback } from "@zeyluna/contracts";
 import type { WebContents } from "electron";
 import { t } from "../i18n.js";
 import type { IpcHandler } from "../ipc/ipc.js";
@@ -13,7 +13,7 @@ export async function openBrowserAuth(
   options: {
     signal: AbortSignal;
     openExternal: (url: string) => Promise<unknown>;
-    onCallback: (callback: RakazoDesktopOAuthCallback) => void;
+    onCallback: (callback: ZeylunaDesktopOAuthCallback) => void;
     onRefusal?: (state: string) => void;
     onClose?: () => void;
   },
@@ -98,7 +98,9 @@ export async function openBrowserAuth(
             !code ||
             target.searchParams.has("error")
           ) {
-            response.writeHead(400).end(t("Sign-in callback rejected. Return to Zeyluna AI to retry."));
+            response
+              .writeHead(400)
+              .end(t("Sign-in callback rejected. Return to Zeyluna AI to retry."));
             return;
           }
           consumed = true;

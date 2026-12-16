@@ -4,25 +4,46 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-// Zeyluna is the only public name. The former name may appear discreetly in
-// NOTICE (attribution) and in deep internal identifiers kept for compatibility
-// (@rakazo/* packages, RAKAZO_* env fallback, bundle ids, storage keys).
+// Zeyluna is the only product name in code and files. The former name may appear
+// only in legal attribution (LICENSE, NOTICE, THIRD-PARTY-NOTICES.md), in
+// historical database migrations, and in the irreducible compatibility aliases:
+// the rakazo_app database role, the legacy hosted domain, the upstream
+// repository URL, and compat-shim fallbacks for pre-rename installs.
 const files = execFileSync("git", ["ls-files"], { encoding: "utf8" }).split("\n").filter(Boolean);
-const visible = files.filter(
-  (f) =>
-    f !== "NOTICE" &&
-    (/\.(md|mdx)$/.test(f) || f.startsWith("docs/") || f.startsWith(".github/ISSUE_TEMPLATE/")),
-);
+const legal = new Set(["LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.md"]);
+const aliasTokens = ["rakazo_app", "app.rakazo.com", "github.com/elie222/rakazo"];
+const aliasFiles = new Set([
+  "apps/api/src/auth/trusted-origins.ts",
+  "apps/desktop/src/main/this-computer/local-stack.ts",
+  "packages/auth/src/index.ts",
+  "packages/core/src/node/load-root-env.ts",
+  "packages/core/src/node/load-root-env.test.ts",
+  "scripts/checks/zeyluna-branding.test.mjs",
+  "CHANGELOG.md",
+]);
 
-test("visible docs carry no former product name", () => {
-  const offenders = visible.filter((f) => {
+test("no former product name outside legal attribution and aliases", () => {
+  const offenders = files.filter((f) => {
+    if (legal.has(f) || aliasFiles.has(f)) return false;
+    if (f.startsWith("packages/db/prisma/migrations/")) return false;
+    let text;
     try {
-      return /(?<![A-Za-z])Rakazo(?![A-Za-z])/.test(readFileSync(f, "utf8"));
+      text = readFileSync(f, "utf8");
     } catch {
       return false;
     }
+    if (text.includes("\0")) return false;
+    for (const token of aliasTokens) text = text.split(token).join("");
+    return /rakazo/i.test(text);
   });
   assert.deepEqual(offenders, []);
+});
+
+test("no file or directory name carries the former product name", () => {
+  assert.deepEqual(
+    files.filter((f) => /rakazo/i.test(f)),
+    [],
+  );
 });
 
 test("CLI command is zeyluna only", () => {
@@ -39,5 +60,5 @@ test("desktop and mobile public names are Zeyluna AI", () => {
 });
 
 test("NOTICE keeps the discreet attribution", () => {
-  assert.match(readFileSync("NOTICE", "utf8"), /Certains composants proviennent du projet Rakazo/);
+  assert.match(readFileSync("NOTICE", "utf8"), /Some components come from the Rakazo project/);
 });

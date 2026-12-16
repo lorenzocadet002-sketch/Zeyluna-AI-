@@ -1,6 +1,10 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { API_KEY_RATE_LIMIT } from "@rakazo/auth";
-import { CreateTaskInputSchema, PublicTaskSchema, TaskMessageInputSchema } from "@rakazo/contracts";
+import { API_KEY_RATE_LIMIT } from "@zeyluna/auth";
+import {
+  CreateTaskInputSchema,
+  PublicTaskSchema,
+  TaskMessageInputSchema,
+} from "@zeyluna/contracts";
 import * as z from "zod";
 import { ChatCompletionRequestSchema } from "./openai-compat.js";
 
@@ -79,7 +83,7 @@ export function publicApiOpenApi(requestsPerMinute: number = API_KEY_RATE_LIMIT.
       version: "1",
       description: `Hand work to your bots from scripts and other agents. An API key acts as you: it can use the bots you can use. Each key may make ${requestsPerMinute} ${requestsPerMinute === 1 ? "request" : "requests"} a minute.`,
     },
-    externalDocs: { url: "https://rakazo.com/docs/bot-api/" },
+    externalDocs: { url: "https://zeyluna.com/docs/bot-api/" },
     servers: [{ url: "/api/v1" }],
     security: [{ bearerAuth: [] }],
     paths: PUBLIC_API_PATHS,

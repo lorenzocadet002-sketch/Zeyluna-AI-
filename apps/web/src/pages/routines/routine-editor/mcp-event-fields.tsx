@@ -1,7 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { useLingui } from "@lingui/react/macro";
-import type { McpEventArgumentField } from "@rakazo/contracts";
-import { mcpEventLabel, readMcpEventArguments } from "@rakazo/core/routine-presets";
+import { useQuery } from "@tanstack/react-query";
+import type { McpEventArgumentField } from "@zeyluna/contracts";
+import { mcpEventLabel, readMcpEventArguments } from "@zeyluna/core/routine-presets";
 import {
   Disclosure,
   Field,
@@ -11,8 +12,7 @@ import {
   Input,
   OptionSelect,
   Textarea,
-} from "@rakazo/ui-web";
-import { useQuery } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
 import { useId } from "react";
 import { useSpaceQueries } from "../../../lib/query/query";
 import type { RoutineWatchDraft } from "../../../lib/routines/routine-draft";

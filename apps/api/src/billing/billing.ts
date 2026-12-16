@@ -9,8 +9,8 @@ import type {
   ProductAnalytics,
   RealtimeFanout,
   SandboxProvider,
-} from "@rakazo/adapter-kit";
-import { BillingCheckoutCompletedError, BillingCustomerNotFoundError } from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
+import { BillingCheckoutCompletedError, BillingCustomerNotFoundError } from "@zeyluna/adapter-kit";
 import {
   holdsBillingSubscription,
   mediaBalance,
@@ -19,7 +19,7 @@ import {
   sandboxDisplayedHourMicros,
   sandboxHoursLeft,
   sandboxKindCapabilities,
-} from "@rakazo/adapters";
+} from "@zeyluna/adapters";
 import type {
   Actor,
   BillingClient,
@@ -27,16 +27,16 @@ import type {
   ByokInterval,
   ByokPlanQuote,
   ByokTier,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   BYOK_TIERS,
   byokTierPriceCents,
   INVITED_TRIAL_WEEKS,
   SANDBOX_SIZE_HOURLY_COST_MICROS,
   TRIAL_DAYS,
-} from "@rakazo/contracts";
-import { ClientError, retry } from "@rakazo/core";
-import type { BillingAccount, PrismaClient } from "@rakazo/db";
+} from "@zeyluna/contracts";
+import { ClientError, retry } from "@zeyluna/core";
+import type { BillingAccount, PrismaClient } from "@zeyluna/db";
 import {
   activeFreeByokTier,
   billingAccountForOrganization,
@@ -64,8 +64,8 @@ import {
   syncBillingSnapshot,
   syncCreditPurchases,
   unexpiredCreditAccount,
-} from "@rakazo/db";
-import { bestEffort, getLogger, runWithLogContext } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort, getLogger, runWithLogContext } from "@zeyluna/logging";
 import { applyAccessGrants, grantCreditCode } from "../auth/access-grants.js";
 import type { ScheduleLifecycleEmail } from "../email/lifecycle-email.js";
 import { createByokPlanChanger } from "./byok-plan-changes.js";

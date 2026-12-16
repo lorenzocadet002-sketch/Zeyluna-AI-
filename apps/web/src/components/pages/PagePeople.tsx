@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button, Input } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
+import { Button, Input } from "@zeyluna/ui-web";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { useCopyText } from "../../lib/copy-text";

@@ -19,10 +19,10 @@ import {
   listPiCatalog,
   MessagingTeamChatEmulator,
   ThirdPartyConnectorEmulator,
-} from "@rakazo/adapters";
-import { EXPERIMENTS } from "@rakazo/contracts";
-import { createDb } from "@rakazo/db";
-import { bestEffort } from "@rakazo/logging";
+} from "@zeyluna/adapters";
+import { EXPERIMENTS } from "@zeyluna/contracts";
+import { createDb } from "@zeyluna/db";
+import { bestEffort } from "@zeyluna/logging";
 import { disposableDatabaseEnv } from "../cli/postgres.js";
 import { runProcess } from "../cli/process.js";
 import { createModelConnectionFixtureFetch } from "../model-connection-fixture.js";
@@ -33,11 +33,11 @@ import { renderOnboardingGallery } from "./render-onboarding-gallery.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const CATALOG_DIR = path.join(ROOT, "apps", "mobile", "e2e", "ios-screenshots");
-const APP_ID = "com.rakazo.app";
+const APP_ID = "com.zeyluna.app";
 const API_PORT = 3112;
 const WEB_PORT = 5182;
 const DEFAULT_METRO_PORT = 8081;
-const DATABASE = "rakazo_onboarding_gallery";
+const DATABASE = "zeyluna_onboarding_gallery";
 const PASSWORD = "onboarding-capture-password-1234";
 
 type Surface = "mobile" | "web";
@@ -53,7 +53,7 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const serverUrl =
-    process.env.DATABASE_URL?.trim() || "postgres://rakazo:rakazo@127.0.0.1:54318/postgres";
+    process.env.DATABASE_URL?.trim() || "postgres://zeyluna:zeyluna@127.0.0.1:54318/postgres";
   const outDir = path.resolve(args.out || path.join(ROOT, "test-report", "onboarding-gallery"));
   await mkdir(outDir, { recursive: true });
   const existingManifestPath = path.join(outDir, "manifest.json");
@@ -173,7 +173,7 @@ async function startOnboardingBackend(input: {
     SANDBOX_PROVIDER: "fake",
     AGENT_RUNTIME: "pi",
     CLOUD_AGENT_PROVIDER: "emulator",
-    RAKAZO_LIVE_MODEL_CATALOG: "off",
+    ZEYLUNA_LIVE_MODEL_CATALOG: "off",
     COMPOSIO_API_KEY: "",
     POSTHOG_API_KEY: "",
     POSTHOG_HOST: "",
@@ -195,7 +195,7 @@ async function startOnboardingBackend(input: {
 
   execFileSync("pnpm", ["db:migrate"], { cwd: input.root, env: process.env, stdio: "inherit" });
 
-  const { createApp } = await import("@rakazo/api/app");
+  const { createApp } = await import("@zeyluna/api/app");
   const thirdParties = new ThirdPartyConnectorEmulator();
   const marketplace = new PluginMarketplaceFixture(thirdParties.fetch);
   const billing = new BillingEmulator({ modelCredits: true });
@@ -418,9 +418,9 @@ async function captureIosOnboarding(input: {
         "--test-output-dir",
         path.join(workPre, "out"),
         "-e",
-        `RAKAZO_ONBOARDING_EMAIL=${email}`,
+        `ZEYLUNA_ONBOARDING_EMAIL=${email}`,
         "-e",
-        `RAKAZO_ONBOARDING_PASSWORD=${PASSWORD}`,
+        `ZEYLUNA_ONBOARDING_PASSWORD=${PASSWORD}`,
         path.join(CATALOG_DIR, "flows", "onboarding-pre-checkout.yaml"),
       ],
       process.env,
@@ -668,13 +668,13 @@ async function waitForHealth(url: string, timeoutMs = 30_000) {
 function startWebServer(apiUrl: string, outDir: string) {
   return startServer({
     name: "Web dev server",
-    args: ["--filter", "@rakazo/web", "exec", "vite"],
+    args: ["--filter", "@zeyluna/web", "exec", "vite"],
     port: WEB_PORT,
     log: path.join(outDir, "web.log"),
     env: {
       API_PROXY_TARGET: apiUrl,
       WEB_PORT: String(WEB_PORT),
-      RAKAZO_DEV_HOST: "127.0.0.1",
+      ZEYLUNA_DEV_HOST: "127.0.0.1",
       SCREEN_PROXY_SECRET: process.env.SCREEN_PROXY_SECRET ?? "",
       BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? "",
     },
@@ -691,7 +691,7 @@ function startMetro(apiUrl: string, outDir: string, port: number) {
     name: "Metro",
     args: [
       "--filter",
-      "@rakazo/mobile",
+      "@zeyluna/mobile",
       "exec",
       "expo",
       "start",

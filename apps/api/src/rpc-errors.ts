@@ -9,13 +9,13 @@ import {
   SandboxUnavailableError,
   SandboxUnresponsiveError,
   VoiceAccountError,
-} from "@rakazo/adapter-kit";
-import { ComputerRecoveryRequiredError } from "@rakazo/adapters";
-import { ConnectionSetupError } from "@rakazo/contracts";
-import { ClientError } from "@rakazo/core";
-import { databaseOutage, IsolationError, ProviderTransactionBusyError } from "@rakazo/db";
-import { enrichLogContext, getLogContext, getLogger, wasReportedError } from "@rakazo/logging";
-import { markExpectedFailure } from "@rakazo/logging/hono";
+} from "@zeyluna/adapter-kit";
+import { ComputerRecoveryRequiredError } from "@zeyluna/adapters";
+import { ConnectionSetupError } from "@zeyluna/contracts";
+import { ClientError } from "@zeyluna/core";
+import { databaseOutage, IsolationError, ProviderTransactionBusyError } from "@zeyluna/db";
+import { enrichLogContext, getLogContext, getLogger, wasReportedError } from "@zeyluna/logging";
+import { markExpectedFailure } from "@zeyluna/logging/hono";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { clientErrorStatus } from "./client-error-status.js";

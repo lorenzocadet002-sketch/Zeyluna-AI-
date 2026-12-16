@@ -1,13 +1,13 @@
 import type { MenuAction } from "@expo/ui/community/menu";
 import { useLingui } from "@lingui/react/macro";
-import type { ModelCatalogEntry, ModelCredential } from "@rakazo/contracts";
+import type { ModelCatalogEntry, ModelCredential } from "@zeyluna/contracts";
 import {
   canonicalPiProviderId,
   MAX_MODEL_CONNECTION_LABEL,
   modelConnectionNames,
-} from "@rakazo/contracts";
-import { modelMark } from "@rakazo/core";
-import { localizeModelEntry } from "@rakazo/i18n/model-provider";
+} from "@zeyluna/contracts";
+import { modelMark } from "@zeyluna/core";
+import { localizeModelEntry } from "@zeyluna/i18n/model-provider";
 import { Alert, Platform } from "react-native";
 import { useConfirmModelDisconnect } from "../../lib/models/model-disconnect";
 import { useMobileTokens } from "../../lib/native/native";

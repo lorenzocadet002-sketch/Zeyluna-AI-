@@ -1,6 +1,6 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { useLingui } from "@lingui/react/macro";
-import { parsePhonePairingParams, parsePhonePairingUrl } from "@rakazo/contracts";
+import { parsePhonePairingParams, parsePhonePairingUrl } from "@zeyluna/contracts";
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { CommonActions } from "expo-router/react-navigation";
 import { useContext, useEffect, useRef, useState } from "react";
@@ -170,7 +170,7 @@ export default function PairScreen() {
                 onSubmitEditing={() => {
                   if (parsed?.ok) connect.run({ server: parsed.server, code: parsed.code });
                 }}
-                placeholder="rakazo://pair?…"
+                placeholder="zeyluna://pair?…"
                 placeholderTextColor={tokens.mutedForeground}
                 returnKeyType="go"
                 style={{

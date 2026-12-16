@@ -12,20 +12,20 @@ import type {
   SandboxProvider,
   SemanticMemoryProvider,
   WebProvider,
-} from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
 import type {
   AttachmentImageMimeType,
   ComputerMode,
   MessageBlock,
   ReplyMode,
   ToolStepCall,
-} from "@rakazo/contracts";
-import type { ToolStepOutcome } from "@rakazo/core";
-import { createStreamingRedactor, toolResultTaintsRun } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import type { ToolStepOutcome } from "@zeyluna/core";
+import { createStreamingRedactor, toolResultTaintsRun } from "@zeyluna/core";
 import {
   isToolEffectIdempotencyKey,
   toolEffectIdempotencyKey,
-} from "@rakazo/core/node/approval-effect-key";
+} from "@zeyluna/core/node/approval-effect-key";
 import type {
   Bot,
   Computer,
@@ -35,9 +35,9 @@ import type {
   Run,
   Task,
   Thread,
-} from "@rakazo/db";
-import { dropRunTurnCheckpoint, saveRunTurnCheckpoint } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { dropRunTurnCheckpoint, saveRunTurnCheckpoint } from "@zeyluna/db";
+import { getLogger } from "@zeyluna/logging";
 import type {
   ApprovalPausedToolResult,
   ApprovedEffectReplayQueue,

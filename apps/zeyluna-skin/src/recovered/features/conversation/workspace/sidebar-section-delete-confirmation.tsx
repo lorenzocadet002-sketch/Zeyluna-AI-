@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { SidebarSectionDeleteConfirmation } from "./sidebar-sections-state";
 import { SandButton } from "../../../ui/sand-kit-primitives";
+import type { SidebarSectionDeleteConfirmation } from "./sidebar-sections-state";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js bytes 2783470-2783850
 // A3n: exact section-delete alert title, description, labels, and destructive model.
@@ -23,7 +23,11 @@ function restoreSectionHeaderFocus(sectionId: string): void {
   (matchingHeader ?? headers[0])?.focus();
 }
 
-export function SidebarSectionDeleteConfirmation({ section, onClose, onConfirm }: SidebarSectionDeleteConfirmationProps) {
+export function SidebarSectionDeleteConfirmation({
+  section,
+  onClose,
+  onConfirm,
+}: SidebarSectionDeleteConfirmationProps) {
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
@@ -53,13 +57,51 @@ export function SidebarSectionDeleteConfirmation({ section, onClose, onConfirm }
     }
   };
 
-  return <section aria-label={section.confirmation.title} aria-modal="true" role="alertdialog" style={{ position: "fixed", inset: "50% auto auto 50%", width: "min(400px, calc(100% - 32px))", padding: 20, color: "var(--cursor-text-primary)", background: "var(--cursor-bg-elevated)", border: "1px solid var(--cursor-border-secondary)", borderRadius: 10, boxShadow: "var(--cursor-box-shadow-xl)", transform: "translate(-50%, -50%)", zIndex: 3200 }}>
-    <h2>{section.confirmation.title}</h2>
-    <p>{section.confirmation.description}</p>
-    {failure == null ? null : <p role="alert">{failure}</p>}
-    <footer style={{ display: "flex", justifyContent: "flex-end", gap: 8, margin: "18px -20px -20px", padding: "12px 16px", borderTop: "1px solid var(--cursor-border-secondary)" }}>
-      <SandButton disabled={pending} onClick={close} size="sm" variant="secondary">{section.confirmation.cancelLabel}</SandButton>
-      <SandButton disabled={pending} onClick={() => void confirm()} ref={confirmRef} sentiment="danger" size="sm">{section.confirmation.confirmLabel}</SandButton>
-    </footer>
-  </section>;
+  return (
+    <section
+      aria-label={section.confirmation.title}
+      aria-modal="true"
+      role="alertdialog"
+      style={{
+        position: "fixed",
+        inset: "50% auto auto 50%",
+        width: "min(400px, calc(100% - 32px))",
+        padding: 20,
+        color: "var(--cursor-text-primary)",
+        background: "var(--cursor-bg-elevated)",
+        border: "1px solid var(--cursor-border-secondary)",
+        borderRadius: 10,
+        boxShadow: "var(--cursor-box-shadow-xl)",
+        transform: "translate(-50%, -50%)",
+        zIndex: 3200,
+      }}
+    >
+      <h2>{section.confirmation.title}</h2>
+      <p>{section.confirmation.description}</p>
+      {failure == null ? null : <p role="alert">{failure}</p>}
+      <footer
+        style={{
+          display: "flex",
+          justifyContent: "flex-end",
+          gap: 8,
+          margin: "18px -20px -20px",
+          padding: "12px 16px",
+          borderTop: "1px solid var(--cursor-border-secondary)",
+        }}
+      >
+        <SandButton disabled={pending} onClick={close} size="sm" variant="secondary">
+          {section.confirmation.cancelLabel}
+        </SandButton>
+        <SandButton
+          disabled={pending}
+          onClick={() => void confirm()}
+          ref={confirmRef}
+          sentiment="danger"
+          size="sm"
+        >
+          {section.confirmation.confirmLabel}
+        </SandButton>
+      </footer>
+    </section>
+  );
 }

@@ -7,13 +7,13 @@ import {
   isInternalHostname,
   isNonPublicAddress,
   normalizeHost,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   parseRetryAfter,
   ResponseTooLargeError,
   readBoundedResponseBytes,
   withAbort,
-} from "@rakazo/core";
+} from "@zeyluna/core";
 import type { Dispatcher } from "undici";
 import type { ResolvedAddress, ResolveHostname } from "../network/network-address.js";
 import { egressRefused } from "../network/network-address.js";
@@ -23,7 +23,8 @@ import { dispatcherFetch, fetchPairedWithDispatcher } from "../network/undici-fe
 const DEFAULT_TIMEOUT_MS = 15_000;
 const DEFAULT_MAX_BYTES = 5 * 1024 * 1024;
 const MAX_REDIRECTS = 5;
-const DEFAULT_USER_AGENT = "Zeyluna AI/0.1 (+https://github.com/lorenzocadet002-sketch/Zeyluna-AI-)";
+const DEFAULT_USER_AGENT =
+  "Zeyluna AI/0.1 (+https://github.com/lorenzocadet002-sketch/Zeyluna-AI-)";
 
 export class WebHttpError extends Error {
   constructor(

@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import type { SpaceMembers } from "@rakazo/contracts";
-import type { Deferred } from "@rakazo/core/test-async";
-import { deferred } from "@rakazo/core/test-async";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { SpaceMembers } from "@zeyluna/contracts";
+import type { Deferred } from "@zeyluna/core/test-async";
+import { deferred } from "@zeyluna/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -20,7 +21,7 @@ const { rpc, toast } = vi.hoisted(() => ({
   toast: vi.fn(),
 }));
 
-vi.mock("@rakazo/ui-web", () => {
+vi.mock("@zeyluna/ui-web", () => {
   const Plain = ({ children }: { children?: ReactNode }) => <>{children}</>;
   const PlainButton = ({
     variant: _variant,
@@ -90,7 +91,7 @@ const member = {
 const space = { id: "space-shared", name: "Home" };
 const otherSpace = { id: "space-other", name: "Work" };
 const invitation = {
-  url: "https://rakazo.example/invite/token-6",
+  url: "https://zeyluna.example/invite/token-6",
   expiresAt: new Date().toISOString(),
   emailed: true,
 };
@@ -204,7 +205,7 @@ it("copies a new invite link, and shows it only when copying fails", async () =>
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
   await renderWith({ spaceName: "Home", members: [owner], canManage: true });
   rpc.spaces.invites.create.mockResolvedValue({
-    url: "https://rakazo.example/invite/token-1",
+    url: "https://zeyluna.example/invite/token-1",
     expiresAt: new Date().toISOString(),
   });
   const linkField = () => host.querySelector<HTMLInputElement>('input[aria-label="Invite link"]');
@@ -212,12 +213,12 @@ it("copies a new invite link, and shows it only when copying fails", async () =>
   await act(async () => buttonNamed("Copy invite link")?.click());
   expect(rpc.spaces.invites.create).toHaveBeenCalledWith({ spaceId: space.id });
   await vi.waitFor(() => expect(toast).toHaveBeenCalledWith("Invite link copied"));
-  expect(writeText).toHaveBeenCalledWith("https://rakazo.example/invite/token-1");
+  expect(writeText).toHaveBeenCalledWith("https://zeyluna.example/invite/token-1");
   expect(linkField()).toBeNull();
 
   writeText.mockRejectedValueOnce(new Error("denied"));
   await act(async () => buttonNamed("Copy invite link")?.click());
-  await vi.waitFor(() => expect(linkField()?.value).toBe("https://rakazo.example/invite/token-1"));
+  await vi.waitFor(() => expect(linkField()?.value).toBe("https://zeyluna.example/invite/token-1"));
   expect(linkField()?.readOnly).toBe(true);
 });
 
@@ -472,11 +473,11 @@ it("adds someone from the organization, and keeps the link for anyone else", asy
   );
 
   rpc.spaces.invites.create.mockResolvedValue({
-    url: "https://rakazo.example/invite/token-2",
+    url: "https://zeyluna.example/invite/token-2",
     expiresAt: new Date().toISOString(),
   });
   await act(async () => buttonNamed("Copy invite link")?.click());
-  expect(writeText).toHaveBeenCalledWith("https://rakazo.example/invite/token-2");
+  expect(writeText).toHaveBeenCalledWith("https://zeyluna.example/invite/token-2");
 });
 
 it("never shows a Space's people once another Space is open, even after an add", async () => {
@@ -542,7 +543,7 @@ it("tags guests, and says before inviting someone by email that they are outside
   expect(host.textContent).toContain(notice);
 
   rpc.spaces.invites.create.mockResolvedValue({
-    url: "https://rakazo.example/invite/token-3",
+    url: "https://zeyluna.example/invite/token-3",
     expiresAt: new Date().toISOString(),
     emailed: true,
   });
@@ -588,7 +589,7 @@ it("never brings back a link whose copy finishes after the invites were cancelle
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
   await renderWith({ spaceName: "Home", members: [owner], canManage: true, openInvites: 1 });
   rpc.spaces.invites.create.mockResolvedValue({
-    url: "https://rakazo.example/invite/token-4",
+    url: "https://zeyluna.example/invite/token-4",
     expiresAt: new Date().toISOString(),
   });
   rpc.spaces.invites.cancel.mockResolvedValue({ ok: true });

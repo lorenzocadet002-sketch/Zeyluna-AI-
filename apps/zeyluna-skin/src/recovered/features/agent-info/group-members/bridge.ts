@@ -22,10 +22,14 @@ function isSetGroupMembersArgs(value: SetGroupMembersArgs): boolean {
 /** Typed production boundary for the already-shipped setGroupMembers RPC. */
 export async function typedCoordinatorSetGroupMembers(
   client: Pick<ProductionCoordinatorClient, "call">,
-  args: SetGroupMembersArgs
+  args: SetGroupMembersArgs,
 ): Promise<SetGroupMembersReply> {
-  if (!isSetGroupMembersArgs(args)) throw new TypeError("setGroupMembers requires non-empty agent ids");
-  const reply = await client.call("setGroupMembers", { id: args.id, memberAgentIds: [...args.memberAgentIds] });
+  if (!isSetGroupMembersArgs(args))
+    throw new TypeError("setGroupMembers requires non-empty agent ids");
+  const reply = await client.call("setGroupMembers", {
+    id: args.id,
+    memberAgentIds: [...args.memberAgentIds],
+  });
   if (reply === null || isRecord(reply)) return reply;
   throw new TypeError("setGroupMembers returned a malformed record reply");
 }
@@ -48,7 +52,7 @@ export interface GenerationFencedGroupRosterSource extends GroupRosterSource {
  */
 export function createGenerationFencedGroupRosterSource(
   owner: SynchronizedRosterOwner,
-  client: Pick<ProductionCoordinatorClient, "call">
+  client: Pick<ProductionCoordinatorClient, "call">,
 ): GenerationFencedGroupRosterSource {
   let lifecycleGeneration = 0;
   let disposed = false;
@@ -56,7 +60,7 @@ export function createGenerationFencedGroupRosterSource(
 
   const getSnapshot = (): GroupRosterSourceSnapshot => ({
     accountGeneration: owner.getAccountGeneration(),
-    agents: owner.getAgents()
+    agents: owner.getAgents(),
   });
 
   return {
@@ -94,6 +98,6 @@ export function createGenerationFencedGroupRosterSource(
       lifecycleGeneration += 1;
       for (const cleanup of [...cleanups]) cleanup();
       cleanups.clear();
-    }
+    },
   };
 }

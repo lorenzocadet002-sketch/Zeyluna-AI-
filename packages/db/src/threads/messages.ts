@@ -1,6 +1,6 @@
-import type { MessageAuthor, MessageBlock, ReplyQuote, ToolHistory } from "@rakazo/contracts";
-import { CHAT_MOVED_ERROR_CODE, ReplyQuotesSchema } from "@rakazo/contracts";
-import { ClientError, splitToolHistory } from "@rakazo/core";
+import type { MessageAuthor, MessageBlock, ReplyQuote, ToolHistory } from "@zeyluna/contracts";
+import { CHAT_MOVED_ERROR_CODE, ReplyQuotesSchema } from "@zeyluna/contracts";
+import { ClientError, splitToolHistory } from "@zeyluna/core";
 import type { PrismaClient } from "../database/client.js";
 import { Prisma } from "../database/client.js";
 import { readJsonColumn } from "../database/json-column.js";

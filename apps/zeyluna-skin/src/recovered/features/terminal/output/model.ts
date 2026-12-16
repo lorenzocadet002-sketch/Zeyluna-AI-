@@ -33,24 +33,37 @@ export function projectTerminalOutput(value: unknown): TerminalOutputSnapshot | 
   const metadata = isRecord(value.metadata) ? value.metadata : null;
   const currentCommand = isRecord(value.currentCommand)
     ? value.currentCommand
-    : metadata != null && isRecord(metadata.currentCommand) ? metadata.currentCommand : null;
+    : metadata != null && isRecord(metadata.currentCommand)
+      ? metadata.currentCommand
+      : null;
   const command = stringValue(value.command) ?? stringValue(currentCommand?.command);
-  const sessionId = stringValue(value.sessionId)
-    ?? numberValue(value.terminalInstanceId)?.toString()
-    ?? numberValue(value.terminal_instance_id)?.toString()
-    ?? stringValue(value.terminalInstancePath)
-    ?? stringValue(value.terminal_instance_path);
+  const sessionId =
+    stringValue(value.sessionId) ??
+    numberValue(value.terminalInstanceId)?.toString() ??
+    numberValue(value.terminal_instance_id)?.toString() ??
+    stringValue(value.terminalInstancePath) ??
+    stringValue(value.terminal_instance_path);
   if (command == null || sessionId == null) return null;
   const exitCode = numberValue(value.exitCode ?? value.exit_code);
-  const isRunning = value.status === "running" || value.isRunning === true || value.isRunningInBackground === true;
-  const isError = value.status === "error" || value.rejected === true || (exitCode != null && exitCode !== 0);
-  const status: TerminalOutputStatus = isRunning ? "running" : isError ? "error" : value.status === "idle" ? "idle" : "exited";
+  const isRunning =
+    value.status === "running" || value.isRunning === true || value.isRunningInBackground === true;
+  const isError =
+    value.status === "error" || value.rejected === true || (exitCode != null && exitCode !== 0);
+  const status: TerminalOutputStatus = isRunning
+    ? "running"
+    : isError
+      ? "error"
+      : value.status === "idle"
+        ? "idle"
+        : "exited";
   return {
     sessionId,
     command,
     cwd: stringValue(value.cwd) ?? stringValue(value.cwdFull) ?? stringValue(metadata?.cwd),
-    output: normalizeTerminalOutput(value.outputRaw ?? value.output_raw ?? value.output ?? value.contents),
+    output: normalizeTerminalOutput(
+      value.outputRaw ?? value.output_raw ?? value.output ?? value.contents,
+    ),
     status,
-    exitCode
+    exitCode,
   };
 }

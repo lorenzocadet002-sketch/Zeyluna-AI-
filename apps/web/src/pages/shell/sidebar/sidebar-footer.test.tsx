@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import type { DesktopUpdateState, WorkspaceAppDescriptor } from "@rakazo/contracts";
-import { CHANGELOG_URL, WORKSPACE_APPS } from "@rakazo/contracts";
-import { Toaster } from "@rakazo/ui-web";
+import type { DesktopUpdateState, WorkspaceAppDescriptor } from "@zeyluna/contracts";
+import { CHANGELOG_URL, WORKSPACE_APPS } from "@zeyluna/contracts";
+import { Toaster } from "@zeyluna/ui-web";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -18,7 +18,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
-  delete window.rakazoDesktop;
+  delete window.zeylunaDesktop;
   vi.restoreAllMocks();
 });
 async function render(
@@ -28,7 +28,7 @@ async function render(
   workspaceApps?: readonly WorkspaceAppDescriptor[],
   logos?: Array<{ name: string; logo?: string }>,
 ) {
-  const email = "account@rakazo.test";
+  const email = "account@zeyluna.test";
   await act(async () =>
     root.render(
       <DesktopUpdatesProvider>
@@ -70,7 +70,7 @@ function bridge(phase: DesktopUpdateState["phase"]) {
     checkedAt: null,
   };
   const install = vi.fn(async () => state);
-  window.rakazoDesktop = {
+  window.zeylunaDesktop = {
     platform: "darwin",
     window: {
       close: async () => {},
@@ -197,7 +197,7 @@ it("offers Google Play on Android", async () => {
   const mobile = [...document.querySelectorAll("a")].find(
     (link) => link.textContent === "Get the mobile app",
   )!;
-  expect(mobile.href).toBe("https://play.google.com/store/apps/details?id=com.rakazo.app");
+  expect(mobile.href).toBe("https://play.google.com/store/apps/details?id=com.zeyluna.app");
 });
 
 it("falls back when app artwork fails and accepts replacement artwork", async () => {
@@ -222,7 +222,7 @@ it.each(["throw", "state"] as const)(
     if (failure === "throw") install.mockRejectedValueOnce(new Error("offline"));
     else
       install.mockResolvedValueOnce({
-        ...(await window.rakazoDesktop!.update.state()),
+        ...(await window.zeylunaDesktop!.update.state()),
         phase: "error",
         message: "Update could not be installed",
       });
@@ -303,7 +303,7 @@ async function renderOrganizations(
         <SidebarFooter
           name="Demo User"
           initials="DU"
-          email="account@rakazo.test"
+          email="account@zeyluna.test"
           open
           onOpenChange={() => {}}
           onIntegrations={() => {}}
@@ -355,7 +355,7 @@ it("lists organizations in a submenu with the active one checked, then New organ
 });
 
 it("switches to another signed-in account or adds one from the account row", async () => {
-  const other = { id: "user-other", name: "Other", email: "other@rakazo.test", image: null };
+  const other = { id: "user-other", name: "Other", email: "other@zeyluna.test", image: null };
   const onSwitchAccount = vi.fn();
   const onAddAccount = vi.fn();
   await act(async () =>
@@ -364,7 +364,7 @@ it("switches to another signed-in account or adds one from the account row", asy
         <SidebarFooter
           name="Demo User"
           initials="DU"
-          email="account@rakazo.test"
+          email="account@zeyluna.test"
           open
           onOpenChange={() => {}}
           onIntegrations={() => {}}
@@ -388,8 +388,8 @@ it("switches to another signed-in account or adds one from the account row", asy
   const menus = document.querySelectorAll('[data-slot="popover-content"]');
   const items = [...menus[menus.length - 1]!.querySelectorAll("button")];
   expect(items.map((item) => item.textContent)).toEqual([
-    "Demo Useraccount@rakazo.test",
-    "Otherother@rakazo.test",
+    "Demo Useraccount@zeyluna.test",
+    "Otherother@zeyluna.test",
     "Add another account",
   ]);
   expect(items[0]!.getAttribute("aria-current")).toBe("true");
@@ -408,7 +408,7 @@ it("lists the desktop app's other servers even where accounts cannot be switched
         <SidebarFooter
           name="Demo User"
           initials="DU"
-          email="account@rakazo.test"
+          email="account@zeyluna.test"
           open
           onOpenChange={() => {}}
           onIntegrations={() => {}}
@@ -418,7 +418,7 @@ it("lists the desktop app's other servers even where accounts cannot be switched
           onLogOut={() => {}}
           signingOut={false}
           logOutError={null}
-          servers={["https://rakazo.example.test"]}
+          servers={["https://zeyluna.example.test"]}
           onSwitchServer={onSwitchServer}
           onOpenServerWindow={onOpenServerWindow}
         />
@@ -431,15 +431,15 @@ it("lists the desktop app's other servers even where accounts cannot be switched
   const menus = document.querySelectorAll('[data-slot="popover-content"]');
   const items = [...menus[menus.length - 1]!.querySelectorAll("button")];
   expect(items.map((item) => item.textContent)).toEqual([
-    "Demo Useraccount@rakazo.test",
-    "rakazo.example.test",
+    "Demo Useraccount@zeyluna.test",
+    "zeyluna.example.test",
     "",
   ]);
   await act(async () => items[2]!.click());
-  expect(onOpenServerWindow).toHaveBeenCalledWith("https://rakazo.example.test");
+  expect(onOpenServerWindow).toHaveBeenCalledWith("https://zeyluna.example.test");
   expect(onSwitchServer).not.toHaveBeenCalled();
   await act(async () => items[1]!.click());
-  expect(onSwitchServer).toHaveBeenCalledWith("https://rakazo.example.test");
+  expect(onSwitchServer).toHaveBeenCalledWith("https://zeyluna.example.test");
 });
 
 it("ends with Quit and stop bots where the desktop app offers it", async () => {

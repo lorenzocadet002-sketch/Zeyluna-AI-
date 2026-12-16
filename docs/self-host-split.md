@@ -44,14 +44,14 @@ stop the page loading. See
 
 ## What you provide
 
-| You provide   | It must                                                                                                                                    | Read more                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| You provide   | It must                                                                                                                                        | Read more                                                                               |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | PostgreSQL    | be version 16 or newer, accept direct connections (no transaction-mode pooler such as PgBouncer) and hold a database of its own for Zeyluna AI | [database](#database), [connections](./self-host-configuration.md#database-connections) |
-| File storage  | be an S3-compatible bucket or an Azure Blob container, set from the first start, so `DATA_DIR` is only scratch space                       | [bot homes in object storage](./self-host-storage.md#bot-homes-in-object-storage)       |
-| Secrets       | reach each process as environment variables, from whatever store you use                                                                   | [secrets](#secrets)                                                                     |
-| Bot computers | come from a provider that needs no Docker socket on your hosts, such as E2B                                                                | [computer providers](./self-host-sandbox-providers.md)                                  |
-| A model key   | be set for the api and worker                                                                                                              | [models](./self-host-models.md)                                                         |
-| HTTPS edge    | end TLS and forward to web as described above                                                                                              | [production deployment](./self-host-production.md)                                      |
+| File storage  | be an S3-compatible bucket or an Azure Blob container, set from the first start, so `DATA_DIR` is only scratch space                           | [bot homes in object storage](./self-host-storage.md#bot-homes-in-object-storage)       |
+| Secrets       | reach each process as environment variables, from whatever store you use                                                                       | [secrets](#secrets)                                                                     |
+| Bot computers | come from a provider that needs no Docker socket on your hosts, such as E2B                                                                    | [computer providers](./self-host-sandbox-providers.md)                                  |
+| A model key   | be set for the api and worker                                                                                                                  | [models](./self-host-models.md)                                                         |
+| HTTPS edge    | end TLS and forward to web as described above                                                                                                  | [production deployment](./self-host-production.md)                                      |
 
 Every process needs to reach PostgreSQL. The api and worker also need the file storage and, for
 computers, the provider's address.
@@ -89,9 +89,9 @@ the owner: its URL is `DATABASE_MIGRATION_URL` and only the migrate job receives
 admin:
 
 ```sql
-CREATE ROLE rakazo_owner LOGIN PASSWORD '<password>' CREATEROLE NOSUPERUSER;
-GRANT rakazo_owner TO CURRENT_USER;   -- managed servers: the admin must belong to the owner first
-CREATE DATABASE rakazo OWNER rakazo_owner ENCODING 'UTF8' TEMPLATE template0;
+CREATE ROLE zeyluna_owner LOGIN PASSWORD '<password>' CREATEROLE NOSUPERUSER;
+GRANT zeyluna_owner TO CURRENT_USER;   -- managed servers: the admin must belong to the owner first
+CREATE DATABASE zeyluna OWNER zeyluna_owner ENCODING 'UTF8' TEMPLATE template0;
 ```
 
 Run `CREATE DATABASE` on its own, outside a transaction. Then connect to the new database and give
@@ -99,7 +99,7 @@ the owner the `public` schema. On managed servers it is not owned by the databas
 migrate job fails with `permission denied for schema public` without this:
 
 ```sql
-ALTER SCHEMA public OWNER TO rakazo_owner;
+ALTER SCHEMA public OWNER TO zeyluna_owner;
 ```
 
 The runtime login is the one named in `DATABASE_URL`. Pick its name and a hexadecimal password
@@ -108,8 +108,8 @@ runtime login and its grants, or updates its password. Zeyluna AI needs no exten
 usually require TLS: add `?sslmode=require` to both URLs.
 
 ```text
-DATABASE_MIGRATION_URL=postgres://<owner>:<password>@<host>:5432/rakazo
-DATABASE_URL=postgres://<runtime login>:<password>@<host>:5432/rakazo
+DATABASE_MIGRATION_URL=postgres://<owner>:<password>@<host>:5432/zeyluna
+DATABASE_URL=postgres://<runtime login>:<password>@<host>:5432/zeyluna
 ```
 
 If the owner cannot create roles, create them first and the job uses them as they are:

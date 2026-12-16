@@ -7,15 +7,15 @@ import {
   OPENAI_COMPATIBLE_PROVIDER_ID,
   openAiCompatibleConnectReady,
   providerDisplayName,
-} from "@rakazo/contracts";
-import type { ModelProviderAuth } from "@rakazo/core";
+} from "@zeyluna/contracts";
+import type { ModelProviderAuth } from "@zeyluna/core";
 import {
   connectionFormFields,
   MAIN_MODEL_PROVIDER_OPTIONS,
   pickCatalogModelId,
   popularModelProvidersFirst,
-} from "@rakazo/core";
-import { localizeModelEntry } from "@rakazo/i18n/model-provider";
+} from "@zeyluna/core";
+import { localizeModelEntry } from "@zeyluna/i18n/model-provider";
 import { useMemo, useState } from "react";
 import { useBilling } from "../../components/billing/SubscriptionGate";
 import { useCopyText } from "../../lib/copy-text";
@@ -27,7 +27,7 @@ import { rpc } from "../../lib/query/rpc";
 import { useModelConnectionForm } from "../model-settings/use-model-connection-form";
 
 /** The included-AI plan sits among the providers as the one choice that needs no account of its own. */
-const CREDITS_OPTION = "__rakazo_credits__";
+const CREDITS_OPTION = "__zeyluna_credits__";
 /** Select value for a hosted compatible service; the rest of the value is its base URL. */
 const ENDPOINT_PRESET_OPTION = "endpoint-preset:";
 

@@ -9,20 +9,20 @@ import type {
   DesktopReachability,
   DesktopSetup,
   DesktopSetupState,
-  RakazoSetup,
-} from "@rakazo/contracts";
-import type { Deferred } from "@rakazo/core/test-async";
-import { deferred } from "@rakazo/core/test-async";
+  ZeylunaSetup,
+} from "@zeyluna/contracts";
+import type { Deferred } from "@zeyluna/core/test-async";
+import { deferred } from "@zeyluna/core/test-async";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ES_MESSAGES } from "../main/locales/es.js";
 import { HE_MESSAGES } from "../main/locales/he.js";
 import { PL_MESSAGES } from "../main/locales/pl.js";
 
-type DesktopSetupResult = Awaited<ReturnType<RakazoSetup["save"]>>;
+type DesktopSetupResult = Awaited<ReturnType<ZeylunaSetup["save"]>>;
 
 const DEFAULT_LOCAL_URL = "http://127.0.0.1:6130";
-const CLOUD_URL = "https://cloud.rakazo.example";
-const ENGLISH: RakazoSetup["locale"] = { lang: "en", dir: "ltr", messages: {} };
+const CLOUD_URL = "https://cloud.zeyluna.example";
+const ENGLISH: ZeylunaSetup["locale"] = { lang: "en", dir: "ltr", messages: {} };
 
 // The jsdom environment replaces the global URL, so resolve the sibling files via Node's.
 const srcDir = path.dirname(fileURLToPath(import.meta.url));
@@ -93,7 +93,7 @@ function mount(saved: DesktopSetup | null, locale = ENGLISH, platform = "linux")
   const links: string[] = [];
   let starts = 0;
 
-  const bridge: RakazoSetup = {
+  const bridge: ZeylunaSetup = {
     platform,
     thisComputer: true,
     locale,
@@ -133,7 +133,7 @@ function mount(saved: DesktopSetup | null, locale = ENGLISH, platform = "linux")
       },
     },
   };
-  (window as { rakazoSetup?: RakazoSetup }).rakazoSetup = bridge;
+  (window as { zeylunaSetup?: ZeylunaSetup }).zeylunaSetup = bridge;
   // Run the plain script the same way setup.html's script tag does.
   new Function(setupScript)();
 
@@ -181,7 +181,7 @@ describe("setup", () => {
   afterEach(() => {
     vi.useRealTimers();
     document.body.innerHTML = "";
-    delete (window as { rakazoSetup?: RakazoSetup }).rakazoSetup;
+    delete (window as { zeylunaSetup?: ZeylunaSetup }).zeylunaSetup;
   });
 
   it.each([
@@ -517,7 +517,10 @@ describe("setup", () => {
     const ui = await boot(null, ENGLISH, "darwin");
     selectMode("new");
     submitForm();
-    const missing = { ...stackState("docker-missing"), message: "Zeyluna AI needs Docker Desktop." };
+    const missing = {
+      ...stackState("docker-missing"),
+      message: "Zeyluna AI needs Docker Desktop.",
+    };
     ui.startResult.resolve(missing);
     await flush();
     ui.resolveStackState(missing);
@@ -548,7 +551,10 @@ describe("setup", () => {
     const ui = await boot(null, ENGLISH, "darwin");
     selectMode("new");
     submitForm();
-    const missing = { ...stackState("docker-missing"), message: "Zeyluna AI needs Docker Desktop." };
+    const missing = {
+      ...stackState("docker-missing"),
+      message: "Zeyluna AI needs Docker Desktop.",
+    };
     ui.startResult.resolve(missing);
     await flush();
     ui.resolveStackState(missing);
@@ -645,7 +651,7 @@ describe("setup", () => {
     { language: "English", locale: ENGLISH, separator: ".", template: "{size} downloaded" },
     {
       language: "Polish",
-      locale: { lang: "pl", dir: "ltr", messages: PL_MESSAGES } satisfies RakazoSetup["locale"],
+      locale: { lang: "pl", dir: "ltr", messages: PL_MESSAGES } satisfies ZeylunaSetup["locale"],
       separator: ",",
       template: "Pobrano {size}",
     },

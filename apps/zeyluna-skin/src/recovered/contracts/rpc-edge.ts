@@ -28,7 +28,9 @@ export class EdgeCallFailure extends Error {
 }
 
 export function isEdgeReplyEnvelope(value: unknown): value is EdgeReplyEnvelope<unknown> {
-  return typeof value === "object" && value != null && "ok" in value && typeof value.ok === "boolean";
+  return (
+    typeof value === "object" && value != null && "ok" in value && typeof value.ok === "boolean"
+  );
 }
 
 export function methodChannel(edge: string, method: string): string {
@@ -43,7 +45,7 @@ export async function callEdgeMethod<Value>(
   transport: EdgeTransport,
   edge: string,
   method: string,
-  payload: unknown
+  payload: unknown,
 ): Promise<Value> {
   let reply: unknown;
   try {
@@ -51,11 +53,14 @@ export async function callEdgeMethod<Value>(
   } catch (error) {
     throw new EdgeCallFailure({
       code: EDGE_UNKNOWN_METHOD,
-      detail: error instanceof Error ? error.message : String(error)
+      detail: error instanceof Error ? error.message : String(error),
     });
   }
   if (!isEdgeReplyEnvelope(reply)) {
-    throw new EdgeCallFailure({ code: EDGE_HANDLER_FAILED, detail: "The edge replied outside its envelope." });
+    throw new EdgeCallFailure({
+      code: EDGE_HANDLER_FAILED,
+      detail: "The edge replied outside its envelope.",
+    });
   }
   if (reply.ok) return reply.value as Value;
   throw new EdgeCallFailure(reply.failure);

@@ -1,17 +1,17 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { MessagingInboundMessage } from "@rakazo/adapter-kit";
-import type { OutboundLane } from "@rakazo/adapters";
-import { isLinkedChat, linkedChatThread, wakeRun } from "@rakazo/adapters";
-import type { MessageBlock } from "@rakazo/contracts";
-import { displayName, sanitizeMessagingLabel } from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
+import type { MessagingInboundMessage } from "@zeyluna/adapter-kit";
+import type { OutboundLane } from "@zeyluna/adapters";
+import { isLinkedChat, linkedChatThread, wakeRun } from "@zeyluna/adapters";
+import type { MessageBlock } from "@zeyluna/contracts";
+import { displayName, sanitizeMessagingLabel } from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   accountDeactivated,
   createThreadMessage,
   isSharedBotIdentity,
   SendClaimLostError,
   spacePaused,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { allowsDirectSignup, droppedWhileDeleting } from "./intake/direct-intake.js";
 import type { IdentityRow, MessagingInboundDeps } from "./messaging-inbound.js";
 import { wakeMessageRoutines } from "./messaging-routine-wakes.js";

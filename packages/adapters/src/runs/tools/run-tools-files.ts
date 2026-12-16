@@ -1,18 +1,18 @@
 import path from "node:path";
-import type { ComputerFile, MediaSourceImage } from "@rakazo/adapter-kit";
+import type { ComputerFile, MediaSourceImage } from "@zeyluna/adapter-kit";
 import {
   isSandboxProviderOutage,
   SandboxFileTooLargeError,
   SandboxProviderAccountError,
   SecretStoreUnavailableError,
-} from "@rakazo/adapter-kit";
-import type { MessageBlock } from "@rakazo/contracts";
+} from "@zeyluna/adapter-kit";
+import type { MessageBlock } from "@zeyluna/contracts";
 import {
   ATTACHMENT_MAX_BYTES,
   isAttachmentImageMimeType,
   ProductItemSchema,
   ProductsInputSchema,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   attachmentComputerPath,
   BACKGROUND_HELPER_TRIGGER,
@@ -26,11 +26,11 @@ import {
   redactSecrets,
   selectableMessageText,
   stripDirectionalControls,
-} from "@rakazo/core";
-import { messageReplyPreview } from "@rakazo/core/message-quote";
-import type { Artifact, Prisma } from "@rakazo/db";
-import { loadRunSourceAttachmentMessages, storedMessageBlocks } from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/core";
+import { messageReplyPreview } from "@zeyluna/core/message-quote";
+import type { Artifact, Prisma } from "@zeyluna/db";
+import { loadRunSourceAttachmentMessages, storedMessageBlocks } from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import { z } from "zod";
 import {
   resolveDuplicateEffectGate,

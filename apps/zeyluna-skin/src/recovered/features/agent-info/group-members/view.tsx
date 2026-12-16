@@ -24,8 +24,18 @@ export interface GroupMembersPaneProps {
   onOpenAgentChat(agentId: string): void;
 }
 
-export function GroupMembersPane({ provider, alert: _alert, agent, accountGeneration, onOpenAgentChat }: GroupMembersPaneProps) {
-  const snapshot = useSyncExternalStore(provider.subscribe, provider.getSnapshot, provider.getSnapshot);
+export function GroupMembersPane({
+  provider,
+  alert: _alert,
+  agent,
+  accountGeneration,
+  onOpenAgentChat,
+}: GroupMembersPaneProps) {
+  const snapshot = useSyncExternalStore(
+    provider.subscribe,
+    provider.getSnapshot,
+    provider.getSnapshot,
+  );
   const headingId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -47,7 +57,11 @@ export function GroupMembersPane({ provider, alert: _alert, agent, accountGenera
       triggerRef.current?.focus();
     };
     const closeOnPointerDown = (event: PointerEvent): void => {
-      if (menuRef.current?.contains(event.target as Node) || triggerRef.current?.contains(event.target as Node)) return;
+      if (
+        menuRef.current?.contains(event.target as Node) ||
+        triggerRef.current?.contains(event.target as Node)
+      )
+        return;
       setMenuOpen(false);
     };
     document.addEventListener("keydown", closeOnKeyDown);
@@ -66,28 +80,81 @@ export function GroupMembersPane({ provider, alert: _alert, agent, accountGenera
   };
 
   return (
-    <section aria-label="Members" className="sand-group-members-section" data-account-generation={snapshot.accountGeneration} data-pending={snapshot.pending?.kind}>
-      <span className="sand-info-pane__section-heading" id={headingId}>Members</span>
+    <section
+      aria-label="Members"
+      className="sand-group-members-section"
+      data-account-generation={snapshot.accountGeneration}
+      data-pending={snapshot.pending?.kind}
+    >
+      <span className="sand-info-pane__section-heading" id={headingId}>
+        Members
+      </span>
       <ul aria-labelledby={headingId} className="sand-group-members-list">
         {snapshot.members.map((member) => {
           const nameId = `${headingId}-${member.id}-name`;
-          return <li aria-labelledby={nameId} className="sand-group-member-row" key={member.id}>
-            <button aria-label={`Open ${member.name}'s chat`} className="sand-group-member-open" onClick={() => onOpenAgentChat(member.id)} type="button">
-              <span className="sand-group-member-name" id={nameId}>{member.name}</span>
-            </button>
-            <button aria-label={`Remove ${member.name}`} disabled={!snapshot.canRemove} onClick={() => { void provider.requestRemoveMember(member); }} type="button">Remove</button>
-          </li>;
+          return (
+            <li aria-labelledby={nameId} className="sand-group-member-row" key={member.id}>
+              <button
+                aria-label={`Open ${member.name}'s chat`}
+                className="sand-group-member-open"
+                onClick={() => onOpenAgentChat(member.id)}
+                type="button"
+              >
+                <span className="sand-group-member-name" id={nameId}>
+                  {member.name}
+                </span>
+              </button>
+              <button
+                aria-label={`Remove ${member.name}`}
+                disabled={!snapshot.canRemove}
+                onClick={() => {
+                  void provider.requestRemoveMember(member);
+                }}
+                type="button"
+              >
+                Remove
+              </button>
+            </li>
+          );
         })}
-        {snapshot.canAdd ? <li className="sand-group-member-add-row">
-          <div ref={menuRef}>
-            <button aria-expanded={menuOpen} aria-haspopup="menu" aria-label="Add Member" className="sand-group-member-add" disabled={snapshot.pending != null} onClick={() => setMenuOpen((open) => !open)} ref={triggerRef} type="button">Add Member</button>
-            {menuOpen ? <div aria-label="Add Member" role="menu">
-              {snapshot.candidates.map((candidate) => <button key={candidate.id} onClick={() => selectMember(candidate)} role="menuitem" type="button">{candidate.name}</button>)}
-            </div> : null}
-          </div>
-        </li> : null}
+        {snapshot.canAdd ? (
+          <li className="sand-group-member-add-row">
+            <div ref={menuRef}>
+              <button
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                aria-label="Add Member"
+                className="sand-group-member-add"
+                disabled={snapshot.pending != null}
+                onClick={() => setMenuOpen((open) => !open)}
+                ref={triggerRef}
+                type="button"
+              >
+                Add Member
+              </button>
+              {menuOpen ? (
+                <div aria-label="Add Member" role="menu">
+                  {snapshot.candidates.map((candidate) => (
+                    <button
+                      key={candidate.id}
+                      onClick={() => selectMember(candidate)}
+                      role="menuitem"
+                      type="button"
+                    >
+                      {candidate.name}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </li>
+        ) : null}
       </ul>
-      {snapshot.group.memberIds.length >= GROUP_MAX_MEMBERS ? <div className="sand-group-members-footer">{`Groups can have up to ${GROUP_MAX_MEMBERS} members.`}</div> : snapshot.candidates.length === 0 ? <div className="sand-group-members-footer">Create more Bots to add them here.</div> : null}
+      {snapshot.group.memberIds.length >= GROUP_MAX_MEMBERS ? (
+        <div className="sand-group-members-footer">{`Groups can have up to ${GROUP_MAX_MEMBERS} members.`}</div>
+      ) : snapshot.candidates.length === 0 ? (
+        <div className="sand-group-members-footer">Create more Bots to add them here.</div>
+      ) : null}
     </section>
   );
 }

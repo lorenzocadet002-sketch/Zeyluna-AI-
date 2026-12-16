@@ -1,5 +1,5 @@
-import type { ComputerRef } from "@rakazo/adapter-kit";
-import * as Logging from "@rakazo/logging";
+import type { ComputerRef } from "@zeyluna/adapter-kit";
+import * as Logging from "@zeyluna/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { prepareRequestSecretArguments } from "../../runtime/pi/tools/pi-runtime-tools.js";
 import { EncryptedSecretStore } from "../../secrets/secrets.js";

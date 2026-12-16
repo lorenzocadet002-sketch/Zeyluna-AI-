@@ -1,7 +1,7 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { ProviderSettingsField } from "@rakazo/contracts";
-import type { SettingsFieldProblem } from "@rakazo/core";
+import type { ProviderSettingsField } from "@zeyluna/contracts";
+import type { SettingsFieldProblem } from "@zeyluna/core";
 import {
   initialSettingsValues,
   keepsSavedSecrets,
@@ -9,7 +9,7 @@ import {
   settingsFormReady,
   settingsSubmission,
   visibleSettingsFields,
-} from "@rakazo/core";
+} from "@zeyluna/core";
 import {
   Button,
   Collapsible,
@@ -24,7 +24,7 @@ import {
   Switch,
   ToggleGroup,
   ToggleGroupItem,
-} from "@rakazo/ui-web";
+} from "@zeyluna/ui-web";
 import { ChevronDownIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useId, useState } from "react";
@@ -52,7 +52,7 @@ function useFieldText() {
     "MCP endpoint": t`MCP endpoint`,
     Medium: t`Medium`,
     "Organization API key": t`Organization API key`,
-    "rakazo-shared and IDs starting with bot- are reserved for Zeyluna AI.": t`rakazo-shared and IDs starting with bot- are reserved for Zeyluna AI.`,
+    "zeyluna-shared and IDs starting with bot- are reserved for Zeyluna AI.": t`zeyluna-shared and IDs starting with bot- are reserved for Zeyluna AI.`,
     "Recall and write": t`Recall and write`,
     "Recall automatically": t`Recall automatically`,
     "Recall depth": t`Recall depth`,

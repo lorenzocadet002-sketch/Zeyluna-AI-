@@ -3,17 +3,17 @@
 
 import {
   COORDINATOR_METHOD_TABLE,
+  type CoordinatorMethod,
   parseCoordinatorAgentThreadResponse,
   parseCoordinatorTranscriptWindowResponse,
-  type CoordinatorMethod
 } from "../../source/shared/rpc/coordinator";
 import {
   COORDINATOR_CANCELLED,
   COORDINATOR_PROTOCOL_VERSION,
   COORDINATOR_TRANSPORT_STATE_FAMILY,
-  parseCoordinatorFrame,
   type CoordinatorFailure,
-  type CoordinatorFrame
+  type CoordinatorFrame,
+  parseCoordinatorFrame,
 } from "../../source/shared/rpc/coordinator-port";
 
 import { isSourceRecord, SourceFailure, type SourceFailureDetail } from "./source-boundary";
@@ -54,15 +54,16 @@ export interface CoordinatorSourceSubscription {
   dispose(): void;
 }
 
-export type CoordinatorSourceEventListener = Readonly<Record<string, ((payload: unknown) => void) | undefined>>;
+export type CoordinatorSourceEventListener = Readonly<
+  Record<string, ((payload: unknown) => void) | undefined>
+>;
 export type CoordinatorTransportState = "connected" | "down";
 export type CoordinatorTransportListener = (state: CoordinatorTransportState) => void;
 
 type CoordinatorSourceMethods = {
-  [Method in CoordinatorMethod]:
-    (typeof COORDINATOR_METHOD_TABLE)[Method]["args"] extends "none"
-      ? (options?: CoordinatorRequestOptions) => Promise<unknown>
-      : (args: unknown, options?: CoordinatorRequestOptions) => Promise<unknown>;
+  [Method in CoordinatorMethod]: (typeof COORDINATOR_METHOD_TABLE)[Method]["args"] extends "none"
+    ? (options?: CoordinatorRequestOptions) => Promise<unknown>
+    : (args: unknown, options?: CoordinatorRequestOptions) => Promise<unknown>;
 };
 
 export type RawPortCoordinatorSource = CoordinatorSourceMethods & {
@@ -96,7 +97,10 @@ export interface CoordinatorFailureTelemetry {
 
 export interface CoordinatorFailureTelemetryTracker {
   noteSuccess(operation: { readonly domain: string; readonly operation: CoordinatorMethod }): void;
-  noteFailure(operation: { readonly domain: string; readonly operation: CoordinatorMethod }, failure: SourceFailureDetail): void;
+  noteFailure(
+    operation: { readonly domain: string; readonly operation: CoordinatorMethod },
+    failure: SourceFailureDetail,
+  ): void;
 }
 
 function cancelledFailure(): SourceFailure {
@@ -114,27 +118,40 @@ function malformedReplyFailure(): SourceFailure {
 function transportFailure(
   method: string,
   message: string,
-  options?: { readonly transportKind?: string }
+  options?: { readonly transportKind?: string },
 ): SourceFailure {
-  return new SourceFailure({
-    code: SOURCE_TRANSPORT_FAILURE,
-    boundary: "host",
-    retry: { owner: "client", command: method },
-    ...(options?.transportKind !== undefined ? { transportKind: options.transportKind } : {})
-  }, message);
+  return new SourceFailure(
+    {
+      code: SOURCE_TRANSPORT_FAILURE,
+      boundary: "host",
+      retry: { owner: "client", command: method },
+      ...(options?.transportKind !== undefined ? { transportKind: options.transportKind } : {}),
+    },
+    message,
+  );
 }
 
-function boxBlockedDisplay(message: string): { reason: string; title: string; detail: string } | null {
+function boxBlockedDisplay(
+  message: string,
+): { reason: string; title: string; detail: string } | null {
   const prefixIndex = message.indexOf(BOX_BLOCKED_PREFIX);
   if (prefixIndex === -1) return null;
-  const fields = message.slice(prefixIndex + BOX_BLOCKED_PREFIX.length).split(BOX_BLOCKED_DELIMITER);
+  const fields = message
+    .slice(prefixIndex + BOX_BLOCKED_PREFIX.length)
+    .split(BOX_BLOCKED_DELIMITER);
   if (fields.length !== 3) return null;
   const [reason, title, detail] = fields;
   if (
-    reason === undefined || reason.length > BOX_BLOCKED_FIELD_MAX ||
-    title === undefined || title.length === 0 || title.length > BOX_BLOCKED_FIELD_MAX ||
-    detail === undefined || detail.length === 0 || detail.length > BOX_BLOCKED_FIELD_MAX
-  ) return null;
+    reason === undefined ||
+    reason.length > BOX_BLOCKED_FIELD_MAX ||
+    title === undefined ||
+    title.length === 0 ||
+    title.length > BOX_BLOCKED_FIELD_MAX ||
+    detail === undefined ||
+    detail.length === 0 ||
+    detail.length > BOX_BLOCKED_FIELD_MAX
+  )
+    return null;
   return { reason, title, detail };
 }
 
@@ -156,57 +173,81 @@ function adaptCoordinatorFailure(method: string, failure: CoordinatorFailure): n
       boundary: "host",
       retry: null,
       transportKind: "box_blocked",
-      ...(display === null ? {} : { display: { title: display.title, detail: display.detail } })
+      ...(display === null ? {} : { display: { title: display.title, detail: display.detail } }),
     };
     throw new SourceFailure(detail, display?.detail ?? SAND_BOX_BLOCKED);
   }
   if (failure.transportKind === "access_denied") {
-    throw new SourceFailure({
-      code: SAND_ACCESS_BLOCKED,
-      boundary: "host",
-      retry: { owner: "client", command: method },
-      transportKind: "access_denied"
-    }, SAND_ACCESS_BLOCKED);
+    throw new SourceFailure(
+      {
+        code: SAND_ACCESS_BLOCKED,
+        boundary: "host",
+        retry: { owner: "client", command: method },
+        transportKind: "access_denied",
+      },
+      SAND_ACCESS_BLOCKED,
+    );
   }
   if (failure.message.includes(SEND_NONCE_DIGEST_MISMATCH)) {
     throw new SourceFailure({ code: SEND_NONCE_DIGEST_MISMATCH, boundary: "host", retry: null });
   }
-  if (failure.message.includes(AUTO_REVIEW_STALE) || failure.message === AUTO_REVIEW_STALE_MESSAGE) {
+  if (
+    failure.message.includes(AUTO_REVIEW_STALE) ||
+    failure.message === AUTO_REVIEW_STALE_MESSAGE
+  ) {
     throw new SourceFailure({ code: AUTO_REVIEW_STALE, boundary: "host", retry: null });
   }
   if (failure.message === `unknown gateway method: ${method}`) throw capabilityUnavailableFailure();
   if (failure.message === AGENT_LIMIT_MESSAGE) {
-    throw new SourceFailure({ code: AGENT_LIMIT_REACHED, boundary: "host", retry: null }, AGENT_LIMIT_MESSAGE);
+    throw new SourceFailure(
+      { code: AGENT_LIMIT_REACHED, boundary: "host", retry: null },
+      AGENT_LIMIT_MESSAGE,
+    );
   }
   const refused = skillPublishRefusal(failure.message);
   if (refused !== null) {
-    throw new SourceFailure({ code: SKILL_PUBLISH_REFUSED, boundary: "host", retry: null }, refused);
+    throw new SourceFailure(
+      { code: SKILL_PUBLISH_REFUSED, boundary: "host", retry: null },
+      refused,
+    );
   }
-  throw transportFailure(method, `${failure.code}: ${failure.message}`, { transportKind: failure.transportKind });
+  throw transportFailure(method, `${failure.code}: ${failure.message}`, {
+    transportKind: failure.transportKind,
+  });
 }
 
 const REPLY_CONVERTERS: Record<ReplyKind, (value: unknown) => ConvertedReply> = {
-  array: (value) => Array.isArray(value) ? value : MALFORMED_REPLY,
-  record: (value) => isSourceRecord(value) ? value : MALFORMED_REPLY,
-  "record-or-null": (value) => value === null || isSourceRecord(value) ? value : MALFORMED_REPLY,
-  boolean: (value) => typeof value === "boolean" ? value : MALFORMED_REPLY,
-  count: (value) => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : MALFORMED_REPLY,
+  array: (value) => (Array.isArray(value) ? value : MALFORMED_REPLY),
+  record: (value) => (isSourceRecord(value) ? value : MALFORMED_REPLY),
+  "record-or-null": (value) => (value === null || isSourceRecord(value) ? value : MALFORMED_REPLY),
+  boolean: (value) => (typeof value === "boolean" ? value : MALFORMED_REPLY),
+  count: (value) =>
+    typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : MALFORMED_REPLY,
   void: () => undefined,
-  "send-result": (value) => value == null ? undefined : isSourceRecord(value) ? value : MALFORMED_REPLY,
+  "send-result": (value) =>
+    value == null ? undefined : isSourceRecord(value) ? value : MALFORMED_REPLY,
   "transcript-page": (value) => {
     if (
       !isSourceRecord(value) ||
       !Array.isArray(value.entries) ||
       (value.nextBeforeSeq != null && typeof value.nextBeforeSeq !== "number")
-    ) return MALFORMED_REPLY;
+    )
+      return MALFORMED_REPLY;
     return value;
   },
-  "transcript-window": (value) => parseCoordinatorTranscriptWindowResponse(value) ?? MALFORMED_REPLY,
+  "transcript-window": (value) =>
+    parseCoordinatorTranscriptWindowResponse(value) ?? MALFORMED_REPLY,
   "agent-thread": (value) => parseCoordinatorAgentThreadResponse(value) ?? MALFORMED_REPLY,
-  "acceptance-lookup": (value) => isSourceRecord(value) && typeof value.outcome === "string" ? value : MALFORMED_REPLY,
-  "connect-url": (value) => isSourceRecord(value) && typeof value.url === "string" ? value : MALFORMED_REPLY,
-  "import-result": (value) => isSourceRecord(value) && Array.isArray(value.workflows) ? value : MALFORMED_REPLY,
-  "channels-view": (value) => isSourceRecord(value) && Array.isArray(value.manifests) && Array.isArray(value.connections) ? value : MALFORMED_REPLY,
+  "acceptance-lookup": (value) =>
+    isSourceRecord(value) && typeof value.outcome === "string" ? value : MALFORMED_REPLY,
+  "connect-url": (value) =>
+    isSourceRecord(value) && typeof value.url === "string" ? value : MALFORMED_REPLY,
+  "import-result": (value) =>
+    isSourceRecord(value) && Array.isArray(value.workflows) ? value : MALFORMED_REPLY,
+  "channels-view": (value) =>
+    isSourceRecord(value) && Array.isArray(value.manifests) && Array.isArray(value.connections)
+      ? value
+      : MALFORMED_REPLY,
   "box-secrets": (value) => {
     if (
       !isSourceRecord(value) ||
@@ -214,14 +255,18 @@ const REPLY_CONVERTERS: Record<ReplyKind, (value: unknown) => ConvertedReply> = 
       value.keys.some((key) => typeof key !== "string") ||
       typeof value.isApplied !== "boolean" ||
       (value.lastAppliedAtMs !== null && typeof value.lastAppliedAtMs !== "number")
-    ) return MALFORMED_REPLY;
+    )
+      return MALFORMED_REPLY;
     return { keys: value.keys, isApplied: value.isApplied, lastAppliedAtMs: value.lastAppliedAtMs };
   },
-  "box-status": (value) => value === null
-    ? null
-    : isSourceRecord(value) && typeof value.agentId === "string" && typeof value.state === "string"
-      ? value
-      : MALFORMED_REPLY
+  "box-status": (value) =>
+    value === null
+      ? null
+      : isSourceRecord(value) &&
+          typeof value.agentId === "string" &&
+          typeof value.state === "string"
+        ? value
+        : MALFORMED_REPLY,
 };
 
 interface AbortSignalLike {
@@ -233,8 +278,9 @@ interface AbortSignalLike {
 function abortSignal(value: unknown): AbortSignalLike | null {
   if (value == null) return null;
   const candidate = value as Partial<AbortSignalLike>;
-  return typeof candidate.addEventListener === "function" && typeof candidate.removeEventListener === "function"
-    ? candidate as AbortSignalLike
+  return typeof candidate.addEventListener === "function" &&
+    typeof candidate.removeEventListener === "function"
+    ? (candidate as AbortSignalLike)
     : null;
 }
 
@@ -242,15 +288,20 @@ function isAborted(options: CoordinatorRequestOptions | undefined): boolean {
   return (options?.signal as { readonly aborted?: unknown } | null | undefined)?.aborted === true;
 }
 
-export function createRawPortCoordinatorSession(endpoint: RawCoordinatorPortEndpoint): RawPortCoordinatorSession {
+export function createRawPortCoordinatorSession(
+  endpoint: RawCoordinatorPortEndpoint,
+): RawPortCoordinatorSession {
   let phase: "awaiting-ready" | "serving" | "settled" = "awaiting-ready";
   let nextRequestId = 0;
-  const pending = new Map<string, {
-    readonly method: string;
-    readonly resolve: (value: unknown) => void;
-    readonly reject: (reason: unknown) => void;
-    readonly detachAbort: () => void;
-  }>();
+  const pending = new Map<
+    string,
+    {
+      readonly method: string;
+      readonly resolve: (value: unknown) => void;
+      readonly reject: (reason: unknown) => void;
+      readonly detachAbort: () => void;
+    }
+  >();
   const eventListeners = new Set<{ readonly listener: CoordinatorSourceEventListener }>();
   const transportListeners = new Set<{ readonly listener: CoordinatorTransportListener }>();
   let resolveReady: () => void = () => {};
@@ -279,17 +330,28 @@ export function createRawPortCoordinatorSession(endpoint: RawCoordinatorPortEndp
     settle(`coordinator port protocol breach: ${detail}`);
   };
 
-  endpoint.post({ kind: "lifecycle", phase: "hello", protocolVersion: COORDINATOR_PROTOCOL_VERSION });
+  endpoint.post({
+    kind: "lifecycle",
+    phase: "hello",
+    protocolVersion: COORDINATOR_PROTOCOL_VERSION,
+  });
 
-  const request = (method: CoordinatorMethod, args: unknown, replyKind: ReplyKind, options?: CoordinatorRequestOptions) => {
+  const request = (
+    method: CoordinatorMethod,
+    args: unknown,
+    replyKind: ReplyKind,
+    options?: CoordinatorRequestOptions,
+  ) => {
     if (isAborted(options)) return Promise.reject(cancelledFailure());
-    if (phase === "settled") return Promise.reject(transportFailure(method, "coordinator port session settled"));
+    if (phase === "settled")
+      return Promise.reject(transportFailure(method, "coordinator port session settled"));
     nextRequestId += 1;
     const requestId = `r-${nextRequestId}`;
     const response = new Promise<unknown>((resolve, reject) => {
       const signal = abortSignal(options?.signal);
       const onAbort = () => {
-        if (phase !== "settled" && pending.has(requestId)) endpoint.post({ kind: "cancel", requestId });
+        if (phase !== "settled" && pending.has(requestId))
+          endpoint.post({ kind: "cancel", requestId });
       };
       signal?.addEventListener("abort", onAbort, { once: true });
       pending.set(requestId, {
@@ -300,7 +362,7 @@ export function createRawPortCoordinatorSession(endpoint: RawCoordinatorPortEndp
           else resolve(converted);
         },
         reject,
-        detachAbort: () => signal?.removeEventListener("abort", onAbort)
+        detachAbort: () => signal?.removeEventListener("abort", onAbort),
       });
     });
     endpoint.post({ kind: "request", requestId, method, args });
@@ -310,9 +372,11 @@ export function createRawPortCoordinatorSession(endpoint: RawCoordinatorPortEndp
   const methods = {} as CoordinatorSourceMethods;
   for (const method of Object.keys(COORDINATOR_METHOD_TABLE) as CoordinatorMethod[]) {
     const descriptor = COORDINATOR_METHOD_TABLE[method];
-    const call = descriptor.args === "none"
-      ? (options?: CoordinatorRequestOptions) => request(method, {}, descriptor.reply, options)
-      : (args: unknown, options?: CoordinatorRequestOptions) => request(method, args, descriptor.reply, options);
+    const call =
+      descriptor.args === "none"
+        ? (options?: CoordinatorRequestOptions) => request(method, {}, descriptor.reply, options)
+        : (args: unknown, options?: CoordinatorRequestOptions) =>
+            request(method, args, descriptor.reply, options);
     Object.assign(methods, { [method]: call });
   }
 
@@ -320,18 +384,27 @@ export function createRawPortCoordinatorSession(endpoint: RawCoordinatorPortEndp
     subscribe(listener: CoordinatorSourceEventListener): CoordinatorSourceSubscription {
       const entry = { listener };
       eventListeners.add(entry);
-      return { dispose: () => { eventListeners.delete(entry); } };
+      return {
+        dispose: () => {
+          eventListeners.delete(entry);
+        },
+      };
     },
     subscribeTransportState(listener: CoordinatorTransportListener): CoordinatorSourceSubscription {
       const entry = { listener };
       transportListeners.add(entry);
-      return { dispose: () => { transportListeners.delete(entry); } };
-    }
+      return {
+        dispose: () => {
+          transportListeners.delete(entry);
+        },
+      };
+    },
   }) as RawPortCoordinatorSource;
 
   const handleEvent = (family: string, payload: unknown) => {
     if (family === COORDINATOR_TRANSPORT_STATE_FAMILY) {
-      if (!isSourceRecord(payload) || (payload.state !== "connected" && payload.state !== "down")) return;
+      if (!isSourceRecord(payload) || (payload.state !== "connected" && payload.state !== "down"))
+        return;
       for (const entry of [...transportListeners]) entry.listener(payload.state);
       return;
     }
@@ -346,9 +419,11 @@ export function createRawPortCoordinatorSession(endpoint: RawCoordinatorPortEndp
 
   const handleFrame = (frame: CoordinatorFrame) => {
     if (frame.kind === "lifecycle" && frame.phase === "shutdown") {
-      settle(frame.reason === "requested"
-        ? "coordinator requested shutdown"
-        : `coordinator reported a protocol error: ${frame.detail ?? "unnamed"}`);
+      settle(
+        frame.reason === "requested"
+          ? "coordinator requested shutdown"
+          : `coordinator reported a protocol error: ${frame.detail ?? "unnamed"}`,
+      );
       return;
     }
     if (frame.kind === "lifecycle" && frame.phase === "ready") {
@@ -357,7 +432,9 @@ export function createRawPortCoordinatorSession(endpoint: RawCoordinatorPortEndp
         return;
       }
       if (frame.protocolVersion !== COORDINATOR_PROTOCOL_VERSION) {
-        breach(`ready.protocolVersion ${frame.protocolVersion} is not the supported ${COORDINATOR_PROTOCOL_VERSION}`);
+        breach(
+          `ready.protocolVersion ${frame.protocolVersion} is not the supported ${COORDINATOR_PROTOCOL_VERSION}`,
+        );
         return;
       }
       phase = "serving";
@@ -405,7 +482,7 @@ export function createRawPortCoordinatorSession(endpoint: RawCoordinatorPortEndp
       if (phase === "settled") return;
       endpoint.post({ kind: "lifecycle", phase: "shutdown", reason: "requested", detail: null });
       settle("coordinator source disposed");
-    }
+    },
   };
 }
 
@@ -414,12 +491,19 @@ export function createPrePortCoordinatorSource(): {
   settle(): void;
 } {
   let settled = false;
-  const pending: Array<{ readonly method: string; readonly reject: (reason: unknown) => void }> = [];
+  const pending: Array<{ readonly method: string; readonly reject: (reason: unknown) => void }> =
+    [];
   const eventListeners = new Set<{ readonly listener: CoordinatorSourceEventListener }>();
   const transportListeners = new Set<{ readonly listener: CoordinatorTransportListener }>();
-  const request = (method: CoordinatorMethod, options?: CoordinatorRequestOptions): Promise<unknown> => {
+  const request = (
+    method: CoordinatorMethod,
+    options?: CoordinatorRequestOptions,
+  ): Promise<unknown> => {
     if (isAborted(options)) return Promise.reject(cancelledFailure());
-    if (settled) return Promise.reject(transportFailure(method, PRE_PORT_SETTLED_MESSAGE, { transportKind: PRE_PORT_SETTLE }));
+    if (settled)
+      return Promise.reject(
+        transportFailure(method, PRE_PORT_SETTLED_MESSAGE, { transportKind: PRE_PORT_SETTLE }),
+      );
     if (pending.length >= COORDINATOR_PRE_PORT_CALL_BOUND) {
       return Promise.reject(transportFailure(method, "pre-port call queue is at its bound"));
     }
@@ -428,23 +512,32 @@ export function createPrePortCoordinatorSource(): {
   const methods = {} as CoordinatorSourceMethods;
   for (const method of Object.keys(COORDINATOR_METHOD_TABLE) as CoordinatorMethod[]) {
     const descriptor = COORDINATOR_METHOD_TABLE[method];
-    const call = descriptor.args === "none"
-      ? (options?: CoordinatorRequestOptions) => request(method, options)
-      : (_args: unknown, options?: CoordinatorRequestOptions) => request(method, options);
+    const call =
+      descriptor.args === "none"
+        ? (options?: CoordinatorRequestOptions) => request(method, options)
+        : (_args: unknown, options?: CoordinatorRequestOptions) => request(method, options);
     Object.assign(methods, { [method]: call });
   }
   const source = Object.assign(methods, {
     subscribe(listener: CoordinatorSourceEventListener): CoordinatorSourceSubscription {
       const entry = { listener };
       eventListeners.add(entry);
-      return { dispose: () => { eventListeners.delete(entry); } };
+      return {
+        dispose: () => {
+          eventListeners.delete(entry);
+        },
+      };
     },
     subscribeTransportState(listener: CoordinatorTransportListener): CoordinatorSourceSubscription {
       const entry = { listener };
       transportListeners.add(entry);
       listener("down");
-      return { dispose: () => { transportListeners.delete(entry); } };
-    }
+      return {
+        dispose: () => {
+          transportListeners.delete(entry);
+        },
+      };
+    },
   }) as RawPortCoordinatorSource;
   return {
     source,
@@ -452,9 +545,13 @@ export function createPrePortCoordinatorSource(): {
       if (settled) return;
       settled = true;
       for (const waiting of pending.splice(0)) {
-        waiting.reject(transportFailure(waiting.method, PRE_PORT_SETTLED_MESSAGE, { transportKind: PRE_PORT_SETTLE }));
+        waiting.reject(
+          transportFailure(waiting.method, PRE_PORT_SETTLED_MESSAGE, {
+            transportKind: PRE_PORT_SETTLE,
+          }),
+        );
       }
-    }
+    },
   };
 }
 
@@ -477,20 +574,33 @@ export function createStableCoordinatorSource(initial: RawPortCoordinatorSource)
   for (const method of Object.keys(COORDINATOR_METHOD_TABLE) as CoordinatorMethod[]) {
     Object.assign(methods, {
       [method]: (first: unknown, second?: CoordinatorRequestOptions) =>
-        (current[method] as (first: unknown, second?: CoordinatorRequestOptions) => Promise<unknown>)(first, second)
+        (
+          current[method] as (
+            first: unknown,
+            second?: CoordinatorRequestOptions,
+          ) => Promise<unknown>
+        )(first, second),
     });
   }
   const source = Object.assign(methods, {
     subscribe(listener: CoordinatorSourceEventListener): CoordinatorSourceSubscription {
       const entry = { listener, inner: current.subscribe(listener) };
       eventSubscriptions.add(entry);
-      return { dispose: () => { if (eventSubscriptions.delete(entry)) entry.inner.dispose(); } };
+      return {
+        dispose: () => {
+          if (eventSubscriptions.delete(entry)) entry.inner.dispose();
+        },
+      };
     },
     subscribeTransportState(listener: CoordinatorTransportListener): CoordinatorSourceSubscription {
       const entry = { listener, inner: current.subscribeTransportState(listener) };
       transportSubscriptions.add(entry);
-      return { dispose: () => { if (transportSubscriptions.delete(entry)) entry.inner.dispose(); } };
-    }
+      return {
+        dispose: () => {
+          if (transportSubscriptions.delete(entry)) entry.inner.dispose();
+        },
+      };
+    },
   }) as RawPortCoordinatorSource;
   const replace = (next: RawPortCoordinatorSource, emitConnected: boolean) => {
     if (next === current) return;
@@ -509,66 +619,131 @@ export function createStableCoordinatorSource(initial: RawPortCoordinatorSource)
     source,
     current: () => current,
     suspend: (next) => replace(next, false),
-    swap: (next) => replace(next, true)
+    swap: (next) => replace(next, true),
   };
 }
 
 const TELEMETRY_DOMAIN_BY_METHOD: Record<CoordinatorMethod, string> = {
-  getAgentTranscriptWindow: "transcript", getAgentThread: "transcript", getAgentTranscriptTail: "transcript", openAgentTail: "transcript", getConversationOutline: "transcript",
-  sendPrompt: "send", promptAcceptanceStatus: "send", reactToMessage: "send",
-  listRoutedMcpTools: "plugins", executeRoutedMcpTool: "plugins",
-  respondToWidget: "widgets", dismissWidget: "widgets", submitSecret: "widgets",
-  resolveAutoReviewApproval: "approvals", resolveLocalToolPermission: "approvals",
-  listAgents: "roster", countAgents: "roster", searchAgents: "roster", createAgent: "roster",
-  createGroup: "roster", setGroupMembers: "roster", updateAgent: "roster", deleteAgents: "roster",
-  duplicateAgent: "roster", kickstartAgent: "roster", requestDiskSaverAudit: "roster",
-  broadcastToAgents: "roster", setAgentUnread: "roster", setAgentHiddenFromSidebar: "roster",
-  setAgentNotificationsEnabled: "roster", setAgentNotifyOnUpdates: "roster", setAgentAvatarBytes: "roster",
-  getAgentAvatar: "roster", searchMedia: "search", getCloudAgentInfo: "cloud_agents",
-  getListenerIntegrations: "listeners", getListenerConnectUrl: "listeners",
-  getAgentWorkflows: "workflows", createAgentWorkflow: "workflows", updateAgentWorkflow: "workflows",
-  setAgentWorkflowEnabled: "workflows", deleteAgentWorkflow: "workflows", runAgentWorkflowNow: "workflows",
-  importAgentWorkflowText: "workflows", importAgentWorkflowUrl: "workflows", portAgentLocalSkills: "workflows",
-  skillsCatalog: "skills", syncPluginSkills: "skills", getPluginSyncStatus: "skills",
-  getSkillPublishTargets: "skills", publishSkill: "skills", resyncPublishedSkill: "skills", unpublishSkill: "skills",
-  getSubagents: "subagents", getAsyncTasks: "subagents",
-  getForeverBoxStatus: "computer", ensureForeverBox: "computer", handBackForeverBox: "computer",
+  getAgentTranscriptWindow: "transcript",
+  getAgentThread: "transcript",
+  getAgentTranscriptTail: "transcript",
+  openAgentTail: "transcript",
+  getConversationOutline: "transcript",
+  sendPrompt: "send",
+  promptAcceptanceStatus: "send",
+  reactToMessage: "send",
+  listRoutedMcpTools: "plugins",
+  executeRoutedMcpTool: "plugins",
+  respondToWidget: "widgets",
+  dismissWidget: "widgets",
+  submitSecret: "widgets",
+  resolveAutoReviewApproval: "approvals",
+  resolveLocalToolPermission: "approvals",
+  listAgents: "roster",
+  countAgents: "roster",
+  searchAgents: "roster",
+  createAgent: "roster",
+  createGroup: "roster",
+  setGroupMembers: "roster",
+  updateAgent: "roster",
+  deleteAgents: "roster",
+  duplicateAgent: "roster",
+  kickstartAgent: "roster",
+  requestDiskSaverAudit: "roster",
+  broadcastToAgents: "roster",
+  setAgentUnread: "roster",
+  setAgentHiddenFromSidebar: "roster",
+  setAgentNotificationsEnabled: "roster",
+  setAgentNotifyOnUpdates: "roster",
+  setAgentAvatarBytes: "roster",
+  getAgentAvatar: "roster",
+  searchMedia: "search",
+  getCloudAgentInfo: "cloud_agents",
+  getListenerIntegrations: "listeners",
+  getListenerConnectUrl: "listeners",
+  getAgentWorkflows: "workflows",
+  createAgentWorkflow: "workflows",
+  updateAgentWorkflow: "workflows",
+  setAgentWorkflowEnabled: "workflows",
+  deleteAgentWorkflow: "workflows",
+  runAgentWorkflowNow: "workflows",
+  importAgentWorkflowText: "workflows",
+  importAgentWorkflowUrl: "workflows",
+  portAgentLocalSkills: "workflows",
+  skillsCatalog: "skills",
+  syncPluginSkills: "skills",
+  getPluginSyncStatus: "skills",
+  getSkillPublishTargets: "skills",
+  publishSkill: "skills",
+  resyncPublishedSkill: "skills",
+  unpublishSkill: "skills",
+  getSubagents: "subagents",
+  getAsyncTasks: "subagents",
+  getForeverBoxStatus: "computer",
+  ensureForeverBox: "computer",
+  handBackForeverBox: "computer",
   isEgressTunnelAvailable: "computer",
-  startTeachRecording: "teach", stopTeachRecording: "teach", getTeachRecordingStatus: "teach",
-  getTrays: "trays", dismissTray: "trays", clearTrays: "trays",
-  getAgentChannels: "channels", connectChannel: "channels", disconnectChannel: "channels", refreshChannel: "channels",
+  startTeachRecording: "teach",
+  stopTeachRecording: "teach",
+  getTeachRecordingStatus: "teach",
+  getTrays: "trays",
+  dismissTray: "trays",
+  clearTrays: "trays",
+  getAgentChannels: "channels",
+  connectChannel: "channels",
+  disconnectChannel: "channels",
+  refreshChannel: "channels",
   getBoxSecretsStatus: "secrets",
-  getAgentAutomations: "automations", listAllAutomations: "automations",
-  setAgentAutomationEnabled: "automations", createAgentAutomation: "automations",
-  updateAgentAutomation: "automations", deleteAgentAutomation: "automations", runAgentAutomationNow: "automations",
-  isAgentNetworkEnabled: "capabilities", isGlobalSearchEnabled: "capabilities",
-  getSharingState: "sharing", createRoomFromAgent: "sharing", createRoomInvite: "sharing",
-  joinSharedRoom: "sharing", respondToRoomJoinRequest: "sharing", createSharedRoom: "sharing",
-  addOwnAgentToSharedRoom: "sharing", removeOwnAgentFromSharedRoom: "sharing",
-  setSharedRoomTyping: "sharing", leaveSharedRoom: "sharing"
+  getAgentAutomations: "automations",
+  listAllAutomations: "automations",
+  setAgentAutomationEnabled: "automations",
+  createAgentAutomation: "automations",
+  updateAgentAutomation: "automations",
+  deleteAgentAutomation: "automations",
+  runAgentAutomationNow: "automations",
+  isAgentNetworkEnabled: "capabilities",
+  isGlobalSearchEnabled: "capabilities",
+  getSharingState: "sharing",
+  createRoomFromAgent: "sharing",
+  createRoomInvite: "sharing",
+  joinSharedRoom: "sharing",
+  respondToRoomJoinRequest: "sharing",
+  createSharedRoom: "sharing",
+  addOwnAgentToSharedRoom: "sharing",
+  removeOwnAgentFromSharedRoom: "sharing",
+  setSharedRoomTyping: "sharing",
+  leaveSharedRoom: "sharing",
 };
 
 export function createCoordinatorFailureTelemetryTracker(
   report: (event: CoordinatorFailureTelemetry) => void,
-  now: () => number = () => performance.now()
+  now: () => number = () => performance.now(),
 ): CoordinatorFailureTelemetryTracker {
-  const episodes = new Map<string, {
-    readonly failureCode: string;
-    readonly boundary: unknown;
-    readonly retryOwner: unknown;
-    readonly transportKind?: unknown;
-    readonly failedAtMs: number;
-  }>();
+  const episodes = new Map<
+    string,
+    {
+      readonly failureCode: string;
+      readonly boundary: unknown;
+      readonly retryOwner: unknown;
+      readonly transportKind?: unknown;
+      readonly failedAtMs: number;
+    }
+  >();
   const fields = (
     operation: { readonly domain: string; readonly operation: CoordinatorMethod },
-    episode: { readonly failureCode: string; readonly boundary: unknown; readonly retryOwner: unknown; readonly transportKind?: unknown }
+    episode: {
+      readonly failureCode: string;
+      readonly boundary: unknown;
+      readonly retryOwner: unknown;
+      readonly transportKind?: unknown;
+    },
   ) => ({
     domain: operation.domain,
     operation: operation.operation,
     failureCode: episode.failureCode,
     boundary: episode.boundary,
     retryOwner: episode.retryOwner,
-    ...(episode.transportKind !== undefined ? { transportKind: episode.transportKind } : {})
+    ...(episode.transportKind !== undefined ? { transportKind: episode.transportKind } : {}),
   });
   return {
     noteSuccess(operation) {
@@ -576,40 +751,48 @@ export function createCoordinatorFailureTelemetryTracker(
       const episode = episodes.get(key);
       if (episode === undefined) return;
       episodes.delete(key);
-      report({ ...fields(operation, episode), state: "recovered", failedMs: Math.max(0, now() - episode.failedAtMs) });
+      report({
+        ...fields(operation, episode),
+        state: "recovered",
+        failedMs: Math.max(0, now() - episode.failedAtMs),
+      });
     },
     noteFailure(operation, failure) {
       if (
         failure.code === SOURCE_CANCELLED ||
         failure.code === SOURCE_CAPABILITY_UNAVAILABLE ||
         failure.transportKind === PRE_PORT_SETTLE
-      ) return;
+      )
+        return;
       const key = `${operation.domain}|${operation.operation}`;
       const previous = episodes.get(key);
       if (previous !== undefined && previous.failureCode === failure.code) return;
       const episode = {
         failureCode: failure.code,
         boundary: failure.boundary,
-        retryOwner: (failure.retry as { readonly owner?: unknown } | null | undefined)?.owner ?? "none",
+        retryOwner:
+          (failure.retry as { readonly owner?: unknown } | null | undefined)?.owner ?? "none",
         transportKind: failure.transportKind,
-        failedAtMs: previous?.failedAtMs ?? now()
+        failedAtMs: previous?.failedAtMs ?? now(),
       };
       episodes.set(key, episode);
       report({ ...fields(operation, episode), state: "failed" });
-    }
+    },
   };
 }
 
 export function withCoordinatorSourceTelemetry(
   source: RawPortCoordinatorSource,
-  telemetry: CoordinatorFailureTelemetryTracker
+  telemetry: CoordinatorFailureTelemetryTracker,
 ): RawPortCoordinatorSource {
   const methods = {} as CoordinatorSourceMethods;
   for (const method of Object.keys(COORDINATOR_METHOD_TABLE) as CoordinatorMethod[]) {
     const operation = { domain: TELEMETRY_DOMAIN_BY_METHOD[method], operation: method };
     Object.assign(methods, {
       [method]: (first: unknown, second?: CoordinatorRequestOptions) =>
-        (source[method] as (first: unknown, second?: CoordinatorRequestOptions) => Promise<unknown>)(first, second).then(
+        (
+          source[method] as (first: unknown, second?: CoordinatorRequestOptions) => Promise<unknown>
+        )(first, second).then(
           (value) => {
             telemetry.noteSuccess(operation);
             return value;
@@ -617,12 +800,13 @@ export function withCoordinatorSourceTelemetry(
           (error: unknown) => {
             if (error instanceof SourceFailure) telemetry.noteFailure(operation, error.failure);
             throw error;
-          }
-        )
+          },
+        ),
     });
   }
   return Object.assign(methods, {
     subscribe: (listener: CoordinatorSourceEventListener) => source.subscribe(listener),
-    subscribeTransportState: (listener: CoordinatorTransportListener) => source.subscribeTransportState(listener)
+    subscribeTransportState: (listener: CoordinatorTransportListener) =>
+      source.subscribeTransportState(listener),
   }) as RawPortCoordinatorSource;
 }

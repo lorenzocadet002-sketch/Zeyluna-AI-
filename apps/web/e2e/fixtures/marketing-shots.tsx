@@ -1,8 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { I18nProvider } from "@lingui/react";
-import type { Bot, Me, ModelCatalogEntry } from "@rakazo/contracts";
-import { defaultCronPreset } from "@rakazo/core";
 import { QueryClientProvider } from "@tanstack/react-query";
+import type { Bot, Me, ModelCatalogEntry } from "@zeyluna/contracts";
+import { defaultCronPreset } from "@zeyluna/core";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AskCard } from "../../src/components/messages/AskCard";
@@ -302,7 +302,8 @@ const subscriptionCatalog: ModelCatalogEntry[] = [
     providerName: "xAI",
     id: "grok-4.6",
     label: "grok-4.6",
-    billing: "Sign in with SuperGrok or X Premium, or paste an xAI API key. Zeyluna AI does not pay.",
+    billing:
+      "Sign in with SuperGrok or X Premium, or paste an xAI API key. Zeyluna AI does not pay.",
     auth: "both",
     oauthLabel: "Sign in with SuperGrok or X Premium",
     authHint: "SuperGrok / key",

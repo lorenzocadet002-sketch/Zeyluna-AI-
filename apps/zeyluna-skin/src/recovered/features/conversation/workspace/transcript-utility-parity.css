@@ -30,7 +30,7 @@
   border-width: 1px;
 }
 .sand-qjedn3:not(#\#):not(#\#) {
-  border-width: .5px;
+  border-width: 0.5px;
 }
 .sand-11twubx:not(#\#):not(#\#) {
   gap: var(--cursor-spacing-1);
@@ -108,7 +108,7 @@
   color: var(--cursor-text-link);
 }
 .sand-pmgbkh:not(#\#):not(#\#):not(#\#) {
-  color: var(--cursor-text-red-primary,#ff5f57);
+  color: var(--cursor-text-red-primary, #ff5f57);
 }
 .sand-19aaqeu:not(#\#):not(#\#):not(#\#) {
   color: var(--cursor-text-secondary);
@@ -135,10 +135,18 @@
   flex-wrap: wrap;
 }
 .sand-67nlm8:not(#\#):not(#\#):not(#\#) {
-  font-family: var(--cursor-font-family-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);
+  font-family: var(
+    --cursor-font-family-mono,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    monospace
+  );
 }
 .sand-eb7xqv:not(#\#):not(#\#):not(#\#) {
-  font-size: .9em;
+  font-size: 0.9em;
 }
 .sand-140imcn:not(#\#):not(#\#):not(#\#) {
   font-size: 1.06em;
@@ -207,42 +215,25 @@
   text-decoration-line: none;
 }
 .sand-ltd7ks:not(#\#):not(#\#):not(#\#) {
-  transition-delay:
-    0s,
-    .15s,
-    .15s;
+  transition-delay: 0s, 0.15s, 0.15s;
 }
 .sand-s9c323:not(#\#):not(#\#):not(#\#) {
-  transition-duration:
-    .15s,
-    .2s,
-    .2s;
+  transition-duration: 0.15s, 0.2s, 0.2s;
 }
 .sand-fe0yzn:not(#\#):not(#\#):not(#\#) {
   transition-duration:
-    var(--cursor-duration-fast),
-    var(--cursor-duration-fast),
-    var(--cursor-duration-instant),
+    var(--cursor-duration-fast), var(--cursor-duration-fast), var(--cursor-duration-instant),
     var(--cursor-duration-normal);
 }
 .sand-cdv909:not(#\#):not(#\#):not(#\#) {
-  transition-property:
-    color,
-    background-color,
-    transform,
-    opacity;
+  transition-property: color, background-color, transform, opacity;
 }
 .sand-8m7ss9:not(#\#):not(#\#):not(#\#) {
-  transition-property:
-    opacity,
-    max-height,
-    margin-top;
+  transition-property: opacity, max-height, margin-top;
 }
 .sand-16ges1v:not(#\#):not(#\#):not(#\#) {
   transition-timing-function:
-    ease-out,
-    cubic-bezier(.77, 0, .175, 1),
-    cubic-bezier(.77, 0, .175, 1);
+    ease-out, cubic-bezier(0.77, 0, 0.175, 1), cubic-bezier(0.77, 0, 0.175, 1);
 }
 .sand-523cq2:not(#\#):not(#\#):not(#\#) {
   vertical-align: -3px;
@@ -276,12 +267,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sand-sagj69.sand-sagj69:not(#\#):not(#\#):not(#\#) {
-    transition-duration: .01ms;
+    transition-duration: 0.01ms;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .sand-oddwdg.sand-oddwdg:not(#\#):not(#\#):not(#\#) {
-    transition-duration: .15s;
+    transition-duration: 0.15s;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -300,12 +291,16 @@
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .sand-o8ljoj.sand-o8ljoj.sand-o8ljoj:where(.sand--default-marker:is(.sand-code-figure:hover) *):not(#\#):not(#\#):not(#\#) {
+  .sand-o8ljoj.sand-o8ljoj.sand-o8ljoj:where(
+    .sand--default-marker:is(.sand-code-figure:hover) *
+  ):not(#\#):not(#\#):not(#\#) {
     opacity: 1;
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .sand-1nn4xpi.sand-1nn4xpi.sand-1nn4xpi:where(.sand--default-marker:is(.sand-code-figure:hover) *):not(#\#):not(#\#):not(#\#) {
+  .sand-1nn4xpi.sand-1nn4xpi.sand-1nn4xpi:where(
+    .sand--default-marker:is(.sand-code-figure:hover) *
+  ):not(#\#):not(#\#):not(#\#) {
     pointer-events: auto;
   }
 }
@@ -368,4 +363,3 @@
 .sand-kwbhjd:not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)::marker {
   color: var(--cursor-text-secondary);
 }
-

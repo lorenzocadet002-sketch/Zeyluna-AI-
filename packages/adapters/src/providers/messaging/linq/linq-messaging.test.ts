@@ -5,7 +5,7 @@ import type {
   MessagingInboundEvent,
   MessagingOutboundStatus,
   SecretStore,
-} from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
 import { describe, expect, it, vi } from "vitest";
 import {
   ChatSdkMessagingSurface,

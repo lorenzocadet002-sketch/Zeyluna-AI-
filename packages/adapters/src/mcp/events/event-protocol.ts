@@ -1,5 +1,5 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { cancelResponseBody, ResponseBodyTooLargeError } from "@rakazo/core";
+import { cancelResponseBody, ResponseBodyTooLargeError } from "@zeyluna/core";
 import { ParseError } from "eventsource-parser/stream";
 import * as z from "zod";
 import {

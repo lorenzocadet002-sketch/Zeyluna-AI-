@@ -5,7 +5,11 @@
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5570271 (runAgentAutomationNow RPC)
 
 import type { RoutineAutomation, RoutinesController } from "./controller";
-import { presentRoutineRunHistory, type RoutineRunHistoryPresentation, type RoutineRunPresentation } from "./run-history";
+import {
+  presentRoutineRunHistory,
+  type RoutineRunHistoryPresentation,
+  type RoutineRunPresentation,
+} from "./run-history";
 
 export interface RoutineRunHistoryScope {
   /** Stable pinnedAccountKey for signed-in sessions; null is the explicit logged-out scope. */
@@ -21,13 +25,49 @@ export interface RoutineRunHistoryClock {
 }
 
 export type RoutineRunHistorySnapshot =
-  | { readonly status: "unavailable"; readonly scope: null; readonly rows: readonly []; readonly pending: false; readonly error: null }
-  | { readonly status: "loading"; readonly scope: RoutineRunHistoryScope; readonly rows: readonly RoutineRunPresentation[]; readonly pending: boolean; readonly error: null }
-  | { readonly status: "empty"; readonly scope: RoutineRunHistoryScope; readonly rows: readonly []; readonly pending: boolean; readonly error: null }
-  | { readonly status: "ready"; readonly scope: RoutineRunHistoryScope; readonly rows: readonly RoutineRunPresentation[]; readonly pending: boolean; readonly error: null }
-  | { readonly status: "failed"; readonly scope: RoutineRunHistoryScope; readonly rows: readonly RoutineRunPresentation[]; readonly pending: boolean; readonly error: unknown };
+  | {
+      readonly status: "unavailable";
+      readonly scope: null;
+      readonly rows: readonly [];
+      readonly pending: false;
+      readonly error: null;
+    }
+  | {
+      readonly status: "loading";
+      readonly scope: RoutineRunHistoryScope;
+      readonly rows: readonly RoutineRunPresentation[];
+      readonly pending: boolean;
+      readonly error: null;
+    }
+  | {
+      readonly status: "empty";
+      readonly scope: RoutineRunHistoryScope;
+      readonly rows: readonly [];
+      readonly pending: boolean;
+      readonly error: null;
+    }
+  | {
+      readonly status: "ready";
+      readonly scope: RoutineRunHistoryScope;
+      readonly rows: readonly RoutineRunPresentation[];
+      readonly pending: boolean;
+      readonly error: null;
+    }
+  | {
+      readonly status: "failed";
+      readonly scope: RoutineRunHistoryScope;
+      readonly rows: readonly RoutineRunPresentation[];
+      readonly pending: boolean;
+      readonly error: unknown;
+    };
 
-const UNAVAILABLE_SNAPSHOT: RoutineRunHistorySnapshot = { status: "unavailable", scope: null, rows: [], pending: false, error: null };
+const UNAVAILABLE_SNAPSHOT: RoutineRunHistorySnapshot = {
+  status: "unavailable",
+  scope: null,
+  rows: [],
+  pending: false,
+  error: null,
+};
 
 export interface RoutineRunHistoryProvider {
   subscribe(listener: () => void): () => void;
@@ -51,8 +91,15 @@ export interface RoutineRunHistoryProviderOptions {
 
 const defaultClock: RoutineRunHistoryClock = { now: () => Date.now() };
 
-function sameScope(left: RoutineRunHistoryScope | null, right: RoutineRunHistoryScope | null): boolean {
-  return left?.accountKey === right?.accountKey && left?.agentId === right?.agentId && left?.automationId === right?.automationId;
+function sameScope(
+  left: RoutineRunHistoryScope | null,
+  right: RoutineRunHistoryScope | null,
+): boolean {
+  return (
+    left?.accountKey === right?.accountKey &&
+    left?.agentId === right?.agentId &&
+    left?.automationId === right?.automationId
+  );
 }
 
 /**
@@ -63,7 +110,7 @@ function sameScope(left: RoutineRunHistoryScope | null, right: RoutineRunHistory
 export function createRoutineRunHistoryProvider({
   controller,
   clock = defaultClock,
-  initialScope = null
+  initialScope = null,
 }: RoutineRunHistoryProviderOptions): RoutineRunHistoryProvider {
   let scope: RoutineRunHistoryScope | null = initialScope;
   let disposed = false;
@@ -99,7 +146,9 @@ export function createRoutineRunHistoryProvider({
     if (!disposed) for (const listener of listeners) listener();
   }
 
-  function selected(snapshot: ReturnType<RoutinesController["snapshot"]>): RoutineAutomation | null {
+  function selected(
+    snapshot: ReturnType<RoutinesController["snapshot"]>,
+  ): RoutineAutomation | null {
     if (scope == null) return null;
     return snapshot.value.find((automation) => automation.id === scope?.automationId) ?? null;
   }
@@ -112,20 +161,36 @@ export function createRoutineRunHistoryProvider({
     const now = clock.now();
     const timeZone = clock.timeZone?.();
     const pending = controller.runPending(currentScope.agentId, currentScope.automationId);
-    if (cachedSnapshot != null && cachedInputs?.scope === currentScope && cachedInputs.automationSnapshot === automationSnapshot && cachedInputs.now === now && cachedInputs.timeZone === timeZone && cachedInputs.pending === pending && cachedInputs.refreshing === refreshing) return cachedSnapshot;
+    if (
+      cachedSnapshot != null &&
+      cachedInputs?.scope === currentScope &&
+      cachedInputs.automationSnapshot === automationSnapshot &&
+      cachedInputs.now === now &&
+      cachedInputs.timeZone === timeZone &&
+      cachedInputs.pending === pending &&
+      cachedInputs.refreshing === refreshing
+    )
+      return cachedSnapshot;
     const history: RoutineRunHistoryPresentation = presentRoutineRunHistory(
       automation?.runs ?? [],
       now,
-      timeZone
+      timeZone,
     );
     const rows = history.rows;
-    const next = refreshing || automationSnapshot.status === "loading"
-      ? { status: "loading", scope: currentScope, rows, pending, error: null } as const
-      : automationSnapshot.status === "failed"
-        ? { status: "failed", scope: currentScope, rows, pending, error: automationSnapshot.error } as const
-        : automation == null || history.empty
-          ? { status: "empty", scope: currentScope, rows: [], pending, error: null } as const
-          : { status: "ready", scope: currentScope, rows, pending, error: null } as const;
+    const next =
+      refreshing || automationSnapshot.status === "loading"
+        ? ({ status: "loading", scope: currentScope, rows, pending, error: null } as const)
+        : automationSnapshot.status === "failed"
+          ? ({
+              status: "failed",
+              scope: currentScope,
+              rows,
+              pending,
+              error: automationSnapshot.error,
+            } as const)
+          : automation == null || history.empty
+            ? ({ status: "empty", scope: currentScope, rows: [], pending, error: null } as const)
+            : ({ status: "ready", scope: currentScope, rows, pending, error: null } as const);
     cachedInputs = { scope: currentScope, automationSnapshot, now, timeZone, pending, refreshing };
     cachedSnapshot = next;
     return next;
@@ -146,7 +211,8 @@ export function createRoutineRunHistoryProvider({
       }
       return currentSnapshot();
     } catch (error) {
-      if (disposed || currentGeneration !== generation || currentRequest !== request) return currentSnapshot();
+      if (disposed || currentGeneration !== generation || currentRequest !== request)
+        return currentSnapshot();
       refreshing = false;
       notify();
       throw error;
@@ -197,6 +263,6 @@ export function createRoutineRunHistoryProvider({
       refreshing = false;
       stopSources();
       listeners.clear();
-    }
+    },
   };
 }

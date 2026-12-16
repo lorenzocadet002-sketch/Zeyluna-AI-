@@ -3,8 +3,8 @@ import type {
   RealtimeAudioFormat,
   RealtimeVoiceEvent,
   RealtimeVoiceSession,
-} from "@rakazo/adapter-kit";
-import { getLogger } from "@rakazo/logging";
+} from "@zeyluna/adapter-kit";
+import { getLogger } from "@zeyluna/logging";
 import WebSocket from "ws";
 import { VoiceProviderUnavailableError, voiceRequestError } from "./voice-http.js";
 

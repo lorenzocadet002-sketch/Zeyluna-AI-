@@ -1,7 +1,11 @@
-import type { PageStateSave } from "@rakazo/chat-ui/page-state";
-import { pageStateRetryable, usePageStateQueue, withSavedValues } from "@rakazo/chat-ui/page-state";
-import type { PageState } from "@rakazo/contracts";
 import type { QueryKey } from "@tanstack/react-query";
+import type { PageStateSave } from "@zeyluna/chat-ui/page-state";
+import {
+  pageStateRetryable,
+  usePageStateQueue,
+  withSavedValues,
+} from "@zeyluna/chat-ui/page-state";
+import type { PageState } from "@zeyluna/contracts";
 import { useEffect, useRef } from "react";
 import { useAppForeground } from "../platform/app-foreground";
 import { queryClient, useSave } from "../query/query";

@@ -1,9 +1,9 @@
-import type { MessagingInboundMessage } from "@rakazo/adapter-kit";
+import type { MessagingInboundMessage } from "@zeyluna/adapter-kit";
 import {
   MESSAGING_INBOUND_SETTLE_MAX_ATTACHMENTS,
   messagingInboundSettleJobKey,
   messagingInboundSettleQueue,
-} from "@rakazo/adapter-kit";
+} from "@zeyluna/adapter-kit";
 import {
   filesNotReceivedReply,
   inboundArrivalTime,
@@ -16,21 +16,21 @@ import {
   sealSettleText,
   stoppedSince,
   wakeRun,
-} from "@rakazo/adapters";
-import { ATTACHMENT_MAX_COUNT } from "@rakazo/contracts";
+} from "@zeyluna/adapters";
+import { ATTACHMENT_MAX_COUNT } from "@zeyluna/contracts";
 import {
   messageBlockForArtifact,
   parseMessagingCommand,
   promptTextForAttachments,
-} from "@rakazo/core";
-import type { ProvisionedMessagingIdentity } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { ProvisionedMessagingIdentity } from "@zeyluna/db";
 import {
   accountDeactivated,
   advanceLastInboundAt,
   SpaceDeletionInProgressError,
   spacePaused,
-} from "@rakazo/db";
-import { bestEffort, getLogger } from "@rakazo/logging";
+} from "@zeyluna/db";
+import { bestEffort, getLogger } from "@zeyluna/logging";
 import { storeInboundAttachments, transcribeStoredAttachments } from "../inbound-attachments.js";
 import type { MessagingInboundDeps } from "../messaging-inbound.js";
 import {

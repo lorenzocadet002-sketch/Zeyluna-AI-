@@ -1,17 +1,18 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   AgentSkill,
   AgentSkillCatalogEntry,
   MemoryDocument,
   MemoryScope,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   isDeletableMemoryDocument,
   isEmptyBotMemory,
   omittedMemoryKilobytes,
-} from "@rakazo/contracts/bot-memory";
-import { activeOrganizationForSpace, canShareWithOrganization, sortOwnSkills } from "@rakazo/core";
-import { fetchFresh } from "@rakazo/core/query";
+} from "@zeyluna/contracts/bot-memory";
+import { activeOrganizationForSpace, canShareWithOrganization, sortOwnSkills } from "@zeyluna/core";
+import { fetchFresh } from "@zeyluna/core/query";
 import {
   Badge,
   Button,
@@ -22,9 +23,8 @@ import {
   SectionHeading,
   Skeleton,
   Textarea,
-} from "@rakazo/ui-web";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@rakazo/ui-web/components/ui/tooltip";
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+} from "@zeyluna/ui-web";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@zeyluna/ui-web/components/ui/tooltip";
 import { ChevronRight, Download, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";

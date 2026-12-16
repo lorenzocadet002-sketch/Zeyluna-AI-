@@ -8,5 +8,5 @@ export interface ComputerOverlayParams {
 
 export default defineEntrypoint<ComputerOverlayParams>({
   availability: alwaysAvailable,
-  loadView: () => import("./view")
+  loadView: () => import("./view"),
 });

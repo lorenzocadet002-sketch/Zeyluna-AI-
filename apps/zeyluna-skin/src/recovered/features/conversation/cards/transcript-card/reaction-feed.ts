@@ -1,7 +1,4 @@
-import {
-  type ReactionActionController,
-  type ReactionActionScope,
-} from "./reaction-actions";
+import { type ReactionActionController, type ReactionActionScope } from "./reaction-actions";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5295149 (observeEntriesFeed baseline/update/clear lifecycle)
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=5076856 (optimistic reaction dispatch ordering)
@@ -31,7 +28,10 @@ export interface TranscriptFeedSource {
 export interface ReactionFeedAdapterOptions {
   readonly scope: ReactionActionScope;
   readonly feed: TranscriptFeedSource;
-  readonly controller: Pick<ReactionActionController, "reconcile" | "clearAuthoritative" | "setScope">;
+  readonly controller: Pick<
+    ReactionActionController,
+    "reconcile" | "clearAuthoritative" | "setScope"
+  >;
 }
 
 export interface ReactionFeedAdapter {
@@ -63,13 +63,18 @@ function entryReactions(value: unknown): unknown {
 
 function reactionFingerprint(value: unknown): string {
   if (!Array.isArray(value)) return "";
-  return value.flatMap((candidate) => {
-    if (typeof candidate !== "object" || candidate == null || Array.isArray(candidate)) return [];
-    const reaction = candidate as { emoji?: unknown; by?: unknown };
-    return typeof reaction.emoji === "string" && reaction.emoji.length > 0 && typeof reaction.by === "string" && reaction.by.length > 0
-      ? [`${reaction.emoji}\u0000${reaction.by}`]
-      : [];
-  }).join("\u0001");
+  return value
+    .flatMap((candidate) => {
+      if (typeof candidate !== "object" || candidate == null || Array.isArray(candidate)) return [];
+      const reaction = candidate as { emoji?: unknown; by?: unknown };
+      return typeof reaction.emoji === "string" &&
+        reaction.emoji.length > 0 &&
+        typeof reaction.by === "string" &&
+        reaction.by.length > 0
+        ? [`${reaction.emoji}\u0000${reaction.by}`]
+        : [];
+    })
+    .join("\u0001");
 }
 
 function disposeSubscription(subscription: (() => void) | { dispose(): void } | null): void {
@@ -77,7 +82,9 @@ function disposeSubscription(subscription: (() => void) | { dispose(): void } | 
   else subscription?.dispose();
 }
 
-export function createReactionFeedAdapter(options: ReactionFeedAdapterOptions): ReactionFeedAdapter {
+export function createReactionFeedAdapter(
+  options: ReactionFeedAdapterOptions,
+): ReactionFeedAdapter {
   let scope = cloneScope(options.scope);
   let generation = 0;
   let disposed = false;
@@ -89,9 +96,11 @@ export function createReactionFeedAdapter(options: ReactionFeedAdapterOptions): 
     subscription = null;
   };
 
-  const accept = (eventGeneration: number, agentId: string): boolean => (
-    !disposed && eventGeneration === generation && scope.agentId != null && agentId === scope.agentId
-  );
+  const accept = (eventGeneration: number, agentId: string): boolean =>
+    !disposed &&
+    eventGeneration === generation &&
+    scope.agentId != null &&
+    agentId === scope.agentId;
 
   const replace = (eventGeneration: number, agentId: string, value: unknown) => {
     if (!accept(eventGeneration, agentId)) return;

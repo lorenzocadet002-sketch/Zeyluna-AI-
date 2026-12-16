@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { cliSelfHostSetupAdvice } from "@rakazo/i18n/model-provider";
 import { useQuery } from "@tanstack/react-query";
+import { cliSelfHostSetupAdvice } from "@zeyluna/i18n/model-provider";
 import { useEffect, useRef } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { errorText } from "../../lib/api/user-error";

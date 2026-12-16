@@ -64,7 +64,11 @@ origins.
 
 To also reach the web app by other hostnames (a LAN IP or a tailnet name, for example), list
 them comma-separated in `ZEYLUNA_ALLOWED_HOSTS`. Vite preview rejects any other `Host` header, and
-the computer screen then stays blank.
+the computer screen then stays blank. The `https://` origin of `ZEYLUNA_HOST` and of each
+`ZEYLUNA_ALLOWED_HOSTS` entry is also trusted for sign-in, so account creation behind that proxy
+is not refused as an invalid origin. In GitHub Codespaces the installer detects the forwarded
+port address and writes it into `.env` itself; open that `https://…-5173.…` address and create
+the account there.
 
 ```Caddyfile
 app.example.com {
@@ -108,7 +112,7 @@ The `secrets` volume holds `ENCRYPTION_KEY`, so back it up with the database: en
 cannot be read without it. Removing the stack's volumes deletes both.
 
 [Admin commands](#admin-commands) run through the same start step, which reads the generated
-secrets: `docker compose exec api sh /run/rakazo-secrets/start node dist/cli/admin.js …`.
+secrets: `docker compose exec api sh /run/zeyluna-secrets/start node dist/cli/admin.js …`.
 
 ### Restricted networks / mirror downloads
 
@@ -120,7 +124,7 @@ If the installer, Compose downloads, or image pulls are blocked, use the
 Hosts such as DigitalOcean, Vultr, Akamai (Linode), Hetzner and Hostinger take a cloud-init
 "user data" script when you create a server. Create an Ubuntu 22.04 or newer server of the
 [size above](#what-you-need), paste [`infra/cloud-init/user-data.yaml`](../infra/cloud-init/user-data.yaml)
-into that field, and Zeyluna AI installs itself into `/opt/rakazo` on first boot with no SSH.
+into that field, and Zeyluna AI installs itself into `/opt/zeyluna` on first boot with no SSH.
 `/var/log/cloud-init-output.log` shows progress.
 
 Its two settings are optional. `OPENROUTER_API_KEY` gives everyone a model; user data stays readable
@@ -131,7 +135,7 @@ from the host's metadata service, so you may prefer to connect a model in the ap
 To serve it publicly, point a domain's DNS at the server and run:
 
 ```bash
-sudo bash /opt/rakazo/setup-server.sh --domain app.example.com
+sudo bash /opt/zeyluna/setup-server.sh --domain app.example.com
 ```
 
 This sets the public origins in `.env`, restarts the stack and starts Caddy, which serves the
@@ -139,7 +143,7 @@ domain with an automatic HTTPS certificate. Setting `ZEYLUNA_DOMAIN` in the user
 on first boot. Signup is open, so once your account exists, close it:
 
 ```bash
-sudo bash /opt/rakazo/setup-server.sh --close-signup
+sudo bash /opt/zeyluna/setup-server.sh --close-signup
 ```
 
 The script is safe to rerun, and the login message repeats the next step.
@@ -154,7 +158,7 @@ The script is safe to rerun, and the login message repeats the next step.
 
 On Windows, if an older clone with `core.autocrlf=true` leaves the computer pane hung on boot (`bash\r` in sandbox logs): from a clean worktree, set `git config core.autocrlf false`, run `git add --renormalize . && git checkout -- .`, then rebuild with `pnpm sandbox:build`.
 
-Compose runs Postgres, the sandbox supervisor (Docker socket), API, worker, and a Vite preview of the web app. Bot computers are sibling containers (`rakazo/computer:local`) on separate per-bot networks; only the supervisor and screen proxy join each one. The API process does not get an unrestricted Docker socket; the supervisor owns the lifecycle.
+Compose runs Postgres, the sandbox supervisor (Docker socket), API, worker, and a Vite preview of the web app. Bot computers are sibling containers (`zeyluna/computer:local`) on separate per-bot networks; only the supervisor and screen proxy join each one. The API process does not get an unrestricted Docker socket; the supervisor owns the lifecycle.
 
 Postgres stays on the Compose network only (not published on the host), matching the images
 compose. Credentials come from `.env` (`POSTGRES_PASSWORD` is required). Prefer a URI-safe value
@@ -179,7 +183,7 @@ Other builds and platforms use Docker Compose and the published images (see [Pub
 
 On headless Linux hosts running the API and worker directly, install Fontconfig and a Latin font for PNG chart labels. On Debian and Ubuntu, install `fontconfig` and `fonts-dejavu-core`.
 
-For source development in WSL, keep the checkout and `data` directory in the Linux filesystem (for example, `~/rakazo`), and run `pnpm dev` as your normal user. The host-run supervisor matches bot container UID/GID to that user. If Docker Desktop container IPs are unreachable, set `SANDBOX_CONTROL_VIA_LOOPBACK=true` in `.env`; this publishes the token-protected control service on a random loopback port. Leave this unset for the Compose-hosted supervisor.
+For source development in WSL, keep the checkout and `data` directory in the Linux filesystem (for example, `~/zeyluna`), and run `pnpm dev` as your normal user. The host-run supervisor matches bot container UID/GID to that user. If Docker Desktop container IPs are unreachable, set `SANDBOX_CONTROL_VIA_LOOPBACK=true` in `.env`; this publishes the token-protected control service on a random loopback port. Leave this unset for the Compose-hosted supervisor.
 
 Compose bot homes mount only their own subdirectory of the application volume using Docker volume semantics. Docker's internal volume paths are never used as host bind mounts.
 

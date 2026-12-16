@@ -4,5 +4,5 @@ export type HiddenChatsOverlayParams = Record<string, never>;
 
 export default defineEntrypoint<HiddenChatsOverlayParams>({
   availability: alwaysAvailable,
-  loadView: () => import("./view")
+  loadView: () => import("./view"),
 });

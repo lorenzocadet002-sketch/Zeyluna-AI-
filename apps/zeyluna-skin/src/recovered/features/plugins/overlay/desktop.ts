@@ -5,10 +5,16 @@ import type {
   McpCatalogEntry,
   McpServerState,
   McpToolSummary,
-  Unsubscribe
+  Unsubscribe,
 } from "../../../contracts/desktop-bridge";
 import type { PluginBrowserItem } from "./browser";
-import { groupPluginServerAccounts, pluginInstallMode, pluginPrivateSkillsFromCoordinator, type PluginInstallMode, type PluginPrivateSkill } from "./model";
+import {
+  groupPluginServerAccounts,
+  type PluginInstallMode,
+  type PluginPrivateSkill,
+  pluginInstallMode,
+  pluginPrivateSkillsFromCoordinator,
+} from "./model";
 
 export interface PluginPrivateSkillUpdateSpec {
   name: string;
@@ -20,7 +26,11 @@ export interface PluginPrivateSkillUpdateSpec {
 
 export interface PluginPrivateSkillSource {
   deleteAgentWorkflow(agentId: string, workflowId: string): Promise<unknown>;
-  updateAgentWorkflow(agentId: string, workflowId: string, spec: PluginPrivateSkillUpdateSpec): Promise<unknown>;
+  updateAgentWorkflow(
+    agentId: string,
+    workflowId: string,
+    spec: PluginPrivateSkillUpdateSpec,
+  ): Promise<unknown>;
   getSkillPublishTargets(): Promise<unknown>;
   publishSkill(workflowId: string, teamId: string): Promise<unknown>;
   resyncPublishedSkill(workflowId: string): Promise<unknown>;
@@ -33,7 +43,11 @@ export interface PluginPrivateSkillSource {
  * the exact callback into the Plugins surface.
  */
 export interface PluginPrivateSkillEnableSource {
-  setAgentWorkflowEnabled(agentId: string, workflowId: string, isEnabled: boolean): Promise<unknown>;
+  setAgentWorkflowEnabled(
+    agentId: string,
+    workflowId: string,
+    isEnabled: boolean,
+  ): Promise<unknown>;
 }
 
 /**
@@ -49,10 +63,34 @@ export interface PluginPrivateSkillSyncSource {
 }
 
 export type PluginPrivateSkillSyncSnapshot =
-  | { status: "idle"; skills: readonly PluginPrivateSkill[]; pendingPluginId: null; added: null; error: null }
-  | { status: "pending"; skills: readonly PluginPrivateSkill[]; pendingPluginId: string; added: null; error: null }
-  | { status: "ready"; skills: readonly PluginPrivateSkill[]; pendingPluginId: null; added: number; error: null }
-  | { status: "failed"; skills: readonly PluginPrivateSkill[]; pendingPluginId: null; added: null; error: unknown };
+  | {
+      status: "idle";
+      skills: readonly PluginPrivateSkill[];
+      pendingPluginId: null;
+      added: null;
+      error: null;
+    }
+  | {
+      status: "pending";
+      skills: readonly PluginPrivateSkill[];
+      pendingPluginId: string;
+      added: null;
+      error: null;
+    }
+  | {
+      status: "ready";
+      skills: readonly PluginPrivateSkill[];
+      pendingPluginId: null;
+      added: number;
+      error: null;
+    }
+  | {
+      status: "failed";
+      skills: readonly PluginPrivateSkill[];
+      pendingPluginId: null;
+      added: null;
+      error: unknown;
+    };
 
 export interface PluginPrivateSkillSyncController {
   getSnapshot(): PluginPrivateSkillSyncSnapshot;
@@ -65,16 +103,30 @@ export interface PluginPrivateSkillSyncController {
 
 function syncedPluginCount(value: unknown, pluginId: string): number {
   if (!Array.isArray(value)) return 0;
-  return value.filter((candidate) => typeof candidate === "object" && candidate != null && !Array.isArray(candidate) && (candidate as Record<string, unknown>).pluginId === pluginId).length;
+  return value.filter(
+    (candidate) =>
+      typeof candidate === "object" &&
+      candidate != null &&
+      !Array.isArray(candidate) &&
+      (candidate as Record<string, unknown>).pluginId === pluginId,
+  ).length;
 }
 
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#byteOffset=91167 (Mac syncPluginSkills install/remove refresh)
 // @evidence recovered/frontend/app/assets/view-B5Ug8wEm.js#byteOffset=113991 (Windows syncPluginSkills install/remove refresh)
-export function createPluginPrivateSkillSyncController(source: PluginPrivateSkillSyncSource): PluginPrivateSkillSyncController {
+export function createPluginPrivateSkillSyncController(
+  source: PluginPrivateSkillSyncSource,
+): PluginPrivateSkillSyncController {
   const listeners = new Set<() => void>();
   let agentId: string | null = null;
   let skills: PluginPrivateSkill[] = [];
-  let snapshot: PluginPrivateSkillSyncSnapshot = { status: "idle", skills, pendingPluginId: null, added: null, error: null };
+  let snapshot: PluginPrivateSkillSyncSnapshot = {
+    status: "idle",
+    skills,
+    pendingPluginId: null,
+    added: null,
+    error: null,
+  };
   let scopeGeneration = 0;
   let requestGeneration = 0;
   let disposed = false;
@@ -84,7 +136,8 @@ export function createPluginPrivateSkillSyncController(source: PluginPrivateSkil
     snapshot = next;
     for (const listener of [...listeners]) listener();
   };
-  const isCurrent = (scope: number, request: number): boolean => !disposed && scope === scopeGeneration && request === requestGeneration;
+  const isCurrent = (scope: number, request: number): boolean =>
+    !disposed && scope === scopeGeneration && request === requestGeneration;
 
   return {
     getSnapshot(): PluginPrivateSkillSyncSnapshot {
@@ -123,13 +176,22 @@ export function createPluginPrivateSkillSyncController(source: PluginPrivateSkil
         }
         const syncResult = await source.syncPluginSkills();
         if (!isCurrent(scope, request)) return false;
-        const nextSkills = pluginPrivateSkillsFromCoordinator(await source.getAgentWorkflows(currentAgentId));
+        const nextSkills = pluginPrivateSkillsFromCoordinator(
+          await source.getAgentWorkflows(currentAgentId),
+        );
         if (!isCurrent(scope, request)) return false;
         skills = nextSkills;
-        publish({ status: "ready", skills, pendingPluginId: null, added: syncedPluginCount(syncResult, pluginId), error: null });
+        publish({
+          status: "ready",
+          skills,
+          pendingPluginId: null,
+          added: syncedPluginCount(syncResult, pluginId),
+          error: null,
+        });
         return true;
       } catch (error) {
-        if (isCurrent(scope, request)) publish({ status: "failed", skills, pendingPluginId: null, added: null, error });
+        if (isCurrent(scope, request))
+          publish({ status: "failed", skills, pendingPluginId: null, added: null, error });
         return false;
       }
     },
@@ -147,24 +209,42 @@ export function createPluginPrivateSkillSyncController(source: PluginPrivateSkil
       scopeGeneration += 1;
       requestGeneration += 1;
       listeners.clear();
-    }
+    },
   };
 }
 
 export type PluginPrivateSkillEnableSnapshot =
   | { status: "idle"; skills: readonly PluginPrivateSkill[]; pendingWorkflowId: null; error: null }
-  | { status: "pending"; skills: readonly PluginPrivateSkill[]; pendingWorkflowId: string; error: null }
+  | {
+      status: "pending";
+      skills: readonly PluginPrivateSkill[];
+      pendingWorkflowId: string;
+      error: null;
+    }
   | { status: "ready"; skills: readonly PluginPrivateSkill[]; pendingWorkflowId: null; error: null }
-  | { status: "failed"; skills: readonly PluginPrivateSkill[]; pendingWorkflowId: null; error: unknown };
+  | {
+      status: "failed";
+      skills: readonly PluginPrivateSkill[];
+      pendingWorkflowId: null;
+      error: unknown;
+    };
 
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#byteOffset=95573 (Mac setEnabled action)
 // @evidence recovered/frontend/app/assets/view-B5Ug8wEm.js#byteOffset=120001 (Windows setEnabled action)
 // @evidence recovered/frontend/app/assets/index-UbX-y3il.js#byteOffset=137337 (authoritative workflow reply replacement)
-export function createPluginPrivateSkillEnableController(source: PluginPrivateSkillEnableSource, initialSkills: readonly PluginPrivateSkill[] = []) {
+export function createPluginPrivateSkillEnableController(
+  source: PluginPrivateSkillEnableSource,
+  initialSkills: readonly PluginPrivateSkill[] = [],
+) {
   const listeners = new Set<() => void>();
   let agentId: string | null = null;
   let skills = [...initialSkills];
-  let snapshot: PluginPrivateSkillEnableSnapshot = { status: "idle", skills, pendingWorkflowId: null, error: null };
+  let snapshot: PluginPrivateSkillEnableSnapshot = {
+    status: "idle",
+    skills,
+    pendingWorkflowId: null,
+    error: null,
+  };
   let scopeGeneration = 0;
   let requestGeneration = 0;
   let disposed = false;
@@ -174,7 +254,8 @@ export function createPluginPrivateSkillEnableController(source: PluginPrivateSk
     snapshot = next;
     for (const listener of [...listeners]) listener();
   };
-  const isCurrent = (scope: number, request: number): boolean => !disposed && scope === scopeGeneration && request === requestGeneration;
+  const isCurrent = (scope: number, request: number): boolean =>
+    !disposed && scope === scopeGeneration && request === requestGeneration;
 
   return {
     getSnapshot(): PluginPrivateSkillEnableSnapshot {
@@ -191,7 +272,12 @@ export function createPluginPrivateSkillEnableController(source: PluginPrivateSk
       requestGeneration += 1;
       agentId = nextAgentId;
       skills = [...nextSkills];
-      publish({ status: nextAgentId == null ? "idle" : "ready", skills, pendingWorkflowId: null, error: null });
+      publish({
+        status: nextAgentId == null ? "idle" : "ready",
+        skills,
+        pendingWorkflowId: null,
+        error: null,
+      });
     },
     async setEnabled(workflowId: string, isEnabled: boolean): Promise<boolean> {
       if (disposed || agentId == null || snapshot.status === "pending") return false;
@@ -206,7 +292,8 @@ export function createPluginPrivateSkillEnableController(source: PluginPrivateSk
         publish({ status: "ready", skills, pendingWorkflowId: null, error: null });
         return true;
       } catch (error) {
-        if (isCurrent(scope, request)) publish({ status: "failed", skills, pendingWorkflowId: null, error });
+        if (isCurrent(scope, request))
+          publish({ status: "failed", skills, pendingWorkflowId: null, error });
         return false;
       }
     },
@@ -224,11 +311,13 @@ export function createPluginPrivateSkillEnableController(source: PluginPrivateSk
       scopeGeneration += 1;
       requestGeneration += 1;
       listeners.clear();
-    }
+    },
   };
 }
 
-export type PluginPrivateSkillEnableController = ReturnType<typeof createPluginPrivateSkillEnableController>;
+export type PluginPrivateSkillEnableController = ReturnType<
+  typeof createPluginPrivateSkillEnableController
+>;
 
 export type PluginPrivateSkillCopyStatus = "idle" | "copied" | "error";
 
@@ -247,7 +336,10 @@ export function pluginPrivateSkillMarketplaceUrl(pluginId: string): string {
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#byteOffset=75453 (Mac copy-link labels)
 // @evidence recovered/frontend/app/assets/view-B5Ug8wEm.js#byteOffset=93898 (Windows copy-link labels)
 // @evidence recovered/frontend/app/assets/index-UbX-y3il.js#byteOffset=2742558 (clipboard success/error/reset lifecycle)
-export function createPluginPrivateSkillCopyController(clipboard: PluginPrivateSkillClipboard, durationMs = 2000) {
+export function createPluginPrivateSkillCopyController(
+  clipboard: PluginPrivateSkillClipboard,
+  durationMs = 2000,
+) {
   const listeners = new Set<() => void>();
   let status: PluginPrivateSkillCopyStatus = "idle";
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -292,11 +384,13 @@ export function createPluginPrivateSkillCopyController(clipboard: PluginPrivateS
       if (timer != null) clearTimeout(timer);
       timer = null;
       listeners.clear();
-    }
+    },
   };
 }
 
-export type PluginPrivateSkillCopyController = ReturnType<typeof createPluginPrivateSkillCopyController>;
+export type PluginPrivateSkillCopyController = ReturnType<
+  typeof createPluginPrivateSkillCopyController
+>;
 
 export type PluginBrowserRemovalResult = {
   state: McpServerState;
@@ -305,7 +399,11 @@ export type PluginBrowserRemovalResult = {
 };
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L137337
-export async function deletePrivatePluginSkill(source: PluginPrivateSkillSource, agentId: string, workflowId: string): Promise<PluginPrivateSkill[]> {
+export async function deletePrivatePluginSkill(
+  source: PluginPrivateSkillSource,
+  agentId: string,
+  workflowId: string,
+): Promise<PluginPrivateSkill[]> {
   return pluginPrivateSkillsFromCoordinator(await source.deleteAgentWorkflow(agentId, workflowId));
 }
 
@@ -327,27 +425,46 @@ export function pluginAccountRemovalNotice(accountKey: string): string {
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L137337
-export async function updatePrivatePluginSkill(source: PluginPrivateSkillSource, agentId: string, workflowId: string, spec: PluginPrivateSkillUpdateSpec): Promise<PluginPrivateSkill[]> {
-  return pluginPrivateSkillsFromCoordinator(await source.updateAgentWorkflow(agentId, workflowId, spec));
+export async function updatePrivatePluginSkill(
+  source: PluginPrivateSkillSource,
+  agentId: string,
+  workflowId: string,
+  spec: PluginPrivateSkillUpdateSpec,
+): Promise<PluginPrivateSkill[]> {
+  return pluginPrivateSkillsFromCoordinator(
+    await source.updateAgentWorkflow(agentId, workflowId, spec),
+  );
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L137347
-export async function loadPrivateSkillPublishTargets(source: PluginPrivateSkillSource): Promise<unknown> {
+export async function loadPrivateSkillPublishTargets(
+  source: PluginPrivateSkillSource,
+): Promise<unknown> {
   return await source.getSkillPublishTargets();
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L137348
-export async function publishPrivatePluginSkill(source: PluginPrivateSkillSource, workflowId: string, teamId: string): Promise<unknown> {
+export async function publishPrivatePluginSkill(
+  source: PluginPrivateSkillSource,
+  workflowId: string,
+  teamId: string,
+): Promise<unknown> {
   return await source.publishSkill(workflowId, teamId);
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L137350
-export async function resyncPublishedPluginSkill(source: PluginPrivateSkillSource, workflowId: string): Promise<unknown> {
+export async function resyncPublishedPluginSkill(
+  source: PluginPrivateSkillSource,
+  workflowId: string,
+): Promise<unknown> {
   return await source.resyncPublishedSkill(workflowId);
 }
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#L137353
-export async function unpublishPublishedPluginSkill(source: PluginPrivateSkillSource, workflowId: string): Promise<unknown> {
+export async function unpublishPublishedPluginSkill(
+  source: PluginPrivateSkillSource,
+  workflowId: string,
+): Promise<unknown> {
   return await source.unpublishSkill(workflowId);
 }
 
@@ -361,7 +478,7 @@ export interface PluginsDesktopSnapshot {
 export function pluginBrowserItemsFromDesktop(
   catalog: readonly McpCatalogEntry[],
   effectivePlugins: readonly EffectivePlugin[],
-  serverState: McpServerState
+  serverState: McpServerState,
 ): PluginBrowserItem[] {
   const effectiveById = new Map(effectivePlugins.map((plugin) => [plugin.pluginId, plugin]));
   const plugins: PluginBrowserItem[] = catalog.map((entry) => ({
@@ -370,12 +487,18 @@ export function pluginBrowserItemsFromDesktop(
     displayName: entry.displayName,
     description: entry.description,
     ...(entry.publisher == null ? {} : { publisher: entry.publisher.displayName }),
-    ...entry.fields != null && entry.fields.length > 0 ? { fields: entry.fields } : {},
+    ...(entry.fields != null && entry.fields.length > 0 ? { fields: entry.fields } : {}),
     installed: effectiveById.has(entry.id),
-    ...pluginInstallMode(effectiveById.get(entry.id)) !== "user" ? { installMode: pluginInstallMode(effectiveById.get(entry.id)) } : {},
-    ...effectiveById.get(entry.id)?.hasTeamConfiguredVariables === true ? { hasTeamConfiguredVariables: true } : {}
+    ...(pluginInstallMode(effectiveById.get(entry.id)) !== "user"
+      ? { installMode: pluginInstallMode(effectiveById.get(entry.id)) }
+      : {}),
+    ...(effectiveById.get(entry.id)?.hasTeamConfiguredVariables === true
+      ? { hasTeamConfiguredVariables: true }
+      : {}),
   }));
-  const servers: PluginBrowserItem[] = [...groupPluginServerAccounts(serverState.servers).values()].map((accounts) => {
+  const servers: PluginBrowserItem[] = [
+    ...groupPluginServerAccounts(serverState.servers).values(),
+  ].map((accounts) => {
     const server = accounts[0];
     const policy: PluginInstallMode = pluginInstallMode(server);
     const includeAccountDetails = accounts.length > 1 || policy !== "user";
@@ -383,22 +506,24 @@ export function pluginBrowserItemsFromDesktop(
       kind: "server",
       id: server.id,
       displayName: server.name,
-      description: server.statusDetail ?? `${server.toolCount} tool${server.toolCount === 1 ? "" : "s"}`,
+      description:
+        server.statusDetail ?? `${server.toolCount} tool${server.toolCount === 1 ? "" : "s"}`,
       ...(server.accountKey === "default" ? {} : { accountLabel: server.accountKey }),
-      ...includeAccountDetails ? { accountSlots: accounts } : {},
-      ...policy !== "user" ? { policy } : {},
-      ...includeAccountDetails && server.url != null ? { url: server.url } : {},
-      status: server.status === "connected"
-        ? "connected"
-        : server.status === "needsAuth"
-          ? "authentication-required"
-          : server.status === "initializing"
-            ? "initializing"
-            : server.status === "disconnected"
-              ? "disconnected"
-              : server.status === "disabledByTeamAdminPolicy"
-                ? "disabled-by-team-admin-policy"
-                : "failed"
+      ...(includeAccountDetails ? { accountSlots: accounts } : {}),
+      ...(policy !== "user" ? { policy } : {}),
+      ...(includeAccountDetails && server.url != null ? { url: server.url } : {}),
+      status:
+        server.status === "connected"
+          ? "connected"
+          : server.status === "needsAuth"
+            ? "authentication-required"
+            : server.status === "initializing"
+              ? "initializing"
+              : server.status === "disconnected"
+                ? "disconnected"
+                : server.status === "disabledByTeamAdminPolicy"
+                  ? "disabled-by-team-admin-policy"
+                  : "failed",
     };
   });
   return [...plugins, ...servers];
@@ -434,7 +559,12 @@ export interface PluginsDesktopController {
 export function createPluginsDesktopController(bridge: DesktopBridge): PluginsDesktopController {
   const listeners = new Set<() => void>();
   const pending = new Set<string>();
-  let snapshot: PluginsDesktopControllerSnapshot = { status: "idle", data: null, failure: null, pendingKeys: [] };
+  let snapshot: PluginsDesktopControllerSnapshot = {
+    status: "idle",
+    data: null,
+    failure: null,
+    pendingKeys: [],
+  };
   let lifecycleGeneration = 0;
   let requestGeneration = 0;
   let opened = false;
@@ -448,7 +578,8 @@ export function createPluginsDesktopController(bridge: DesktopBridge): PluginsDe
   const publishPending = (status: PluginsDesktopControllerStatus = snapshot.status) => {
     publish({ ...snapshot, status, pendingKeys: [...pending] });
   };
-  const isCurrent = (generation: number) => !disposed && opened && generation === lifecycleGeneration;
+  const isCurrent = (generation: number) =>
+    !disposed && opened && generation === lifecycleGeneration;
 
   const load = async (): Promise<PluginsDesktopSnapshot | null> => {
     if (disposed || !opened) return snapshot.data;
@@ -504,7 +635,8 @@ export function createPluginsDesktopController(bridge: DesktopBridge): PluginsDe
         if (isCurrent(lifecycle)) await load();
         return result;
       } catch (failure: unknown) {
-        if (isCurrent(lifecycle)) publish({ ...snapshot, status: "failed", failure, pendingKeys: [...pending] });
+        if (isCurrent(lifecycle))
+          publish({ ...snapshot, status: "failed", failure, pendingKeys: [...pending] });
         throw failure;
       } finally {
         if (isCurrent(lifecycle)) {
@@ -521,60 +653,92 @@ export function createPluginsDesktopController(bridge: DesktopBridge): PluginsDe
       requestGeneration += 1;
       pending.clear();
       listeners.clear();
-    }
+    },
   };
 }
 
-export async function loadPluginsDesktopSnapshot(bridge: DesktopBridge): Promise<PluginsDesktopSnapshot> {
+export async function loadPluginsDesktopSnapshot(
+  bridge: DesktopBridge,
+): Promise<PluginsDesktopSnapshot> {
   const [catalog, effectivePlugins, serverState] = await Promise.all([
     bridge.mcp.catalog(),
     bridge.mcp.effectivePlugins(),
-    bridge.mcp.list()
+    bridge.mcp.list(),
   ]);
   return {
     items: pluginBrowserItemsFromDesktop(catalog, effectivePlugins, serverState),
     catalog,
     effectivePlugins,
-    serverState
+    serverState,
   };
 }
 
-export async function installMarketplacePlugin(bridge: DesktopBridge, pluginId: string, values?: Record<string, string>, hasTeamConfiguredVariables?: boolean): Promise<McpServerState> {
-  return await bridge.mcp.install({ entryId: pluginId, ...(values == null ? {} : { values }), ...(hasTeamConfiguredVariables === true ? { hasTeamConfiguredVariables: true } : {}) });
+export async function installMarketplacePlugin(
+  bridge: DesktopBridge,
+  pluginId: string,
+  values?: Record<string, string>,
+  hasTeamConfiguredVariables?: boolean,
+): Promise<McpServerState> {
+  return await bridge.mcp.install({
+    entryId: pluginId,
+    ...(values == null ? {} : { values }),
+    ...(hasTeamConfiguredVariables === true ? { hasTeamConfiguredVariables: true } : {}),
+  });
 }
 
-export async function updateMarketplacePluginSetup(bridge: DesktopBridge, pluginId: string, values: Record<string, string>): Promise<McpServerState> {
+export async function updateMarketplacePluginSetup(
+  bridge: DesktopBridge,
+  pluginId: string,
+  values: Record<string, string>,
+): Promise<McpServerState> {
   return await bridge.mcp.updatePluginInstall({ pluginId, values });
 }
 
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#L953
-export async function listPluginServerTools(bridge: DesktopBridge, serverId: string): Promise<McpToolSummary[]> {
+export async function listPluginServerTools(
+  bridge: DesktopBridge,
+  serverId: string,
+): Promise<McpToolSummary[]> {
   return await bridge.mcp.listServerTools(serverId);
 }
 
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#L971
-export async function togglePluginServerTool(bridge: DesktopBridge, serverId: string, toolName: string): Promise<McpToolSummary[]> {
+export async function togglePluginServerTool(
+  bridge: DesktopBridge,
+  serverId: string,
+  toolName: string,
+): Promise<McpToolSummary[]> {
   return await bridge.mcp.toggleToolDisabled({ serverId, toolName });
 }
 
-export async function removePluginBrowserItem(bridge: DesktopBridge, item: PluginBrowserItem): Promise<PluginBrowserRemovalResult> {
+export async function removePluginBrowserItem(
+  bridge: DesktopBridge,
+  item: PluginBrowserItem,
+): Promise<PluginBrowserRemovalResult> {
   if (item.kind === "plugin") return await bridge.mcp.uninstallPlugin(item.id);
   if (item.kind === "server") return await bridge.mcp.remove(item.id);
   throw new Error("Workflow removal is owned by its plugin install, not the MCP server bridge.");
 }
 
 // @evidence src/app/dist/renderer/assets/view-B5Ug8wEm.js#L352
-export function pluginBrowserRemovalNotice(name: string, result: Pick<PluginBrowserRemovalResult, "removed" | "reason">): { kind: "success" | "error"; text: string } {
+export function pluginBrowserRemovalNotice(
+  name: string,
+  result: Pick<PluginBrowserRemovalResult, "removed" | "reason">,
+): { kind: "success" | "error"; text: string } {
   if (result.removed) return { kind: "success", text: `Removed ${name}` };
-  if (result.reason === "team-server") return { kind: "error", text: `${name} is provided by your team and can't be removed here` };
-  return { kind: "error", text: `Couldn't remove ${name}. It may be managed elsewhere. Reopen settings and try again.` };
+  if (result.reason === "team-server")
+    return { kind: "error", text: `${name} is provided by your team and can't be removed here` };
+  return {
+    kind: "error",
+    text: `Couldn't remove ${name}. It may be managed elsewhere. Reopen settings and try again.`,
+  };
 }
 
 /** Mirrors the shipped Plugins view: begin auth, then hand its returned URL to the desktop opener. */
 export async function authenticatePluginBrowserServer(
   bridge: DesktopBridge,
   serverId: string,
-  accountKey = "default"
+  accountKey = "default",
 ): Promise<McpAuthenticationResult> {
   const result = await bridge.mcp.authenticate(serverId, accountKey);
   if (result.status === "started") await bridge.openExternal(result.authorizationUrl);

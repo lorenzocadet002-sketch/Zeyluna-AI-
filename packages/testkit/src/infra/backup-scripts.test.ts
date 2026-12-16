@@ -33,7 +33,7 @@ function write(file: string, content: string) {
 }
 
 function fixture() {
-  const root = mkdtempSync(path.join(os.tmpdir(), "rakazo-backup-"));
+  const root = mkdtempSync(path.join(os.tmpdir(), "zeyluna-backup-"));
   temporaryDirectories.push(root);
   const checkout = path.join(root, "checkout with spaces");
   const snapshots = path.join(root, "snapshots");
@@ -47,8 +47,8 @@ function fixture() {
     let source = readFileSync(path.join(repoRoot, script), "utf8");
     if (script.endsWith("backup-prod.sh")) {
       // Relocate only the fixed output directory: never write to real host backups.
-      expect(source).toContain('BACKUP_ROOT="/var/backups/rakazo"');
-      source = source.replace('BACKUP_ROOT="/var/backups/rakazo"', `BACKUP_ROOT="${snapshots}"`);
+      expect(source).toContain('BACKUP_ROOT="/var/backups/zeyluna"');
+      source = source.replace('BACKUP_ROOT="/var/backups/zeyluna"', `BACKUP_ROOT="${snapshots}"`);
     }
     write(path.join(checkout, script), source);
   }
@@ -71,8 +71,8 @@ if (args[0] === "inspect") {
   // Run the actual container-side shell, with fake database clients and env.
   const result = spawnSync("/bin/sh", args.slice(args.indexOf("sh") + 1), {
     env: { ...process.env,
-      POSTGRES_USER: process.env.FAKE_POSTGRES_USER ?? "rakazo",
-      POSTGRES_DB: process.env.FAKE_POSTGRES_DB ?? "rakazo",
+      POSTGRES_USER: process.env.FAKE_POSTGRES_USER ?? "zeyluna",
+      POSTGRES_DB: process.env.FAKE_POSTGRES_DB ?? "zeyluna",
     },
     stdio: "inherit",
   });
@@ -326,7 +326,7 @@ const backupIt = it.skipIf(
 
 describe("development database configuration", () => {
   it.each([
-    ["rakazo", "rakazo"],
+    ["zeyluna", "zeyluna"],
     ["admin with spaces", "db with $dollar; punctuation"],
   ])("uses container credentials %j / %j for backup and restore", (user, database) => {
     const f = fixture();
@@ -367,7 +367,7 @@ describe("development backup failures", () => {
     const result = f.run("scripts/backup.sh", [stamp]);
     expect(result.status, result.stderr).toBe(0);
     const output = path.join(f.checkout, "backups", stamp);
-    expect(readFileSync(path.join(output, "rakazo.sql"), "utf8")).toContain("CREATE TABLE");
+    expect(readFileSync(path.join(output, "zeyluna.sql"), "utf8")).toContain("CREATE TABLE");
     expect(contents(path.join(output, "homes.tgz"))).toContain("data/home.txt");
     expect(f.commands()[0]!.includes("--env-file")).toBe(hasEnv);
     if (hasEnv) expect(f.commands()[0]).toContain(path.join(f.checkout, ".env"));
@@ -387,10 +387,10 @@ describe("development backup failures", () => {
         path.join(outside, "snapshot"),
       ];
       for (const directory of directories) {
-        write(path.join(directory, "rakazo.sql"), "existing database backup");
+        write(path.join(directory, "zeyluna.sql"), "existing database backup");
         write(path.join(directory, "homes.tgz"), "existing homes backup");
         chmodSync(directory, 0o755);
-        chmodSync(path.join(directory, "rakazo.sql"), 0o644);
+        chmodSync(path.join(directory, "zeyluna.sql"), 0o644);
         chmodSync(path.join(directory, "homes.tgz"), 0o640);
       }
       symlinkSync(outside, path.join(backups, "link"));
@@ -403,13 +403,13 @@ describe("development backup failures", () => {
       for (const [index, directory] of directories.entries()) {
         expect(readdirSync(directory).sort()).toEqual(entries[index]);
         expect(statSync(directory).mode & 0o777).toBe(0o755);
-        expect(readFileSync(path.join(directory, "rakazo.sql"), "utf8")).toBe(
+        expect(readFileSync(path.join(directory, "zeyluna.sql"), "utf8")).toBe(
           "existing database backup",
         );
         expect(readFileSync(path.join(directory, "homes.tgz"), "utf8")).toBe(
           "existing homes backup",
         );
-        expect(statSync(path.join(directory, "rakazo.sql")).mode & 0o777).toBe(0o644);
+        expect(statSync(path.join(directory, "zeyluna.sql")).mode & 0o777).toBe(0o644);
         expect(statSync(path.join(directory, "homes.tgz")).mode & 0o777).toBe(0o640);
       }
     },
@@ -420,11 +420,11 @@ describe("development backup failures", () => {
     write(path.join(f.checkout, "data/home.txt"), "example home");
     const output = path.join(f.checkout, "backups/private");
     if (reuse) {
-      write(path.join(output, "rakazo.sql"), "old dump");
+      write(path.join(output, "zeyluna.sql"), "old dump");
       write(path.join(output, "homes.tgz"), "old archive");
       chmodSync(path.dirname(output), 0o777);
       chmodSync(output, 0o777);
-      chmodSync(path.join(output, "rakazo.sql"), 0o666);
+      chmodSync(path.join(output, "zeyluna.sql"), 0o666);
       chmodSync(path.join(output, "homes.tgz"), 0o666);
     }
     const result = spawnSync(
@@ -440,9 +440,9 @@ describe("development backup failures", () => {
     expect(result.status, result.stderr).toBe(0);
     expect(statSync(path.dirname(output)).mode & 0o777).toBe(0o700);
     expect(statSync(output).mode & 0o777).toBe(0o700);
-    expect(statSync(path.join(output, "rakazo.sql")).mode & 0o777).toBe(0o600);
+    expect(statSync(path.join(output, "zeyluna.sql")).mode & 0o777).toBe(0o600);
     expect(statSync(path.join(output, "homes.tgz")).mode & 0o777).toBe(0o600);
-    expect(readFileSync(path.join(output, "rakazo.sql"), "utf8")).toContain("CREATE TABLE");
+    expect(readFileSync(path.join(output, "zeyluna.sql"), "utf8")).toContain("CREATE TABLE");
     expect(contents(path.join(output, "homes.tgz"))).toContain("data/home.txt");
   });
 
@@ -453,7 +453,7 @@ describe("development backup failures", () => {
     const f = fixture();
     mkdirSync(path.join(f.checkout, "data"));
     const output = path.join(f.checkout, "backups/example");
-    for (const name of ["rakazo.sql", "homes.tgz"]) {
+    for (const name of ["zeyluna.sql", "homes.tgz"]) {
       write(path.join(output, name), "old backup");
       chmodSync(path.join(output, name), 0o666);
     }
@@ -464,7 +464,7 @@ describe("development backup failures", () => {
     expect(result.status).toBe(status);
     expect(result.stdout).not.toContain("Backup written");
     expect(statSync(output).mode & 0o777).toBe(0o700);
-    for (const name of ["rakazo.sql", "homes.tgz"]) {
+    for (const name of ["zeyluna.sql", "homes.tgz"]) {
       expect(readFileSync(path.join(output, name), "utf8")).toBe("old backup");
       expect(statSync(path.join(output, name)).mode & 0o777).toBe(0o600);
     }
@@ -477,20 +477,20 @@ describe("development backup failures", () => {
     const target = path.join(f.root, "outside");
     const output = path.join(f.checkout, "backups/example");
     if (kind === "directory") {
-      write(path.join(target, "rakazo.sql"), "keep this");
+      write(path.join(target, "zeyluna.sql"), "keep this");
       mkdirSync(path.dirname(output), { recursive: true });
       symlinkSync(target, output);
     } else {
       write(target, "keep this");
       mkdirSync(output, { recursive: true });
-      symlinkSync(target, path.join(output, "rakazo.sql"));
+      symlinkSync(target, path.join(output, "zeyluna.sql"));
     }
 
     const result = f.run("scripts/backup.sh", ["example"]);
 
     expect(result.status).not.toBe(0);
     expect(
-      readFileSync(kind === "directory" ? path.join(target, "rakazo.sql") : target, "utf8"),
+      readFileSync(kind === "directory" ? path.join(target, "zeyluna.sql") : target, "utf8"),
     ).toBe("keep this");
     expect(f.commands()).toEqual([]);
   });
@@ -499,14 +499,14 @@ describe("development backup failures", () => {
     const f = fixture();
     write(path.join(f.checkout, "data/home.txt"), "new home");
     const output = path.join(f.checkout, "backups/example");
-    write(path.join(output, "rakazo.sql"), "old dump");
+    write(path.join(output, "zeyluna.sql"), "old dump");
     write(path.join(output, "homes.tgz"), "old archive");
     const move = path.join(f.root, "bin/mv");
     write(move, '#!/bin/bash\n[[ "$1" != */new ]] || exit 23\nexec /bin/mv "$@"\n');
     chmodSync(move, 0o755);
 
     expect(f.run("scripts/backup.sh", ["example"]).status).toBe(23);
-    expect(readFileSync(path.join(output, "rakazo.sql"), "utf8")).toBe("old dump");
+    expect(readFileSync(path.join(output, "zeyluna.sql"), "utf8")).toBe("old dump");
     expect(readFileSync(path.join(output, "homes.tgz"), "utf8")).toBe("old archive");
   });
 
@@ -529,14 +529,14 @@ describe("development backup failures", () => {
     const f = fixture();
     const result = f.run("scripts/backup.sh", ["example"]);
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("RAKAZO_BACKUP_SKIP_HOMES=1");
+    expect(result.stderr).toContain("ZEYLUNA_BACKUP_SKIP_HOMES=1");
     expect(f.commands()).toEqual([]);
   });
 
   it("allows an empty archive when data is skipped", () => {
     const f = fixture();
     write(path.join(f.checkout, "data/home.txt"), "example home");
-    const result = f.run("scripts/backup.sh", ["example"], { RAKAZO_BACKUP_SKIP_HOMES: "1" });
+    const result = f.run("scripts/backup.sh", ["example"], { ZEYLUNA_BACKUP_SKIP_HOMES: "1" });
     expect(result.status, result.stderr).toBe(0);
     expect(contents(path.join(f.checkout, "backups/example/homes.tgz"))).toBe("");
   });
@@ -569,7 +569,7 @@ describe("development restore failures", () => {
   let homesArchive: Buffer;
 
   beforeAll(() => {
-    const source = mkdtempSync(path.join(os.tmpdir(), "rakazo-restore-source-"));
+    const source = mkdtempSync(path.join(os.tmpdir(), "zeyluna-restore-source-"));
     try {
       write(path.join(source, "data/home.txt"), "backed-up home");
       homesArchive = execFileSync("/usr/bin/tar", ["-czf", "-", "-C", source, "data"]);
@@ -581,7 +581,7 @@ describe("development restore failures", () => {
   function restoreFixture() {
     const f = fixture();
     const snapshot = path.join(f.checkout, "backups/example");
-    write(path.join(snapshot, "rakazo.sql"), "CREATE TABLE example (id integer);\n");
+    write(path.join(snapshot, "zeyluna.sql"), "CREATE TABLE example (id integer);\n");
     writeFileSync(path.join(snapshot, "homes.tgz"), homesArchive);
     write(path.join(f.checkout, "data/home.txt"), "current home");
     return f;
@@ -778,7 +778,7 @@ PATH=/usr/bin:/bin exec mv "$@"
       rmSync(path.join(snapshot, "homes.tgz"));
     } else if (kind === "skipped") {
       expect(
-        f.run("scripts/backup.sh", ["example"], { RAKAZO_BACKUP_SKIP_HOMES: "1" }).status,
+        f.run("scripts/backup.sh", ["example"], { ZEYLUNA_BACKUP_SKIP_HOMES: "1" }).status,
       ).toBe(0);
     } else {
       const source = path.join(f.root, "empty-snapshot");
@@ -856,11 +856,11 @@ PATH=/usr/bin:/bin exec mv "$@"
 describe("production backup deployment and archive behavior", () => {
   backupIt.each([false, true])("uses the configured deployment directory: %s", (custom) => {
     const f = fixture();
-    const deployment = custom ? f.checkout : "/srv/rakazo";
+    const deployment = custom ? f.checkout : "/srv/zeyluna";
     const result = f.run(
       "infra/compose/backup-prod.sh",
       [],
-      custom ? { RAKAZO_DEPLOY_DIR: deployment } : {},
+      custom ? { ZEYLUNA_DEPLOY_DIR: deployment } : {},
     );
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain("Verified Zeyluna AI backup");
@@ -869,7 +869,7 @@ describe("production backup deployment and archive behavior", () => {
       "SHA256SUMS",
       "SOURCE_SIZE_KB",
       "appdata.tgz",
-      "rakazo.dump",
+      "zeyluna.dump",
     ]);
     for (const command of f.commands().filter((args) => args[0] === "compose")) {
       expect(command.slice(0, 5)).toEqual([
@@ -884,7 +884,7 @@ describe("production backup deployment and archive behavior", () => {
 
   it("rejects relative deployment paths before any backup commands", () => {
     const f = fixture();
-    const result = f.run("infra/compose/backup-prod.sh", [], { RAKAZO_DEPLOY_DIR: "relative" });
+    const result = f.run("infra/compose/backup-prod.sh", [], { ZEYLUNA_DEPLOY_DIR: "relative" });
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("absolute path");
     expect(f.commands()).toEqual([]);
@@ -901,7 +901,7 @@ describe("production backup deployment and archive behavior", () => {
       const f = fixture();
       write(path.join(f.checkout, "docker-compose.images.yml"), "services: {}\n");
       if (override) write(path.join(f.checkout, "docker-compose.override.yml"), "services: {}\n");
-      const result = f.run("infra/compose/backup-prod.sh", [], { RAKAZO_DEPLOY_DIR: f.checkout });
+      const result = f.run("infra/compose/backup-prod.sh", [], { ZEYLUNA_DEPLOY_DIR: f.checkout });
       expect(result.status, result.stderr).toBe(0);
       expect(result.stdout).toContain("Verified Zeyluna AI backup");
       const commands = f.commands().filter((args) => args[0] === "compose");
@@ -920,7 +920,7 @@ describe("production backup deployment and archive behavior", () => {
     const f = fixture();
     write(path.join(f.checkout, "docker-compose.images.yml"), "services: {}\n");
     write(path.join(f.checkout, "infra/compose/docker-compose.prod.yml"), "services: {}\n");
-    const result = f.run("infra/compose/backup-prod.sh", [], { RAKAZO_DEPLOY_DIR: f.checkout });
+    const result = f.run("infra/compose/backup-prod.sh", [], { ZEYLUNA_DEPLOY_DIR: f.checkout });
     expect(result.status, result.stderr).toBe(0);
     for (const command of f.commands().filter((args) => args[0] === "compose")) {
       expect(composeFiles(command)).toEqual([
@@ -934,8 +934,8 @@ describe("production backup deployment and archive behavior", () => {
     (separator) => {
       const f = fixture();
       const result = f.run("infra/compose/backup-prod.sh", [], {
-        RAKAZO_DEPLOY_DIR: f.checkout,
-        RAKAZO_COMPOSE_FILE: ["docker-compose.images.yml", "ops/overlay.yml"].join(separator),
+        ZEYLUNA_DEPLOY_DIR: f.checkout,
+        ZEYLUNA_COMPOSE_FILE: ["docker-compose.images.yml", "ops/overlay.yml"].join(separator),
         ...(separator === ":" ? {} : { COMPOSE_PATH_SEPARATOR: separator }),
       });
       expect(result.status, result.stderr).toBe(0);
@@ -949,28 +949,28 @@ describe("production backup deployment and archive behavior", () => {
   );
 
   backupIt.each([
-    ["RAKAZO_COMPOSE_FILE=a.yml:ops/b.yml\n", ["a.yml", "ops/b.yml"]],
+    ["ZEYLUNA_COMPOSE_FILE=a.yml:ops/b.yml\n", ["a.yml", "ops/b.yml"]],
     [
-      'RAKAZO_COMPOSE_FILE="a.yml:ops/b.yml" # the updater reads this too\r\n',
+      'ZEYLUNA_COMPOSE_FILE="a.yml:ops/b.yml" # the updater reads this too\r\n',
       ["a.yml", "ops/b.yml"],
     ],
     [
-      "RAKAZO_COMPOSE_FILE=old.yml\n# RAKAZO_COMPOSE_FILE=no.yml\nRAKAZO_COMPOSE_FILE \t  = 'new.yml'",
+      "ZEYLUNA_COMPOSE_FILE=old.yml\n# ZEYLUNA_COMPOSE_FILE=no.yml\nZEYLUNA_COMPOSE_FILE \t  = 'new.yml'",
       ["new.yml"],
     ],
     [
-      "COMPOSE_PATH_SEPARATOR=;\nRAKAZO_COMPOSE_FILE=a.yml;ops/b.yml # overlay\n",
+      "COMPOSE_PATH_SEPARATOR=;\nZEYLUNA_COMPOSE_FILE=a.yml;ops/b.yml # overlay\n",
       ["a.yml", "ops/b.yml"],
     ],
-    ["OTHER_RAKAZO_COMPOSE_FILE=no.yml\nRAKAZO_COMPOSE_FILE=\n", ["docker-compose.images.yml"]],
-    ["RAKAZO_COMPOSE_FILE= # empty value before comment\n", ["docker-compose.images.yml"]],
-    ['RAKAZO_COMPOSE_FILE="a.yml:ops/\\"b\\".yml" # escaped quote\r\n', ["a.yml", 'ops/"b".yml']],
-    ["exported=no\nexport RAKAZO_COMPOSE_FILE=a.yml:ops/b.yml\n", ["a.yml", "ops/b.yml"]],
+    ["OTHER_ZEYLUNA_COMPOSE_FILE=no.yml\nZEYLUNA_COMPOSE_FILE=\n", ["docker-compose.images.yml"]],
+    ["ZEYLUNA_COMPOSE_FILE= # empty value before comment\n", ["docker-compose.images.yml"]],
+    ['ZEYLUNA_COMPOSE_FILE="a.yml:ops/\\"b\\".yml" # escaped quote\r\n', ["a.yml", 'ops/"b".yml']],
+    ["exported=no\nexport ZEYLUNA_COMPOSE_FILE=a.yml:ops/b.yml\n", ["a.yml", "ops/b.yml"]],
   ])("reads the file list the updater uses from the deployment environment: %j", (env, files) => {
     const f = fixture();
     write(path.join(f.checkout, ".env"), env);
     write(path.join(f.checkout, "docker-compose.images.yml"), "services: {}\n");
-    const result = f.run("infra/compose/backup-prod.sh", [], { RAKAZO_DEPLOY_DIR: f.checkout });
+    const result = f.run("infra/compose/backup-prod.sh", [], { ZEYLUNA_DEPLOY_DIR: f.checkout });
     expect(result.status, result.stderr).toBe(0);
     const commands = f.commands().filter((args) => args[0] === "compose");
     expect(commands.length).toBeGreaterThan(0);
@@ -983,10 +983,10 @@ describe("production backup deployment and archive behavior", () => {
     "prefers the service's own setting and ignores spaces and empty entries, as the updater does",
     () => {
       const f = fixture();
-      write(path.join(f.checkout, ".env"), "RAKAZO_COMPOSE_FILE=from-env-file.yml\n");
+      write(path.join(f.checkout, ".env"), "ZEYLUNA_COMPOSE_FILE=from-env-file.yml\n");
       const result = f.run("infra/compose/backup-prod.sh", [], {
-        RAKAZO_DEPLOY_DIR: f.checkout,
-        RAKAZO_COMPOSE_FILE: " a.yml : ops/b.yml ::",
+        ZEYLUNA_DEPLOY_DIR: f.checkout,
+        ZEYLUNA_COMPOSE_FILE: " a.yml : ops/b.yml ::",
       });
       expect(result.status, result.stderr).toBe(0);
       for (const command of f.commands().filter((args) => args[0] === "compose")) {
@@ -1002,12 +1002,12 @@ describe("production backup deployment and archive behavior", () => {
     const f = fixture();
     write(
       path.join(f.checkout, ".env"),
-      `OVERLAY=ops/b.yml\nRAKAZO_COMPOSE_FILE=a.yml:\${OVERLAY}\n`,
+      `OVERLAY=ops/b.yml\nZEYLUNA_COMPOSE_FILE=a.yml:\${OVERLAY}\n`,
     );
     write(path.join(f.checkout, "docker-compose.images.yml"), "services: {}\n");
-    const result = f.run("infra/compose/backup-prod.sh", [], { RAKAZO_DEPLOY_DIR: f.checkout });
+    const result = f.run("infra/compose/backup-prod.sh", [], { ZEYLUNA_DEPLOY_DIR: f.checkout });
     expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain("set the plain value in /etc/rakazo/backup.env");
+    expect(result.stderr).toContain("set the plain value in /etc/zeyluna/backup.env");
     expect(f.commands()).toEqual([]);
     expect(existsSync(f.snapshots)).toBe(false);
   });
@@ -1015,8 +1015,8 @@ describe("production backup deployment and archive behavior", () => {
   it("rejects a list that names no Compose file", () => {
     const f = fixture();
     const result = f.run("infra/compose/backup-prod.sh", [], {
-      RAKAZO_DEPLOY_DIR: f.checkout,
-      RAKAZO_COMPOSE_FILE: " : ",
+      ZEYLUNA_DEPLOY_DIR: f.checkout,
+      ZEYLUNA_COMPOSE_FILE: " : ",
     });
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("at least one Compose file");
@@ -1028,8 +1028,8 @@ describe("production backup deployment and archive behavior", () => {
     (files) => {
       const f = fixture();
       const result = f.run("infra/compose/backup-prod.sh", [], {
-        RAKAZO_DEPLOY_DIR: f.checkout,
-        RAKAZO_COMPOSE_FILE: files,
+        ZEYLUNA_DEPLOY_DIR: f.checkout,
+        ZEYLUNA_COMPOSE_FILE: files,
       });
       expect(result.status).not.toBe(0);
       expect(result.stderr).toContain("inside the deployment directory");
@@ -1069,7 +1069,7 @@ describe("production backup deployment and archive behavior", () => {
     for (const stamp of stamps) write(path.join(f.snapshots, stamp, "SHA256SUMS"), "sums");
     write(path.join(f.snapshots, "20261018T000000Z/appdata.tgz"), "partial");
     write(path.join(f.snapshots, "notes/keep.txt"), "not a snapshot");
-    const result = f.run("infra/compose/backup-prod.sh", [], { RAKAZO_BACKUP_KEEP: "2" });
+    const result = f.run("infra/compose/backup-prod.sh", [], { ZEYLUNA_BACKUP_KEEP: "2" });
     expect(result.status, result.stderr).toBe(0);
     const current = path.basename(result.stdout.trim().split("written to ")[1]!);
     expect(snapshotNames(f.snapshots).sort()).toEqual(
@@ -1093,7 +1093,7 @@ describe("production backup deployment and archive behavior", () => {
     const f = fixture();
     write(path.join(f.snapshots, "20261016T000000Z/SHA256SUMS"), "older");
     write(path.join(f.snapshots, "20261017T000000Z/SHA256SUMS"), "newest");
-    const result = f.run("infra/compose/backup-prod.sh", [], { RAKAZO_BACKUP_MAX_GB: "1" });
+    const result = f.run("infra/compose/backup-prod.sh", [], { ZEYLUNA_BACKUP_MAX_GB: "1" });
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("Keeping the latest verified snapshot");
     expect(snapshotNames(f.snapshots)).toEqual(["20261017T000000Z"]);
@@ -1105,7 +1105,9 @@ describe("production backup deployment and archive behavior", () => {
     const mountpoint = path.join(f.root, "bin/mountpoint");
     write(mountpoint, "#!/bin/bash\nexit 1\n");
     chmodSync(mountpoint, 0o755);
-    const result = f.run("infra/compose/backup-prod.sh", [], { RAKAZO_BACKUP_REQUIRE_VOLUME: "1" });
+    const result = f.run("infra/compose/backup-prod.sh", [], {
+      ZEYLUNA_BACKUP_REQUIRE_VOLUME: "1",
+    });
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("backup volume");
     expect(f.commands()).toEqual([]);
@@ -1118,7 +1120,7 @@ describe("production backup deployment and archive behavior", () => {
     write(path.join(last, "SHA256SUMS"), "verified");
     write(path.join(last, "SOURCE_SIZE_KB"), "10485760\n");
     write(path.join(last, "appdata.tgz"), "archive");
-    write(path.join(last, "rakazo.dump"), "dump");
+    write(path.join(last, "zeyluna.dump"), "dump");
     const du = path.join(f.root, "bin/du");
     write(
       du,
@@ -1135,8 +1137,8 @@ fi
     chmodSync(du, 0o755);
     const result = f.run("infra/compose/backup-prod.sh", [], {
       FAKE_RAW_KB: grown ? "20971520" : "10485760",
-      RAKAZO_BACKUP_MAX_GB: "3",
-      RAKAZO_BACKUP_MIN_FREE_GB: "1",
+      ZEYLUNA_BACKUP_MAX_GB: "3",
+      ZEYLUNA_BACKUP_MIN_FREE_GB: "1",
     });
     expect(result.status, result.stderr).toBe(grown ? 1 : 0);
     expect(existsSync(path.join(last, "SHA256SUMS"))).toBe(true);
@@ -1155,7 +1157,7 @@ fi
 free=52428800
 for snapshot in "${f.snapshots}"/*; do
   if [[ -f "$snapshot/SOURCE_SIZE_KB" && ! -f "$snapshot/SHA256SUMS" ]]; then
-    if [[ "${output}" == dump || -f "$snapshot/rakazo.dump" ]]; then free=1048584; fi
+    if [[ "${output}" == dump || -f "$snapshot/zeyluna.dump" ]]; then free=1048584; fi
   fi
 done
 echo "Filesystem Blocks Used Available Capacity Mounted"
@@ -1164,7 +1166,7 @@ echo "/dev/fake 104857600 0 $free 0% /"
       );
       chmodSync(df, 0o755);
       const result = f.run("infra/compose/backup-prod.sh", [], {
-        RAKAZO_BACKUP_MIN_FREE_GB: "1",
+        ZEYLUNA_BACKUP_MIN_FREE_GB: "1",
         ...(output === "dump" ? { OVERSIZE_DUMP: "1" } : { OVERSIZE_ARCHIVE: "1" }),
       });
       expect(result.status).not.toBe(0);
@@ -1177,7 +1179,7 @@ echo "/dev/fake 104857600 0 $free 0% /"
   backupIt("does not multiply a large database dump by appdata growth", () => {
     const f = fixture();
     const last = path.join(f.snapshots, "20261017T000000Z");
-    for (const file of ["SHA256SUMS", "rakazo.dump", "appdata.tgz"])
+    for (const file of ["SHA256SUMS", "zeyluna.dump", "appdata.tgz"])
       write(path.join(last, file), "verified");
     write(path.join(last, "SOURCE_SIZE_KB"), "102400");
     const du = path.join(f.root, "bin/du");
@@ -1186,7 +1188,7 @@ echo "/dev/fake 104857600 0 $free 0% /"
       `#!/bin/bash
 case "$2" in
   "$FAKE_APPDATA") size=1048576 ;;
-  "${last}/rakazo.dump") size=10485760 ;;
+  "${last}/zeyluna.dump") size=10485760 ;;
   "${last}/appdata.tgz") size=102400 ;;
   "${last}") size=10588160 ;;
   *) exec /usr/bin/du "$@" ;;
@@ -1263,9 +1265,9 @@ exec /usr/bin/sync "$@"
 
   it("rejects a non-positive retention", () => {
     const f = fixture();
-    const result = f.run("infra/compose/backup-prod.sh", [], { RAKAZO_BACKUP_KEEP: "0" });
+    const result = f.run("infra/compose/backup-prod.sh", [], { ZEYLUNA_BACKUP_KEEP: "0" });
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("RAKAZO_BACKUP_KEEP");
+    expect(result.stderr).toContain("ZEYLUNA_BACKUP_KEEP");
   });
 });
 
@@ -1287,8 +1289,8 @@ describe("encrypted production backups", { timeout: 20_000 }, () => {
         "infra/compose/backup-prod.sh",
         [],
         fromFile
-          ? { RAKAZO_BACKUP_AGE_RECIPIENTS_FILE: file }
-          : { RAKAZO_BACKUP_AGE_RECIPIENTS: recipients },
+          ? { ZEYLUNA_BACKUP_AGE_RECIPIENTS_FILE: file }
+          : { ZEYLUNA_BACKUP_AGE_RECIPIENTS: recipients },
       );
       expect(result.status, result.stderr).toBe(0);
       expect(result.stderr).not.toContain("not encrypted");
@@ -1297,17 +1299,17 @@ describe("encrypted production backups", { timeout: 20_000 }, () => {
         "SHA256SUMS",
         "SOURCE_SIZE_KB",
         "appdata.tgz.age",
-        "rakazo.dump.age",
+        "zeyluna.dump.age",
       ]);
-      for (const name of ["rakazo.dump.age", "appdata.tgz.age"]) {
+      for (const name of ["zeyluna.dump.age", "appdata.tgz.age"]) {
         const sealed = readFileSync(path.join(snapshot, name), "utf8");
         expect(sealed.startsWith("age-encryption.org/v1\n-> fake age1fakeprimary\n")).toBe(true);
         expect(sealed).toContain("-> fake age1fakerecovery");
       }
-      expect(readFileSync(path.join(snapshot, "rakazo.dump.age"), "utf8")).not.toContain(
+      expect(readFileSync(path.join(snapshot, "zeyluna.dump.age"), "utf8")).not.toContain(
         "custom-format dump",
       );
-      expect(readFileSync(path.join(snapshot, "SHA256SUMS"), "utf8")).toContain("rakazo.dump.age");
+      expect(readFileSync(path.join(snapshot, "SHA256SUMS"), "utf8")).toContain("zeyluna.dump.age");
       expect(existsSync(path.join(f.snapshots, ".encrypted"))).toBe(true);
 
       // The drill runs where the private key lives and rejects any other identity.
@@ -1326,8 +1328,8 @@ describe("encrypted production backups", { timeout: 20_000 }, () => {
   );
 
   backupIt.each([
-    [{ RAKAZO_BACKUP_AGE_RECIPIENTS: "not-a-recipient" }, "age rejected"],
-    [{ RAKAZO_BACKUP_AGE_RECIPIENTS_FILE: "/nonexistent/recipients" }, "not a readable"],
+    [{ ZEYLUNA_BACKUP_AGE_RECIPIENTS: "not-a-recipient" }, "age rejected"],
+    [{ ZEYLUNA_BACKUP_AGE_RECIPIENTS_FILE: "/nonexistent/recipients" }, "not a readable"],
   ])("refuses broken recipient settings before any backup commands: %j", (settings, message) => {
     const f = fixture();
     const result = f.run("infra/compose/backup-prod.sh", [], settings);
@@ -1340,7 +1342,7 @@ describe("encrypted production backups", { timeout: 20_000 }, () => {
   backupIt("refuses plaintext after encryption was configured unless explicitly allowed", () => {
     const f = fixture();
     const first = f.run("infra/compose/backup-prod.sh", [], {
-      RAKAZO_BACKUP_AGE_RECIPIENTS: recipients,
+      ZEYLUNA_BACKUP_AGE_RECIPIENTS: recipients,
     });
     expect(first.status, first.stderr).toBe(0);
     const before = snapshotNames(f.snapshots).sort();
@@ -1356,11 +1358,11 @@ describe("encrypted production backups", { timeout: 20_000 }, () => {
     write(path.join(f.root, "bin/date"), "#!/bin/bash\necho 20991231T000000Z\n");
     chmodSync(path.join(f.root, "bin/date"), 0o755);
     const allowed = f.run("infra/compose/backup-prod.sh", [], {
-      RAKAZO_BACKUP_ALLOW_PLAINTEXT: "1",
+      ZEYLUNA_BACKUP_ALLOW_PLAINTEXT: "1",
     });
     expect(allowed.status, allowed.stderr).toBe(0);
     expect(allowed.stderr).toContain("not encrypted");
-    expect(existsSync(path.join(snapshotOf(allowed), "rakazo.dump"))).toBe(true);
+    expect(existsSync(path.join(snapshotOf(allowed), "zeyluna.dump"))).toBe(true);
   });
 
   it("does not publish a snapshot when sealing fails", () => {
@@ -1371,7 +1373,7 @@ describe("encrypted production backups", { timeout: 20_000 }, () => {
       `#!/bin/bash\n[[ "$*" != *" -o "* ]] || { cat >/dev/null; exit 1; }\n`,
     );
     const result = f.run("infra/compose/backup-prod.sh", [], {
-      RAKAZO_BACKUP_AGE_RECIPIENTS: recipients,
+      ZEYLUNA_BACKUP_AGE_RECIPIENTS: recipients,
     });
     expect(result.status).not.toBe(0);
     expect(result.stdout).not.toContain("Verified Zeyluna AI backup");
@@ -1384,7 +1386,7 @@ describe("encrypted production backups", { timeout: 20_000 }, () => {
     (failure) => {
       const f = fixture();
       const result = f.run("infra/compose/backup-prod.sh", [], {
-        RAKAZO_BACKUP_AGE_RECIPIENTS: recipients,
+        ZEYLUNA_BACKUP_AGE_RECIPIENTS: recipients,
         ...failure,
       });
       expect(result.status).not.toBe(0);
@@ -1394,8 +1396,8 @@ describe("encrypted production backups", { timeout: 20_000 }, () => {
 });
 
 describe("off-site copies", { timeout: 20_000 }, () => {
-  const remote = "offsite:rakazo/";
-  const remoteDir = (f: ReturnType<typeof fixture>) => path.join(f.env.FAKE_REMOTE, "rakazo");
+  const remote = "offsite:zeyluna/";
+  const remoteDir = (f: ReturnType<typeof fixture>) => path.join(f.env.FAKE_REMOTE, "zeyluna");
   const rcloneCalls = (f: ReturnType<typeof fixture>) =>
     existsSync(f.env.RCLONE_LOG) ? readFileSync(f.env.RCLONE_LOG, "utf8").trim().split("\n") : [];
 
@@ -1405,16 +1407,16 @@ describe("off-site copies", { timeout: 20_000 }, () => {
       const f = fixture();
       for (const stamp of ["20261014T000000Z", "20261015T000000Z", "20261016T000000Z"])
         write(path.join(remoteDir(f), stamp, "SHA256SUMS"), "sums");
-      write(path.join(remoteDir(f), "20261017T000000Z/rakazo.dump.age"), "partial");
+      write(path.join(remoteDir(f), "20261017T000000Z/zeyluna.dump.age"), "partial");
       write(path.join(remoteDir(f), "notes/keep.txt"), "not a snapshot");
       const result = f.run("infra/compose/backup-prod.sh", [], {
-        RAKAZO_BACKUP_AGE_RECIPIENTS: recipients,
-        RAKAZO_BACKUP_OFFSITE_REMOTE: remote,
-        RAKAZO_BACKUP_OFFSITE_KEEP: "2",
+        ZEYLUNA_BACKUP_AGE_RECIPIENTS: recipients,
+        ZEYLUNA_BACKUP_OFFSITE_REMOTE: remote,
+        ZEYLUNA_BACKUP_OFFSITE_KEEP: "2",
       });
       expect(result.status, result.stderr).toBe(0);
       const stamp = path.basename(snapshotOf(result));
-      expect(result.stdout).toContain(`Copied to offsite:rakazo/${stamp}`);
+      expect(result.stdout).toContain(`Copied to offsite:zeyluna/${stamp}`);
       expect(readdirSync(path.join(remoteDir(f), stamp)).sort()).toEqual(
         readdirSync(snapshotOf(result)).sort(),
       );
@@ -1429,9 +1431,9 @@ describe("off-site copies", { timeout: 20_000 }, () => {
     const f = fixture();
     write(path.join(remoteDir(f), "20261014T000000Z/SHA256SUMS"), "sums");
     const result = f.run("infra/compose/backup-prod.sh", [], {
-      RAKAZO_BACKUP_AGE_RECIPIENTS: recipients,
-      RAKAZO_BACKUP_OFFSITE_REMOTE: remote,
-      RAKAZO_BACKUP_OFFSITE_KEEP: "0",
+      ZEYLUNA_BACKUP_AGE_RECIPIENTS: recipients,
+      ZEYLUNA_BACKUP_OFFSITE_REMOTE: remote,
+      ZEYLUNA_BACKUP_OFFSITE_KEEP: "0",
     });
     expect(result.status, result.stderr).toBe(0);
     expect(existsSync(path.join(remoteDir(f), "20261014T000000Z"))).toBe(true);
@@ -1441,12 +1443,15 @@ describe("off-site copies", { timeout: 20_000 }, () => {
   backupIt.each([
     [{ FAIL_RCLONE: "copy" }, "upload"],
     [{ FAIL_RCLONE: "check" }, "verification"],
-    [{ RAKAZO_BACKUP_AGE_RECIPIENTS: "" }, "off-site copies require RAKAZO_BACKUP_AGE_RECIPIENTS"],
+    [
+      { ZEYLUNA_BACKUP_AGE_RECIPIENTS: "" },
+      "off-site copies require ZEYLUNA_BACKUP_AGE_RECIPIENTS",
+    ],
   ])("keeps the verified local snapshot but fails the run: %j", (settings, message) => {
     const f = fixture();
     const result = f.run("infra/compose/backup-prod.sh", [], {
-      RAKAZO_BACKUP_AGE_RECIPIENTS: recipients,
-      RAKAZO_BACKUP_OFFSITE_REMOTE: remote,
+      ZEYLUNA_BACKUP_AGE_RECIPIENTS: recipients,
+      ZEYLUNA_BACKUP_OFFSITE_REMOTE: remote,
       ...settings,
     });
     expect(result.status).toBe(1);
@@ -1461,9 +1466,9 @@ describe("off-site copies", { timeout: 20_000 }, () => {
 
   it("rejects an off-site retention that is not a whole number", () => {
     const f = fixture();
-    const result = f.run("infra/compose/backup-prod.sh", [], { RAKAZO_BACKUP_OFFSITE_KEEP: "08" });
+    const result = f.run("infra/compose/backup-prod.sh", [], { ZEYLUNA_BACKUP_OFFSITE_KEEP: "08" });
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("RAKAZO_BACKUP_OFFSITE_KEEP");
+    expect(result.stderr).toContain("ZEYLUNA_BACKUP_OFFSITE_KEEP");
   });
 });
 
@@ -1490,13 +1495,13 @@ describe.skipIf(!realAge)("encrypted production backups with real age", { timeou
     const PATH = `${tools}${path.delimiter}${f.env.PATH}`;
     const result = f.run("infra/compose/backup-prod.sh", [], {
       PATH,
-      RAKAZO_BACKUP_AGE_RECIPIENTS: recipient,
+      ZEYLUNA_BACKUP_AGE_RECIPIENTS: recipient,
     });
     expect(result.status, result.stderr).toBe(0);
     const snapshot = snapshotOf(result);
     const dump = execFileSync(
       path.join(tools, "age"),
-      ["--decrypt", "-i", key, path.join(snapshot, "rakazo.dump.age")],
+      ["--decrypt", "-i", key, path.join(snapshot, "zeyluna.dump.age")],
       { encoding: "utf8" },
     );
     expect(dump).toContain("fake custom-format dump");

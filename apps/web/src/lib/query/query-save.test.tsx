@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { deferred, flush } from "@rakazo/core/test-async";
+
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { deferred, flush } from "@zeyluna/core/test-async";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
@@ -28,7 +29,7 @@ vi.mock("./rpc", () => {
 });
 
 const toastError = vi.hoisted(() => vi.fn());
-vi.mock("@rakazo/ui-web", () => ({ toast: { error: toastError } }));
+vi.mock("@zeyluna/ui-web", () => ({ toast: { error: toastError } }));
 
 import { QueryUserProvider, useSave } from "./query";
 import type { RpcClient } from "./rpc";

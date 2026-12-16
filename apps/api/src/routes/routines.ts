@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/server";
-import { routineJobKey, routineWakeupJob } from "@rakazo/adapter-kit";
+import { routineJobKey, routineWakeupJob } from "@zeyluna/adapter-kit";
 import {
   botsWithEventRoutines,
   eventFiltersAfterUpdate,
@@ -25,22 +25,22 @@ import {
   validateMcpRoutineEvent,
   validateRoutineWatch,
   wakeRun,
-} from "@rakazo/adapters";
-import type { Actor, PageRoutineAction, RoutineWatch } from "@rakazo/contracts";
+} from "@zeyluna/adapters";
+import type { Actor, PageRoutineAction, RoutineWatch } from "@zeyluna/contracts";
 import {
   canonicalPiProviderId,
   ROUTINE_TRIGGER_REQUIRED,
   RoutineEventFiltersSchema,
   routineEventFiltersIssue,
-} from "@rakazo/contracts";
+} from "@zeyluna/contracts";
 import {
   ACTIVE_RUN_STATUSES,
   ClientError,
   expandSkillReferencesInPrompt,
   hasMixedOneShotSchedule,
   isOneShotRoutineCrons,
-} from "@rakazo/core";
-import type { PrismaClient } from "@rakazo/db";
+} from "@zeyluna/core";
+import type { PrismaClient } from "@zeyluna/db";
 import {
   assertCanChangeBot,
   IsolationError,
@@ -53,7 +53,7 @@ import {
   THREAD_LOCK_TRANSACTION_OPTIONS,
   visibleBotWhere,
   withTransactionRetry,
-} from "@rakazo/db";
+} from "@zeyluna/db";
 import { assertRoutineModel } from "../bots/model-pins.js";
 import {
   lockPageRoutineAction,

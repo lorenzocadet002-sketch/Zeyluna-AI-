@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 
 import { i18n } from "@lingui/core";
-import type { UsageBreakdown, UsageDateRange } from "@rakazo/contracts";
-import { deferred, flush } from "@rakazo/core/test-async";
-import type * as UiWeb from "@rakazo/ui-web";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { UsageBreakdown, UsageDateRange } from "@zeyluna/contracts";
+import { deferred, flush } from "@zeyluna/core/test-async";
+import type * as UiWeb from "@zeyluna/ui-web";
 import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type * as QueryModule from "../../lib/query/query";
 
-vi.mock("@rakazo/ui-web", async (importOriginal) => ({
+vi.mock("@zeyluna/ui-web", async (importOriginal) => ({
   Field: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   FieldLabel: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
   OptionSelect: (await importOriginal<typeof UiWeb>()).OptionSelect,

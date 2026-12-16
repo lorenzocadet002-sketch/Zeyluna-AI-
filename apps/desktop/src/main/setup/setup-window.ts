@@ -1,8 +1,8 @@
 /* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import path from "node:path";
-import type { DesktopReachability, DesktopSetup } from "@rakazo/contracts";
-import { parseServerHeaders } from "@rakazo/contracts";
-import { bestEffort } from "@rakazo/logging";
+import type { DesktopReachability, DesktopSetup } from "@zeyluna/contracts";
+import { parseServerHeaders } from "@zeyluna/contracts";
+import { bestEffort } from "@zeyluna/logging";
 import { app, BrowserWindow, screen, shell } from "electron";
 import { desktop } from "../desktop-state.js";
 import { desktopDirection, desktopLocale, desktopMessages, t } from "../i18n.js";
@@ -23,8 +23,8 @@ import {
   isLoopbackAliasOfManagedStack,
   managedLocalOpenUrl,
   parseSetupInput,
-  RAKAZO_CLOUD_URL,
   serversAfterSwitch,
+  ZEYLUNA_CLOUD_URL,
 } from "./setup-config.js";
 import { clearSetup, readSavedSetup, writeSetup } from "./setup-store.js";
 
@@ -279,7 +279,7 @@ export function registerSetupIpc({
     const resuming = context?.owner && localStarts.has(context.owner);
     return {
       defaultLocalUrl: desktop.localStack.webUrl(),
-      cloudUrl: RAKAZO_CLOUD_URL,
+      cloudUrl: ZEYLUNA_CLOUD_URL,
       saved: resuming ? null : (context?.saved ?? null),
       error: desktop.setupError ?? undefined,
     };

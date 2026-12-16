@@ -1,6 +1,6 @@
-import type { BillingStatus } from "@rakazo/contracts";
-import { computerHoursOut } from "@rakazo/contracts";
-import { normalizeRunError } from "@rakazo/core";
+import type { BillingStatus } from "@zeyluna/contracts";
+import { computerHoursOut } from "@zeyluna/contracts";
+import { normalizeRunError } from "@zeyluna/core";
 import { describe, expect, it } from "vitest";
 import {
   computerHoursOutCopy,

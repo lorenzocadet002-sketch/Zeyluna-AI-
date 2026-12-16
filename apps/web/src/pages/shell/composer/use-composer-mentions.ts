@@ -1,13 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
-import type { Bot, Connection, ConnectionCatalogItem, Group, Routine } from "@rakazo/contracts";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import type { Bot, Connection, ConnectionCatalogItem, Group, Routine } from "@zeyluna/contracts";
 import {
   buildComposerMentionOptions,
   connectedAppMarks,
   createRoutineMentionBatcher,
   mentionConnectorsFrom,
-} from "@rakazo/core";
-import { cronLabels } from "@rakazo/i18n/cron";
-import { useQueries, useQuery } from "@tanstack/react-query";
+} from "@zeyluna/core";
+import { cronLabels } from "@zeyluna/i18n/cron";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { SpaceQueries } from "../../../lib/query/query";
 import { queryClient } from "../../../lib/query/query";

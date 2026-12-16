@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import type { CapabilityInstall, PluginMarketplaceCatalog } from "@rakazo/contracts";
-import { deferred } from "@rakazo/core/test-async";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { CapabilityInstall, PluginMarketplaceCatalog } from "@zeyluna/contracts";
+import { deferred } from "@zeyluna/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -50,10 +51,10 @@ vi.mock("./space-availability", () => ({
   reachesOtherSpaces: () => false,
   useOwnSpaces: () => [],
 }));
-vi.mock("@rakazo/chat-ui/web", () => ({
+vi.mock("@zeyluna/chat-ui/web", () => ({
   useLinkFavicon: () => ({ icon: null, unusable: () => undefined }),
 }));
-vi.mock("@rakazo/ui-web", () => {
+vi.mock("@zeyluna/ui-web", () => {
   const Passthrough = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   return {
     Badge: Passthrough,

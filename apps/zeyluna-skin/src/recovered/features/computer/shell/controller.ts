@@ -1,25 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type { ProductionCoordinatorClient } from "../../../../production/coordinator-client";
 import type { DesktopBridge } from "../../../contracts/desktop-bridge";
 import type { TranscriptComputerHandoff } from "../../conversation/workspace/model";
-import type { ProductionCoordinatorClient } from "../../../../production/coordinator-client";
 import {
-  projectComputerMonitors,
+  type ComputerCursor,
+  type ComputerHandoffResolution,
+  type ComputerMonitor,
+  type ComputerStatusProjection,
+  isComputerUseTaskActive,
   projectComputerCursor,
+  projectComputerMonitors,
   projectComputerStatus,
   projectHandoff,
-  isComputerUseTaskActive,
-  type ComputerHandoffResolution,
-  type ComputerCursor,
-  type ComputerMonitor,
-  type ComputerStatusProjection
 } from "./model";
 import {
+  type ComputerBoxStatus,
+  type ComputerStatusStore,
+  createComputerStatusStore,
   EMPTY_COMPUTER_STATUS_SNAPSHOT,
   EMPTY_COMPUTER_STATUS_SUBSCRIBE,
-  createComputerStatusStore,
   useComputerActiveHold,
-  type ComputerBoxStatus,
-  type ComputerStatusStore
 } from "./status-store";
 
 export interface ComputerHandoffCardProjection {
@@ -47,16 +47,20 @@ export interface ComputerExperience {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : null;
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
 }
 
 function subagentRows(value: unknown): Record<string, unknown>[] {
-  return Array.isArray(value) ? value.filter((row): row is Record<string, unknown> => asRecord(row) != null) : [];
+  return Array.isArray(value)
+    ? value.filter((row): row is Record<string, unknown> => asRecord(row) != null)
+    : [];
 }
 
 function boxStatus(value: unknown): ComputerBoxStatus | null {
   const record = asRecord(value);
-  return typeof record?.agentId === "string" ? record as ComputerBoxStatus : null;
+  return typeof record?.agentId === "string" ? (record as ComputerBoxStatus) : null;
 }
 
 function requireBoxStatusReply(value: unknown): ComputerBoxStatus | null {
@@ -72,26 +76,43 @@ export function useComputerExperience(input: {
   client: ProductionCoordinatorClient | null;
 }): ComputerExperience {
   const { activeAgentId, bridge, client } = input;
-  const statusStore = useMemo(() => client == null ? null : createComputerStatusStore({
-    source: {
-      getForeverBoxStatus: ({ id }) => client.call("getForeverBoxStatus", { id }).then(requireBoxStatusReply),
-      ensureForeverBox: ({ id }) => client.call("ensureForeverBox", { id }).then(requireBoxStatusReply),
-      handBackForeverBox: ({ id, trigger }) => client.call("handBackForeverBox", { id, trigger })
-    }
-  }), [client]);
+  const statusStore = useMemo(
+    () =>
+      client == null
+        ? null
+        : createComputerStatusStore({
+            source: {
+              getForeverBoxStatus: ({ id }) =>
+                client.call("getForeverBoxStatus", { id }).then(requireBoxStatusReply),
+              ensureForeverBox: ({ id }) =>
+                client.call("ensureForeverBox", { id }).then(requireBoxStatusReply),
+              handBackForeverBox: ({ id, trigger }) =>
+                client.call("handBackForeverBox", { id, trigger }),
+            },
+          }),
+    [client],
+  );
   const statusSnapshots = useMemo(
-    () => activeAgentId == null || statusStore == null ? null : statusStore.statusSnapshotsFor(activeAgentId),
-    [activeAgentId, statusStore]
+    () =>
+      activeAgentId == null || statusStore == null
+        ? null
+        : statusStore.statusSnapshotsFor(activeAgentId),
+    [activeAgentId, statusStore],
   );
   const subscribeStatus = useCallback(
-    (listener: () => void) => statusSnapshots?.subscribe(listener) ?? EMPTY_COMPUTER_STATUS_SUBSCRIBE(),
-    [statusSnapshots]
+    (listener: () => void) =>
+      statusSnapshots?.subscribe(listener) ?? EMPTY_COMPUTER_STATUS_SUBSCRIBE(),
+    [statusSnapshots],
   );
   const readStatus = useCallback(
     () => statusSnapshots?.get() ?? EMPTY_COMPUTER_STATUS_SNAPSHOT,
-    [statusSnapshots]
+    [statusSnapshots],
   );
-  const { status, readState, isEnsureStarting } = useSyncExternalStore(subscribeStatus, readStatus, readStatus);
+  const { status, readState, isEnsureStarting } = useSyncExternalStore(
+    subscribeStatus,
+    readStatus,
+    readStatus,
+  );
   const [subagents, setSubagents] = useState<Record<string, unknown>[]>([]);
   const [asyncTasks, setAsyncTasks] = useState<Record<string, unknown>[]>([]);
   const [cursors, setCursors] = useState<Record<string, ComputerCursor>>({});
@@ -101,51 +122,83 @@ export function useComputerExperience(input: {
   const [openTrigger, setOpenTrigger] = useState<"preview" | "handoff" | undefined>();
   const activeGeneration = useRef(0);
 
-  const view = useMemo(() => projectComputerStatus(status, readState, isEnsureStarting), [isEnsureStarting, readState, status]);
+  const view = useMemo(
+    () => projectComputerStatus(status, readState, isEnsureStarting),
+    [isEnsureStarting, readState, status],
+  );
   const computerMonitorIds = useMemo(
-    () => subagents.flatMap((row) => row.status === "running" && row.subagentType === "computerUse" && typeof row.subagentId === "string" ? [row.subagentId] : []),
-    [subagents]
+    () =>
+      subagents.flatMap((row) =>
+        row.status === "running" &&
+        row.subagentType === "computerUse" &&
+        typeof row.subagentId === "string"
+          ? [row.subagentId]
+          : [],
+      ),
+    [subagents],
   );
   const subscribeComputerStatuses = useCallback(
-    (listener: () => void) => statusStore?.versionSnapshots.subscribe(listener) ?? EMPTY_COMPUTER_STATUS_SUBSCRIBE(),
-    [statusStore]
+    (listener: () => void) =>
+      statusStore?.versionSnapshots.subscribe(listener) ?? EMPTY_COMPUTER_STATUS_SUBSCRIBE(),
+    [statusStore],
   );
   const readComputerStatusVersion = useCallback(
     () => statusStore?.versionSnapshots.get() ?? 0,
-    [statusStore]
+    [statusStore],
   );
-  const computerStatusVersion = useSyncExternalStore(subscribeComputerStatuses, readComputerStatusVersion, readComputerStatusVersion);
+  const computerStatusVersion = useSyncExternalStore(
+    subscribeComputerStatuses,
+    readComputerStatusVersion,
+    readComputerStatusVersion,
+  );
   useEffect(() => {
     if (statusStore == null) return;
     const releases = computerMonitorIds.map((id) => statusStore.retain(id));
-    return () => { for (const release of releases) release(); };
+    return () => {
+      for (const release of releases) release();
+    };
   }, [computerMonitorIds, statusStore]);
-  const monitors = useMemo(() => projectComputerMonitors(subagents, (id) => statusStore?.getStatus(id)), [computerStatusVersion, statusStore, subagents]);
-  const rawComputerUseActive = useMemo(
-    () => isComputerUseTaskActive(asyncTasks),
-    [asyncTasks]
+  const monitors = useMemo(
+    () => projectComputerMonitors(subagents, (id) => statusStore?.getStatus(id)),
+    [computerStatusVersion, statusStore, subagents],
   );
+  const rawComputerUseActive = useMemo(() => isComputerUseTaskActive(asyncTasks), [asyncTasks]);
   const isComputerUseActive = useComputerActiveHold(rawComputerUseActive, activeAgentId);
 
-  const fetchSubagents = useCallback((id: string) => {
-    if (client == null) return;
-    const generation = activeGeneration.current;
-    void client.call("getSubagents", { id }).then((value) => {
-      if (activeGeneration.current === generation) setSubagents(subagentRows(value));
-    }, () => {});
-  }, [client]);
+  const fetchSubagents = useCallback(
+    (id: string) => {
+      if (client == null) return;
+      const generation = activeGeneration.current;
+      void client.call("getSubagents", { id }).then(
+        (value) => {
+          if (activeGeneration.current === generation) setSubagents(subagentRows(value));
+        },
+        () => {},
+      );
+    },
+    [client],
+  );
 
-  const fetchAsyncTasks = useCallback((id: string) => {
-    if (client == null) return;
-    const generation = activeGeneration.current;
-    void client.call("getAsyncTasks", { id }).then((value) => {
-      if (activeGeneration.current === generation) setAsyncTasks(subagentRows(value));
-    }, () => {});
-  }, [client]);
+  const fetchAsyncTasks = useCallback(
+    (id: string) => {
+      if (client == null) return;
+      const generation = activeGeneration.current;
+      void client.call("getAsyncTasks", { id }).then(
+        (value) => {
+          if (activeGeneration.current === generation) setAsyncTasks(subagentRows(value));
+        },
+        () => {},
+      );
+    },
+    [client],
+  );
 
-  const ensure = useCallback((id: string) => {
-    void statusStore?.ensure(id);
-  }, [statusStore]);
+  const ensure = useCallback(
+    (id: string) => {
+      void statusStore?.ensure(id);
+    },
+    [statusStore],
+  );
 
   const refresh = useCallback(() => {
     if (activeAgentId == null || statusStore == null) return;
@@ -176,8 +229,12 @@ export function useComputerExperience(input: {
       const status = boxStatus(value);
       if (status != null) statusStore.ingestForeverBox(status);
     });
-    const stopDiskPressure = client.subscribe("box-disk-pressure", (value) => statusStore.ingestBoxDiskPressure(value));
-    const stopComputerActions = client.subscribe("computer-action", (value) => statusStore.ingestComputerAction(value));
+    const stopDiskPressure = client.subscribe("box-disk-pressure", (value) =>
+      statusStore.ingestBoxDiskPressure(value),
+    );
+    const stopComputerActions = client.subscribe("computer-action", (value) =>
+      statusStore.ingestComputerAction(value),
+    );
     let didConnect = false;
     let stopped = false;
     const connect = () => {
@@ -206,7 +263,9 @@ export function useComputerExperience(input: {
 
   useEffect(() => {
     if (bridge == null || statusStore == null) return;
-    return bridge.foreverBox.onVncUserPresence((isPresent) => statusStore.ingestVncUserPresence({ isPresent }));
+    return bridge.foreverBox.onVncUserPresence((isPresent) =>
+      statusStore.ingestVncUserPresence({ isPresent }),
+    );
   }, [bridge, statusStore]);
 
   useEffect(() => {
@@ -237,19 +296,32 @@ export function useComputerExperience(input: {
       fetchSubagents(activeAgentId);
       fetchAsyncTasks(activeAgentId);
     });
-    return () => { stopSubagents(); stopAsyncTasks(); stopTransport(); };
+    return () => {
+      stopSubagents();
+      stopAsyncTasks();
+      stopTransport();
+    };
   }, [activeAgentId, client, fetchAsyncTasks, fetchSubagents]);
 
-  const open = useCallback((monitorId: string | null = null, trigger: "preview" | "handoff" = "preview") => {
-    if (activeAgentId == null) return;
-    bridge?.telemetry.reportOpenComputer({ trigger, hadVncUrl: (monitors.find((monitor) => monitor.subagentId === monitorId)?.vncUrl ?? view.vncUrl) != null, monitorFocused: monitorId != null });
-    const openedAt = performance.now();
-    setOpenedAtMs((previous) => isOpen ? previous ?? openedAt : openedAt);
-    setOpenTrigger((previous) => isOpen ? previous ?? trigger : trigger);
-    setFocusMonitorId(monitorId);
-    setOpen(true);
-    ensure(activeAgentId);
-  }, [activeAgentId, bridge, ensure, isOpen, monitors, view.vncUrl]);
+  const open = useCallback(
+    (monitorId: string | null = null, trigger: "preview" | "handoff" = "preview") => {
+      if (activeAgentId == null) return;
+      bridge?.telemetry.reportOpenComputer({
+        trigger,
+        hadVncUrl:
+          (monitors.find((monitor) => monitor.subagentId === monitorId)?.vncUrl ?? view.vncUrl) !=
+          null,
+        monitorFocused: monitorId != null,
+      });
+      const openedAt = performance.now();
+      setOpenedAtMs((previous) => (isOpen ? (previous ?? openedAt) : openedAt));
+      setOpenTrigger((previous) => (isOpen ? (previous ?? trigger) : trigger));
+      setFocusMonitorId(monitorId);
+      setOpen(true);
+      ensure(activeAgentId);
+    },
+    [activeAgentId, bridge, ensure, isOpen, monitors, view.vncUrl],
+  );
 
   const close = useCallback(() => {
     setOpen(false);
@@ -257,28 +329,54 @@ export function useComputerExperience(input: {
     setOpenTrigger(undefined);
   }, []);
 
-  const handBack = useCallback(async (subagentId: string | null, trigger: "button" | "dismissed" = "button") => {
-    const id = subagentId ?? activeAgentId;
-    if (id == null || statusStore == null) return;
-    await statusStore.handBack(id, trigger).catch(() => {});
-  }, [activeAgentId, statusStore]);
+  const handBack = useCallback(
+    async (subagentId: string | null, trigger: "button" | "dismissed" = "button") => {
+      const id = subagentId ?? activeAgentId;
+      if (id == null || statusStore == null) return;
+      await statusStore.handBack(id, trigger).catch(() => {});
+    },
+    [activeAgentId, statusStore],
+  );
 
-  const cardFor = useCallback((entry: TranscriptComputerHandoff): ComputerHandoffCardProjection => {
-    const monitor = monitors.find((candidate) => candidate.handoff?.requestId === entry.requestId);
-    const base = view.handoff?.requestId === entry.requestId ? view.handoff : null;
-    const live = monitor?.handoff ?? base;
-    return {
-      instruction: live?.instruction ?? entry.instruction,
-      ...(live?.snapshotDataUrl == null ? {} : { snapshotDataUrl: live.snapshotDataUrl }),
-      status: live == null ? entry.resolution ?? "handed_back" : "waiting",
-      subagentId: monitor?.subagentId ?? null
-    };
-  }, [monitors, view.handoff]);
+  const cardFor = useCallback(
+    (entry: TranscriptComputerHandoff): ComputerHandoffCardProjection => {
+      const monitor = monitors.find(
+        (candidate) => candidate.handoff?.requestId === entry.requestId,
+      );
+      const base = view.handoff?.requestId === entry.requestId ? view.handoff : null;
+      const live = monitor?.handoff ?? base;
+      return {
+        instruction: live?.instruction ?? entry.instruction,
+        ...(live?.snapshotDataUrl == null ? {} : { snapshotDataUrl: live.snapshotDataUrl }),
+        status: live == null ? (entry.resolution ?? "handed_back") : "waiting",
+        subagentId: monitor?.subagentId ?? null,
+      };
+    },
+    [monitors, view.handoff],
+  );
 
-  const cursorFor = useCallback((agentId: string | null) => {
-    const id = agentId ?? activeAgentId;
-    return id == null ? null : cursors[id] ?? null;
-  }, [activeAgentId, cursors]);
+  const cursorFor = useCallback(
+    (agentId: string | null) => {
+      const id = agentId ?? activeAgentId;
+      return id == null ? null : (cursors[id] ?? null);
+    },
+    [activeAgentId, cursors],
+  );
 
-  return { statusStore, view, monitors, isComputerUseActive, isOpen, focusMonitorId, openedAtMs, openTrigger, refresh, open, close, handBack, cardFor, cursorFor };
+  return {
+    statusStore,
+    view,
+    monitors,
+    isComputerUseActive,
+    isOpen,
+    focusMonitorId,
+    openedAtMs,
+    openTrigger,
+    refresh,
+    open,
+    close,
+    handBack,
+    cardFor,
+    cursorFor,
+  };
 }

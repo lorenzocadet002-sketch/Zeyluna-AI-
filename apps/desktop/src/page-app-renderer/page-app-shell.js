@@ -1,15 +1,15 @@
 // The shell of an installed page app: shows the page's sandboxed frame and passes on what the
 // page asks for. The main process checks every message and holds everything the page reaches.
-const bridge = window.rakazoPageApp;
+const bridge = window.zeylunaPageApp;
 const frame = document.getElementById("page");
 const notice = document.getElementById("notice");
 const RELAYED = new Set([
-  "rakazo-page:state",
-  "rakazo-page:open-link",
-  "rakazo-page:copy",
-  "rakazo-page:ask",
-  "rakazo-page:source-fetch",
-  "rakazo-page:notify",
+  "zeyluna-page:state",
+  "zeyluna-page:open-link",
+  "zeyluna-page:copy",
+  "zeyluna-page:ask",
+  "zeyluna-page:source-fetch",
+  "zeyluna-page:notify",
 ]);
 // As in the web viewer: the guard placed first in the page reports each trusted click or key with
 // a key only it knows, and a click in the frame also activates this shell, which the page cannot
@@ -52,7 +52,7 @@ window.addEventListener("message", async (event) => {
   const data = event.data;
   if (!data || typeof data !== "object") return;
   const active = navigator.userActivation ? navigator.userActivation.isActive : false;
-  if (data.type === "rakazo-page:gesture") {
+  if (data.type === "zeyluna-page:gesture") {
     if (gestureKey && data.key === gestureKey && active) {
       gesture += 1;
       gestureAt = Date.now();
