@@ -80,6 +80,12 @@ jobs:
             -e "s|^API_URL=.*|API_URL=https://${host}|" \
             -e "s|^ZEYLUNA_HOST=.*|ZEYLUNA_HOST=${host}|" .env
           docker compose --env-file .env -f docker-compose.images.yml up -d --wait --wait-timeout 300 api web
+          # The web container can report healthy a moment before its proxy
+          # accepts connections; wait for it to answer before signing up once.
+          for attempt in $(seq 1 30); do
+            curl -fsS -o /dev/null -H "Host: ${host}" http://127.0.0.1:5173/ && break
+            sleep 2
+          done
           code=$(curl -sS -o /tmp/zeyluna-signup.json -w '%{http_code}' \
             -H "Host: ${host}" -H "Origin: https://${host}" \
             -H 'Content-Type: application/json' \
