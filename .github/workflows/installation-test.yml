@@ -13,6 +13,7 @@ on:
       - infra/compose/zeyluna-install.sh
       - apps/web/public/zeyluna-logo.svg
       - apps/web/src/pages/auth/Auth.tsx
+      - README.md
 
 permissions:
   contents: read
