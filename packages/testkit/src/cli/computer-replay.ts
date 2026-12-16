@@ -11,6 +11,7 @@ async function main() {
   const imageArg = process.argv.slice(2).find((arg) => arg.startsWith("--image="));
   const subnetArg = process.argv.slice(2).find((arg) => arg.startsWith("--subnet="));
   const recordArg = process.argv.slice(2).find((arg) => arg.startsWith("--record="));
+  const screenshotArg = process.argv.slice(2).find((arg) => arg.startsWith("--screenshot="));
   const live = process.argv.includes("--live");
   if (Boolean(recordArg) !== live || recordArg === "--record=") {
     throw new Error("A paid recording requires both --live and --record=<new-fixture.json>");
@@ -22,11 +23,12 @@ async function main() {
         !arg.startsWith("--image=") &&
         !arg.startsWith("--subnet=") &&
         !arg.startsWith("--record=") &&
+        !arg.startsWith("--screenshot=") &&
         arg !== "--live",
     );
   if (unknown.length)
     throw new Error(
-      "Usage: computer-replay.ts [--image=zeyluna/computer:local] [--subnet=unused-private-CIDR] [--live --record=new-fixture.json]",
+      "Usage: computer-replay.ts [--image=zeyluna/computer:local] [--subnet=unused-private-CIDR] [--live --record=new-fixture.json] [--screenshot=computer.png]",
     );
   const image = imageArg?.slice("--image=".length) || "zeyluna/computer:local";
   let captureKey: string | undefined;
@@ -63,6 +65,13 @@ async function main() {
     SANDBOX_CONTROL_VIA_LOOPBACK: "true",
     LOG_LEVEL: "off",
     ...(subnetArg ? { COMPUTER_REPLAY_SUBNET: subnetArg.slice("--subnet=".length) } : {}),
+    ...(screenshotArg
+      ? {
+          COMPUTER_REPLAY_SCREENSHOT_OUTPUT: path.resolve(
+            screenshotArg.slice("--screenshot=".length),
+          ),
+        }
+      : {}),
     ...(recordArg
       ? {
           COMPUTER_RECORD_OUTPUT: path.resolve(recordArg.slice("--record=".length)),

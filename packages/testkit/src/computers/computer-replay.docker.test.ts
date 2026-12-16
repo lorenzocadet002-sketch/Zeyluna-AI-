@@ -185,6 +185,14 @@ describe.skipIf(process.env.RUN_COMPUTER_REPLAY_DOCKER !== "1")(
           );
           const files = await sandbox.listFiles(computer, "Downloads", context);
           expect(files.filter((file) => file.path.endsWith(".csv"))).toHaveLength(1);
+          if (process.env.COMPUTER_REPLAY_SCREENSHOT_OUTPUT) {
+            const observation = await sandbox.observe(computer, context);
+            expect(observation.mimeType).toBe("image/png");
+            await mkdir(path.dirname(process.env.COMPUTER_REPLAY_SCREENSHOT_OUTPUT), {
+              recursive: true,
+            });
+            await writeFile(process.env.COMPUTER_REPLAY_SCREENSHOT_OUTPUT, observation.image);
+          }
         } finally {
           try {
             if (computer)
