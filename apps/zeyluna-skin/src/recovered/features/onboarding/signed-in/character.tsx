@@ -68,13 +68,18 @@ function shippedShapeHash(value: string): number {
   hash = Math.imul(hash ^ (hash >>> 13), 3266489909);
   return (hash ^ (hash >>> 16)) >>> 0;
 }
-export function resolvePersonaColor(_agentId: string, _color?: string | null): string {
-  // Zeyluna AI: a single matte black ball, no old colored avatar.
-  return "black";
+export function resolvePersonaColor(agentId: string, color?: string | null): string {
+  // Friend visual architecture restored: every agent keeps its own color.
+  if (color != null && COLORS[color] != null) return color;
+  return (
+    ["brown", "red", "orange", "yellow", "green", "cyan", "blue", "violet", "magenta", "gray"][
+      shippedColorIndex(agentId)
+    ] ?? "gray"
+  );
 }
-export function resolvePersonaShape(_agentId: string, _shape?: string | null): string {
-  // Original spherical shape from the code, changed for Zeyluna AI.
-  return "blob";
+export function resolvePersonaShape(agentId: string, shape?: string | null): string {
+  if (shape != null && (SHIPPED_SHAPES as readonly string[]).includes(shape)) return shape;
+  return SHIPPED_SHAPES[shippedShapeHash(agentId) % SHIPPED_SHAPES.length] ?? "blob";
 }
 
 type Point = [number, number];
@@ -486,55 +491,114 @@ export const OnboardingCharacter = forwardRef<
     shape,
     sizePx,
     state,
+    isFollowingPointer = false,
     paused = false,
+    surfaceTheme,
+    pointerShown = false,
     className,
     sourceId,
     emphasis = false,
     spinSignal = 0,
+    followTarget = null,
   },
   ref,
 ) {
-  void color;
-  void shape;
-  void emphasis;
+  const id = useId().replace(/:/g, "");
+  const faceRef = useRef<SVGGElement>(null);
+  const eyesRef = useRef<SVGGElement>(null);
+  const gazeRef = useRef({ x: 0, y: 0 });
   const actionRef = useRef<"spin" | "bounce" | "burst" | null>(null);
-  useImperativeHandle(
-    ref,
-    () => ({
-      spin: () => {
-        actionRef.current = "spin";
-      },
-      bounce: () => {
-        actionRef.current = "bounce";
-      },
-      burst: () => {
-        actionRef.current = "burst";
-      },
-    }),
-    [],
-  );
+  const resolvedColor = resolvePersonaColor(sourceId ?? "persona", color);
+  const resolvedShape = resolvePersonaShape(sourceId ?? "persona", shape);
+  const colors = COLORS[resolvedColor] ?? COLORS.black;
+  const motion = MOTION[state] ?? MOTION.idle;
+  useImperativeHandle(ref, () => ({
+    spin: () => { actionRef.current = "spin"; },
+    bounce: () => { actionRef.current = "bounce"; },
+    burst: () => { actionRef.current = "burst"; },
+  }), []);
   useEffect(() => {
+    if ((!isFollowingPointer && followTarget == null) || typeof window === "undefined") return;
+    const handlePointerMove = (event: PointerEvent) => {
+      const node = faceRef.current?.ownerSVGElement;
+      const rect = node?.getBoundingClientRect();
+      if (rect == null || rect.width === 0 || rect.height === 0) return;
+      gazeRef.current = {
+        x: Math.max(-1, Math.min(1, (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2))),
+        y: Math.max(-1, Math.min(1, (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2))),
+      };
+    };
+    const clearPointer = () => { gazeRef.current = { x: 0, y: 0 }; };
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", clearPointer);
+    if (followTarget != null) {
+      const node = faceRef.current?.ownerSVGElement;
+      const rect = node?.getBoundingClientRect();
+      if (rect != null && rect.width > 0 && rect.height > 0) gazeRef.current = {
+        x: Math.max(-1, Math.min(1, (followTarget.x - (rect.left + rect.width / 2)) / (rect.width / 2))),
+        y: Math.max(-1, Math.min(1, (followTarget.y - (rect.top + rect.height / 2)) / (rect.height / 2))),
+      };
+    }
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      document.documentElement.removeEventListener("pointerleave", clearPointer);
+      clearPointer();
+    };
+  }, [followTarget, isFollowingPointer]);
+  useEffect(() => {
+    const face = faceRef.current, eyes = eyesRef.current;
     if (spinSignal > 0) actionRef.current = "spin";
-  }, [spinSignal]);
-  // Same bot and same animation assignment as every other
-  // surface; the local welcome state is translated, never redrawn.
+    if (face == null || eyes == null || reducedMotion() || paused) return;
+    let frame = 0;
+    const started = performance.now();
+    const tick = (time: number) => {
+      const elapsed = time - started;
+      const action = actionRef.current;
+      const phase = elapsed / motion.period * Math.PI * 2;
+      const bounce = action === "bounce" ? Math.max(0, 1 - (elapsed % 700) / 700) * 8 : 0;
+      const spin = action === "spin" ? (elapsed % 1000) / 1000 * 360 : 0;
+      const bob = Math.sin(phase) * motion.amplitude;
+      const gaze = gazeRef.current;
+      face.setAttribute("transform", `translate(0 ${-bob - bounce}) rotate(${motion.tilt + spin} ${CENTER} ${CENTER})`);
+      eyes.setAttribute("transform", `translate(${gaze.x * 4} ${gaze.y * 3}) scale(1 ${motion.eye})`);
+      if (action === "bounce" && bounce === 0) actionRef.current = null;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [motion, paused, spinSignal, state]);
+  // The matte black ball stays the Zeyluna identity mark; every other
+  // agent renders its own colored persona, as in the friend architecture.
+  if (resolvedColor === "black") {
+    return (
+      <span aria-hidden="true" className={className} data-paused={paused || undefined}
+        data-reduced-motion={reducedMotion() ? "true" : "false"} data-source-id={sourceId || undefined}
+        data-zeyluna-state={state}
+        style={{ display: "block", height: sizePx, overflow: "visible", width: sizePx }}>
+        <AnimatedReferenceBall forceState={CHARACTER_STATE_TO_ANIMATION[state] ?? "idle"}
+          paused={paused} size={sizePx} surface="welcome-character" />
+      </span>
+    );
+  }
+  const background = surfaceTheme === "light" ? "#fff" : "var(--cursor-bg-editor, #fff)";
+  const rootStyle: CSSProperties = { display: "block", height: sizePx, overflow: "visible", userSelect: "none", WebkitUserSelect: "none", width: sizePx };
+  const eyeHeight = state === "sleeping" ? 2 : 7;
   return (
-    <span
-      aria-hidden="true"
-      className={className}
-      data-paused={paused || undefined}
-      data-reduced-motion={reducedMotion() ? "true" : "false"}
-      data-source-id={sourceId || undefined}
-      data-zeyluna-state={state}
-      style={{ display: "block", height: sizePx, overflow: "visible", width: sizePx }}
-    >
-      <AnimatedReferenceBall
-        forceState={CHARACTER_STATE_TO_ANIMATION[state] ?? "idle"}
-        paused={paused}
-        size={sizePx}
-        surface="welcome-character"
-      />
-    </span>
+    <svg aria-hidden="true" className={className} data-emphasis={emphasis || undefined}
+      data-zeyluna-state={state} data-paused={paused || undefined}
+      data-pointer-shown={pointerShown || undefined}
+      data-reduced-motion={reducedMotion() ? "true" : "false"} data-source-id={sourceId || undefined}
+      height={sizePx} style={rootStyle} viewBox={VIEWBOX} width={sizePx} xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id={`${id}-ink`} x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor={colors.light} /><stop offset="1" stopColor={colors.dark} /></linearGradient></defs>
+      <g ref={faceRef} transform="translate(0 0)">
+        <path d={personaShapePath(resolvedShape)} fill={`url(#${id}-ink)`} />
+        <g ref={eyesRef} fill={background} transform="translate(0 0)">
+          <ellipse cx={CENTER - 29} cy={CENTER - 8} rx="10" ry={eyeHeight} />
+          <ellipse cx={CENTER + 29} cy={CENTER - 8} rx="10" ry={eyeHeight} />
+        </g>
+        {state === "excited" || state === "happy" || state === "celebrate" ? <path d={`M${CENTER - 20} ${CENTER + 24} Q${CENTER} ${CENTER + 38} ${CENTER + 20} ${CENTER + 24}`} fill="none" stroke={background} strokeLinecap="round" strokeWidth="5" /> : null}
+      </g>
+    </svg>
   );
 });
 

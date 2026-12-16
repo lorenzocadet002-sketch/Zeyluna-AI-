@@ -430,7 +430,7 @@ export function UsageSettingsPanel({
   onUpgrade,
   onCancelTrial,
   onCancelDialogOpen,
-  provider = "cursor",
+  provider = "local",
 }: UsageSettingsPanelProps) {
   const [upgradePending, setUpgradePending] = useState(false);
   const [upgradeNotice, setUpgradeNotice] = useState<{

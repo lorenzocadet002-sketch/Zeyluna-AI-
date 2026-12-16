@@ -35,14 +35,41 @@ interface Entry extends AnyRecord {
   timestampMs: number;
 }
 
+const BOT_HEX_TO_PERSONA: Record<string, string> = {
+  "#ffffff": "gray", "#a97efe": "violet", "#8b5cf6": "violet", "#00c972": "green",
+  "#10b981": "green", "#ff781c": "orange", "#f97316": "orange", "#1cc3b0": "cyan",
+  "#06b6d4": "cyan", "#2a92fe": "blue", "#3b82f6": "blue", "#ffaf38": "yellow",
+  "#f59e0b": "yellow", "#a27952": "brown", "#8d6e63": "brown", "#ff3e51": "red",
+  "#ff5eb1": "magenta", "#959595": "gray",
+};
+const PERSONA_SHAPES = ["blob", "pebble", "squircle", "tablet", "wedge", "hex", "cloud", "teardrop"];
+
+/** Real bot avatar value -> friend persona color/shape (or photo). */
+function mapBotAvatar(bot: AnyRecord): AnyRecord {
+  const raw = typeof bot.color === "string" ? bot.color.trim() : "";
+  if (raw.startsWith("data:image/")) return { avatarDataUrl: raw, avatarColor: null, avatarShape: null };
+  const [base, suffix] = raw.split("::");
+  const persona = BOT_HEX_TO_PERSONA[(base ?? "").toLowerCase()];
+  const shapeIndex = suffix?.startsWith("shape_") ? Number(suffix.slice(6)) : NaN;
+  return {
+    avatarDataUrl: null,
+    // Unknown/absent color: null lets the persona resolver pick a stable
+    // per-agent color instead of forcing every agent to the black ball.
+    avatarColor: persona ?? null,
+    avatarShape:
+      Number.isInteger(shapeIndex) && PERSONA_SHAPES[shapeIndex]
+        ? PERSONA_SHAPES[shapeIndex]
+        : null,
+  };
+}
+
 function mapBot(bot: AnyRecord): AnyRecord {
   return {
     id: String(bot.id),
     name: String(bot.name ?? "Zeyluna AI"),
     description: String(bot.description ?? ""),
     title: String(bot.title ?? ""),
-    avatarShape: "blob",
-    avatarColor: typeof bot.color === "string" && bot.color ? bot.color : "black",
+    ...mapBotAvatar(bot),
     updatedAt: bot.updatedAt ? Date.parse(bot.updatedAt) || now() : now(),
     isPinned: Boolean(bot.pinned),
     isRunning: /running|working|active/i.test(String(bot.status ?? bot.threadStatus ?? "")),
@@ -204,7 +231,14 @@ class ZeylunaCoordinator {
       }
     } catch {
       this.mode = "demo";
-      this.agents = [this.demoAgent()];
+      // Demo mirrors the friend architecture: a sidebar of several agents,
+      // each with its own persona, clearly flagged as demo data.
+      this.agents = [
+        this.demoAgent(),
+        { ...this.demoAgent(), id: "zeyluna-ai-demo-research", name: "Research", title: "Research agent", avatarColor: "violet", avatarShape: "hex", isPinned: false, lastMessagePreview: "Local demo mode" },
+        { ...this.demoAgent(), id: "zeyluna-ai-demo-code", name: "Code", title: "Coding agent", avatarColor: "cyan", avatarShape: "squircle", isPinned: false, lastMessagePreview: "Local demo mode" },
+        { ...this.demoAgent(), id: "zeyluna-ai-demo-ops", name: "Operations", title: "Operations agent", avatarColor: "orange", avatarShape: "pebble", isPinned: false, lastMessagePreview: "Local demo mode" },
+      ];
       this.entriesByAgent.set(DEMO_AGENT_ID, this.demoEntries());
     }
     this.activeAgentId = this.agents[0]?.id ?? null;
@@ -554,6 +588,15 @@ export function installZeylunaBridge() {
           return async (key: string) => {
             persistenceData.delete(key);
           };
+        if (prop === "read") return async (key: string) => persistenceData.get(key) ?? null;
+        if (prop === "write")
+          return async (key: string, value: unknown) => {
+            persistenceData.set(key, value);
+          };
+        if (prop === "remove")
+          return async (key: string) => {
+            persistenceData.delete(key);
+          };
         if (prop === "onChanged") return () => () => {};
         return async (...args: unknown[]) => {
           const key = String(prop);
@@ -886,4 +929,38 @@ export function subscribeZeylunaAnimationSnapshot(
   return () => {
     animationListeners.delete(listener);
   };
+}
+
+/* Router helpers: real backend model RPC behind the friend Router section.
+   API keys / local endpoints only; OAuth and provider CLI paths are never
+   called from this interface. Demo mode refuses instead of faking success. */
+function assertRealSession() {
+  const win = window as AnyRecord;
+  if (win.__zeyluna?.mode === "demo")
+    throw new Error("Local demo mode: connect your account to manage real models.");
+}
+export async function listModelCatalog(): Promise<AnyRecord[]> {
+  assertRealSession();
+  return rpc.models.list();
+}
+export async function listModelCredentials(): Promise<AnyRecord[]> {
+  assertRealSession();
+  return rpc.models.credentials();
+}
+export async function connectModel(input: AnyRecord): Promise<AnyRecord> {
+  assertRealSession();
+  return rpc.models.connect(input);
+}
+export async function probeLocalModels(baseUrl: string, apiKey?: string): Promise<string[]> {
+  assertRealSession();
+  const result = await rpc.models.probeOpenAiCompatible({ baseUrl, apiKey });
+  return Array.isArray(result?.models) ? result.models : [];
+}
+export async function setDefaultModel(provider: string, modelId: string): Promise<void> {
+  assertRealSession();
+  await rpc.models.setDefault({ provider, modelId });
+}
+export async function disconnectModel(provider: string, credentialId: string): Promise<void> {
+  assertRealSession();
+  await rpc.models.disconnect({ provider, credentialId });
 }

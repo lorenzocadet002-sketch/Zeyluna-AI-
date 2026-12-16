@@ -691,7 +691,16 @@ const SETTINGS_COMMANDS: readonly {
       "webauthn",
     ],
   },
-  { id: "local", label: "Local", keywords: ["files", "mcp", "voice", "memory", "modules"] },
+  {
+    id: "router",
+    label: "Router",
+    keywords: ["models", "provider", "api key", "local model", "ollama", "endpoint"],
+  },
+  {
+    id: "usage",
+    label: "Usage & Billing",
+    keywords: ["usage", "billing", "cost", "tokens", "spend", "limits"],
+  },
   { id: "beta", label: "Updates", keywords: ["beta", "updates", "release", "track", "danger"] },
 ];
 const THEME_COMMANDS: readonly {

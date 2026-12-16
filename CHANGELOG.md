@@ -7,6 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.31.5] - 2026-12-16
+
+- Friend visual architecture restored in full: dark by default, a
+  multi-agent sidebar where every agent keeps its own colored persona
+  (shape and color from the real bot), and settings back to General /
+  Router / Usage & Billing / Updates.
+- Router is real: connect your own API keys or a local model endpoint,
+  set the default model and disconnect, through the backend model RPC.
+  No personal subscription, OAuth or provider CLI is offered.
+- Installation test now captures the interface after sign-in with
+  several real agents in the sidebar and the Router / Usage & Billing
+  settings, instead of demo mode.
+
 ## [0.31.4] - 2026-12-16
 
 - Fixed the sign-in gate in the real installation: the marker is now a data attribute the content security policy allows, so a fresh installation opens account creation instead of demo mode.

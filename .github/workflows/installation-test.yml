@@ -34,6 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Show the machine
         run: |
           uname -a
@@ -90,6 +91,28 @@ jobs:
             http://127.0.0.1:5173/rpc/usage/breakdown > /tmp/zeyluna-usage.json
           grep -q 'totals' /tmp/zeyluna-usage.json
           echo 'Session, visual interface and real Usage data proved'
+
+      # Friend architecture proof after sign-in: several real agents with
+      # their own personas in the sidebar, dark interface, Router and
+      # Usage & Billing settings. Captured from the real session, never demo.
+      - name: Capture multi-agent sidebar and settings after sign-in
+        run: |
+          for spec in 'Research:#A97EFE::shape_5' 'Code:#1CC3B0::shape_2' 'Operations:#FF781C::shape_1'; do
+            name="${spec%%:*}"; color="${spec#*:}"
+            curl -fsS -b /tmp/zeyluna-cookies.txt -H 'Content-Type: application/json' \
+              -d "{\"json\":{\"name\":\"$name\",\"color\":\"$color\"}}" \
+              http://127.0.0.1:5173/rpc/bots/create > "/tmp/zeyluna-bot-$name.json"
+            grep -q "$name" "/tmp/zeyluna-bot-$name.json"
+          done
+          node scripts/capture-installed-session.mjs /tmp/zeyluna-cookies.txt zeyluna-session
+          ls -lh zeyluna-session-*.png
+
+      - name: Upload the after-sign-in captures
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zeyluna-session-interface
+          path: zeyluna-session-*.png
+          if-no-files-found: error
 
       # Account creation behind a forwarded/proxied https address (the GitHub
       # Codespaces case): the public origins name that address, the browser

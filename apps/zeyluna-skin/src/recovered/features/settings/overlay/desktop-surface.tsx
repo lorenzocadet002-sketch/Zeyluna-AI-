@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 // @evidence src/app/dist/renderer/assets/index-BlqerJhg.js#byteOffset=36041 (released Settings Retry copy)
 import type { ProductionCoordinatorClient } from "../../../../production/coordinator-client";
+import { ZeylunaRouterPanel } from "../../../../zeyluna/RouterPanel";
 import { ZeylunaUsagePanel } from "../../../../zeyluna/UsagePanel";
-import { ZeylunaLocalPanel } from "../../../../zeyluna/ZeylunaLocalPanel";
 // @evidence src/app/dist/renderer/assets/index-BlqerJhg.js#L1
 import type {
   DesktopBridge,
@@ -43,12 +43,9 @@ import type { SettingsNotice } from "./notice";
 import { SettingsNoticeView, settingsNoticeFromEvent } from "./notice";
 import {
   GeneralSettingsPanel,
-  RouterSettingsPanel,
   UpdatesSettingsPanel,
   UsageSettingsPanel,
 } from "./panels";
-import type { RouterProviderId } from "./router";
-import { DEFAULT_ROUTER_PROVIDER, loadRouterProvider, saveRouterProvider } from "./router";
 import type { SettingsSectionId } from "./view";
 import { SettingsModalShell } from "./view";
 
@@ -81,8 +78,6 @@ export function SettingsDesktopSurface({
   const [reload, setReload] = useState(0);
   const [surfaceNotice, setSurfaceNotice] = useState<SettingsNotice | null>(null);
   const [cancelTrialDialogOpen, setCancelTrialDialogOpen] = useState(false);
-  const [routerProvider, setRouterProvider] = useState<RouterProviderId>(DEFAULT_ROUTER_PROVIDER);
-  const [routerPending, setRouterPending] = useState(false);
   const handleCancelTrialDialogOpen = useCallback(
     (open: boolean) => setCancelTrialDialogOpen(open),
     [],
@@ -207,21 +202,6 @@ export function SettingsDesktopSurface({
       unsubscribe();
     };
   }, [bridge, coordinatorClient, handleNotice, isOpen, onStatus, reload]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    let active = true;
-    void loadRouterProvider(bridge.agent.clientPersistence)
-      .then((provider) => {
-        if (active) setRouterProvider(provider);
-      })
-      .catch(() => {
-        if (active) setRouterProvider(DEFAULT_ROUTER_PROVIDER);
-      });
-    return () => {
-      active = false;
-    };
-  }, [bridge, isOpen]);
 
   const mutate = async <Value,>(
     action: () => Promise<Value>,
@@ -396,34 +376,8 @@ export function SettingsDesktopSurface({
                 theme={snapshot.theme}
               />
             );
-          if (section === "local") return <ZeylunaLocalPanel />;
           if (section === "usage") return <ZeylunaUsagePanel state={snapshot.usage} />;
-          if (section === "router")
-            return (
-              <RouterSettingsPanel
-                onChange={async (provider) => {
-                  if (routerPending || provider === routerProvider) return;
-                  const previous = routerProvider;
-                  setRouterProvider(provider);
-                  setRouterPending(true);
-                  try {
-                    await saveRouterProvider(bridge.agent.clientPersistence, provider);
-                  } catch (reason) {
-                    setRouterProvider(previous);
-                    const message = reason instanceof Error ? reason.message : String(reason);
-                    publishSurfaceNotice(
-                      { kind: "error", operation: "settings-router-provider", message },
-                      handleNotice,
-                      onStatus,
-                    );
-                  } finally {
-                    setRouterPending(false);
-                  }
-                }}
-                pending={routerPending}
-                provider={routerProvider}
-              />
-            );
+          if (section === "router" || section === "local") return <ZeylunaRouterPanel />;
           return (
             <UpdatesSettingsPanel
               autoUpdateWhenIdle={snapshot.update?.autoUpdateWhenIdleOptIn ?? false}

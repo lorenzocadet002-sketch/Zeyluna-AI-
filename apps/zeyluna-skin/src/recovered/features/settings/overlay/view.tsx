@@ -19,8 +19,8 @@ export interface SettingsSection {
 /** Exact registry recovered from main renderer binding wDn. */
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { id: "general", label: "General", icon: "settings-gear" },
-  { id: "local", label: "Local", icon: "git-branch" },
-  { id: "usage", label: "Usage", icon: "chart-bars" },
+  { id: "router", label: "Router", icon: "git-branch" },
+  { id: "usage", label: "Usage & Billing", icon: "chart-bars" },
   { id: "beta", label: "Updates", icon: "cloud-download" },
 ];
 

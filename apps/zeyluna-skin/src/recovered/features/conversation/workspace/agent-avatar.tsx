@@ -1,6 +1,9 @@
 import { type CSSProperties, useMemo } from "react";
-import { AnimatedReferenceBall } from "../../../../zeyluna/RealisticBall";
-import { resolvePersonaColor, resolvePersonaShape } from "../../onboarding/signed-in/character";
+import {
+  OnboardingCharacter,
+  resolvePersonaColor,
+  resolvePersonaShape,
+} from "../../onboarding/signed-in/character";
 import type { OnboardingCharacterState } from "../../onboarding/signed-in/scene";
 
 // @evidence src/app/dist/renderer/assets/index-UbX-y3il.js#byteOffset=2302348 (Iee avatar dispatcher; Mac SHA256 ef4e9831b65d39633f09c9ad0c083b98b7ebf52e3bb558182a3dcd717...)
@@ -119,10 +122,10 @@ function PersonaMark({
 } & Pick<AgentAvatarProps, "isStatic" | "paused" | "emphasis" | "avatarSurface"> & {
     sizePx: number;
   }) {
-  void agentId;
-  void state;
-  // Same bot everywhere: the shared safe application/Gateway state drives
-  // the pane and the other surfaces, not a local copy per avatar.
+  void avatarSurface;
+  // Friend architecture restored: each agent renders its own colored
+  // persona (shape + color); the black identity ball is one persona among
+  // the others, not the only avatar.
   return (
     <span
       aria-hidden="true"
@@ -131,12 +134,23 @@ function PersonaMark({
       data-avatar-shape={shape}
       data-size={typeof size === "string" ? size : undefined}
       data-emphasis={emphasis || undefined}
-      style={{ ...avatarStyle(sizePx), display: "inline-block", overflow: "visible" }}
+      style={{
+        ...avatarStyle(sizePx),
+        display: "inline-block",
+        overflow: "visible",
+        filter: emphasis
+          ? "drop-shadow(0 0 3px color-mix(in srgb, currentColor 32%, transparent))"
+          : undefined,
+      }}
     >
-      <AnimatedReferenceBall
+      <OnboardingCharacter
+        color={color}
+        emphasis={emphasis}
         paused={paused === true || isStatic === true}
-        size={sizePx}
-        surface={avatarSurface ?? "agent"}
+        shape={shape}
+        sizePx={sizePx}
+        sourceId={`sand-agent-mark-source-${agentId}`}
+        state={state}
       />
     </span>
   );

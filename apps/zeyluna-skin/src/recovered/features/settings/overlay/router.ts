@@ -1,6 +1,11 @@
 import type { AgentDesktopBridge } from "../../../contracts/desktop-bridge";
 
-export type RouterProviderId = "cursor" | "claude-code" | "codex" | "openrouter";
+export type RouterProviderId =
+  | "local"
+  | "anthropic-api"
+  | "openai-api"
+  | "openrouter"
+  | "custom-endpoint";
 
 export interface RouterProvider {
   readonly id: RouterProviderId;
@@ -10,39 +15,47 @@ export interface RouterProvider {
   readonly usageSource: "cursor" | "external";
 }
 
-export const DEFAULT_ROUTER_PROVIDER: RouterProviderId = "cursor";
+export const DEFAULT_ROUTER_PROVIDER: RouterProviderId = "local";
 export const ROUTER_PROVIDER_PERSISTENCE_KEY = "settings.router-provider.v1";
 
+/**
+ * Friend Router architecture, Zeyluna routing rules: your own API keys or
+ * local models only. No personal subscription, OAuth or provider CLI.
+ */
 export const ROUTER_PROVIDERS: readonly RouterProvider[] = [
   {
-    id: "cursor",
-    label: "Zeyluna AI Local",
-    description: "Local model on your machine, with no cloud and no external account.",
-    usageDescription: "Local usage only: no billing, no cloud credits.",
+    id: "local",
+    label: "Local model",
+    description: "A model running on your own machine (Ollama, LM Studio, llama.cpp). No cloud, no external account.",
+    usageDescription: "Local usage only: no billing, no cloud credits. Tokens are counted in Usage & Billing.",
     usageSource: "cursor",
   },
   {
-    id: "claude-code",
-    label: "Claude Code",
-    description: "Use Anthropic's Claude Code provider for agent requests.",
-    usageDescription:
-      "Claude Code usage is managed by your Anthropic account and is not exposed as an in-app meter.",
+    id: "anthropic-api",
+    label: "Anthropic API key",
+    description: "Your own Anthropic API key. Requests go to Anthropic with your key, on your account.",
+    usageDescription: "Spend and limits stay on your Anthropic account; recorded tokens and cost appear in Usage & Billing.",
     usageSource: "external",
   },
   {
-    id: "codex",
-    label: "Codex",
-    description: "Use OpenAI's Codex provider for agent requests.",
-    usageDescription:
-      "Codex usage is managed by your OpenAI account and is not exposed as an in-app meter.",
+    id: "openai-api",
+    label: "OpenAI API key",
+    description: "Your own OpenAI API key. Requests go to OpenAI with your key, on your account.",
+    usageDescription: "Spend and limits stay on your OpenAI account; recorded tokens and cost appear in Usage & Billing.",
     usageSource: "external",
   },
   {
     id: "openrouter",
-    label: "OpenRouter",
-    description: "Use models and billing from your OpenRouter account.",
-    usageDescription:
-      "OpenRouter usage and spend are managed in your OpenRouter account and are not exposed as an in-app meter.",
+    label: "OpenRouter API key",
+    description: "Your own OpenRouter API key, for the models available through your account.",
+    usageDescription: "OpenRouter spend and limits stay on your account; recorded tokens and cost appear in Usage & Billing.",
+    usageSource: "external",
+  },
+  {
+    id: "custom-endpoint",
+    label: "Custom endpoint",
+    description: "Any OpenAI-compatible endpoint you control, with your own key if it needs one.",
+    usageDescription: "Billing stays with that endpoint; recorded tokens appear in Usage & Billing.",
     usageSource: "external",
   },
 ];
@@ -66,8 +79,15 @@ export function parseRouterProviderPreference(raw: string | null): RouterProvide
     if (typeof value !== "object" || value == null || Array.isArray(value))
       return DEFAULT_ROUTER_PROVIDER;
     const record = value as Record<string, unknown>;
-    if (record.schemaVersion !== 1 || !isRouterProviderId(record.provider))
-      return DEFAULT_ROUTER_PROVIDER;
+    if (record.schemaVersion !== 1) return DEFAULT_ROUTER_PROVIDER;
+    const legacy: Record<string, RouterProviderId> = {
+      cursor: "local",
+      "claude-code": "anthropic-api",
+      codex: "openai-api",
+    };
+    if (typeof record.provider === "string" && legacy[record.provider])
+      return legacy[record.provider]!;
+    if (!isRouterProviderId(record.provider)) return DEFAULT_ROUTER_PROVIDER;
     return record.provider;
   } catch {
     return DEFAULT_ROUTER_PROVIDER;
