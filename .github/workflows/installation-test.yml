@@ -1,10 +1,16 @@
-# Manual only: proves the public installer end to end on a clean GitHub
-# Linux runner (Docker preinstalled). It does not replace a test on a
-# representative user machine.
+# Proves the public installer end to end on a clean GitHub Linux runner
+# (Docker preinstalled). Runs manually, and automatically whenever the
+# installer or this test changes on main. It does not replace a test on
+# a representative user machine.
 name: Installation test
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/installation-test.yml
+      - infra/compose/zeyluna-install.sh
 
 permissions:
   contents: read
