@@ -1,6 +1,6 @@
 {
   "name": "@zeyluna/skin",
-  "version": "0.31.3",
+  "version": "0.31.4",
   "private": true,
   "type": "module",
   "description": "Zeyluna AI main interface: visual design connected to the Zeyluna 0.30.0 features.",

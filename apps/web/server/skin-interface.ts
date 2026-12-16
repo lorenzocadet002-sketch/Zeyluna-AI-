@@ -40,9 +40,13 @@ export function hasSkinInterface(root: string, env: NodeJS.ProcessEnv = process.
 
 function skinIndexHtml(dist: string): string {
   const html = readFileSync(path.join(dist, "index.html"), "utf8");
-  return html
-    .replaceAll("./assets/", "/skin-assets/")
-    .replace("</head>", "<script>window.__zeylunaRealInstallation=true;</script></head>");
+  return (
+    html
+      .replaceAll("./assets/", "/skin-assets/")
+      // A data attribute, not an inline script: the preview CSP blocks
+      // inline scripts, and the skin reads this to enforce sign-in.
+      .replace("<html", '<html data-zeyluna-real-installation="true"')
+  );
 }
 
 /** Serves the skin shell and its assets; everything else falls through. */

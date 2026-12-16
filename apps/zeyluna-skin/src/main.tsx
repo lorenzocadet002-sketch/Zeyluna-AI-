@@ -29,9 +29,7 @@ async function hasRealSession(): Promise<boolean | null> {
 }
 
 async function start() {
-  const realInstallation =
-    (window as unknown as { __zeylunaRealInstallation?: boolean }).__zeylunaRealInstallation ===
-    true;
+  const realInstallation = document.documentElement.dataset.zeylunaRealInstallation === "true";
   const session = realInstallation ? await hasRealSession() : true;
   if (session === null) {
     const root = document.getElementById("root");

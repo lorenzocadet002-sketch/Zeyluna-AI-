@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.31.4] - 2026-12-16
+
+- Fixed the sign-in gate in the real installation: the marker is now a data attribute the content security policy allows, so a fresh installation opens account creation instead of demo mode.
+
 ## [0.31.3] - 2026-12-16
 
 - The friend's visual interface is now the main interface in the real
