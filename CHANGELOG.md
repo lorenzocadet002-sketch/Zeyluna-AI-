@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.30.1] - 2026-12-16
+
+### Changed
+
+- **Account screens:** The Zeyluna AI logo and browser icon now appear on sign-in and account creation. The background and account system are unchanged.
+
 ## [0.30.0] - 2026-12-14
 
 ### Added

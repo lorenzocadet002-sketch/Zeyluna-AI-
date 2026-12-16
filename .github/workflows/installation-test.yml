@@ -11,6 +11,8 @@ on:
     paths:
       - .github/workflows/installation-test.yml
       - infra/compose/zeyluna-install.sh
+      - apps/web/public/zeyluna-logo.svg
+      - apps/web/src/pages/auth/Auth.tsx
 
 permissions:
   contents: read
