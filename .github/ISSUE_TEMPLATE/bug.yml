@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        For **security vulnerabilities**, email [security@Zeyluna AI](mailto:security@Zeyluna AI) — do not use this form. See [SECURITY.md](https://github.com/lorenzocadet002-sketch/zeyluna-ai).
+        For **security vulnerabilities**, email the repository Security tab — do not use this form. See [SECURITY.md](https://github.com/lorenzocadet002-sketch/Zeyluna-AI-).
 
   - type: textarea
     id: description

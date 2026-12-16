@@ -38,7 +38,7 @@ whatever this setting says. Details and the threat model are in
 
 **The key.** Content is encrypted under keys derived from `ENCRYPTION_KEY` (and
 `ENCRYPTION_MASTER_KEYS`, if set). Without them, a backup of the database and `DATA_DIR` cannot
-be read, by you or by anyone else. `install-images.sh` says so once, when it generates the key:
+be read, by you or by anyone else. `zeyluna-install.sh` says so once, when it generates the key:
 
 ```text
 Back up ENCRYPTION_KEY from /path/to/rakazo/.env. Encrypted content cannot be recovered without it.
@@ -52,7 +52,7 @@ It never prints the key. Store a copy somewhere other than the server and its ba
 | --------------------------------------------------------------------------- | ------------------------------------------------ |
 | Compose files, published images, Railway                                    | `on`                                             |
 | Desktop app, **This computer**                                              | `off` (the computer's disk encryption covers it) |
-| Source checkout with `NODE_ENV=development` or `RAKAZO_ALLOW_DEV_SECRETS=1` | `off`                                            |
+| Source checkout with `NODE_ENV=development` or `ZEYLUNA_ALLOW_DEV_SECRETS=1` | `off`                                            |
 
 With `off`, new content and files are stored readable, so you can query your own database
 directly and a lost key cannot lose them. Content encrypted earlier still reads with the key, so
@@ -63,8 +63,8 @@ To switch on later, set `CONTENT_ENCRYPTION=on`, restart, then encrypt what was 
 it was off. From the published-images folder (other stacks use their own Compose file):
 
 ```bash
-docker compose -f docker-compose.images.yml exec api pnpm --filter @rakazo/api content-encryption migrate
-docker compose -f docker-compose.images.yml exec api pnpm --filter @rakazo/api content-encryption status
+docker compose -f docker-compose.images.yml exec api pnpm --filter ./apps/api content-encryption migrate
+docker compose -f docker-compose.images.yml exec api pnpm --filter ./apps/api content-encryption status
 ```
 
 Search works in both modes and while rows are mixed.
@@ -212,8 +212,8 @@ is mounted. It skips homes already stored, so it can be stopped and run again. E
 downloaded and checked before the home counts as moved. It never deletes local files.
 
 ```bash
-docker compose -f docker-compose.images.yml exec api pnpm --filter @rakazo/api home-storage migrate --dry-run
-docker compose -f docker-compose.images.yml exec api pnpm --filter @rakazo/api home-storage migrate
+docker compose -f docker-compose.images.yml exec api pnpm --filter ./apps/api home-storage migrate --dry-run
+docker compose -f docker-compose.images.yml exec api pnpm --filter ./apps/api home-storage migrate
 ```
 
 Homes listed as having no computer belong to bots that no longer exist; they are left alone.
@@ -236,8 +236,8 @@ shared data volume while the home writers are stopped:
 
 ```sh
 docker compose -f docker-compose.images.yml stop api worker
-docker compose -f docker-compose.images.yml run --rm --no-deps api pnpm --filter @rakazo/api home-storage localize --dry-run
-docker compose -f docker-compose.images.yml run --rm --no-deps api pnpm --filter @rakazo/api home-storage localize
+docker compose -f docker-compose.images.yml run --rm --no-deps api pnpm --filter ./apps/api home-storage localize --dry-run
+docker compose -f docker-compose.images.yml run --rm --no-deps api pnpm --filter ./apps/api home-storage localize
 ```
 
 The dry run lists candidates. After a successful conversion, set `HOME_STORAGE=local` in
@@ -280,8 +280,8 @@ node dist/cli/shared-storage.js push-tokens --dry-run
 node dist/cli/shared-storage.js push-tokens
 
 # Source checkout equivalents:
-pnpm --filter @rakazo/api shared-storage artifacts
-pnpm --filter @rakazo/api shared-storage push-tokens
+pnpm --filter ./apps/api shared-storage artifacts
+pnpm --filter ./apps/api shared-storage push-tokens
 ```
 
 The artifact migration uploads and decrypts each file to verify it before conditionally

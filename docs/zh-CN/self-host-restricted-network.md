@@ -21,8 +21,8 @@ raw GitHub 不可用时，将以下示例地址替换为自己的可信 HTTPS �
 export RAKAZO_INSTALLER_URL=https://github.com/lorenzocadet002-sketch/zeyluna-ai
 export RAKAZO_DOWNLOAD_BASE=https://github.com/lorenzocadet002-sketch/zeyluna-ai
 mkdir -p rakazo && cd rakazo &&
-curl -fsSL -o install-images.sh "${RAKAZO_INSTALLER_URL}" &&
-bash install-images.sh --prepare-only
+curl -fsSL -o zeyluna-install.sh "${RAKAZO_INSTALLER_URL}" &&
+bash zeyluna-install.sh --prepare-only
 ```
 
 `RAKAZO_INSTALLER_URL` 供这条 curl 命令下载脚本，`RAKAZO_DOWNLOAD_BASE` 决定脚本下载 Compose 文件的位置。
@@ -31,9 +31,9 @@ GitHub 完全受阻时，两者都要设置。地址末尾的斜杠会被移除�
 如果已将 `docker-compose.images.yml` 和 `.env.images.example` 放在安装目录：
 
 ```bash
-bash install-images.sh --local --prepare-only
+bash zeyluna-install.sh --local --prepare-only
 # 等价的环境设置：
-RAKAZO_DOWNLOAD_SKIP_EXISTING=1 bash install-images.sh --prepare-only
+RAKAZO_DOWNLOAD_SKIP_EXISTING=1 bash zeyluna-install.sh --prepare-only
 ```
 
 `--local` 只跳过已有文件，缺失文件仍会下载。`--prepare-only` 创建 `.env`，但不启动服务。
@@ -43,7 +43,7 @@ RAKAZO_DOWNLOAD_SKIP_EXISTING=1 bash install-images.sh --prepare-only
 先将两个必需文件放入安装目录，并在 Docker 主机预加载所有必需容器镜像，再运行：
 
 ```bash
-bash install-images.sh --offline
+bash zeyluna-install.sh --offline
 ```
 
 即使已有 `.env`，缺少任意必需文件也会在调用 Compose 前失败。

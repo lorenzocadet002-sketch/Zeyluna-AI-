@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# install-images.sh names ENCRYPTION_KEY and its .env once, when it generates the key,
+# zeyluna-install.sh names ENCRYPTION_KEY and its .env once, when it generates the key,
 # and never prints the key itself.
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
-src="$root/install-images.sh"
+src="$root/zeyluna-install.sh"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/install-images-key.XXXXXX")"

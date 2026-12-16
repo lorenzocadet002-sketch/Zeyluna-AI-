@@ -14,7 +14,7 @@ English | [简体中文](./zh-CN/self-host-backups.md)
 
 This dumps Postgres (`pg_dump`) and archives `data/` into `backups/<stamp>/`. Backup
 directories have mode `0700`, and both artifacts have mode `0600`, including on reused paths.
-A missing `data/` fails the backup; `RAKAZO_BACKUP_SKIP_HOMES=1` backs up only the database and
+A missing `data/` fails the backup; `ZEYLUNA_BACKUP_SKIP_HOMES=1` backs up only the database and
 writes an empty archive that restore treats as omitted homes. A failed dump or archive leaves a
 previous backup under the same stamp intact. Use a fresh stamp if the destination contains other
 files. The script reserves `backups/.pending/` for work in progress. If a run is killed during
@@ -61,8 +61,8 @@ need that rollback. This script does not consume the production snapshot's custo
 For the single-VM production layout, install `infra/compose/backup-prod.sh` as
 `/usr/local/sbin/rakazo-backup` and enable the supplied `rakazo-backup.timer`. It creates a verified
 Postgres custom-format dump plus an application-data archive under `/var/backups/rakazo`, with mode
-`0600`. It keeps up to `RAKAZO_BACKUP_KEEP` verified snapshots (default `3`), bounded by
-`RAKAZO_BACKUP_MAX_GB` (default `50` GiB), and reserves `RAKAZO_BACKUP_MIN_FREE_GB` (default `5`
+`0600`. It keeps up to `ZEYLUNA_BACKUP_KEEP` verified snapshots (default `3`), bounded by
+`ZEYLUNA_BACKUP_MAX_GB` (default `50` GiB), and reserves `ZEYLUNA_BACKUP_MIN_FREE_GB` (default `5`
 GiB) of free disk space. Before starting, it removes abandoned partial snapshots and excess history,
 then checks capacity by scaling only the previous appdata archive by appdata source growth,
 plus the previous database dump size. Snapshots without source-size
@@ -71,8 +71,8 @@ verified snapshot when capacity is insufficient, caps output file sizes, and rem
 partial snapshot. Local snapshots alone do not survive losing the host; encrypt them and copy them
 off-site as described below.
 
-The scheduled backup uses `/srv/rakazo` by default. For another deployment directory, set
-`RAKAZO_DEPLOY_DIR=/absolute/path/to/checkout` in a root-owned `/etc/rakazo/backup.env`
+The scheduled backup uses `/srv/zeyluna` by default. For another deployment directory, set
+`ZEYLUNA_DEPLOY_DIR=/absolute/path/to/checkout` in a root-owned `/etc/zeyluna/backup.env`
 (mode `0600`). The service reads this optional file on each run; the script uses the selected
 checkout's `.env` and production Compose file. If the stack was started with a custom `-p`,
 set the same `COMPOSE_PROJECT_NAME` in that file. Set the retention and space settings there too.
@@ -81,14 +81,14 @@ When updating an existing installation, reinstall the script and units, then run
 
 ### Published-images installs
 
-The same script backs up an install made with `install-images.sh`, which has no checkout. Set
-`RAKAZO_DEPLOY_DIR` to the directory holding `docker-compose.images.yml` and `.env`; with no
+The same script backs up an install made with `zeyluna-install.sh`, which has no checkout. Set
+`ZEYLUNA_DEPLOY_DIR` to the directory holding `docker-compose.images.yml` and `.env`; with no
 production Compose file there, the script uses `docker-compose.images.yml` and, when present,
-`docker-compose.override.yml`. For any other set of files, list them in `RAKAZO_COMPOSE_FILE`, in
+`docker-compose.override.yml`. For any other set of files, list them in `ZEYLUNA_COMPOSE_FILE`, in
 order, as paths inside the deployment directory, separated the way the
 [updater](./self-host-upgrading.md#deployments-that-layer-a-compose-overlay) takes them. A list
 already set in the deployment's `.env` for the updater is used as it is; a value in
-`/etc/rakazo/backup.env` takes its place.
+`/etc/zeyluna/backup.env` takes its place.
 
 Fetch the script and units for the release you run, then enable the timer:
 
@@ -99,16 +99,16 @@ sudo chmod 755 /usr/local/sbin/rakazo-backup
 for unit in rakazo-backup.service rakazo-backup.timer; do
   sudo curl -fsSL "$base/systemd/$unit" -o "/etc/systemd/system/$unit"
 done
-sudo install -d -m 700 /etc/rakazo
-printf '\nRAKAZO_DEPLOY_DIR=%s\n' "$PWD" | sudo tee -a /etc/rakazo/backup.env >/dev/null
-sudo chmod 600 /etc/rakazo/backup.env
+sudo install -d -m 700 /etc/zeyluna
+printf '\nZEYLUNA_DEPLOY_DIR=%s\n' "$PWD" | sudo tee -a /etc/zeyluna/backup.env >/dev/null
+sudo chmod 600 /etc/zeyluna/backup.env
 sudo systemctl daemon-reload
 sudo systemctl enable --now rakazo-backup.timer
 sudo systemctl start rakazo-backup.service
 ```
 
 Run it from the deployment directory. The deployment directory is added to
-`/etc/rakazo/backup.env` on a line of its own, without replacing settings already there. The
+`/etc/zeyluna/backup.env` on a line of its own, without replacing settings already there. The
 last command takes the first backup now, so a misconfiguration shows at once in
 `journalctl -u rakazo-backup.service`. [Restoring](#restoring-an-encrypted-backup) says what to
 change for this install. That first backup is plaintext until you set recipients as described under
@@ -123,11 +123,11 @@ bash backup-drill.sh ./<stamp> rakazo-backup.key
 
 This stack runs Postgres 16, so the drill needs `pg_restore` 16 or newer. A file list in `.env`
 that uses a `$` reference is refused, since the script does not expand it: set the plain list
-in `/etc/rakazo/backup.env`.
+in `/etc/zeyluna/backup.env`.
 
 For a dedicated backup disk, mount it persistently and bind its `backups` directory onto
 `/var/backups` in `/etc/fstab`. Add `x-systemd.requires-mounts-for=/mnt/your-backup-volume` to the bind
-mount options. Set `RAKAZO_BACKUP_REQUIRE_VOLUME=1` and add a service drop-in containing
+mount options. Set `ZEYLUNA_BACKUP_REQUIRE_VOLUME=1` and add a service drop-in containing
 `RequiresMountsFor=/var/backups` and `AssertPathIsMountPoint=/var/backups` under `[Unit]`. The script
 then refuses to fall back to root storage if the mount is missing or points at the root filesystem.
 
@@ -148,11 +148,11 @@ a `-pq` key. This needs age 1.3 or newer wherever you generate keys, back up or 
 distribution packages are older, so `harden-host.sh` installs a current release on the server. When
 replacing a classic key, keep its identity until every snapshot encrypted to it has expired. Then
 set the public keys in
-`/etc/rakazo/backup.env`, separated by spaces, or point at a recipients file with one key per line:
+`/etc/zeyluna/backup.env`, separated by spaces, or point at a recipients file with one key per line:
 
 ```env
-RAKAZO_BACKUP_AGE_RECIPIENTS=age1pq1exampleprimaryrecipient age1pq1examplerecoveryrecipient
-# or: RAKAZO_BACKUP_AGE_RECIPIENTS_FILE=/etc/rakazo/backup-recipients.txt
+ZEYLUNA_BACKUP_AGE_RECIPIENTS=age1pq1exampleprimaryrecipient age1pq1examplerecoveryrecipient
+# or: ZEYLUNA_BACKUP_AGE_RECIPIENTS_FILE=/etc/zeyluna/backup-recipients.txt
 ```
 
 With recipients set, each snapshot holds `rakazo.dump.age`, `appdata.tgz.age`, `SOURCE_SIZE_KB`,
@@ -163,16 +163,16 @@ files.
 
 Without recipients the backup stays plaintext as before, logs a warning, and the host check alerts
 that the latest backup is not encrypted. After the first encrypted backup, a run without recipients
-fails instead of quietly writing plaintext. Set `RAKAZO_BACKUP_ALLOW_PLAINTEXT=1` only to accept
+fails instead of quietly writing plaintext. Set `ZEYLUNA_BACKUP_ALLOW_PLAINTEXT=1` only to accept
 plaintext on purpose; it also silences the host-check alert.
 
-For an off-site copy, install `rclone` and set `RAKAZO_BACKUP_OFFSITE_REMOTE` to any
+For an off-site copy, install `rclone` and set `ZEYLUNA_BACKUP_OFFSITE_REMOTE` to any
 [rclone remote](https://rclone.org/overview/) and path, such as an S3-compatible bucket or an SFTP
 server. Configure the remote with rclone's own settings in the same file, for example:
 
 ```env
-RAKAZO_BACKUP_OFFSITE_REMOTE=offsite:rakazo-backups
-RAKAZO_BACKUP_OFFSITE_KEEP=14
+ZEYLUNA_BACKUP_OFFSITE_REMOTE=offsite:rakazo-backups
+ZEYLUNA_BACKUP_OFFSITE_KEEP=14
 RCLONE_CONFIG_OFFSITE_TYPE=s3
 RCLONE_CONFIG_OFFSITE_PROVIDER=Other
 RCLONE_CONFIG_OFFSITE_ENDPOINT=https://s3.example.com
@@ -182,8 +182,8 @@ RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY=replace-me
 
 After each verified local snapshot, the encrypted files are uploaded to `<remote>/<stamp>/`,
 checked with `rclone check`, and only then given `SHA256SUMS`, which marks the copy complete. Off-site copies require encryption. The remote
-keeps the newest `RAKAZO_BACKUP_OFFSITE_KEEP` complete snapshots (default `14`), independent of
-`RAKAZO_BACKUP_KEEP`; only stamp-named directories are removed. Set it to `0` to leave deletion to
+keeps the newest `ZEYLUNA_BACKUP_OFFSITE_KEEP` complete snapshots (default `14`), independent of
+`ZEYLUNA_BACKUP_KEEP`; only stamp-named directories are removed. Set it to `0` to leave deletion to
 the bucket's lifecycle rules, so the credentials need list, read and write but no delete permission. A failed upload keeps the
 local snapshot but fails the service, so the backup alert fires.
 
@@ -210,7 +210,7 @@ snapshot and volume names first. `VOLUME` must name the volume the API currently
 `/data`, which can differ when the stack uses another project name.
 
 For a [published-images install](#published-images-installs), run the same steps from its
-deployment directory in place of `/srv/rakazo`, with
+deployment directory in place of `/srv/zeyluna`, with
 `COMPOSE="sudo docker compose --env-file .env -f docker-compose.images.yml"` (add `-f` for each
 overlay you layer) and `VOLUME=rakazo_appdata`. That stack's `supervisor` also writes to the
 volume, so stop and start `api worker web supervisor` wherever the steps name `api worker web`.
@@ -221,10 +221,10 @@ umask 077
 COMPOSE="sudo docker compose --env-file .env -f infra/compose/docker-compose.prod.yml"
 VOLUME=rakazo-prod_appdata
 
-ssh deploy@app.example.com "cd /srv/rakazo && $COMPOSE stop api worker web"
+ssh deploy@app.example.com "cd /srv/zeyluna && $COMPOSE stop api worker web"
 ROLLBACK_DUMP="$(mktemp "$PWD/before-restore.dump.XXXXXX")"
 if ! ssh deploy@app.example.com \
-  "cd /srv/rakazo && $COMPOSE exec -T postgres sh -c 'pg_dump -Fc -U \"\$POSTGRES_USER\" \"\$POSTGRES_DB\"'" \
+  "cd /srv/zeyluna && $COMPOSE exec -T postgres sh -c 'pg_dump -Fc -U \"\$POSTGRES_USER\" \"\$POSTGRES_DB\"'" \
   > "$ROLLBACK_DUMP"; then
   printf 'Pre-restore dump failed. Do not use the partial file at %s. Keep the application stopped.\n' "$ROLLBACK_DUMP" >&2
   exit 1
@@ -239,12 +239,12 @@ age -d -i rakazo-backup.key <stamp>/appdata.tgz.age | ssh deploy@app.example.com
   "sudo tar -xzf - --numeric-owner -C '$RESTORE/staged'"
 
 age -d -i rakazo-backup.key <stamp>/rakazo.dump.age | ssh deploy@app.example.com \
-  "cd /srv/rakazo && $COMPOSE exec -T postgres sh -c 'pg_restore --clean --if-exists --no-owner --exit-on-error --single-transaction -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\"'"
+  "cd /srv/zeyluna && $COMPOSE exec -T postgres sh -c 'pg_restore --clean --if-exists --no-owner --exit-on-error --single-transaction -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\"'"
 
 ssh deploy@app.example.com \
   "sudo mv -- '$APPDATA' '$RESTORE/previous' && sudo mv -- '$RESTORE/staged' '$APPDATA'"
 ssh deploy@app.example.com \
-  "cd /srv/rakazo && $COMPOSE up -d --force-recreate --wait --pull never api worker web"
+  "cd /srv/zeyluna && $COMPOSE up -d --force-recreate --wait --pull never api worker web"
 ```
 
 The archive must extract successfully before the SQL import starts. The clean staging directory
@@ -278,8 +278,8 @@ stops without it. Do not run the migrations first: tables newer than the snapsho
 the restore. The procedure's final start applies them.
 
 ```bash
-ssh deploy@app.example.com "cd /srv/rakazo && $COMPOSE up -d --wait postgres"
-ssh deploy@app.example.com "cd /srv/rakazo && $COMPOSE exec -T postgres sh -c 'psql -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -c \"CREATE ROLE rakazo_app NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE\"'"
+ssh deploy@app.example.com "cd /srv/zeyluna && $COMPOSE up -d --wait postgres"
+ssh deploy@app.example.com "cd /srv/zeyluna && $COMPOSE exec -T postgres sh -c 'psql -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -c \"CREATE ROLE rakazo_app NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE\"'"
 ```
 
 ## Point-in-time recovery
@@ -336,7 +336,7 @@ cluster's system identifier, so a new cluster never overwrites an old one's WAL.
 
 The sidecar's health check fails when an upload has waited over ten minutes, streaming is paused,
 nothing is streaming from the slot, or the last base backup is over 30 hours old. With
-`RAKAZO_MONITOR_COMPOSE_PROJECT` set, the host check alerts on it. For details:
+`ZEYLUNA_MONITOR_COMPOSE_PROJECT` set, the host check alerts on it. For details:
 
 ```bash
 sudo docker compose --env-file .env -f infra/compose/docker-compose.prod.yml exec pitr rakazo-pitr health
@@ -357,11 +357,11 @@ unless it names a zone:
 
 ```bash
 COMPOSE="sudo docker compose --env-file .env -f infra/compose/docker-compose.prod.yml"
-ssh deploy@app.example.com "cd /srv/rakazo && $COMPOSE stop api worker web pitr postgres"
+ssh deploy@app.example.com "cd /srv/zeyluna && $COMPOSE stop api worker web pitr postgres"
 ssh deploy@app.example.com \
-  "cd /srv/rakazo && sudo infra/compose/pitr.sh restore '2026-01-31 09:41:00+00' rakazo-prod_postgres" \
+  "cd /srv/zeyluna && sudo infra/compose/pitr.sh restore '2026-01-31 09:41:00+00' rakazo-prod_postgres" \
   < rakazo-backup.key
-ssh deploy@app.example.com "cd /srv/rakazo && $COMPOSE up -d --wait"
+ssh deploy@app.example.com "cd /srv/zeyluna && $COMPOSE up -d --wait"
 ```
 
 The restore uses the newest base backup that finished before the target, replays WAL up to it, and
@@ -370,7 +370,7 @@ CI deploys during recovery. Once the restored database checks out, remove the ol
 
 ```bash
 ssh deploy@app.example.com \
-  "cd /srv/rakazo && $COMPOSE run --rm --no-deps --entrypoint sh postgres -c 'rm -rf \"\$PGDATA\".before-restore-*'"
+  "cd /srv/zeyluna && $COMPOSE run --rm --no-deps --entrypoint sh postgres -c 'rm -rf \"\$PGDATA\".before-restore-*'"
 ```
 
 To turn it off, remove `pitr` from `COMPOSE_PROFILES`, then run `sudo infra/compose/pitr.sh disable`.

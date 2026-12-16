@@ -48,12 +48,12 @@ Treat any other error as temporary and retry.
 Cloudflare receives mail for every name only on a domain's apex, such as `example-bots.com`, not
 on a subdomain, so set `INBOUND_EMAIL_DOMAIN=example-bots.com` too. Add the domain to Cloudflare,
 turn on **Email Routing**, then deploy this Worker
-with `RAKAZO_URL` set to your public URL and `INBOUND_EMAIL_SECRET` stored as a secret:
+with `ZEYLUNA_URL` set to your public URL and `INBOUND_EMAIL_SECRET` stored as a secret:
 
 ```js
 export default {
   async email(message, env) {
-    const url = new URL("/api/v1/email/inbound", env.RAKAZO_URL);
+    const url = new URL("/api/v1/email/inbound", env.ZEYLUNA_URL);
     url.searchParams.set("to", message.to);
     const response = await fetch(url, {
       method: "POST",
@@ -96,8 +96,8 @@ Add `bots.example.com rakazo:` to `/etc/postfix/transport` and run `postmap` on 
 `INBOUND_EMAIL_SECRET` where the pipe's user can read it and no one else can:
 
 ```sh
-sudo install -d -m 755 /etc/rakazo
-printf %s "$INBOUND_EMAIL_SECRET" | sudo install -m 400 -o nobody /dev/stdin /etc/rakazo/inbound-email-secret
+sudo install -d -m 755 /etc/zeyluna
+printf %s "$INBOUND_EMAIL_SECRET" | sudo install -m 400 -o nobody /dev/stdin /etc/zeyluna/inbound-email-secret
 ```
 
 Save the script below as
@@ -109,7 +109,7 @@ keeps the message and tries again:
 #!/bin/sh
 recipient=$(printf %s "$1" | jq -sRr @uri) && [ -n "$recipient" ] || exit 75
 status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 \
-  -H "Authorization: Bearer $(cat /etc/rakazo/inbound-email-secret)" \
+  -H "Authorization: Bearer $(cat /etc/zeyluna/inbound-email-secret)" \
   -H "Content-Type: message/rfc822" \
   --data-binary @- \
   "https://github.com/lorenzocadet002-sketch/zeyluna-ai")

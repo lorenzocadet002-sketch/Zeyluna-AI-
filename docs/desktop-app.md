@@ -6,8 +6,7 @@ everything on your own computer.
 
 ## Install
 
-Download it from [Zeyluna AI](https://github.com/lorenzocadet002-sketch/zeyluna-ai). On Windows you can also install with
-`winget install Zeyluna AI.Zeyluna AI`, and on Linux from the Snap Store (the Linux AppImage needs FUSE 2).
+Native desktop installers are not published yet. Use the [Docker installation](../README.md#install) for now; desktop builds from source are for developers.
 
 ## Choose a server
 

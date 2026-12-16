@@ -9,7 +9,7 @@
 
 ## 已发布镜像：安装器会填写什么
 
-运行 `bash install-images.sh`（且不存在 `.env`）时，脚本会复制 `.env.images.example`，并用 `openssl` 填充空密钥：
+运行 `bash zeyluna-install.sh`（且不存在 `.env`）时，脚本会复制 `.env.images.example`，并用 `openssl` 填充空密钥：
 
 | 变量                       | 安装器生成值           | 作用                                                 |
 | -------------------------- | ---------------------- | ---------------------------------------------------- |
@@ -75,9 +75,9 @@ openssl rand -hex 32   # BETTER_AUTH_SECRET、ENCRYPTION_KEY、SCREEN_PROXY_SECR
 ## 操作者流程
 
 ```bash
-bash install-images.sh --prepare-only   # 创建 .env 并填充空值
+bash zeyluna-install.sh --prepare-only   # 创建 .env 并填充空值
 # 调试时只检查变量名；不要记录值
-bash install-images.sh                  # 拉取并启动；保留 .env
+bash zeyluna-install.sh                  # 拉取并启动；保留 .env
 curl -fsS http://127.0.0.1:3100/internal/health
 ```
 

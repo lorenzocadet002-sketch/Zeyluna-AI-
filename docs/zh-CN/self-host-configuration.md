@@ -13,7 +13,7 @@ Zeyluna AI 从环境变量读取配置。使用 Compose 时，这些变量通常
 
 ## 名称由你决定的配置
 
-Compose 文件会按名称把每个服务需要的配置传给 API 和 worker，而不是把整个 `.env` 传进去。因此，名称由你决定的配置（例如 `TELEGRAM_BOT_TOKEN_<NAME>` 或 `PHOTON_PROJECT_ID_<NAME>`）需要单独列出：在叠加于基础文件的 override 文件中，把该变量加到 `api` 和 `worker` 的 `environment` 下（启用更新器时也要加入 `RAKAZO_COMPOSE_FILE`），值留空，让 Compose 从 `.env` 填充。`install-images.sh` 会提示没有任何容器接收的 `.env` 配置。
+Compose 文件会按名称把每个服务需要的配置传给 API 和 worker，而不是把整个 `.env` 传进去。因此，名称由你决定的配置（例如 `TELEGRAM_BOT_TOKEN_<NAME>` 或 `PHOTON_PROJECT_ID_<NAME>`）需要单独列出：在叠加于基础文件的 override 文件中，把该变量加到 `api` 和 `worker` 的 `environment` 下（启用更新器时也要加入 `RAKAZO_COMPOSE_FILE`），值留空，让 Compose 从 `.env` 填充。`zeyluna-install.sh` 会提示没有任何容器接收的 `.env` 配置。
 
 ```yaml
 # docker-compose.override.yml
@@ -28,7 +28,7 @@ services:
       TELEGRAM_WEBHOOK_SECRET_TOKEN_SUPPORT:
 ```
 
-`install-images.sh` 会自动叠加旁边的 `docker-compose.override.yml`。在自己的命令中，请把 `-f docker-compose.override.yml` 放在基础文件之后。
+`zeyluna-install.sh` 会自动叠加旁边的 `docker-compose.override.yml`。在自己的命令中，请把 `-f docker-compose.override.yml` 放在基础文件之后。
 
 ## 核心配置
 

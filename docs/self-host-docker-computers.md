@@ -18,10 +18,10 @@ Docker computer topology:
 
 | Variable                     | Default | Accepts                                                                                          |
 | ---------------------------- | ------- | ------------------------------------------------------------------------------------------------ |
-| `RAKAZO_COMPUTER_MEMORY`     | `2g`    | `2g`, `1536m`, a byte count. Minimum `6m`, Docker's own floor.                                   |
-| `RAKAZO_COMPUTER_SWAP`       | `0`     | Swap on top of memory: `0` or `none` (no swap, a hard ceiling), a size like `4g`, or `unlimited` |
-| `RAKAZO_COMPUTER_CPUS`       | `2`     | Whole or fractional cores, e.g. `1.5`                                                            |
-| `RAKAZO_COMPUTER_PIDS_LIMIT` | `2048`  | A positive integer                                                                               |
+| `ZEYLUNA_COMPUTER_MEMORY`     | `2g`    | `2g`, `1536m`, a byte count. Minimum `6m`, Docker's own floor.                                   |
+| `ZEYLUNA_COMPUTER_SWAP`       | `0`     | Swap on top of memory: `0` or `none` (no swap, a hard ceiling), a size like `4g`, or `unlimited` |
+| `ZEYLUNA_COMPUTER_CPUS`       | `2`     | Whole or fractional cores, e.g. `1.5`                                                            |
+| `ZEYLUNA_COMPUTER_PIDS_LIMIT` | `2048`  | A positive integer                                                                               |
 
 Set memory, CPUs or pids to `0`, `none` or `unlimited` to remove that ceiling. A malformed value
 fails the supervisor at startup naming the variable, rather than surfacing later as a failed bot.
@@ -68,7 +68,7 @@ It takes two parts:
    sudo bash infra/compose/restrict-computer-egress.sh
    ```
 
-   `install-images.sh` downloads and runs it (asking for sudo) and records the result in
+   `zeyluna-install.sh` downloads and runs it (asking for sudo) and records the result in
    `.env`. Where the rules cannot be installed (macOS, Windows, Docker Desktop, rootless
    Docker, no iptables, or a failed run) it writes `SANDBOX_COMPUTER_EGRESS=open` and says
    why. The script drops forwarded traffic from `rakazo-c*` bridges to all non-public IPv4/IPv6
@@ -96,7 +96,7 @@ rules cannot reach.
 To see the supervisor's current egress decision, run this from the Compose install directory:
 
 ```bash
-docker compose -f docker-compose.images.yml exec supervisor pnpm --filter @rakazo/sandbox-supervisor egress
+docker compose -f docker-compose.images.yml exec supervisor pnpm --filter ./infra/sandboxes/supervisor egress
 ```
 
 Use the same Compose files and project options you used to start the stack. The report shows

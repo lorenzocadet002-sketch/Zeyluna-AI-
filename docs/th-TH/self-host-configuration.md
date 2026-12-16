@@ -13,7 +13,7 @@ Zeyluna AI อ่านการตั้งค่าจากตัวแปร
 
 ## ค่าที่คุณตั้งชื่อเอง
 
-ไฟล์ Compose ส่งให้ API และ worker เฉพาะค่าที่แต่ละตัวอ่าน โดยระบุทีละชื่อ ไม่ได้ส่งทั้ง `.env` ค่าที่คุณตั้งชื่อเอง เช่น `TELEGRAM_BOT_TOKEN_<NAME>` หรือ `PHOTON_PROJECT_ID_<NAME>` จึงต้องมีบรรทัดของตัวเอง: เพิ่มไว้ใต้ `environment` ของ `api` และ `worker` ในไฟล์ override ที่ซ้อนหลังไฟล์หลัก (และใน `RAKAZO_COMPOSE_FILE` ถ้าเปิด updater) โดยไม่ใส่ค่า เพื่อให้ Compose ดึงค่าจาก `.env` `install-images.sh` จะบอกชื่อค่าใน `.env` ที่ไม่มีคอนเทนเนอร์ใดได้รับ
+ไฟล์ Compose ส่งให้ API และ worker เฉพาะค่าที่แต่ละตัวอ่าน โดยระบุทีละชื่อ ไม่ได้ส่งทั้ง `.env` ค่าที่คุณตั้งชื่อเอง เช่น `TELEGRAM_BOT_TOKEN_<NAME>` หรือ `PHOTON_PROJECT_ID_<NAME>` จึงต้องมีบรรทัดของตัวเอง: เพิ่มไว้ใต้ `environment` ของ `api` และ `worker` ในไฟล์ override ที่ซ้อนหลังไฟล์หลัก (และใน `RAKAZO_COMPOSE_FILE` ถ้าเปิด updater) โดยไม่ใส่ค่า เพื่อให้ Compose ดึงค่าจาก `.env` `zeyluna-install.sh` จะบอกชื่อค่าใน `.env` ที่ไม่มีคอนเทนเนอร์ใดได้รับ
 
 ```yaml
 # docker-compose.override.yml
@@ -28,7 +28,7 @@ services:
       TELEGRAM_WEBHOOK_SECRET_TOKEN_SUPPORT:
 ```
 
-`install-images.sh` ซ้อน `docker-compose.override.yml` ที่อยู่ข้างกันให้อัตโนมัติ ถ้ารันคำสั่งเอง ให้เพิ่ม `-f docker-compose.override.yml` หลังไฟล์หลัก
+`zeyluna-install.sh` ซ้อน `docker-compose.override.yml` ที่อยู่ข้างกันให้อัตโนมัติ ถ้ารันคำสั่งเอง ให้เพิ่ม `-f docker-compose.override.yml` หลังไฟล์หลัก
 
 ## ค่าหลัก
 

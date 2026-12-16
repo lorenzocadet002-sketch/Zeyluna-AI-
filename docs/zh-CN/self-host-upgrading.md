@@ -10,11 +10,11 @@
 
 ## 镜像版安装器
 
-对于使用 `install-images.sh` 安装的实例，在原安装目录保留 `.env`，重新运行安装器。
+对于使用 `zeyluna-install.sh` 安装的实例，在原安装目录保留 `.env`，重新运行安装器。
 使用固定版本时，先将 `.env` 中应用镜像和计算机镜像的标签更新到同一个已发布版本：
 
 ```bash
-bash install-images.sh
+bash zeyluna-install.sh
 ```
 
 新安装默认使用 `latest`，仅跟随稳定发布，不是固定版本；必须已有稳定发布版本，安装器不会回退到主分支构建。
@@ -151,9 +151,9 @@ WHERE "connectorId" = 'pipedream' AND "status" = 'connected' AND "providerRef" =
 
 | 镜像                              | 内容                                                |
 | --------------------------------- | --------------------------------------------------- |
-| `ghcr.io/elie222/rakazo/app`      | api、worker、web 与沙箱监督进程，同一镜像、不同命令 |
-| `ghcr.io/elie222/rakazo/computer` | 用作各机器人计算机的 Linux 桌面                     |
-| `ghcr.io/elie222/rakazo/updater`  | 更新器 sidecar，并包含 Docker CLI                   |
+| `ghcr.io/lorenzocadet002-sketch/zeyluna-ai/app`      | api、worker、web 与沙箱监督进程，同一镜像、不同命令 |
+| `ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer` | 用作各机器人计算机的 Linux 桌面                     |
+| `ghcr.io/lorenzocadet002-sketch/zeyluna-ai/updater`  | 更新器 sidecar，并包含 Docker CLI                   |
 
 `infra/compose/docker-compose.images.yml` 是无需检出仓库即可使用上述应用与计算机标签以及 Postgres 的路径。
 监督进程从应用镜像在内部网络运行（无单独发布的监督镜像，也不映射主机端口）。生产 Compose（`docker-compose.prod.yml`）

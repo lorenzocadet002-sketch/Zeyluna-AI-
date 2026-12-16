@@ -2,14 +2,14 @@
 # Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
-src="$root/install-images.sh"
+src="$root/zeyluna-install.sh"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 set +e
 out="$(bash "$src" --not-a-flag 2>&1)"
 code=$?
 set -e
 [[ "$code" -eq 2 ]] || fail "expected exit 2 for unknown flag, got $code"
-[[ "$out" == *"Usage: bash install-images.sh"* ]] || fail "usage missing from stderr"
+[[ "$out" == *"Usage: bash zeyluna-install.sh"* ]] || fail "usage missing from stderr"
 bash -n "$src" || fail "bash -n failed"
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/install-images-smoke.XXXXXX")"
@@ -174,7 +174,7 @@ offline_out="$(run_install "$tmp/offline" --offline 2>&1)"
 offline_code=$?
 set -e
 [[ "$offline_code" -eq 0 ]] || fail "--offline exited $offline_code: $offline_out"
-[[ "$offline_out" != *"Usage: bash install-images.sh"* ]] || fail "--offline was rejected as unknown"
+[[ "$offline_out" != *"Usage: bash zeyluna-install.sh"* ]] || fail "--offline was rejected as unknown"
 [[ "$offline_out" == *"Using local docker-compose.images.yml"* ]] || fail "--offline did not keep local compose file"
 [[ "$offline_out" == *"Using local .env.images.example"* ]] || fail "--offline did not keep local env example"
 [[ "$offline_out" == *"Skipping image pull"* ]] || fail "--offline did not skip image pull"
@@ -212,7 +212,7 @@ pull_never_out="$(run_install "$tmp/pull-never" --pull-never 2>&1)"
 pull_never_code=$?
 set -e
 [[ "$pull_never_code" -eq 0 ]] || fail "--pull-never exited $pull_never_code: $pull_never_out"
-[[ "$pull_never_out" != *"Usage: bash install-images.sh"* ]] || fail "--pull-never was rejected as unknown"
+[[ "$pull_never_out" != *"Usage: bash zeyluna-install.sh"* ]] || fail "--pull-never was rejected as unknown"
 [[ "$pull_never_out" == *"Skipping image pull"* ]] || fail "--pull-never did not skip image pull"
 has_compose_pull "$tmp/pull-never" && fail "--pull-never should not run compose pull"
 has_up_pull_never "$tmp/pull-never" || fail "--pull-never should pass --pull never to compose up"

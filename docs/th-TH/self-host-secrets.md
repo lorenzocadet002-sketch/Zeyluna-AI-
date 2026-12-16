@@ -9,7 +9,7 @@ credential ที่จำเป็นและที่ไม่บังคั
 
 ## Published images: สิ่งที่ตัวติดตั้งเติมให้
 
-`bash install-images.sh` (เมื่อยังไม่มี `.env`) จะคัดลอก `.env.images.example` แล้วเติมคีย์ที่ว่างด้วย `openssl`:
+`bash zeyluna-install.sh` (เมื่อยังไม่มี `.env`) จะคัดลอก `.env.images.example` แล้วเติมคีย์ที่ว่างด้วย `openssl`:
 
 | Key                        | ค่าที่ตัวติดตั้งเติม           | หน้าที่                                                              |
 | -------------------------- | ---------------------- | ----------------------------------------------------------------- |
@@ -74,9 +74,9 @@ volume `pgdata` ของ source checkout ที่มีอยู่จะค�
 ## ขั้นตอนของผู้ดูแล
 
 ```bash
-bash install-images.sh --prepare-only   # creates .env + fills empties
+bash zeyluna-install.sh --prepare-only   # creates .env + fills empties
 # inspect key NAMES only if debugging; never log values
-bash install-images.sh                  # pull + up; preserves .env
+bash zeyluna-install.sh                  # pull + up; preserves .env
 curl -fsS http://127.0.0.1:3100/internal/health
 ```
 

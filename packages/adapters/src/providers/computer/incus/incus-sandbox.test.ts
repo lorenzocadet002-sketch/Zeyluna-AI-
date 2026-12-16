@@ -879,7 +879,7 @@ describe("IncusSandboxProvider", () => {
 
 describe("ociImageSource", () => {
   it.each([
-    ["ghcr.io/elie222/rakazo/computer:edge", "https://ghcr.io", "elie222/rakazo/computer:edge"],
+    ["ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer:edge", "https://ghcr.io", "elie222/rakazo/computer:edge"],
     [
       "registry.example.test:5000/computer@sha256:abc",
       "https://registry.example.test:5000",

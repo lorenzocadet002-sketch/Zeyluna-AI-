@@ -67,7 +67,7 @@ RAKAZO_BACKUP_MIN_FREE_GB=5
 
 ### 已发布镜像安装
 
-同一脚本也能备份用 `install-images.sh` 安装、没有源码检出的部署。将 `RAKAZO_DEPLOY_DIR`
+同一脚本也能备份用 `zeyluna-install.sh` 安装、没有源码检出的部署。将 `RAKAZO_DEPLOY_DIR`
 设为存放 `docker-compose.images.yml` 和 `.env` 的目录；该目录中没有生产 Compose 文件时，脚本使用
 `docker-compose.images.yml`，存在 `docker-compose.override.yml` 时也一并使用。如需其他文件组合，
 在 `RAKAZO_COMPOSE_FILE` 中按顺序列出部署目录内的路径，分隔方式与[更新器](./self-host-upgrading.md#叠加-compose-文件)相同。

@@ -5,6 +5,20 @@
 
 Zeyluna AI is a local, open-source AI agent application. It runs on your machine, with no imposed website, cloud, VPS or prepaid credits. You connect your own provider API keys, or your compatible local models; credits and limits remain managed on the provider side.
 
+## Install
+
+Requirements: Linux or macOS with Docker Engine 26+ and the Docker Compose plugin, plus `curl` and OpenSSL. On Windows, run the same commands in WSL2 with Docker Desktop integration enabled. A machine with 2 vCPUs and 4 GB of RAM is the documented minimum; each running agent computer can use up to 2 GB more.
+
+```bash
+mkdir -p zeyluna-ai && cd zeyluna-ai &&
+curl -fsSLO https://raw.githubusercontent.com/lorenzocadet002-sketch/Zeyluna-AI-/main/infra/compose/zeyluna-install.sh &&
+bash zeyluna-install.sh
+```
+
+Then open <http://127.0.0.1:5173>, create your account, and connect your own provider API key or a compatible local model. The installer downloads the Compose configuration from this repository, creates a local `.env` with random secrets, pulls the published Zeyluna AI images, and starts the stack. Back up the generated `.env`: encrypted content cannot be recovered without its `ENCRYPTION_KEY`.
+
+Full guide: [Self-hosting Zeyluna AI](./docs/self-host.md).
+
 ## Interface
 
 ![Zeyluna AI conversation](./docs/screenshots/zeyluna/01-conversation.png)
@@ -28,7 +42,7 @@ Real screenshots of the main Zeyluna AI interface (`apps/zeyluna-skin`), rendere
 
 ## Status
 
-Version 0.30.0 published in this repository; no binary release published at this stage. Full installation, Docker/PostgreSQL, real model and native installers: **NOT TESTED** in the build environment.
+Version 0.30.0. Published Docker images provide the supported installation path above. Native desktop installers and a full installation on a representative user machine remain **NOT TESTED**; report installation problems through GitHub Issues.
 
 ## Origin and licence
 

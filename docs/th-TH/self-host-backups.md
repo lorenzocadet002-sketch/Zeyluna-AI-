@@ -36,7 +36,7 @@
 
 ### การติดตั้งด้วย published images
 
-สคริปต์เดียวกันสำรองการติดตั้งที่ทำด้วย `install-images.sh` ซึ่งไม่มี checkout ได้ ตั้ง `RAKAZO_DEPLOY_DIR` เป็นโฟลเดอร์ที่มี `docker-compose.images.yml` และ `.env` ถ้าไม่มีไฟล์ production Compose ในนั้น สคริปต์จะใช้ `docker-compose.images.yml` และ `docker-compose.override.yml` ถ้ามี ถ้าใช้ชุดไฟล์อื่น ให้ระบุใน `RAKAZO_COMPOSE_FILE` ตามลำดับ เป็น path ภายในโฟลเดอร์ deploy และคั่นแบบเดียวกับที่ [updater](./self-host-upgrading.md#deployment-ที่ซ้อนไฟล์-compose-overlay) ใช้ รายการที่ตั้งไว้ใน `.env` ของ deployment สำหรับ updater อยู่แล้วจะใช้ตามนั้น ส่วนค่าใน `/etc/rakazo/backup.env` จะใช้แทน
+สคริปต์เดียวกันสำรองการติดตั้งที่ทำด้วย `zeyluna-install.sh` ซึ่งไม่มี checkout ได้ ตั้ง `RAKAZO_DEPLOY_DIR` เป็นโฟลเดอร์ที่มี `docker-compose.images.yml` และ `.env` ถ้าไม่มีไฟล์ production Compose ในนั้น สคริปต์จะใช้ `docker-compose.images.yml` และ `docker-compose.override.yml` ถ้ามี ถ้าใช้ชุดไฟล์อื่น ให้ระบุใน `RAKAZO_COMPOSE_FILE` ตามลำดับ เป็น path ภายในโฟลเดอร์ deploy และคั่นแบบเดียวกับที่ [updater](./self-host-upgrading.md#deployment-ที่ซ้อนไฟล์-compose-overlay) ใช้ รายการที่ตั้งไว้ใน `.env` ของ deployment สำหรับ updater อยู่แล้วจะใช้ตามนั้น ส่วนค่าใน `/etc/rakazo/backup.env` จะใช้แทน
 
 ดาวน์โหลดสคริปต์และ unit ของ release ที่คุณใช้ แล้วเปิด timer:
 

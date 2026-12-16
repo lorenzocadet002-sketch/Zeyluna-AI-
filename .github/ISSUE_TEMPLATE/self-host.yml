@@ -7,9 +7,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        For **security vulnerabilities**, email [security@Zeyluna AI](mailto:security@Zeyluna AI). See [SECURITY.md](https://github.com/lorenzocadet002-sketch/zeyluna-ai).
+        For **security vulnerabilities**, email the repository Security tab. See [SECURITY.md](https://github.com/lorenzocadet002-sketch/Zeyluna-AI-).
 
-        Setup steps are in [README.md](https://github.com/lorenzocadet002-sketch/zeyluna-ai). Do not paste `.env` contents or API keys.
+        Setup steps are in [README.md](https://github.com/lorenzocadet002-sketch/Zeyluna-AI-). Do not paste `.env` contents or API keys.
 
   - type: dropdown
     id: step

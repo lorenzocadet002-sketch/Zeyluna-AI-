@@ -67,7 +67,7 @@ export function welcomeEmail(
       <Text style={{ marginTop: 0 }}>
         {withNodes(copy("star"), {
           star: (
-            <Link href="https://github.com/elie222/rakazo" style={linkStyle}>
+            <Link href="https://github.com/lorenzocadet002-sketch/Zeyluna-AI-" style={linkStyle}>
               {copy("starLink")}
             </Link>
           ),

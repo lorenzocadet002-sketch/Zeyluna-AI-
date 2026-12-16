@@ -31,7 +31,7 @@ source checkout (ไม่ใช่ Compose) ยังอัปเกรดแ�
 
 ## อัปเกรดเป็น login ฐานข้อมูลแยกของแอป
 
-release ที่มี [role ของฐานข้อมูล](./self-host-configuration.md#role-ของฐานข้อมูล) ต้องมี `POSTGRES_APP_PASSWORD` ใน `.env` แอป desktop, `install-images.sh`, updater sidecar และ `infra/compose/deploy-main.sh` จะเพิ่มให้ถ้ายังไม่มี
+release ที่มี [role ของฐานข้อมูล](./self-host-configuration.md#role-ของฐานข้อมูล) ต้องมี `POSTGRES_APP_PASSWORD` ใน `.env` แอป desktop, `zeyluna-install.sh`, updater sidecar และ `infra/compose/deploy-main.sh` จะเพิ่มให้ถ้ายังไม่มี
 ที่อื่นให้เพิ่มเอง (`openssl rand -hex 16`) ก่อน pull ไม่อย่างนั้น Compose จะหยุดตอนตรวจ config ด้วย `Set POSTGRES_APP_PASSWORD in .env` เมื่อเริ่มครั้งแรก API จะสร้าง login `rakazo_app` แล้ว API และ worker จะเชื่อมต่อในนามนั้น นอกนั้นไม่มีอะไรเปลี่ยน และการอัปเกรดไม่เขียนข้อมูลใหม่
 
 ถ้าฟีเจอร์ใดทำงานผิดภายใต้ row-level security ให้รัน `ALTER ROLE <login> BYPASSRLS;` กับ login ใน `DATABASE_URL` (`rakazo_app` ใน Compose) ในนามของ superuser (owner ของ Compose เป็น superuser) แล้ว restart API และ worker คุณสมบัติของ role ไม่ถ่ายทอดต่อ การ grant ให้ `rakazo_app` จึงไม่มีผลกับ login ที่แยกต่างหาก จากนั้นแอปจะทำงานเหมือนเดิมพร้อมคำเตือนตอนเริ่ม และ migration ภายหลังจะไม่แตะ login นั้น ยกเลิกด้วย `NOBYPASSRLS` แล้ว restart อีกครั้ง จากนั้นค้นใน log ของ API และ worker หา `violates row-level security` และ `without a tenant or system context` release เก่าจะไม่สนตัวแปรที่เพิ่มมาและเชื่อมต่อในนาม owner แต่ release ในวันเดียวกันยังเข้ารหัสเนื้อหาที่จัดเก็บด้วย: ให้รัน `content-encryption decrypt` ก่อน rollback ย้อนไปก่อน release เหล่านั้น ([content encryption](../content-encryption.md#rollout)) ไม่อย่างนั้น release เก่าจะแสดง ciphertext
@@ -94,9 +94,9 @@ WHERE "connectorId" = 'pipedream' AND "status" = 'connected' AND "providerRef" =
 
 | Image                             | เนื้อหา                                                        |
 | --------------------------------- | ------------------------------------------------------------ |
-| `ghcr.io/elie222/rakazo/app`      | api, worker, web และ sandbox supervisor: image เดียว หลายคำสั่ง |
-| `ghcr.io/elie222/rakazo/computer` | Linux desktop ที่ใช้เป็น computer ของแต่ละ bot                    |
-| `ghcr.io/elie222/rakazo/updater`  | updater sidecar พร้อม Docker CLI                              |
+| `ghcr.io/lorenzocadet002-sketch/zeyluna-ai/app`      | api, worker, web และ sandbox supervisor: image เดียว หลายคำสั่ง |
+| `ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer` | Linux desktop ที่ใช้เป็น computer ของแต่ละ bot                    |
+| `ghcr.io/lorenzocadet002-sketch/zeyluna-ai/updater`  | updater sidecar พร้อม Docker CLI                              |
 
 `infra/compose/docker-compose.images.yml` คือทางที่ไม่ต้องมี checkout สำหรับ tag ของ app และ computer เหล่านั้น พร้อม Postgres supervisor รันจาก image ของ app บนเครือข่ายภายในเท่านั้น (ไม่มี image supervisor ที่เผยแพร่แยก และไม่มี port บนเครื่อง) production Compose (`docker-compose.prod.yml`) ก็ pull tag ของ app เดียวกันได้เมื่อตั้ง `RAKAZO_IMAGE_TAG` เป็นค่าที่เผยแพร่แล้ว
 

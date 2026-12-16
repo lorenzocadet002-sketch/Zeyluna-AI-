@@ -44,13 +44,13 @@ describe("resolveUpdaterConfig", () => {
   it("disables unsupported mirror scheduling without taking down manual controls", () => {
     const config = resolveUpdaterConfig({
       ...base,
-      RAKAZO_IMAGE: "registry.example.com/custom/app",
+      ZEYLUNA_IMAGE: "registry.example.com/custom/app",
       RAKAZO_AUTO_UPDATE_INTERVAL_HOURS: "6",
     });
     expect(config.autoUpdateIntervalMs).toBe(0);
     expect(config.autoUpdateDisabledReason).toMatch(/manual controls remain available/);
     expect(
-      resolveUpdaterConfig({ ...base, RAKAZO_IMAGE: "registry.example.com/custom/app" }),
+      resolveUpdaterConfig({ ...base, ZEYLUNA_IMAGE: "registry.example.com/custom/app" }),
     ).toMatchObject({ autoUpdateIntervalMs: 0, autoUpdateDisabledReason: null });
   });
 
@@ -176,10 +176,10 @@ describe("resolveUpdaterConfig", () => {
   });
 
   it("refuses an image name it would not be willing to hand to compose", () => {
-    expect(() => resolveUpdaterConfig({ ...base, RAKAZO_IMAGE: "Bad Name" })).toThrow(
+    expect(() => resolveUpdaterConfig({ ...base, ZEYLUNA_IMAGE: "Bad Name" })).toThrow(
       /RAKAZO_IMAGE/,
     );
-    expect(resolveUpdaterConfig({ ...base, RAKAZO_IMAGE: "ghcr.io/me/app" }).image).toBe(
+    expect(resolveUpdaterConfig({ ...base, ZEYLUNA_IMAGE: "ghcr.io/me/app" }).image).toBe(
       "ghcr.io/me/app",
     );
   });
@@ -192,9 +192,9 @@ describe("resolveUpdaterConfig", () => {
 
 describe("readEnvAssignment", () => {
   it("reads the last assignment, ignoring comments and blank lines", () => {
-    const contents = ["# RAKAZO_IMAGE_TAG=commented", "", "A=1", "A=2"].join("\n");
+    const contents = ["# ZEYLUNA_IMAGE_TAG=commented", "", "A=1", "A=2"].join("\n");
     expect(readEnvAssignment(contents, "A")).toBe("2");
-    expect(readEnvAssignment(contents, "RAKAZO_IMAGE_TAG")).toBeNull();
+    expect(readEnvAssignment(contents, "ZEYLUNA_IMAGE_TAG")).toBeNull();
   });
 
   it("removes one layer of quoting", () => {
@@ -228,7 +228,7 @@ describe("readEnvAssignment", () => {
   });
 
   it("does not match a key that merely shares a prefix", () => {
-    expect(readEnvAssignment("RAKAZO_IMAGE_TAG_PREVIOUS=v1", "RAKAZO_IMAGE_TAG")).toBeNull();
+    expect(readEnvAssignment("ZEYLUNA_IMAGE_TAG_PREVIOUS=v1", "ZEYLUNA_IMAGE_TAG")).toBeNull();
   });
 
   it.each([
@@ -240,10 +240,10 @@ describe("readEnvAssignment", () => {
     expect(readEnvAssignment(contents, "A")).toBe(expected);
   });
 
-  it.each(["exported=no", "OTHER_RAKAZO_IMAGE_TAG=x", "# export RAKAZO_IMAGE_TAG=x"])(
-    "does not match %j for the key RAKAZO_IMAGE_TAG",
+  it.each(["exported=no", "OTHER_ZEYLUNA_IMAGE_TAG=x", "# export ZEYLUNA_IMAGE_TAG=x"])(
+    "does not match %j for the key ZEYLUNA_IMAGE_TAG",
     (line) => {
-      expect(readEnvAssignment(line, "RAKAZO_IMAGE_TAG")).toBeNull();
+      expect(readEnvAssignment(line, "ZEYLUNA_IMAGE_TAG")).toBeNull();
     },
   );
 });
@@ -284,19 +284,19 @@ describe("missingSecretAssignments", () => {
 
 describe("readTagState", () => {
   it("reads the pinned tag and the rollback tag", () => {
-    const contents = "RAKAZO_IMAGE_TAG=v1.1.0\nRAKAZO_IMAGE_TAG_PREVIOUS=v1.0.0\n";
+    const contents = "ZEYLUNA_IMAGE_TAG=v1.1.0\nZEYLUNA_IMAGE_TAG_PREVIOUS=v1.0.0\n";
     expect(readTagState(contents)).toEqual({ currentTag: "v1.1.0", previousTag: "v1.0.0" });
   });
 
   it("reads export-prefixed tags, as Compose does", () => {
-    const contents = "export RAKAZO_IMAGE_TAG=v1.2.3\nexport RAKAZO_IMAGE_TAG_PREVIOUS=v1.2.2\n";
+    const contents = "export ZEYLUNA_IMAGE_TAG=v1.2.3\nexport ZEYLUNA_IMAGE_TAG_PREVIOUS=v1.2.2\n";
     expect(readTagState(contents)).toEqual({ currentTag: "v1.2.3", previousTag: "v1.2.2" });
   });
 
   it.each(["", '"', "'"])("reads tags with inline comments and %j quoting", (quote) => {
     const contents = [
-      `RAKAZO_IMAGE_TAG=${quote}v1.2.3${quote} # pinned`,
-      `RAKAZO_IMAGE_TAG_PREVIOUS=${quote}v1.2.2${quote} # rollback`,
+      `ZEYLUNA_IMAGE_TAG=${quote}v1.2.3${quote} # pinned`,
+      `ZEYLUNA_IMAGE_TAG_PREVIOUS=${quote}v1.2.2${quote} # rollback`,
     ].join("\n");
     expect(readTagState(contents)).toEqual({ currentTag: "v1.2.3", previousTag: "v1.2.2" });
   });
@@ -306,7 +306,7 @@ describe("readTagState", () => {
   });
 
   it("ignores values in the file that are not usable tags", () => {
-    const contents = "RAKAZO_IMAGE_TAG=-rm\nRAKAZO_IMAGE_TAG_PREVIOUS=$(id)\n";
+    const contents = "ZEYLUNA_IMAGE_TAG=-rm\nZEYLUNA_IMAGE_TAG_PREVIOUS=$(id)\n";
     expect(readTagState(contents)).toEqual({ currentTag: "local", previousTag: null });
   });
 

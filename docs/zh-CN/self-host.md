@@ -28,7 +28,7 @@ Zeyluna AI 需要持续运行的后端服务，不是静态网站；`apps/www` �
 ```bash
 mkdir -p rakazo && cd rakazo &&
 curl -fsSLO https://github.com/lorenzocadet002-sketch/zeyluna-ai &&
-bash install-images.sh
+bash zeyluna-install.sh
 ```
 
 安装器下载 `docker-compose.images.yml` 和 `.env.images.example`，生成包含随机密钥的 `.env`，然后拉取并启动镜像。
@@ -37,9 +37,9 @@ bash install-images.sh
 如需先配置公开地址、镜像标签或可选提供商：
 
 ```bash
-bash install-images.sh --prepare-only
+bash zeyluna-install.sh --prepare-only
 # 编辑 .env 后启动
-bash install-images.sh
+bash zeyluna-install.sh
 ```
 
 当 `RAKAZO_IMAGE_TAG` 为 `v0.8.0` 这样的发布版本时，安装脚本会从该版本而不是 `main` 下载 Compose 文件。

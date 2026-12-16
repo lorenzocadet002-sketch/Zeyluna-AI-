@@ -66,7 +66,7 @@ ${RAKAZO_DOCS.map(([topics, url]) => `- ${topics}: ${url}`).join("\n")}
 
 In the release notes, entries under Unreleased are not in a release yet, and a self-hosted server may run an older release than the newest one listed.
 
-Zeyluna AI is open source; its code is at github.com/elie222/rakazo.`,
+Zeyluna AI is open source; its code is at github.com/lorenzocadet002-sketch/Zeyluna-AI-.`,
   },
 ];
 
