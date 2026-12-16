@@ -177,7 +177,7 @@ bash infra/compose/backup-drill.sh ./<stamp> zeyluna-backup.key
 `VOLUME` 必须是 API 当前挂载到 `/data` 的数据卷；使用自定义 Compose 项目名时，卷名通常也会不同。
 
 对于[已发布镜像安装](#已发布镜像安装)，在其部署目录中执行相同步骤（代替 `/srv/zeyluna`），并使用
-`COMPOSE="sudo docker compose --env-file .env -f docker-compose.images.yml"`（每叠加一个 overlay 就再加一个 `-f`）和 `VOLUME=rakazo_appdata`。
+`COMPOSE="sudo docker compose --env-file .env -f docker-compose.images.yml"`（每叠加一个 overlay 就再加一个 `-f`）和 `VOLUME=zeyluna_appdata`。
 该栈的 `supervisor` 也会写入数据卷，因此凡是步骤中写 `api worker web` 的地方，都改为停止和启动 `api worker web supervisor`。
 
 ```bash

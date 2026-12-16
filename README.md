@@ -15,7 +15,7 @@ curl -fsSLO https://raw.githubusercontent.com/lorenzocadet002-sketch/Zeyluna-AI-
 bash zeyluna-install.sh
 ```
 
-Then open <http://127.0.0.1:5173>, create your account, and connect your own provider API key or a compatible local model. The installer downloads the Compose configuration from this repository, creates a local `.env` with random secrets, pulls the published Zeyluna AI images, and starts the stack. Back up the generated `.env`: encrypted content cannot be recovered without its `ENCRYPTION_KEY`.
+Then open <http://127.0.0.1:5173>, create your account, and connect your own provider API key or a compatible local model. The installer downloads the Compose configuration from this repository, creates a local `.env` with random secrets, pulls the published Zeyluna AI images, and starts the stack. Back up the generated `.env`: encrypted content cannot be recovered without its `ENCRYPTION_KEY`. Behind a proxy or a forwarded port (for example GitHub Codespaces), the installer detects the forwarded HTTPS address and configures account creation for it automatically.
 
 Full guide: [Self-hosting Zeyluna AI](./docs/self-host.md).
 

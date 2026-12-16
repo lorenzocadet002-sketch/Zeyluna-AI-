@@ -111,7 +111,7 @@ bash infra/compose/backup-drill.sh ./<stamp> zeyluna-backup.key
 
 รันคำสั่งเหล่านี้ใน Bash session เดียวบนเครื่องที่มี identity file แก้ชื่อ snapshot และ volume ก่อน `VOLUME` ต้องเป็น volume ที่ API mount อยู่ที่ `/data` ในขณะนี้ ซึ่งอาจต่างไปถ้า stack ใช้ชื่อ project อื่น
 
-สำหรับ[การติดตั้งด้วย published images](#การติดตั้งด้วย-published-images) ให้รันขั้นตอนเดียวกันจากโฟลเดอร์ deploy ของการติดตั้งนั้นแทน `/srv/zeyluna` โดยใช้ `COMPOSE="sudo docker compose --env-file .env -f docker-compose.images.yml"` (เพิ่ม `-f` สำหรับแต่ละ overlay ที่ซ้อนไว้) และ `VOLUME=rakazo_appdata` `supervisor` ของ stack นั้นก็เขียนลง volume ด้วย จึงต้องหยุดและเริ่ม `api worker web supervisor` ในทุกขั้นที่ระบุ `api worker web`
+สำหรับ[การติดตั้งด้วย published images](#การติดตั้งด้วย-published-images) ให้รันขั้นตอนเดียวกันจากโฟลเดอร์ deploy ของการติดตั้งนั้นแทน `/srv/zeyluna` โดยใช้ `COMPOSE="sudo docker compose --env-file .env -f docker-compose.images.yml"` (เพิ่ม `-f` สำหรับแต่ละ overlay ที่ซ้อนไว้) และ `VOLUME=zeyluna_appdata` `supervisor` ของ stack นั้นก็เขียนลง volume ด้วย จึงต้องหยุดและเริ่ม `api worker web supervisor` ในทุกขั้นที่ระบุ `api worker web`
 
 ```bash
 set -euo pipefail

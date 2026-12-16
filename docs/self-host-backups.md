@@ -212,7 +212,7 @@ snapshot and volume names first. `VOLUME` must name the volume the API currently
 For a [published-images install](#published-images-installs), run the same steps from its
 deployment directory in place of `/srv/zeyluna`, with
 `COMPOSE="sudo docker compose --env-file .env -f docker-compose.images.yml"` (add `-f` for each
-overlay you layer) and `VOLUME=rakazo_appdata`. That stack's `supervisor` also writes to the
+overlay you layer) and `VOLUME=zeyluna_appdata`. That stack's `supervisor` also writes to the
 volume, so stop and start `api worker web supervisor` wherever the steps name `api worker web`.
 
 ```bash
