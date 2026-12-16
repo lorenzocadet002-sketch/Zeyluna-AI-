@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.31.2] - 2026-12-16
+
+### Added
+
+- **Motion layer:** The main interface now animates with Motion (spring transitions, reduced-motion respected), approval cards follow the free MIT affectUI pattern in Zeyluna's own design, and a Lottie halo can breathe around the avatar. Additive only: nothing was removed. An optional Motion Canvas tool for promotional videos lives in `tools/promo-video`, outside the product core.
+
 ## [0.31.1] - 2026-12-16
 
 ### Fixed

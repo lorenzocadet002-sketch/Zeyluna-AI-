@@ -8,6 +8,7 @@ import {
 import { ProductionRenderer } from "./production/ProductionRenderer";
 import { RootShellErrorBoundary } from "./recovered/features/window-chrome/root-shell-state";
 import { installZeylunaBridge } from "./zeyluna/adapter";
+import { ZeylunaMotionProvider } from "./zeyluna/motion/ZeylunaMotion";
 
 // Main Zeyluna AI interface: visual design from the friend,
 // Zeyluna 0.30.0 features behind the /rpc adapter.
@@ -19,7 +20,9 @@ const runtime = acquireProductionRendererRuntime(window);
 mountProductionRenderer(
   mount,
   <RootShellErrorBoundary>
-    <ProductionRenderer {...runtime} />
+    <ZeylunaMotionProvider>
+      <ProductionRenderer {...runtime} />
+    </ZeylunaMotionProvider>
   </RootShellErrorBoundary>,
 );
 

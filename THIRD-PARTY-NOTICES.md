@@ -1299,3 +1299,10 @@ The following files were added, extended, adapted or otherwise modified for Zeyl
 - `scripts/exploratory-qa/explore.prompt.mjs`
 - `scripts/feature-map/feature-map.mjs`
 - `server.json`
+
+## Motion layer (added 0.31.2)
+
+- Motion (`motion`, MIT License) — interface animation in `apps/zeyluna-skin`.
+- Lottie Web (`lottie-web`, MIT License, Copyright Airbnb) — avatar halo animation.
+- affectUI free components (MIT License, Copyright (c) 2026 Florian Höller, github.com/flohoeller/affectui) — approval card pattern adapted in Zeyluna's own design; no Pro component is used.
+- Motion Canvas (MIT License) — optional promotional-video tool in `tools/promo-video`, outside the product core.
