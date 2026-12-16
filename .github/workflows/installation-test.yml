@@ -73,6 +73,24 @@ jobs:
           path: zeyluna-installed.png
           if-no-files-found: error
 
+      # With a real session the root serves the friend's visual interface
+      # and the real Usage data answers behind it.
+      - name: Prove session, visual interface and Usage data
+        run: |
+          curl -fsS -c /tmp/zeyluna-cookies.txt -H 'Content-Type: application/json' \
+            -d '{"name":"Visual Test","email":"visual-test@example.com","password":"visual-test-password-1"}' \
+            http://127.0.0.1:5173/api/auth/sign-up/email > /tmp/zeyluna-visual-signup.json
+          curl -fsS -b /tmp/zeyluna-cookies.txt http://127.0.0.1:5173/api/auth/get-session > /tmp/zeyluna-session.json
+          grep -q 'visual-test@example.com' /tmp/zeyluna-session.json
+          curl -fsS -b /tmp/zeyluna-cookies.txt http://127.0.0.1:5173/ > /tmp/zeyluna-visual-home.html
+          grep -q 'data-zeyluna-real-installation' /tmp/zeyluna-visual-home.html
+          grep -q '/skin-assets/' /tmp/zeyluna-visual-home.html
+          curl -fsS -b /tmp/zeyluna-cookies.txt -H 'Content-Type: application/json' \
+            -d '{"json":{"range":"30d"}}' \
+            http://127.0.0.1:5173/rpc/usage/breakdown > /tmp/zeyluna-usage.json
+          grep -q 'totals' /tmp/zeyluna-usage.json
+          echo 'Session, visual interface and real Usage data proved'
+
       # Account creation behind a forwarded/proxied https address (the GitHub
       # Codespaces case): the public origins name that address, the browser
       # sends it as Origin, and sign-up must not be refused as invalid origin.
