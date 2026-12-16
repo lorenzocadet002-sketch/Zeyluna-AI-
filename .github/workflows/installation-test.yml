@@ -1,0 +1,64 @@
+# Manual only: proves the public installer end to end on a clean GitHub
+# Linux runner (Docker preinstalled). It does not replace a test on a
+# representative user machine.
+name: Installation test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installation-test
+  cancel-in-progress: false
+
+jobs:
+  install:
+    name: Public installer on a clean Linux machine
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Show the machine
+        run: |
+          uname -a
+          nproc
+          free -h
+          df -h .
+          docker --version
+          docker compose version
+
+      - name: Run the exact public installation commands
+        run: |
+          mkdir -p zeyluna-ai && cd zeyluna-ai &&
+          curl -fsSLO https://raw.githubusercontent.com/lorenzocadet002-sketch/Zeyluna-AI-/main/infra/compose/zeyluna-install.sh &&
+          bash zeyluna-install.sh
+
+      - name: Prove the interface answers
+        working-directory: zeyluna-ai
+        run: |
+          docker compose --env-file .env -f docker-compose.images.yml ps
+          curl -fsS -o /tmp/zeyluna-home.html -w 'HTTP %{http_code}\n' http://127.0.0.1:5173/
+          grep -qi 'zeyluna' /tmp/zeyluna-home.html
+          echo 'Interface reachable on http://127.0.0.1:5173'
+
+      - name: Capture the installed interface
+        run: |
+          google-chrome --headless=new --disable-gpu --no-sandbox \
+            --window-size=1920,1200 --virtual-time-budget=15000 \
+            --screenshot=zeyluna-installed.png http://127.0.0.1:5173/
+          ls -lh zeyluna-installed.png
+
+      - name: Upload the installed-interface screenshot
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zeyluna-installed-interface
+          path: zeyluna-installed.png
+          if-no-files-found: error
+
+      - name: Show service logs on failure
+        if: failure()
+        working-directory: zeyluna-ai
+        run: |
+          docker compose --env-file .env -f docker-compose.images.yml ps -a || true
+          docker compose --env-file .env -f docker-compose.images.yml logs --tail=200 || true
