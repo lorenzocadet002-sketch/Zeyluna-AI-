@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.31.1] - 2026-12-16
+
+### Fixed
+
+- **Database names after the rename:** A migration now creates the `zeyluna_private` schema (copying existing bypass keys, dropping nothing) and signals on the `zeyluna_events` channel, matching the renamed application code. Fresh installs and upgrades both migrate cleanly; 0.31.0 could fail during migration and should be skipped.
+
 ## [0.31.0] - 2026-12-16
 
 ### Fixed
