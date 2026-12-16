@@ -11,14 +11,14 @@
     "check": "tsc --project tsconfig.json"
   },
   "dependencies": {
-    "@tiptap/core": "3.14.0",
-    "@tiptap/extension-link": "3.14.0",
-    "@tiptap/extension-mention": "3.14.0",
-    "@tiptap/extension-placeholder": "3.14.0",
-    "@tiptap/pm": "3.14.0",
-    "@tiptap/react": "3.14.0",
-    "@tiptap/starter-kit": "3.14.0",
-    "@tiptap/suggestion": "3.14.0",
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extension-link": "3.35.2",
+    "@tiptap/extension-mention": "3.35.2",
+    "@tiptap/extension-placeholder": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/react": "3.35.2",
+    "@tiptap/starter-kit": "3.35.2",
+    "@tiptap/suggestion": "3.35.2",
     "react": "19.2.1",
     "react-dom": "19.2.1",
     "@orpc/client": "1.16.2"
