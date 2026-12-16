@@ -42,7 +42,7 @@ Real screenshots of the main Zeyluna AI interface (`apps/zeyluna-skin`), rendere
 
 ## Status
 
-Version 0.31.1. Published Docker images provide the supported installation path above. The exact public installation commands are exercised end to end on a clean GitHub Linux runner by the [Installation test workflow](https://github.com/lorenzocadet002-sketch/Zeyluna-AI-/actions/workflows/installation-test.yml), including an interface reachability check and account creation behind a simulated proxy origin. Native desktop installers and a full installation on a representative user machine remain **NOT TESTED**; report installation problems through GitHub Issues.
+Version 0.31.3. The main visual interface is served in the real installation, with account creation, agents, approvals, Usage and the visible computer behind it. Published Docker images provide the supported installation path above. The exact public installation commands are exercised end to end on a clean GitHub Linux runner by the [Installation test workflow](https://github.com/lorenzocadet002-sketch/Zeyluna-AI-/actions/workflows/installation-test.yml), including an interface reachability check and account creation behind a simulated proxy origin. Native desktop installers and a full installation on a representative user machine remain **NOT TESTED**; report installation problems through GitHub Issues.
 
 ## Origin and licence
 
