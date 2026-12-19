@@ -1,8 +1,7 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { IngressProvider } from "@zeyluna/adapter-kit";
-import { createIngressProvider } from "@zeyluna/adapters";
-import { botInboundUrl } from "@zeyluna/contracts";
-import { deadlineSignal } from "@zeyluna/core";
+import type { IngressProvider } from "@rakazo/adapter-kit";
+import { createIngressProvider } from "@rakazo/adapters";
+import { botInboundUrl } from "@rakazo/contracts";
+import { deadlineSignal } from "@rakazo/core";
 import type { AdminCommand, AdminResult } from "./admin-command.js";
 import { AdminCommandError } from "./admin-command.js";
 
@@ -26,7 +25,7 @@ export const webhooksUnpublishCommand: AdminCommand = {
           const provider = ingress();
           if (!provider.describe().canUnpublish) {
             throw new AdminCommandError(
-              "Zeyluna AI does not run this tunnel: stop it or its port forward yourself",
+              "Rakazo does not run this tunnel: stop it or its port forward yourself",
             );
           }
           await provider.unpublish(context.signal);

@@ -1,4 +1,4 @@
-import type { MessageBlock } from "@zeyluna/contracts";
+import type { MessageBlock } from "@rakazo/contracts";
 import { progressMessageId } from "../messages/events.js";
 import { sentenceKey, splitSentences } from "./speech-text.js";
 
@@ -141,7 +141,8 @@ export function createCallReplySpeech() {
       const live = messages[liveMessageIndex(messages, runId)];
       if (live) {
         current.said = keysOf(liveSentences(live.blocks, false));
-        const tail = live.blocks.at(-1);
+        const last = live.blocks.at(-1);
+        const tail = last?.kind === "progress" && last.activity ? live.blocks.at(-2) : last;
         if (tail?.kind === "progress" && tail.shown) {
           current.cutOff = keysOf(sentencesOf(tail.text)).at(-1);
         }

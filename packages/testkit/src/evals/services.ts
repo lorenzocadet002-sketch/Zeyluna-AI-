@@ -1,17 +1,16 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { readFileSync } from "node:fs";
 import type {
   AdapterContext,
   ConnectorCall,
   ConnectorEvent,
   ConnectorTool,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   ComposioConnector,
   FakeComposioClient,
   FakeWebProvider,
-  ZEYLUNA_DOCS_URLS,
-} from "@zeyluna/adapters";
+  RAKAZO_DOCS_URLS,
+} from "@rakazo/adapters";
 import { CUSTOMER_SUPPORT_PROVIDERS, CUSTOMER_SUPPORT_TOOLS } from "./service-contract.js";
 
 export const INBOX = [
@@ -38,12 +37,12 @@ export type ServiceCall = {
   botId?: string;
 };
 
-/** The offline web, except that the docs pages the Zeyluna AI skill links serve this checkout's docs. */
+/** The offline web, except that the docs pages the Rakazo skill links serve this checkout's docs. */
 export function evalWeb(): FakeWebProvider {
   const web = new FakeWebProvider();
   const docs = new URL("../../../../docs/", import.meta.url);
-  for (const url of ZEYLUNA_DOCS_URLS) {
-    if (url === "https://zeyluna.com/changelog.md") {
+  for (const url of RAKAZO_DOCS_URLS) {
+    if (url === "https://rakazo.com/changelog.md") {
       web.pages[url] = readFileSync(new URL("../../../../CHANGELOG.md", import.meta.url), "utf8");
       continue;
     }

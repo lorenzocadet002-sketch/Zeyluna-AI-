@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { MessagingInstallProvider } from "@zeyluna/adapter-kit";
-import { MessagingInstallRefusedError } from "@zeyluna/adapter-kit";
-import { readBoundedJsonResponse } from "@zeyluna/core";
+import type { MessagingInstallProvider } from "@rakazo/adapter-kit";
+import { MessagingInstallRefusedError } from "@rakazo/adapter-kit";
+import { readBoundedJsonResponse } from "@rakazo/core";
 import {
   ChatSdkMessagingSurface,
   MESSAGING_WEBHOOK_MAX_BODY_BYTES,
@@ -115,11 +115,11 @@ export class SlackInstallProvider implements MessagingInstallProvider {
     const signature = request.headers.get("x-slack-signature") ?? "";
     if (!/^\d+$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300)
       throw new Error("Invalid webhook");
-    const expected = `v0=${createHmac("sha256", this.config.signingSecret).update(`v0:${timestamp}:${body}`).digest("hex")}`;
-    if (
-      signature.length !== expected.length ||
-      !timingSafeEqual(Buffer.from(signature), Buffer.from(expected))
-    )
+    const expected = Buffer.from(
+      `v0=${createHmac("sha256", this.config.signingSecret).update(`v0:${timestamp}:${body}`).digest("hex")}`,
+    );
+    const actual = Buffer.from(signature);
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected))
       throw new Error("Invalid webhook");
     const payload = JSON.parse(body) as {
       type?: string;

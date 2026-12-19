@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { EventEmitter } from "node:events";
 import type { App, BrowserWindow } from "electron";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -11,10 +10,7 @@ import {
 } from "./second-instance.js";
 import { commitServerWindow } from "./server-windows.js";
 
-function fakeWindow(
-  overrides: Partial<BrowserWindow> = {},
-  currentUrl = "https://zeyluna.example",
-) {
+function fakeWindow(overrides: Partial<BrowserWindow> = {}, currentUrl = "https://rakazo.example") {
   const loadURL = vi.fn(() => Promise.resolve());
   return {
     isDestroyed: vi.fn(() => false),
@@ -87,7 +83,7 @@ describe("desktop deep-link events", () => {
       isOpening,
       reopen,
       onClosedPageServer,
-      launch: (...argv: string[]) => app.emit("second-instance", {}, ["Zeyluna AI", ...argv]),
+      launch: (...argv: string[]) => app.emit("second-instance", {}, ["Rakazo", ...argv]),
       openUrl: (url: string) => {
         const preventDefault = vi.fn();
         app.emit("open-url", { preventDefault }, url);
@@ -140,29 +136,40 @@ describe("desktop deep-link events", () => {
     events.finishStartup();
     const win = fakeWindow({ isMinimized: () => true });
     desktop.mainWindow = win;
-    desktop.currentTargetUrl = "https://zeyluna.example:8443";
+    desktop.currentTargetUrl = "https://rakazo.example:8443";
 
-    events.launch("zeyluna://app/bot-99?m=abc");
+    events.launch("rakazo://app/bot-99?m=abc");
 
     expect(win.restore).toHaveBeenCalledOnce();
     expect(win.focus).toHaveBeenCalledOnce();
     expect(win.webContents.loadURL).toHaveBeenCalledExactlyOnceWith(
-      "https://zeyluna.example:8443/app/bot-99?m=abc",
+      "https://rakazo.example:8443/app/bot-99?m=abc",
     );
   });
 
+  it("defers Point and Ask until startup, then activates without reopening the app", () => {
+    const events = listen(["Rakazo", "--point-ask"]);
+    const activate = vi.fn();
+    events.launch("--point-ask");
+    events.finishStartup(activate);
+    expect(activate).toHaveBeenCalledOnce();
+    events.launch("--point-ask");
+    expect(activate).toHaveBeenCalledTimes(2);
+    expect(events.reopen).not.toHaveBeenCalled();
+  });
+
   it("opens a cold-start argument once startup finishes", () => {
-    const events = listen(["Zeyluna AI", "zeyluna://app/cold"]);
+    const events = listen(["Rakazo", "rakazo://app/cold"]);
     const win = fakeWindow();
     desktop.mainWindow = win;
-    desktop.currentTargetUrl = "https://zeyluna.example";
+    desktop.currentTargetUrl = "https://rakazo.example";
 
     events.applyPending();
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
     events.finishStartup();
     events.applyPending();
     expect(win.webContents.loadURL).toHaveBeenCalledExactlyOnceWith(
-      "https://zeyluna.example/app/cold",
+      "https://rakazo.example/app/cold",
     );
   });
 
@@ -175,38 +182,38 @@ describe("desktop deep-link events", () => {
     desktop.setupWindow = setup;
     desktop.currentTargetUrl = "https://previous.example";
 
-    events.launch("zeyluna://app/first");
+    events.launch("rakazo://app/first");
     expect(setup.focus).toHaveBeenCalledOnce();
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
 
     desktop.setupWindow = null;
     events.isOpening.mockReturnValue(true);
-    events.launch("zeyluna://app/latest");
+    events.launch("rakazo://app/latest");
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
 
-    desktop.currentTargetUrl = "https://zeyluna.example";
+    desktop.currentTargetUrl = "https://rakazo.example";
     events.isOpening.mockReturnValue(false);
     events.applyPending();
     expect(win.webContents.loadURL).toHaveBeenCalledExactlyOnceWith(
-      "https://zeyluna.example/app/latest",
+      "https://rakazo.example/app/latest",
     );
   });
 
   it("waits for startup before reopening a closed app for a macOS URL", () => {
     const events = listen();
-    expect(events.openUrl("zeyluna://app/early")).toHaveBeenCalledOnce();
+    expect(events.openUrl("rakazo://app/early")).toHaveBeenCalledOnce();
     expect(events.reopen).not.toHaveBeenCalled();
     events.finishStartup();
 
-    events.openUrl("zeyluna://app/reopen");
+    events.openUrl("rakazo://app/reopen");
     expect(events.reopen).toHaveBeenCalledOnce();
 
     const win = fakeWindow();
     desktop.mainWindow = win;
-    desktop.currentTargetUrl = "https://zeyluna.example";
+    desktop.currentTargetUrl = "https://rakazo.example";
     events.applyPending();
     expect(win.webContents.loadURL).toHaveBeenCalledExactlyOnceWith(
-      "https://zeyluna.example/app/reopen",
+      "https://rakazo.example/app/reopen",
     );
   });
 
@@ -217,7 +224,7 @@ describe("desktop deep-link events", () => {
     desktop.mainWindow = win;
 
     events.launch("--regular-launch");
-    expect(events.openUrl("zeyluna://billing")).not.toHaveBeenCalled();
+    expect(events.openUrl("rakazo://billing")).not.toHaveBeenCalled();
     expect(win.focus).toHaveBeenCalledOnce();
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
   });
@@ -234,14 +241,14 @@ describe("desktop deep-link events", () => {
     });
     const win = fakeWindow({ isMinimized: () => true });
     desktop.mainWindow = win;
-    const query = "?nonce=6f1c&returnTo=https%3A%2F%2Fzeyluna.example%2Fapp&code=code_1";
+    const query = "?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example%2Fapp&code=code_1";
 
-    app.emit("open-url", { preventDefault: vi.fn() }, `zeyluna://sso${query}`);
-    app.emit("second-instance", {}, ["Zeyluna AI.exe", `zeyluna://sso/${query}`]);
+    app.emit("open-url", { preventDefault: vi.fn() }, `rakazo://sso${query}`);
+    app.emit("second-instance", {}, ["Rakazo.exe", `rakazo://sso/${query}`]);
     expect(onSsoLink).toHaveBeenCalledTimes(2);
     expect(onSsoLink).toHaveBeenLastCalledWith({
       nonce: "6f1c",
-      returnTo: "https://zeyluna.example/app",
+      returnTo: "https://rakazo.example/app",
       error: null,
       code: "code_1",
     });
@@ -250,7 +257,7 @@ describe("desktop deep-link events", () => {
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
 
     onSsoLink.mockClear();
-    app.emit("open-url", { preventDefault: vi.fn() }, "zeyluna://app/bot-1");
+    app.emit("open-url", { preventDefault: vi.fn() }, "rakazo://app/bot-1");
     expect(onSsoLink).not.toHaveBeenCalled();
   });
 });

@@ -12,7 +12,7 @@ import {
   releaseDesktopCommand,
   screenPorts,
   stopAllDesktopBrowsersCommand,
-} from "@zeyluna/core/node/desktop-runtime";
+} from "@rakazo/core/node/desktop-runtime";
 import { expect, it } from "vitest";
 import {
   browserProfilePathForScreen,
@@ -26,8 +26,8 @@ import {
 it.skipIf(process.env.VERIFY_DOCKER_TEAM_SCREENS !== "1").each([false, true])(
   "isolates live desktops, persists profiles, and revokes recycled capabilities (managed=%s)",
   (managed) => {
-    const name = `zeyluna-team-screens-test-${randomUUID()}`;
-    const directory = mkdtempSync(path.join(tmpdir(), "zeyluna-team-screens-"));
+    const name = `rakazo-team-screens-test-${randomUUID()}`;
+    const directory = mkdtempSync(path.join(tmpdir(), "rakazo-team-screens-"));
     const docker = (...args: string[]) =>
       execFileSync("docker", args, { encoding: "utf8", timeout: 150_000 });
     try {
@@ -42,7 +42,7 @@ it.skipIf(process.env.VERIFY_DOCKER_TEAM_SCREENS !== "1").each([false, true])(
       const commands: Record<string, string> = {
         reset: resetManagedScreensCommand(),
         seed: managed
-          ? `python3 -c 'from pathlib import Path; d=Path("/tmp/zeyluna/desktop-assignments"); [(d / ("fixture-%s.slot" % i)).write_text(str(i) + "\\n") for i in range(1, 99)]'`
+          ? `python3 -c 'from pathlib import Path; d=Path("/tmp/rakazo/desktop-assignments"); [(d / ("fixture-%s.slot" % i)).write_text(str(i) + "\\n") for i in range(1, 99)]'`
           : "true",
         closeall: stopAllDesktopBrowsersCommand(env),
         viewPort: screenPorts(0, env).viewPort,
@@ -56,7 +56,7 @@ it.skipIf(process.env.VERIFY_DOCKER_TEAM_SCREENS !== "1").each([false, true])(
       ] as const) {
         commands[`ensure${bot}`] = managed
           ? managedDesktopCommand(`bot-${bot}`, `run-${bot}:1`, env, `view-${bot}`)
-          : ensureScreenCommand(index, `bot-${bot}`, `view-${bot}`, env);
+          : ensureScreenCommand(index, `bot-${bot}`, `view-${bot}`);
         commands[`open${bot}`] =
           `nohup ${browserLauncherPath(screenPorts(index, env).displayNumber)} http://127.0.0.1:${bot === "b" ? 8091 : 8090}/${bot} </dev/null >/tmp/browser-open-${bot}.log 2>&1 &`;
         commands[`debug${bot}`] = String(screenPorts(index, env).debugPort);
@@ -79,7 +79,7 @@ it.skipIf(process.env.VERIFY_DOCKER_TEAM_SCREENS !== "1").each([false, true])(
         "--network",
         "none",
         "--shm-size=512m",
-        process.env.ZEYLUNA_COMPUTER_IMAGE ?? "zeyluna/computer:local",
+        process.env.RAKAZO_COMPUTER_IMAGE ?? "rakazo/computer:local",
       );
       docker("cp", commandFile, `${name}:/tmp/team-desktops-commands.json`);
       docker(

@@ -1,5 +1,5 @@
-import type { AdapterContext, PaidServiceProvider, ToolSearchHit } from "@zeyluna/adapter-kit";
-import { bestEffort } from "@zeyluna/logging";
+import type { AdapterContext, PaidServiceProvider, ToolSearchHit } from "@rakazo/adapter-kit";
+import { bestEffort } from "@rakazo/logging";
 import { describePaidService, findPaidServices } from "../../payments/paid-service-tools.js";
 import type { ToolSearchSource } from "./tool-search.js";
 

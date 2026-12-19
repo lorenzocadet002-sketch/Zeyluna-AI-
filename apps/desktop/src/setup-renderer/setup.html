@@ -1,4 +1,3 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 <!doctype html>
 <html lang="en">
   <head>
@@ -7,34 +6,34 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'"
     />
-    <title>Set up Zeyluna AI</title>
+    <title>Set up Rakazo</title>
     <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="setup.css" />
   </head>
   <body>
     <header class="titlebar">
-      <span class="titlebar-name">Zeyluna AI</span>
-      <button id="quit" class="titlebar-quit" type="button" title="Quit Zeyluna AI">Quit</button>
+      <span class="titlebar-name">Rakazo</span>
+      <button id="quit" class="titlebar-quit" type="button" title="Quit Rakazo">Quit</button>
     </header>
 
     <main class="shell">
-      <h1 class="heading">Welcome to Zeyluna AI</h1>
-      <p class="subheading">Zeyluna AI runs on your computer.</p>
+      <h1 class="heading">Welcome to Rakazo</h1>
+      <p class="subheading">Choose where Rakazo runs.</p>
 
       <form id="setup" novalidate>
         <fieldset class="choices">
           <legend class="sr-only">Instance</legend>
 
           <label class="choice" for="mode-cloud">
-            <input id="mode-cloud" type="radio" name="mode" value="cloud" />
+            <input id="mode-cloud" type="radio" name="mode" value="cloud" checked />
             <span class="choice-text">
-              <span class="choice-title">Existing hosted instance (optional)</span>
+              <span class="choice-title">Rakazo Cloud</span>
               <span class="choice-description">Nothing to install.</span>
             </span>
           </label>
 
           <label class="choice" for="mode-new">
-            <input id="mode-new" type="radio" name="mode" value="new" checked />
+            <input id="mode-new" type="radio" name="mode" value="new" />
             <span class="choice-text">
               <span class="choice-title">This computer</span>
               <span class="choice-description">Your data stays on this computer.</span>
@@ -94,7 +93,7 @@
             type="text"
             spellcheck="false"
             autocomplete="off"
-            placeholder="https://zeyluna.example.com"
+            placeholder="https://rakazo.example.com"
           />
           <details id="server-headers-section" class="headers">
             <summary>Headers</summary>

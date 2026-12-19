@@ -1,6 +1,6 @@
-import type { AgentRunModel } from "@zeyluna/adapter-kit";
-import type { ModelRoleChoice } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { AgentRunModel } from "@rakazo/adapter-kit";
+import type { ModelRoleChoice } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { resolveComputerRunModel, turnCheckpointModelResolver } from "./computer-model-settings.js";
 

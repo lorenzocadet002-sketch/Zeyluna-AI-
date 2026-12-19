@@ -7,7 +7,7 @@ function event(fields: Record<string, unknown> = {}): LogEvent {
     timestamp: "2026-01-02T03:04:05.000Z",
     level: "warn",
     message: "run.setup_failed",
-    "service.name": "zeyluna-worker",
+    "service.name": "rakazo-worker",
     "run.id": "run-a",
     ...fields,
   };
@@ -124,5 +124,21 @@ describe("boundLogEvent", () => {
     { flag: "log.unserializable", reason: unserializable },
   ])("keeps the $flag flag when a binding has the same name", ({ flag, reason }) => {
     expect(boundLogEvent(event({ [flag]: false, ...reason }))[flag]).toBe(true);
+  });
+
+  it("stands in safely when a field getter throws", () => {
+    const withThrowingGetter = event();
+    Object.defineProperty(withThrowingGetter, "broken", {
+      enumerable: true,
+      get() {
+        throw new Error("boom");
+      },
+    });
+    const bounded = boundLogEvent(withThrowingGetter);
+    expect(bounded).toMatchObject({
+      "log.unserializable": true,
+      message: "run.setup_failed",
+      "run.id": "run-a",
+    });
   });
 });

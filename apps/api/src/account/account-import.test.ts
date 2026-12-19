@@ -1,27 +1,26 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { link, mkdtemp, open, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Actor } from "@zeyluna/contracts";
+import type { Actor } from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
 import { zipStream } from "./account-export.js";
-import type { AccountImportDeps, ArchiveEntry, ArchiveSink } from "./account-import.js";
-import {
-  ACCOUNT_IMPORT_LIMITS,
-  AccountImportError,
-  importAccount,
-  parseEntryName,
-  readArchive,
-  remapIds,
-  SPOOL_PREFIX,
-} from "./account-import.js";
+import type { AccountImportDeps } from "./account-import.js";
+import { importAccount, remapIds } from "./account-import.js";
 import {
   buildArchive,
   chunked,
   incompressibleBytes,
   manifestFor,
 } from "./account-import.test-support.js";
-
+import type { ArchiveEntry, ArchiveSink } from "./account-import-archive.js";
+import {
+  ACCOUNT_IMPORT_LIMITS,
+  AccountImportError,
+  parseEntryName,
+  RecordDecoder,
+  readArchive,
+  SPOOL_PREFIX,
+} from "./account-import-archive.js";
 import { parseZipArchive } from "./account-zip-reader.js";
 
 const actor: Actor = {
@@ -71,7 +70,7 @@ class RecordingSink implements ArchiveSink {
 
 /** A fresh directory for one test's spool files, removed afterwards. */
 async function spoolDir(): Promise<string> {
-  return mkdtemp(join(tmpdir(), "zeyluna-account-import-test-"));
+  return mkdtemp(join(tmpdir(), "rakazo-account-import-test-"));
 }
 
 /** Rewrites an archive's central directory with its records in reverse order. */
@@ -126,6 +125,28 @@ function corruptCrc(bytes: Uint8Array): Uint8Array {
 
 const limits = { ...ACCOUNT_IMPORT_LIMITS, artifactBytes: 1024 };
 
+it("decodes split UTF-8 records and flushes a final line without a newline", async () => {
+  const first = {
+    type: "bot_section",
+    id: "s1",
+    name: "Café",
+    position: 0,
+    createdAt: "2026-03-01T10:00:00.000Z",
+  };
+  const last = { ...first, id: "s2", name: "Notes" };
+  const bytes = Buffer.from(`${JSON.stringify(first)}\n${JSON.stringify(last)}`);
+  const records: unknown[] = [];
+  const decoder = new RecordDecoder(async (record) => {
+    records.push(record);
+  });
+  const split = bytes.indexOf("é") + 1;
+  await decoder.write(bytes.subarray(0, split));
+  await decoder.write(bytes.subarray(split));
+  expect(records).toEqual([first]);
+  await decoder.finish();
+  expect(records).toEqual([first, last]);
+});
+
 describe("account import archive", () => {
   // 65,535 entries take seconds alone and several times longer on a busy shared runner.
   it("writes an importable ZIP64 footer at the classic entry-count boundary", async () => {
@@ -156,14 +177,14 @@ describe("account import archive", () => {
     const bytes = buildArchive([
       ["manifest.json", JSON.stringify({ ...manifestFor([]), format: "other-export" })],
     ]);
-    await expect(importBytes(bytes)).rejects.toThrow("not a readable Zeyluna AI export");
+    await expect(importBytes(bytes)).rejects.toThrow("not a readable Rakazo export");
   });
 
   it("rejects a newer version", async () => {
     const bytes = buildArchive([
       ["manifest.json", JSON.stringify({ ...manifestFor([]), version: 2 })],
     ]);
-    await expect(importBytes(bytes)).rejects.toThrow("newer version of Zeyluna AI");
+    await expect(importBytes(bytes)).rejects.toThrow("newer version of Rakazo");
   });
 
   it("rejects an archive that does not start with the manifest", async () => {
@@ -171,19 +192,19 @@ describe("account import archive", () => {
       ["spaces/s1/records.jsonl", ""],
       ["manifest.json", JSON.stringify(manifestFor([{ id: "s1", name: "Home" }]))],
     ]);
-    await expect(importBytes(bytes)).rejects.toThrow("not a readable Zeyluna AI export");
+    await expect(importBytes(bytes)).rejects.toThrow("not a readable Rakazo export");
   });
 
   it("rejects bytes that are not a zip, and a truncated zip", async () => {
     await expect(importBytes(new TextEncoder().encode("hello"))).rejects.toThrow(
-      "not a readable Zeyluna AI export",
+      "not a readable Rakazo export",
     );
     const name = Array.from({ length: 4000 }, (_, i) => i.toString(36)).join("");
     const bytes = buildArchive([
       ["manifest.json", JSON.stringify(manifestFor([{ id: "s1", name }]))],
     ]);
     await expect(importBytes(bytes.subarray(0, bytes.byteLength / 2))).rejects.toThrow(
-      "not a readable Zeyluna AI export",
+      "not a readable Rakazo export",
     );
   });
 
@@ -344,7 +365,7 @@ describe("account import archive", () => {
       ]),
     );
     await expect(readArchive(chunked(bytes), limits, new RecordingSink())).rejects.toThrow(
-      "not a readable Zeyluna AI export",
+      "not a readable Rakazo export",
     );
   });
 
@@ -367,7 +388,7 @@ describe("account import archive", () => {
         readArchive(chunked(new TextEncoder().encode("hello")), limits, new RecordingSink(), {
           spoolDir: dir,
         }),
-      ).rejects.toThrow("not a readable Zeyluna AI export");
+      ).rejects.toThrow("not a readable Rakazo export");
       expect(await readdir(dir)).toEqual([]);
     } finally {
       await rm(dir, { recursive: true, force: true });

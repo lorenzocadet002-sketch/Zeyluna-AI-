@@ -1,4 +1,4 @@
-import { ByokIntervalSchema, ByokTierSchema } from "@zeyluna/contracts";
+import { ByokIntervalSchema, ByokTierSchema } from "@rakazo/contracts";
 
 export function readPlanSelection(params: URLSearchParams) {
   return {

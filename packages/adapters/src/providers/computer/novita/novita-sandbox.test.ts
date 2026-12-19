@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import {
   AuthenticationError,
   CommandExitError,
@@ -63,7 +62,7 @@ describe("Novita computer backend", () => {
     expect(sdk.create).toHaveBeenCalledWith(NOVITA_COMPUTER_TEMPLATE, {
       apiKey: "test-novita-key",
       timeoutMs: sandboxIdleMs(),
-      metadata: { botId: "bot", zeyluna: "computer" },
+      metadata: { botId: "bot", rakazo: "computer" },
       resolution: [1280, 800],
       lifecycle: { onTimeout: "pause", autoResume: false },
     });
@@ -262,12 +261,12 @@ describe("Novita adapter over the SDK emulator", () => {
     return events;
   }
 
-  it("creates an auto-pausing computer from the Zeyluna AI template and rejects a revoked key", async () => {
+  it("creates an auto-pausing computer from the Rakazo template and rejects a revoked key", async () => {
     const { emulator, provider, computer } = await emulated();
     expect(emulator.computers.get(computer.id)).toMatchObject({
       state: "running",
       template: NOVITA_COMPUTER_TEMPLATE,
-      metadata: { botId: "bot", zeyluna: "computer" },
+      metadata: { botId: "bot", rakazo: "computer" },
       lifecycle: { onTimeout: "pause", autoResume: false },
     });
     emulator.apiKey = "rotated-key";

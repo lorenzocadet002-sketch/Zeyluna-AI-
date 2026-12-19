@@ -1,14 +1,13 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { JobPublisher } from "@zeyluna/adapter-kit";
-import type { MessageBlock } from "@zeyluna/contracts";
+import type { JobPublisher } from "@rakazo/adapter-kit";
+import type { MessageBlock } from "@rakazo/contracts";
 import {
   botMessageHopExhausted,
   buildBotMessageWakePrompt,
   clampBotMessage,
   nextBotMessageHop,
   sanitizeMessagingLabel,
-} from "@zeyluna/core";
-import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   appendEventInTransaction,
   createThreadMessageInTransaction,
@@ -19,7 +18,7 @@ import {
   runAsSystem,
   sharedBotMessagingIdentity,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { currentBotMessageHop } from "../messaging/bot-messages.js";
 import type { MessagingDelivery } from "../messaging/messaging-delivery.js";
 import { runLeaseFor } from "../runs/assembly/run-messages.js";
@@ -168,7 +167,7 @@ async function requestConnection(
         }
       }
       // Fresh approval cycle: the old invite row would swallow the new request.
-      // Reply-only channels keep the approval prompt inside Zeyluna AI.
+      // Reply-only channels keep the approval prompt inside Rakazo.
       if (sendInviteDm) {
         await delivery.recordIn(
           tx,

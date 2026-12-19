@@ -8,7 +8,7 @@ import type * as Passkeys from "../../lib/auth/passkeys";
 import { cancelPasskeyRequest } from "../../lib/auth/passkeys";
 import { PasskeySignIn } from "./PasskeySignIn";
 
-vi.mock("@zeyluna/ui-web", () => ({
+vi.mock("@rakazo/ui-web", () => ({
   Button: ({
     variant: _variant,
     size: _size,

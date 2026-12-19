@@ -1,5 +1,5 @@
-import { BOT_SECTION_NAME_MAX_LENGTH } from "@zeyluna/contracts";
-import { truncatePlainText } from "@zeyluna/core";
+import { BOT_SECTION_NAME_MAX_LENGTH } from "@rakazo/contracts";
+import { truncatePlainText } from "@rakazo/core";
 import { Alert } from "react-native";
 
 /**

@@ -1,10 +1,6 @@
 import { t } from "@lingui/core/macro";
-import type { UserDeviceRequest } from "@zeyluna/core";
-import {
-  listPairedDevicesWith,
-  readBoundedJsonResponse,
-  removeUserDeviceWith,
-} from "@zeyluna/core";
+import type { UserDeviceRequest } from "@rakazo/core";
+import { listPairedDevicesWith, readBoundedJsonResponse, removeUserDeviceWith } from "@rakazo/core";
 
 const request: UserDeviceRequest = async (path, method) => {
   const response = await fetch(path, {

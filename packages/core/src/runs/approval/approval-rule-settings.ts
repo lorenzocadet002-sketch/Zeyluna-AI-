@@ -3,8 +3,8 @@ import type {
   RpcInput,
   RpcOutput,
   ActionApprovalRule as StoredActionApprovalRule,
-} from "@zeyluna/contracts";
-import { BUILTIN_TOOL_NAMES, parseConnectionToolRuleValue } from "@zeyluna/contracts";
+} from "@rakazo/contracts";
+import { BUILTIN_TOOL_NAMES, parseConnectionToolRuleValue } from "@rakazo/contracts";
 import { humanizeToolName } from "../../messages/events.js";
 import type { ActionApprovalRule, ApprovalMode } from "../action-approval.js";
 import { connectorToolRequiresApproval, toolAllowsStandingApproval } from "../action-approval.js";

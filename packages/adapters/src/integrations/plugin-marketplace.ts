@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { PluginMarketplaceCatalog, PluginMarketplaceEntry } from "@zeyluna/contracts";
-import { comparePlugins, matchesPluginQuery, pluginCategory } from "@zeyluna/core";
+import type { PluginMarketplaceCatalog, PluginMarketplaceEntry } from "@rakazo/contracts";
+import { comparePlugins, matchesPluginQuery, pluginCategory } from "@rakazo/core";
 import { z } from "zod";
 import type { PluginCompleteness, PluginTextReader } from "./plugin-connectors.js";
 import {
@@ -12,7 +11,7 @@ import {
 
 /** Upstream packs written specifically for another host app's own SDK or API. */
 const HOST_SPECIFIC_PLUGINS = new Set(["cursor-sdk", "origin-apps"]);
-/** Upstream skill-only packs curated for Zeyluna AI's default Skills browse list. */
+/** Upstream skill-only packs curated for Rakazo's default Skills browse list. */
 const FEATURED_UPSTREAM_SKILL_PACKS = new Set(["teaching"]);
 
 const REGISTRIES = [

@@ -1,6 +1,6 @@
-import { AnalyticsEvent, AnalyticsScreenInput } from "@zeyluna/contracts";
-import { deferred } from "@zeyluna/core/test-async";
-import { runWithLogContext } from "@zeyluna/logging";
+import { AnalyticsEvent, AnalyticsScreenInput } from "@rakazo/contracts";
+import { deferred } from "@rakazo/core/test-async";
+import { runWithLogContext } from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createProductAnalytics } from "./product-analytics.js";
 
@@ -261,7 +261,7 @@ describe("content-free product analytics", () => {
       AnalyticsEvent.safeParse({ name: "model_connected", method: "api_key", provider: "openai" })
         .success,
     ).toBe(true);
-    for (const app of ["Work Gmail", "user@zeyluna.test", ""]) {
+    for (const app of ["Work Gmail", "user@rakazo.test", ""]) {
       expect(AnalyticsEvent.safeParse({ name: "tool_connected", app }).success).toBe(false);
     }
     expect(AnalyticsEvent.safeParse({ name: "tool_connected", app: "gmail" }).success).toBe(true);

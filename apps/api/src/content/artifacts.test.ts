@@ -1,9 +1,9 @@
-import type { ArtifactStore } from "@zeyluna/adapter-kit";
-import type { Actor } from "@zeyluna/contracts";
-import { attachmentComputerPath } from "@zeyluna/core";
-import { deferred, flush } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
-import { ChatMovedError, IsolationError } from "@zeyluna/db";
+import type { ArtifactStore } from "@rakazo/adapter-kit";
+import type { Actor } from "@rakazo/contracts";
+import { attachmentComputerPath } from "@rakazo/core";
+import { deferred, flush } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
+import { ChatMovedError, IsolationError } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { InboundAttachmentUnavailableError } from "../messaging/inbound-attachments.js";
 import type { DownloadBudget } from "../messaging/intake/download-budget.js";
@@ -339,6 +339,9 @@ describe("deleteArtifactFamily", () => {
       ),
     ).resolves.toEqual({ ok: true });
 
+    expect(client.prisma.artifact.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ take: 2 }),
+    );
     expect(client.calls).toEqual([
       "remove:blob-v2",
       "delete:v2",

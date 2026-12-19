@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# zeyluna-install.sh names ENCRYPTION_KEY and its .env once, when it generates the key,
+# install-images.sh names ENCRYPTION_KEY and its .env once, when it generates the key,
 # and never prints the key itself.
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
-src="$root/zeyluna-install.sh"
+src="$root/install-images.sh"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/install-images-key.XXXXXX")"
@@ -38,7 +38,7 @@ key="$(sed -n 's/^ENCRYPTION_KEY=//p' "$tmp/cwd/.env")"
 # Part of the key leaks it too: neither half may appear.
 [[ "$out" != *"${key:0:32}"* && "$out" != *"${key:32}"* ]] || fail "the installer printed part of the key"
 
-updater_token="$(sed -n 's/^ZEYLUNA_UPDATER_TOKEN=//p' "$tmp/cwd/.env")"
+updater_token="$(sed -n 's/^RAKAZO_UPDATER_TOKEN=//p' "$tmp/cwd/.env")"
 [[ ${#updater_token} -eq 64 ]] || fail "dedicated updater token was not generated"
 [[ "$out" != *"$updater_token"* ]] || fail "the installer printed the updater token"
 for name in BETTER_AUTH_SECRET ENCRYPTION_KEY SCREEN_PROXY_SECRET SANDBOX_SUPERVISOR_TOKEN; do
@@ -47,18 +47,18 @@ for name in BETTER_AUTH_SECRET ENCRYPTION_KEY SCREEN_PROXY_SECRET SANDBOX_SUPERV
 done
 if [[ "$(uname -s)" == Linux ]]; then
   grep -qx 'COMPOSE_PROFILES=updater' "$tmp/cwd/.env" || fail "updater profile was not enabled on Linux"
-  grep -qx "ZEYLUNA_DEPLOY_DIR=$tmp/cwd" "$tmp/cwd/.env" || fail "deploy dir was not recorded on Linux"
+  grep -qx "RAKAZO_DEPLOY_DIR=$tmp/cwd" "$tmp/cwd/.env" || fail "deploy dir was not recorded on Linux"
 else
   ! grep -q '^COMPOSE_PROFILES=' "$tmp/cwd/.env" || fail "updater profile enabled on non-Linux host"
 fi
 
-printf '\nZEYLUNA_IMAGE_TAG_PREVIOUS=sha-1111111111111111111111111111111111111111\nZEYLUNA_COMPUTER_IMAGE_TAG_PREVIOUS=sha-1111111111111111111111111111111111111111\n' >> "$tmp/cwd/.env"
+printf '\nRAKAZO_IMAGE_TAG_PREVIOUS=sha-1111111111111111111111111111111111111111\nRAKAZO_COMPUTER_IMAGE_TAG_PREVIOUS=sha-1111111111111111111111111111111111111111\n' >> "$tmp/cwd/.env"
 again="$(run_install)" || fail "second run failed: $again"
 [[ "$again" == *"Keeping existing .env."* ]] || fail "second run did not keep .env: $again"
-[[ "$again" != *"ZEYLUNA_IMAGE_TAG_PREVIOUS"* && "$again" != *"ZEYLUNA_COMPUTER_IMAGE_TAG_PREVIOUS"* ]] || fail "updater metadata was reported as unused"
+[[ "$again" != *"RAKAZO_IMAGE_TAG_PREVIOUS"* && "$again" != *"RAKAZO_COMPUTER_IMAGE_TAG_PREVIOUS"* ]] || fail "updater metadata was reported as unused"
 [[ "$again" != *"Back up ENCRYPTION_KEY"* ]] || fail "notice repeated for an existing key: $again"
 [[ "$again" != *"$key"* ]] || fail "the installer printed the key on rerun"
-[[ "$(sed -n 's/^ZEYLUNA_UPDATER_TOKEN=//p' "$tmp/cwd/.env")" == "$updater_token" ]] || fail "existing updater token changed"
+[[ "$(sed -n 's/^RAKAZO_UPDATER_TOKEN=//p' "$tmp/cwd/.env")" == "$updater_token" ]] || fail "existing updater token changed"
 
 # A template that already carries a key is not a newly generated one.
 rm "$tmp/cwd/.env"

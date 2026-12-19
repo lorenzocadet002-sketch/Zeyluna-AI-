@@ -1,9 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { text } from "node:stream/consumers";
-import type { AdapterContext, KeyProvider, SecretStore } from "@zeyluna/adapter-kit";
-import { EncryptedSecretStore } from "@zeyluna/adapters";
-import { resolveEncryptionKey } from "@zeyluna/core/node/secrets-guard";
-import { LocalKeyProvider, masterKeysFromEnv } from "@zeyluna/db";
+import type { AdapterContext, KeyProvider, SecretStore } from "@rakazo/adapter-kit";
+import { EncryptedSecretStore } from "@rakazo/adapters";
+import { resolveEncryptionKey } from "@rakazo/core/node/secrets-guard";
+import { LocalKeyProvider, masterKeysFromEnv } from "@rakazo/db";
 import type { Row } from "./transfer-selection.js";
 import { rowNumber, TransferError } from "./transfer-selection.js";
 import type { SecretColumn } from "./transfer-tables.js";
@@ -14,7 +14,7 @@ import type { SecretColumn } from "./transfer-tables.js";
  */
 export type DestinationKeys = { encryptionKey: string; masterKeys: string; storageMarker?: string };
 
-const KEY_CHECK = { recordId: "space-transfer:key-check", value: "zeyluna-space-transfer" };
+const KEY_CHECK = { recordId: "space-transfer:key-check", value: "rakazo-space-transfer" };
 const CONTENT_PREFIX = "rkz1:";
 
 export function destinationKeysFromEnv(env: NodeJS.ProcessEnv): DestinationKeys {
@@ -133,6 +133,15 @@ export class SealTranslator {
     if (sealedWithSpaceKey(value)) return value;
     const plaintext = await this.source.secrets.load(value, { recordId, signal: this.signal });
     return (await this.destination.secrets.put(plaintext, context(this.signal), { recordId })).ref;
+  }
+
+  async openSpaceKey(row: Row) {
+    const context = keyContext(row);
+    return {
+      id: String(row.id),
+      ...context,
+      key: await this.source.spaceKeys.unwrap(wrapped(row), context),
+    };
   }
 
   /** The row's space key wrapped by the destination's active master key, checked both ways. */

@@ -6,17 +6,17 @@ import type {
   MessagingSurface,
   SandboxProvider,
   SecretStore,
-} from "@zeyluna/adapter-kit";
-import { createAdapterContext } from "@zeyluna/adapter-kit";
-import type { MessagingDelivery, MessagingInstallations, TeamChat } from "@zeyluna/adapters";
+} from "@rakazo/adapter-kit";
+import { createAdapterContext } from "@rakazo/adapter-kit";
+import type { MessagingDelivery, MessagingInstallations, TeamChat } from "@rakazo/adapters";
 import {
   applyMessagingOutboundStatus,
   createMessagingTeamChatHistory,
   messagingAddresses,
-} from "@zeyluna/adapters";
-import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
-import { provisionMessagingIdentity, runAsSystem } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapters";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+import { provisionMessagingIdentity, runAsSystem } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import type { Hono } from "hono";
 import { transcribeInboundVoice } from "../calls/voice.js";
 import { storeInboundAttachment } from "../content/artifacts.js";

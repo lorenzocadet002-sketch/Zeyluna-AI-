@@ -3,7 +3,7 @@ import type {
   PaidServiceCallResult,
   PaidServiceInput,
   PaidServiceProvider,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import { TregPaidServiceProvider } from "../providers/paid-service/treg/treg-paid-services.js";
 
 const FAKE_SERVICES: PaidService[] = [

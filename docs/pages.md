@@ -1,4 +1,3 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Pages
 
 A bot can build a page for anything that reads better as a page than as a chat message, such as a
@@ -46,7 +45,7 @@ signed-in session, and mobile also pauses it while the app is in the background.
 - Readings are not saved on the page, its revisions, share links, reviews, PDFs or exports. Each
   reading is limited to 256 KB and a reader's refreshes are rate limited.
 - Pages opened from a shared link, previews, reviews and PDFs show the snapshot.
-- Live data is read, and refreshed automatically, on web, desktop and mobile. Zeyluna AI Exact shows
+- Live data is read, and refreshed automatically, on web, desktop and mobile. Rakazo Exact shows
   the snapshot.
 
 ## Find your pages
@@ -72,7 +71,7 @@ On web and desktop, **Download PDF** saves a copy through your browser's print d
 
 ### Share with specific people
 
-Choose **Specific people** and enter each person's verified Zeyluna AI account email. Send the
+Choose **Specific people** and enter each person's verified Rakazo account email. Send the
 review link, or have them open **Pages shared with you** from their account menu. They can
 read the page from the revision you shared onward and join its review. Remove a person from
 **Share** to revoke their access. Switching away from **Specific people** removes those grants. If someone verifies their

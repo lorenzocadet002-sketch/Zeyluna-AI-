@@ -1,13 +1,13 @@
 import { createHmac, randomUUID } from "node:crypto";
-import type { ProductAnalytics } from "@zeyluna/adapter-kit";
+import type { ProductAnalytics } from "@rakazo/adapter-kit";
 import {
   AnalyticsAppVersion,
   AnalyticsEvent,
   AnalyticsOS,
   AnalyticsPersonProperties,
   AnalyticsVisitorId,
-} from "@zeyluna/contracts";
-import { getLogContext, getLogger } from "@zeyluna/logging";
+} from "@rakazo/contracts";
+import { getLogContext, getLogger } from "@rakazo/logging";
 
 function clientProperties() {
   const context = getLogContext();

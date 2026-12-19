@@ -1,12 +1,12 @@
-import type { AgentRunRequest, AgentSteeringMessage } from "@zeyluna/adapter-kit";
-import type { MessageBlock } from "@zeyluna/contracts";
+import type { AgentRunRequest, AgentSteeringMessage } from "@rakazo/adapter-kit";
+import type { MessageBlock } from "@rakazo/contracts";
 import {
   ATTACHMENT_MAX_BYTES,
   isAttachmentImageMimeType,
   isModelImageBlock,
   storedImageMimeType,
-} from "@zeyluna/contracts";
-import { blocksToAgentHistoryText, textWithoutQuoteComments } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { blocksToAgentHistoryText, textWithoutQuoteComments } from "@rakazo/core";
 import { MODEL_IMAGE_MAX_RAW_BYTES, prepareImageForModel } from "../../media/tool-result-image.js";
 import { listCurrentTurnFiles } from "../../storage/thread-artifacts.js";
 import { currentTurnFilesInstruction } from "../../storage/thread-artifacts.prompt.js";

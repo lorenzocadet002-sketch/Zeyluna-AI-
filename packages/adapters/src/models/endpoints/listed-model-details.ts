@@ -1,5 +1,5 @@
-import type { ModelSettings } from "@zeyluna/contracts";
-import { ModelSettingsSchema, modelOutputLeavesInputRoom } from "@zeyluna/contracts";
+import type { ModelSettings } from "@rakazo/contracts";
+import { ModelSettingsSchema, modelOutputLeavesInputRoom } from "@rakazo/contracts";
 
 /** What a server's model list says one model can do. */
 export type ListedModelDetails = Pick<

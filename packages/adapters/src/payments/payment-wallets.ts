@@ -1,19 +1,18 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type {
   AdapterContext,
   PaymentWalletCredential,
   PaymentWalletProvider,
   SecretStore,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   PaymentWalletDisconnected,
   PaymentWalletRequestRejected,
   SecretStoreUnavailableError,
-} from "@zeyluna/adapter-kit";
-import type { PaymentWalletStatus } from "@zeyluna/contracts";
-import { WalletVerificationUrlSchema } from "@zeyluna/contracts";
-import type { PaymentWallet, Prisma, PrismaClient } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import type { PaymentWalletStatus } from "@rakazo/contracts";
+import { WalletVerificationUrlSchema } from "@rakazo/contracts";
+import type { PaymentWallet, Prisma, PrismaClient } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { advisoryLock } from "../locks/advisory-lock.js";
 import { withRefreshLock } from "../locks/refresh-lock.js";
 import type { SecretCleanup, SecretCleanupDeps } from "../secrets/secret-cleanup.js";
@@ -309,7 +308,7 @@ export async function connectPaymentWallet(
   const provider = deps.paymentWallet;
   if (!provider) throw new Error("No payment wallet is configured");
   const start = await provider.beginConnect(
-    { clientName: "Zeyluna AI" },
+    { clientName: "Rakazo" },
     providerContext(actor, "connect"),
   );
   const url = WalletVerificationUrlSchema.safeParse(start.verificationUrl);

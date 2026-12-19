@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-  <string name="zeyluna_call_channel">Appel en cours</string>
-  <string name="zeyluna_call_title">Appel Zeyluna</string>
-  <string name="zeyluna_call_text">Le micro est actif</string>
-  <string name="zeyluna_call_answer">Répondre</string>
-  <string name="zeyluna_call_decline">Refuser</string>
-</resources>

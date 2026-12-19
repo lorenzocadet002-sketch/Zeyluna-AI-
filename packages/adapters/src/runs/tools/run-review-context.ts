@@ -1,5 +1,5 @@
-import { redactSecrets, textEditsGiven, writesRoutinePrompt } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging";
+import { redactSecrets, textEditsGiven, writesRoutinePrompt } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging";
 import { reviewOwnerMessages } from "../../approvals/review-owner-messages.js";
 import { outsideOnlyTargets, taskPromptIsOutside } from "../../approvals/review-target-sources.js";
 import { findRoutinesTarget } from "../../routines/routine-target.js";
@@ -28,7 +28,9 @@ export async function reviewOwnerContext(
           await ctx.trust.loadOwnerWords(),
           ...earlier,
           // Only a task that cannot hold outside text counts as the owner's words.
-          ...(taskPromptIsOutside(ctx.run, ctx.source.ownerStartedRun) ? [] : [ctx.task.prompt]),
+          ...(taskPromptIsOutside(ctx.run, ctx.source.ownerStartedRun, ctx.task.prompt)
+            ? []
+            : [ctx.task.prompt]),
         ],
         outsideText: ctx.state.outsideText,
       })

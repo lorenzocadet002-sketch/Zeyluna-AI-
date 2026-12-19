@@ -5,40 +5,40 @@ import type {
   ModelCredential,
   ModelHeaderRow,
   ThinkingLevel,
-} from "@zeyluna/contracts";
-import { providerDisplayName } from "@zeyluna/contracts/model-backups";
+} from "@rakazo/contracts";
+import { providerDisplayName } from "@rakazo/contracts/model-backups";
 import {
   MAX_ENABLED_MODEL_IDS,
   MODEL_API_PROTOCOLS,
   ModelApiProtocolSchema,
   modelRoutingForm,
   OPENAI_COMPATIBLE_PROVIDER_ID,
-} from "@zeyluna/contracts/model-connections";
-import { ModelHeaderRowsSchema } from "@zeyluna/contracts/model-headers";
+} from "@rakazo/contracts/model-connections";
+import { ModelHeaderRowsSchema } from "@rakazo/contracts/model-headers";
 import {
   compatibleEndpointPresets,
   matchCompatibleEndpointPreset,
   savedCompatibleEndpointMatches,
-} from "@zeyluna/contracts/openai-compatible-ui";
+} from "@rakazo/contracts/openai-compatible-ui";
 import {
   modelConnectionFormSecrets,
   sanitizeModelConnectionError,
-} from "@zeyluna/core/model-connection-error";
+} from "@rakazo/core/model-connection-error";
 import {
   compatibleConnectionReady,
   connectionFormFields,
   connectionFormModelId,
   modelConnectRequest,
-} from "@zeyluna/core/model-connection-form";
-import { waitForModelOAuthCompletion } from "@zeyluna/core/model-oauth";
-import { compatibleModelDiscovery } from "@zeyluna/core/model-probe";
+} from "@rakazo/core/model-connection-form";
+import { waitForModelOAuthCompletion } from "@rakazo/core/model-oauth";
+import { compatibleModelDiscovery } from "@rakazo/core/model-probe";
 import {
   clampCatalogThinkingLevel,
   compatibleModelRows,
   savedCompatibleModelIds,
-} from "@zeyluna/core/model-providers";
-import { isFirstModelConnection } from "@zeyluna/core/model-role-settings";
-import { connectionModels } from "@zeyluna/core/model-settings-form";
+} from "@rakazo/core/model-providers";
+import { isFirstModelConnection } from "@rakazo/core/model-role-settings";
+import { connectionModels } from "@rakazo/core/model-settings-form";
 import type { Result, Sources, Store } from "../../app.contract.d.ts";
 import { ApiError, Refusal, reply, rethrowBake, rpc } from "../api/client.ts";
 import { connectableByKey, connectionNames, modelRef } from "./providers.ts";

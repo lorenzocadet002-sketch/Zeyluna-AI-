@@ -1,4 +1,4 @@
-import { cn, Label, SectionHeading, Switch } from "@zeyluna/ui-web";
+import { cn, Label, SectionHeading, Switch } from "@rakazo/ui-web";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useId } from "react";
@@ -30,7 +30,7 @@ export function SettingsGroup({
       {title || action ? (
         <div className="mb-2.5 flex min-h-7 items-center justify-end gap-3">
           {title ? (
-            <SectionHeading variant="heading" className="me-auto">
+            <SectionHeading data-setting-label variant="heading" className="me-auto">
               {title}
             </SectionHeading>
           ) : null}
@@ -85,6 +85,7 @@ export function SettingsRow({
         <div className="min-w-0 flex-1 basis-32">
           {labelFor ? (
             <Label
+              data-setting-label
               id={`${labelFor}-label`}
               htmlFor={labelFor}
               className="text-body font-normal text-foreground"
@@ -92,7 +93,9 @@ export function SettingsRow({
               {label}
             </Label>
           ) : (
-            <div className="text-body text-foreground">{label}</div>
+            <div data-setting-label className="text-body text-foreground">
+              {label}
+            </div>
           )}
           {description ? (
             <div

@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 export type MessagingReceipt = "typing" | "reaction";
 
 export interface MessagingCapabilities {
@@ -8,7 +7,7 @@ export interface MessagingCapabilities {
   /** Sends image and file attachments. Absent means replies go out as text only. */
   files?: boolean;
   /**
-   * Keeps unsolicited DMs (bot-to-bot notices, connection invites/confirmations) in Zeyluna AI,
+   * Keeps unsolicited DMs (bot-to-bot notices, connection invites/confirmations) in Rakazo,
    * sending only replies to customer-initiated turns.
    */
   replyOnly?: boolean;
@@ -123,6 +122,8 @@ export interface MessagingInboundMessage {
   installationId?: string;
   installationSpaceId?: string;
   installationBotId?: string;
+  /** Present on user-owned personal connections; limits linking and intake to that owner. */
+  installationUserId?: string;
   /** Stable conversation key within the workspace (channel id, DM key, …). */
   conversationKey?: string;
   /** How this message should engage the team-chat bot. */

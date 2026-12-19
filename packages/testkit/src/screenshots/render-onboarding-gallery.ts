@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 interface OnboardingGalleryShot {
   name: string;
   src: string;
@@ -60,7 +59,7 @@ export function renderOnboardingGallery(sections: OnboardingGallerySection[]): s
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Zeyluna AI onboarding gallery</title>
+  <title>Rakazo onboarding gallery</title>
   <style>
     :root { color-scheme: light dark; }
     * { box-sizing: border-box; }

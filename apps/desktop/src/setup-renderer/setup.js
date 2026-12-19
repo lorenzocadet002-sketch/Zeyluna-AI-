@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 (() => {
-  const bridge = window.zeylunaSetup;
+  const bridge = window.rakazoSetup;
   document.documentElement.dataset.platform = bridge?.platform ?? "browser";
   const lang = bridge?.locale?.lang ?? "en";
   const messages = bridge?.locale?.messages ?? {};
@@ -61,10 +60,10 @@
   const PHASE_LABELS = {
     "checking-docker": t("Getting ready…"),
     preparing: t("Getting ready…"),
-    pulling: t("Downloading Zeyluna AI…"),
-    starting: t("Starting Zeyluna AI…"),
+    pulling: t("Downloading Rakazo…"),
+    starting: t("Starting Rakazo…"),
     "waiting-healthy": t("Almost ready…"),
-    ready: t("Zeyluna AI is ready."),
+    ready: t("Rakazo is ready."),
   };
   const TERMINAL_PHASES = new Set([
     "idle",
@@ -265,7 +264,7 @@
     stackHint.hidden = phase !== "docker-missing";
     stackHint.textContent = dockerDesktop
       ? t(
-          "Docker Desktop is a free app that runs Zeyluna AI in the background. Install it and open it once.",
+          "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.",
         )
       : t("Install Docker Engine and start it.");
   }
@@ -422,7 +421,7 @@
       if (generation !== requestGeneration) return result;
       if (result.ok) {
         serverUrl.value = result.url;
-        setCheckStatus(t("Zeyluna AI answered at {url}.", { url: result.url }), "ok");
+        setCheckStatus(t("Rakazo answered at {url}.", { url: result.url }), "ok");
       } else {
         setCheckStatus(result.error ?? t("Could not reach that address."), "error");
       }
@@ -562,7 +561,7 @@
         continueButton.focus();
       }
     } catch {
-      setStatus(t("Setup could not start. Quit Zeyluna AI and try again."), "error");
+      setStatus(t("Setup could not start. Quit Rakazo and try again."), "error");
       setBusy(true);
     }
   }

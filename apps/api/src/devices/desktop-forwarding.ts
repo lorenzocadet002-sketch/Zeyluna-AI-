@@ -1,11 +1,11 @@
-import type { UserDeviceHub } from "@zeyluna/adapters";
+import type { UserDeviceHub } from "@rakazo/adapters";
 import {
   USER_DEVICE_DISCONNECT_PATH,
   USER_DEVICE_FORWARD_PATH,
   userDeviceDisconnectBody,
   userDeviceForwardBody,
   validUserDeviceForwardSecret,
-} from "@zeyluna/adapters";
+} from "@rakazo/adapters";
 import type { Hono } from "hono";
 import { parseJson, readBoundedBody } from "../http/http-body.js";
 

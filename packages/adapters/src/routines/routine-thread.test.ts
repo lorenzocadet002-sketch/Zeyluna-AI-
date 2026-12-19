@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@zeyluna/db";
+import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { routineGroupThreadId } from "./routine-thread.js";
 

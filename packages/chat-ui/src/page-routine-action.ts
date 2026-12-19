@@ -1,5 +1,5 @@
-import type { PageRoutineAction, PageRoutinePreview } from "@zeyluna/contracts";
-import { isServerUnreachable, isUnreadableResponse, newClientId } from "@zeyluna/core";
+import type { PageRoutineAction, PageRoutinePreview } from "@rakazo/contracts";
+import { isServerUnreachable, isUnreadableResponse, newClientId } from "@rakazo/core";
 import { useRef, useState } from "react";
 
 type RunFromPage = PageRoutineAction & { revision: string; clientNonce: string };

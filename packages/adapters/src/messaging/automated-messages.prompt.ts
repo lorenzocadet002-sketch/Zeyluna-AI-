@@ -1,12 +1,11 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /**
- * Messages that Zeyluna AI, or its model library, adds to a conversation in the user's role
+ * Messages that Rakazo, or its model library, adds to a conversation in the user's role
  * are not from the user: screenshots moved out of tool results, nudges to continue,
  * finished background shell output, a helper's task. Models (local ones especially)
  * took them for the user replying, kept going instead of asking, and confused their
  * helpers with the user. Label them plainly.
  */
-export const AUTOMATED_MESSAGE_LABEL = "[Automated message from Zeyluna AI, not from the user]";
+export const AUTOMATED_MESSAGE_LABEL = "[Automated message from Rakazo, not from the user]";
 
 export function automated(text: string): string {
   return `${AUTOMATED_MESSAGE_LABEL} ${text}`;

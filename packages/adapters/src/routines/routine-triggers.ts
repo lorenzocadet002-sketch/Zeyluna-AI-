@@ -1,13 +1,14 @@
 import { randomBytes } from "node:crypto";
-import type { AdapterContext, SecretStore } from "@zeyluna/adapter-kit";
+import type { AdapterContext, ProductAnalytics, SecretStore } from "@rakazo/adapter-kit";
 import type {
+  AnalyticsEvent,
   RoutineEmailSenders,
   RoutineEventFilter,
   RoutineEventFilters,
   RoutineEventTrigger,
   RoutineEventWhere,
   RoutineWatch,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   filtersForActiveTriggers,
   ROUTINE_EVENT_CONTAINS_MAX,
@@ -23,17 +24,49 @@ import {
   RoutineWatchSchema,
   routineEventTriggers,
   routineWatchNarrowable,
-} from "@zeyluna/contracts";
-import type { RoutineEvent } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import type { RoutineEvent } from "@rakazo/core";
 import {
   messagingProviderName,
   messagingProviderNamed,
   quotedEventPhrases,
   routinesStartedBy,
-} from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { JsonColumnMismatchError, readJsonColumn, reportJsonColumnOnce } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { JsonColumnMismatchError, readJsonColumn, reportJsonColumnOnce } from "@rakazo/db";
 import { persistPreparedSecret } from "../secrets/secret-persistence.js";
+
+type RoutineCreated = Extract<AnalyticsEvent, { name: "routine_created" }>;
+
+/** Report a new routine by what starts it first. */
+export function captureRoutineCreated(
+  analytics: ProductAnalytics | undefined,
+  userId: string,
+  row: {
+    webhookEnabled: boolean;
+    githubEnabled: boolean;
+    emailSenders: unknown;
+    watch: unknown;
+    messageProvider: string | null;
+    crons: string[];
+  },
+  origin: RoutineCreated["origin"],
+): void {
+  const triggerKind: RoutineCreated["triggerKind"] = row.webhookEnabled
+    ? "webhook"
+    : row.githubEnabled
+      ? "github"
+      : row.emailSenders
+        ? "email"
+        : row.watch
+          ? "watch"
+          : row.messageProvider
+            ? "message"
+            : row.crons.length > 0
+              ? "schedule"
+              : "manual";
+  analytics?.capture(userId, { name: "routine_created", triggerKind, origin });
+}
 
 export const EMAIL_NOT_RECEIVED = "This server doesn't receive email.";
 

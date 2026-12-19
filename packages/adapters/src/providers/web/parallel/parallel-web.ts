@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type {
   AdapterContext,
   WebFetchRequest,
@@ -6,12 +5,13 @@ import type {
   WebProvider,
   WebSearchHit,
   WebSearchRequest,
-} from "@zeyluna/adapter-kit";
-import { withAbort } from "@zeyluna/core";
+} from "@rakazo/adapter-kit";
+import { withAbort } from "@rakazo/core";
 import { z } from "zod";
 import { combineSignals } from "../../../integrations/connector-safety.js";
 import type { RemoteTransportDependencies } from "../../../mcp/remote-mcp.js";
 import { callRemoteMcpTool } from "../../../mcp/remote-mcp.js";
+import { publishedDay } from "../../../web/json-web-search.js";
 import { rethrowWebProviderBusy } from "../../../web/web-fetch-fallback.js";
 import {
   clampMaxChars,
@@ -22,12 +22,12 @@ import {
 import { assertSafeWebUrl } from "../../../web/web-ssrf.js";
 
 const ENDPOINT = "https://mcp.parallel.ai/mcp";
-const USER_AGENT =
-  "Zeyluna AI/0.1 (+https://github.com/lorenzocadet002-sketch/Zeyluna-AI-; web tools)";
+const USER_AGENT = "Rakazo/0.1 (+https://github.com/elie222/rakazo; web tools)";
 const MAX_SNIPPET_CHARS = 8_000;
 const pageSchema = z.object({
   url: z.string().max(8_192),
   title: z.string().nullable().optional(),
+  publish_date: z.unknown().transform(publishedDay).optional(),
   excerpts: z.array(z.string()),
   full_content: z.string().nullable().optional(),
 });
@@ -76,6 +76,7 @@ export class ParallelWebProvider implements WebProvider {
         url: publicPageUrl(page.url)!,
         title: page.title?.trim() || page.url,
         snippet: page.excerpts.join("\n\n"),
+        ...(page.publish_date && { published: page.publish_date }),
       }));
   }
 
@@ -160,6 +161,7 @@ export class ParallelWebProvider implements WebProvider {
               .map((page) => ({
                 url: page.url,
                 title: page.title?.slice(0, 1_000),
+                publish_date: page.publish_date,
                 excerpts: [
                   joinPrefix(
                     page.excerpts,

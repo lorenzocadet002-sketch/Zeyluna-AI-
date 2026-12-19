@@ -1,5 +1,4 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { passkeyOfferDismissedKey } from "@zeyluna/core";
+import { passkeyOfferDismissedKey } from "@rakazo/core";
 import * as SecureStore from "expo-secure-store";
 import * as WebBrowser from "expo-web-browser";
 import { Alert } from "react-native";
@@ -20,7 +19,7 @@ import {
 } from "./passkey";
 
 const constants = vi.hoisted(() => ({
-  expoConfig: { extra: { passkeyRpIds: ["zeyluna.example.test"] } },
+  expoConfig: { extra: { passkeyRpIds: ["rakazo.example.test"] } },
 }));
 
 vi.mock("expo-constants", () => ({ default: constants }));
@@ -30,7 +29,7 @@ vi.mock("react-native-passkeys", () => ({ isSupported: vi.fn(), get: vi.fn(), cr
 vi.mock("expo-web-browser", () => ({ openAuthSessionAsync: vi.fn() }));
 vi.mock("../api/api", () => ({
   authHeaders: vi.fn(async () => ({ authorization: "Bearer current-session" })),
-  currentApiBase: vi.fn(() => "https://zeyluna.example.test"),
+  currentApiBase: vi.fn(() => "https://rakazo.example.test"),
   fetchMobileJson: vi.fn(),
 }));
 vi.mock("../api/api-server", () => ({
@@ -50,7 +49,7 @@ const CHALLENGE = "__Secure-better-auth.better-auth-passkey=token.c2lnbmF0dXJl%3
 const credential = { id: "cred", rawId: "cred", type: "public-key", response: {} };
 
 function challengeResponse(
-  body: unknown = { challenge: "challenge", rpId: "zeyluna.example.test" },
+  body: unknown = { challenge: "challenge", rpId: "rakazo.example.test" },
 ) {
   return {
     response: new Response(null, {
@@ -79,10 +78,10 @@ function requests() {
 beforeEach(() => {
   vi.clearAllMocks();
   resetPasskeysForTests();
-  constants.expoConfig.extra.passkeyRpIds = ["zeyluna.example.test"];
+  constants.expoConfig.extra.passkeyRpIds = ["rakazo.example.test"];
   platform.OS = "ios";
   vi.mocked(isSupported).mockReturnValue(true);
-  vi.mocked(currentApiBase).mockReturnValue("https://zeyluna.example.test");
+  vi.mocked(currentApiBase).mockReturnValue("https://rakazo.example.test");
   vi.mocked(currentSessionGeneration).mockReturnValue(1);
   vi.mocked(clearSpace).mockResolvedValue(true);
   vi.mocked(replaceSessionTokenIfCurrent).mockResolvedValue(true);
@@ -94,48 +93,48 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("passkey availability", () => {
   it("needs a server this binary is associated with and a supporting device", async () => {
-    await expect(passkeysAvailable(server("zeyluna.example.test"))).resolves.toBe(true);
-    await expect(passkeysAvailable(server("ZEYLUNA.example.test"))).resolves.toBe(true);
+    await expect(passkeysAvailable(server("rakazo.example.test"))).resolves.toBe(true);
+    await expect(passkeysAvailable(server("RAKAZO.example.test"))).resolves.toBe(true);
     await expect(passkeysAvailable(server("self-hosted.example.test"))).resolves.toBe(false);
     await expect(passkeysAvailable(server(null))).resolves.toBe(false);
     await expect(passkeysAvailable(undefined)).resolves.toBe(false);
   });
 
   it("hides passkeys on a platform the server's domain does not vouch for", async () => {
-    const iosOnly = server("zeyluna.example.test", { ios: true, android: false });
+    const iosOnly = server("rakazo.example.test", { ios: true, android: false });
     await expect(passkeysAvailable(iosOnly)).resolves.toBe(true);
     platform.OS = "android";
     await expect(passkeysAvailable(iosOnly)).resolves.toBe(false);
     await expect(
-      passkeysAvailable(server("zeyluna.example.test", { ios: false, android: true })),
+      passkeysAvailable(server("rakazo.example.test", { ios: false, android: true })),
     ).resolves.toBe(true);
   });
 
   it("hides passkeys when an older server does not say which apps it vouches for", async () => {
-    await expect(passkeysAvailable({ passkeyRpId: "zeyluna.example.test" })).resolves.toBe(false);
+    await expect(passkeysAvailable({ passkeyRpId: "rakazo.example.test" })).resolves.toBe(false);
   });
 
   it("hides passkeys when the device does not support them", async () => {
     vi.mocked(isSupported).mockReturnValue(false);
-    await expect(passkeysAvailable(server("zeyluna.example.test"))).resolves.toBe(false);
+    await expect(passkeysAvailable(server("rakazo.example.test"))).resolves.toBe(false);
   });
 
   it("hides passkeys on a binary built without associated domains", async () => {
     constants.expoConfig.extra.passkeyRpIds = [];
-    await expect(passkeysAvailable(server("zeyluna.example.test"))).resolves.toBe(false);
+    await expect(passkeysAvailable(server("rakazo.example.test"))).resolves.toBe(false);
   });
 
-  it.each(["https://attacker.example.test", "http://zeyluna.example.test"])(
+  it.each(["https://attacker.example.test", "http://rakazo.example.test"])(
     "does not trust a server at %s advertising an associated RP",
     async (apiBase) => {
       vi.mocked(currentApiBase).mockReturnValue(apiBase);
-      await expect(passkeysAvailable(server("zeyluna.example.test"))).resolves.toBe(false);
+      await expect(passkeysAvailable(server("rakazo.example.test"))).resolves.toBe(false);
     },
   );
 
   it("allows an HTTPS subdomain of an associated RP", async () => {
-    vi.mocked(currentApiBase).mockReturnValue("https://api.zeyluna.example.test");
-    await expect(passkeysAvailable(server("zeyluna.example.test"))).resolves.toBe(true);
+    vi.mocked(currentApiBase).mockReturnValue("https://api.rakazo.example.test");
+    await expect(passkeysAvailable(server("rakazo.example.test"))).resolves.toBe(true);
   });
 });
 
@@ -154,9 +153,9 @@ describe("passkey sign-in", () => {
     await expect(signInWithPasskey()).resolves.toBe(true);
     const [options, verify] = requests();
     expect(options?.path).toBe("/api/auth/passkey/generate-authenticate-options");
-    expect(get).toHaveBeenCalledWith({ challenge: "challenge", rpId: "zeyluna.example.test" });
+    expect(get).toHaveBeenCalledWith({ challenge: "challenge", rpId: "rakazo.example.test" });
     expect(verify?.path).toBe("/api/auth/passkey/verify-authentication");
-    expect(verify?.headers).toMatchObject({ origin: "zeyluna://", cookie: CHALLENGE });
+    expect(verify?.headers).toMatchObject({ origin: "rakazo://", cookie: CHALLENGE });
     expect(verify?.headers).not.toHaveProperty("authorization");
     // iOS would otherwise merge the jar's copy of the cookie with ours (CHALLENGE_NOT_FOUND).
     expect([options?.credentials, verify?.credentials]).toEqual(["omit", "omit"]);
@@ -205,7 +204,7 @@ describe("passkey sign-in", () => {
       .mockReset()
       .mockResolvedValueOnce({
         response: Response.json({}),
-        body: { challenge: "challenge", rpId: "zeyluna.example.test" },
+        body: { challenge: "challenge", rpId: "rakazo.example.test" },
       });
     await expect(signInWithPasskey()).rejects.toThrow("Could not continue");
     expect(get).not.toHaveBeenCalled();
@@ -250,7 +249,7 @@ describe("passkey registration", () => {
       .mockResolvedValueOnce(
         challengeResponse({
           challenge: "register",
-          rp: { id: "zeyluna.example.test", name: "Zeyluna AI" },
+          rp: { id: "rakazo.example.test", name: "Rakazo" },
         }),
       )
       .mockResolvedValueOnce({ response: Response.json({}), body: { id: "passkey-1" } });
@@ -261,13 +260,13 @@ describe("passkey registration", () => {
     expect(options?.headers).toMatchObject({ authorization: "Bearer current-session" });
     expect(create).toHaveBeenCalledWith({
       challenge: "register",
-      rp: { id: "zeyluna.example.test", name: "Zeyluna AI" },
+      rp: { id: "rakazo.example.test", name: "Rakazo" },
     });
     expect(verify?.path).toBe("/api/auth/passkey/verify-registration");
     expect(verify?.headers).toMatchObject({
       authorization: "Bearer current-session",
       cookie: CHALLENGE,
-      origin: "zeyluna://",
+      origin: "rakazo://",
     });
     expect([options?.credentials, verify?.credentials]).toEqual(["omit", "omit"]);
     expect(verify?.body).toEqual({ response: credential });
@@ -287,7 +286,7 @@ describe("passkey registration", () => {
     vi.mocked(fetchMobileJson).mockResolvedValueOnce(
       challengeResponse({
         challenge: "register",
-        rp: { id: "zeyluna.example.test", name: "Zeyluna AI" },
+        rp: { id: "rakazo.example.test", name: "Rakazo" },
       }),
     );
     vi.mocked(create).mockRejectedValue({ code: "ERR_USER_CANCELLED" });
@@ -355,7 +354,7 @@ describe("one-time passkey offer", () => {
       passwordAuth: true,
       passwordReset: false,
       resetUrl: null,
-      passkeyRpId: "zeyluna.example.test",
+      passkeyRpId: "rakazo.example.test",
       nativePasskeys: { ios: true, android: true },
     });
   });
@@ -392,7 +391,7 @@ describe("one-time passkey offer", () => {
       .mockResolvedValueOnce(
         challengeResponse({
           challenge: "register",
-          rp: { id: "zeyluna.example.test", name: "Zeyluna AI" },
+          rp: { id: "rakazo.example.test", name: "Rakazo" },
         }),
       )
       .mockResolvedValueOnce({ response: Response.json({}), body: {} });
@@ -491,26 +490,26 @@ describe("browser passkey sign-in on custom servers", () => {
       });
     vi.mocked(WebBrowser.openAuthSessionAsync).mockResolvedValueOnce({
       type: "success",
-      url: "zeyluna://sign-in?code=one-time-code",
+      url: "rakazo://sign-in?code=one-time-code",
     });
 
     await expect(signInWithPasskey(customCapabilities)).resolves.toBe(true);
 
     expect(WebBrowser.openAuthSessionAsync).toHaveBeenCalledWith(
       "https://self-hosted.example.test/api/auth/mobile-passkey?challenge=abc",
-      "zeyluna://sign-in",
+      "rakazo://sign-in",
       { preferEphemeralSession: true },
     );
     expect(requests()).toEqual([
       {
         path: "/api/auth/mobile-passkey/start",
-        headers: { origin: "zeyluna://" },
+        headers: { origin: "rakazo://" },
         credentials: "omit",
         body: undefined,
       },
       {
         path: "/api/auth/mobile-passkey/exchange",
-        headers: { "content-type": "application/json", origin: "zeyluna://" },
+        headers: { "content-type": "application/json", origin: "rakazo://" },
         credentials: "omit",
         body: { code: "one-time-code", verifier: "secret-verifier" },
       },
@@ -558,5 +557,5 @@ it("hides passkeys when the native module is missing from the binary", async () 
     throw new Error("Cannot find native module 'ReactNativePasskeys'");
   });
   const fresh = await import("./passkey");
-  await expect(fresh.passkeysAvailable(server("zeyluna.example.test"))).resolves.toBe(false);
+  await expect(fresh.passkeysAvailable(server("rakazo.example.test"))).resolves.toBe(false);
 });

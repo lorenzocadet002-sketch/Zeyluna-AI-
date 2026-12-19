@@ -1,14 +1,14 @@
 import { createRouterClient } from "@orpc/server";
-import * as adapters from "@zeyluna/adapters";
+import * as adapters from "@rakazo/adapters";
 import {
   findConnectedModelCredential,
   listPiCatalog,
   modelCredentialDto,
   parseModelSecret,
   serializeModelSecret,
-} from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import {
@@ -23,7 +23,7 @@ describe("OpenAI-compatible model probes", () => {
   const actor = {
     spaceId: "workspace-1",
     userId: "user-1",
-    email: "user@zeyluna.test",
+    email: "user@rakazo.test",
     isDeploymentOwner: true,
   } satisfies Actor;
   const baseUrl = "https://127.0.0.1:8000/v1";
@@ -110,6 +110,17 @@ describe("OpenAI-compatible model probes", () => {
       }),
       { prefix: "/rpc", context: { actor } as never },
     );
+
+  it("refuses to contact a personal server or read its key in a restricted organization", async () => {
+    const { deps, fetch, load } = fixture();
+    Object.assign(deps.prisma.space, {
+      findUniqueOrThrow: async () => ({ organization: { allowPersonalModels: false } }),
+    });
+    const response = await probeOverHttp(deps, "models/probeOpenAiCompatible", { baseUrl });
+    expect(response.status).toBe(403);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(load).not.toHaveBeenCalled();
+  });
 
   it("tells the member what the server answered when it refuses the probe", async () => {
     const { deps, fetch } = fixture();
@@ -434,7 +445,9 @@ describe("OpenAI-compatible model probes", () => {
       const { client, fetch, findCredential, load } = fixture(options);
       await client.models.probeOpenAiCompatible({ baseUrl });
       expect(findCredential).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { userId: actor.userId, provider: "openai-compatible" } }),
+        expect.objectContaining({
+          where: expect.objectContaining({ userId: actor.userId, provider: "openai-compatible" }),
+        }),
       );
       expect(load).not.toHaveBeenCalled();
       expect(fetch.mock.calls[0]?.[1]?.headers).not.toHaveProperty("Authorization");
@@ -477,7 +490,7 @@ describe("OpenAI-compatible model probes", () => {
   });
 
   it("still rejects saved keys on public HTTP endpoints", async () => {
-    vi.stubEnv("ZEYLUNA_OPENAI_COMPAT_ALLOW_PUBLIC", "1");
+    vi.stubEnv("RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC", "1");
     try {
       const { client, fetch, load } = fixture();
       const baseUrl = "http://example.invalid/v1";
@@ -496,7 +509,7 @@ describe("openai-compatible enabled models", () => {
   const actor = {
     spaceId: "space-1",
     userId: "user-1",
-    email: "user@zeyluna.test",
+    email: "user@rakazo.test",
     isDeploymentOwner: true,
   } satisfies Actor;
   const compatible = "openai-compatible";

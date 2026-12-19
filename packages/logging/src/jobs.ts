@@ -6,7 +6,7 @@ import { wasReportedError } from "./reported-errors.js";
 import type { JobCorrelation, JobDeferral, LogBindings } from "./types.js";
 import { JOB_CORRELATION_VERSION } from "./types.js";
 
-const CORRELATION_FIELD = "__zeylunaLog";
+const CORRELATION_FIELD = "__rakazoLog";
 
 interface JobCorrelationMeta {
   v: typeof JOB_CORRELATION_VERSION;
@@ -73,7 +73,7 @@ export function jobPayloadBindings(payload: unknown): LogBindings {
   if (!isPlainObject(payload)) return {};
   const bindings: LogBindings = {};
   for (const [key, value] of Object.entries(payload)) {
-    const field = PAYLOAD_IDS[key];
+    const field = Object.hasOwn(PAYLOAD_IDS, key) ? PAYLOAD_IDS[key] : undefined;
     if (field && typeof value === "string" && value.length > 0) bindings[field] = value;
   }
   return bindings;

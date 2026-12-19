@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { PHONE_PAIRING_CODE_PATTERN } from "@zeyluna/contracts";
+import { PHONE_PAIRING_CODE_PATTERN } from "@rakazo/contracts";
 import type { PendingSignOut } from "../api/api";
 import {
   currentApiBase,
@@ -71,7 +71,7 @@ export async function pairWithDesktopServer(input: {
       headers: {
         ...exchangeHeaders,
         "content-type": "application/json",
-        origin: "zeyluna://",
+        origin: "rakazo://",
       },
       body: JSON.stringify({
         code,

@@ -1,4 +1,4 @@
-import { useLinkFavicon } from "@zeyluna/chat-ui/web";
+import { useLinkFavicon } from "@rakazo/chat-ui/web";
 import type { ReactNode, Ref } from "react";
 import { useState } from "react";
 

@@ -1,4 +1,3 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Routines
 
 A routine is a prompt a bot runs on its own: on a schedule, when something changes, or when another
@@ -45,7 +44,7 @@ bot to watch, say, what is due before `{{today+2d}}`. Turn on **Post "No changes
 watch can't be combined with a schedule.
 
 For a connected MCP app that offers events, tell the bot which app and change to watch. The bot can
-look up which events and filters the app offers, then create or update the watch in chat. Zeyluna AI
+look up which events and filters the app offers, then create or update the watch in chat. Rakazo
 checks for new events at the selected interval.
 
 ### Webhook

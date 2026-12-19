@@ -1,5 +1,5 @@
-import type { MeetingService } from "@zeyluna/adapters";
-import { ClientError } from "@zeyluna/core";
+import type { MeetingService } from "@rakazo/adapters";
+import { ClientError } from "@rakazo/core";
 import type { Hono } from "hono";
 import { readBoundedBody } from "../http/http-body.js";
 import type { RouterContext } from "../routes/context.js";
@@ -14,7 +14,11 @@ export function meetingRoutes({ authed, deps }: RouterContext) {
     meetings: {
       list: authed.meetings.list.handler(
         ({ input, context }) =>
-          service?.list(context.actor, input.botId) ?? { enabled: false, meetings: [] },
+          service?.list(context.actor, input.botId) ?? {
+            enabled: false,
+            setupRequired: "provider",
+            meetings: [],
+          },
       ),
       join: authed.meetings.join.handler(({ input, context }) =>
         requireMeetings().join(context.actor, input.botId, input.url, input.shareTranscript),

@@ -1,8 +1,8 @@
 import { t } from "@lingui/core/macro";
+import { hostMatchesPasskeyRpId } from "@rakazo/core";
 import { WebAuthnAbortService } from "@simplewebauthn/browser";
-import { hostMatchesPasskeyRpId } from "@zeyluna/core";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { ZeylunaDesktop } from "../platform/desktop";
+import type { RakazoDesktop } from "../platform/desktop";
 import { desktopBridge } from "../platform/desktop";
 import { authErrorText } from "../query/user-error";
 import { fetchAuthCapabilities } from "./auth-capabilities";
@@ -12,7 +12,7 @@ type PasskeyBrowser = {
   credential?: {
     isUserVerifyingPlatformAuthenticatorAvailable?: () => Promise<boolean>;
   };
-  desktop?: Pick<ZeylunaDesktop, "platform" | "passkeys">;
+  desktop?: Pick<RakazoDesktop, "platform" | "passkeys">;
 };
 
 function currentBrowser(): PasskeyBrowser {

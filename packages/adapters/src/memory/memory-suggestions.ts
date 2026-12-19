@@ -1,14 +1,14 @@
-import type { MemoryStore } from "@zeyluna/adapter-kit";
-import { MemoryRevisionConflictError } from "@zeyluna/adapter-kit";
-import type { Actor } from "@zeyluna/contracts";
-import { MEMORY_INDEX_PATH } from "@zeyluna/contracts";
-import { ClientError, retry } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+import type { MemoryStore } from "@rakazo/adapter-kit";
+import { MemoryRevisionConflictError } from "@rakazo/adapter-kit";
+import type { Actor } from "@rakazo/contracts";
+import { MEMORY_INDEX_PATH } from "@rakazo/contracts";
+import { ClientError, retry } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import {
   lockPendingMemorySuggestion,
   reviewableMemorySuggestion,
   settleMemorySuggestion,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { stampMemoryEntry, userMemoryDate } from "./memory-expiry.js";
 import { editMemory } from "./memory-tools.js";
 

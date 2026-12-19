@@ -1,5 +1,4 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { DesktopMenuCommand, DesktopSetup, DesktopUpdateState } from "@zeyluna/contracts";
+import type { DesktopMenuCommand, DesktopSetup, DesktopUpdateState } from "@rakazo/contracts";
 import type { BrowserWindow } from "electron";
 import { app, dialog, Menu } from "electron";
 import { desktop } from "../desktop-state.js";
@@ -40,7 +39,7 @@ async function runMenuUpdateCheck() {
   if (state.phase === "available" || state.phase === "downloading") {
     // Say so now: the download can take minutes, and the menu click has no other answer.
     const downloading = alert({
-      message: t("Downloading Zeyluna AI {version}…", { version: state.availableVersion ?? "" }),
+      message: t("Downloading Rakazo {version}…", { version: state.availableVersion ?? "" }),
     });
     state = await desktop.desktopUpdater.download();
     // The result waits for that alert, so the two never show at once.
@@ -48,7 +47,7 @@ async function runMenuUpdateCheck() {
   }
   if (state.phase === "ready") {
     const { response } = await alert({
-      message: t("Zeyluna AI {version} is ready to install.", {
+      message: t("Rakazo {version} is ready to install.", {
         version: state.availableVersion ?? "",
       }),
       buttons: [t("Restart"), t("Later")],
@@ -74,7 +73,7 @@ async function runMenuUpdateCheck() {
     });
   } else if (state.phase === "idle") {
     await alert({
-      message: t("Zeyluna AI is up to date."),
+      message: t("Rakazo is up to date."),
       detail: t("Version {version}", { version: state.currentVersion }),
     });
   }
@@ -135,6 +134,7 @@ function sendToAppWindow(channel: "desktop.settings.open" | "desktop.computer.co
   win.webContents.send(channel);
 }
 type MenuActions = {
+  activatePointAsk: () => void;
   revokeLocalComputerAccess: ReturnType<typeof createLocalComputerChoice>["revoke"];
   updaterEnvironment: Parameters<typeof updaterSupport>[0];
 };
@@ -156,10 +156,10 @@ function changeServerMenuItem(
     },
   };
   if (saved.length === 0) {
-    return { id: "change-zeyluna-server", label: t("Change Zeyluna AI Server…"), ...openSetup };
+    return { id: "change-rakazo-server", label: t("Change Rakazo Server…"), ...openSetup };
   }
   return {
-    id: "change-zeyluna-server",
+    id: "change-rakazo-server",
     label: t("Switch Server"),
     submenu: [
       ...(current === null ? [] : [current]).map((server) => ({
@@ -204,10 +204,16 @@ export function stopBotsActions(rebuildMenu: () => void) {
 
 /** The app menu's installer. It runs again whenever what the menu shows changes. */
 export function applicationMenuInstaller({
+  activatePointAsk,
   revokeLocalComputerAccess,
   updaterEnvironment,
 }: MenuActions) {
   return function installApplicationMenu() {
+    const pointAsk: Electron.MenuItemConstructorOptions = {
+      label: t("Point and Ask"),
+      enabled: Boolean(desktop.currentTargetUrl && !desktop.setupWindow),
+      click: activatePointAsk,
+    };
     const computerAccess: Electron.MenuItemConstructorOptions = {
       label: t("Computer Access…"),
       visible: desktop.currentSetup?.mode === "new",
@@ -341,6 +347,7 @@ export function applicationMenuInstaller({
                 openSettings,
                 checkForUpdates,
                 { type: "separator" },
+                pointAsk,
                 computerAccess,
                 revokeComputerAccess,
                 changeServer,
@@ -380,6 +387,7 @@ export function applicationMenuInstaller({
                 newItem,
                 newGroupItem,
                 { type: "separator" },
+                pointAsk,
                 connectAppsItem,
                 { type: "separator" },
                 // This menu bar stays hidden, so the page offers computer access (Settings) and

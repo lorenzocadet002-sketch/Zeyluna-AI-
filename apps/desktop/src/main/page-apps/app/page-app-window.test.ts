@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { BrowserWindow, MenuItemConstructorOptions } from "electron";
 import { describe, expect, it, vi } from "vitest";
 import { pageAppMenu } from "./page-app-window.js";
@@ -8,8 +7,8 @@ vi.mock("electron", () => ({}));
 const input = {
   name: "Deals",
   win: { isAlwaysOnTop: () => false } as unknown as BrowserWindow,
-  canOpenInZeyluna: true,
-  openInZeyluna: () => undefined,
+  canOpenInRakazo: true,
+  openInRakazo: () => undefined,
   reload: () => undefined,
   uninstall: () => undefined,
 };
@@ -25,7 +24,7 @@ describe("pageAppMenu", () => {
     expect(appMenu).toEqual([
       "about",
       "separator",
-      "Open in Zeyluna AI",
+      "Open in Rakazo",
       "Uninstall…",
       "separator",
       "quit",

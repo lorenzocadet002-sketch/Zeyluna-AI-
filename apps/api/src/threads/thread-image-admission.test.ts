@@ -1,10 +1,10 @@
-import type { Actor, MessageBlock } from "@zeyluna/contracts";
-import { MODEL_IMAGE_INPUT_UNKNOWN } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+import type { Actor, MessageBlock } from "@rakazo/contracts";
+import { MODEL_IMAGE_INPUT_UNKNOWN } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
+import { sendThreadMessage } from "./thread-dispatch.js";
 import { assertThreadImageInput } from "./thread-image-admission.js";
 import type { ThreadTarget } from "./thread-target.js";
-import { sendThreadMessage } from "./thread-target.js";
 
 // Exercise the shared production send entrypoint with an owned stored image.
 // No model transport or credential material is needed to reject known text-only input.
@@ -241,7 +241,7 @@ describe("current image send admission", () => {
   );
 
   it("never probes a connection the allowlist refuses", async () => {
-    vi.stubEnv("ZEYLUNA_MODEL_PROVIDER_ALLOWLIST", "openrouter");
+    vi.stubEnv("RAKAZO_MODEL_PROVIDER_ALLOWLIST", "openrouter");
     try {
       const { tx, send } = fixture();
       tx.bot.findFirst.mockResolvedValue({

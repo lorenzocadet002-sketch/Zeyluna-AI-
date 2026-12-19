@@ -1,5 +1,5 @@
-import type { Actor } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { Actor } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import { expect, it, vi } from "vitest";
 import {
   botTemplateDraft,
@@ -13,9 +13,11 @@ import {
 const actor: Actor = {
   spaceId: "space-1",
   userId: "user-1",
-  email: "user@zeyluna.test",
+  email: "user@rakazo.test",
   isDeploymentOwner: false,
 };
+
+const space = { findFirst: async () => null };
 
 const bot = (instructions: string) => ({
   id: "bot-1",
@@ -35,6 +37,7 @@ function fakeDb(instructions: string, onLock: () => string = () => instructions)
     }),
     bot: { findFirst: async () => bot(current) },
     routine: { findMany: async () => [] },
+    space,
     agentSkill: { findMany: async () => [] },
     botTemplateShare: {
       deleteMany: vi.fn(async () => ({ count: 0 })),
@@ -46,6 +49,7 @@ function fakeDb(instructions: string, onLock: () => string = () => instructions)
   const db = {
     bot: tx.bot,
     routine: tx.routine,
+    space,
     agentSkill: tx.agentSkill,
     botTemplateShare: { ...tx.botTemplateShare, findMany: async () => [] },
     $transaction: async (work: (client: typeof tx) => Promise<unknown>) => work(tx),
@@ -54,7 +58,7 @@ function fakeDb(instructions: string, onLock: () => string = () => instructions)
 }
 
 const listing = { summary: "A digest" };
-const adminEmails = ["admin@zeyluna.test"];
+const adminEmails = ["admin@rakazo.test"];
 
 it("refuses to share a bot that changed after its owner reviewed it, even while the send waits", async () => {
   const { db: reviewedDb } = fakeDb("Write calm digests.");
@@ -96,6 +100,7 @@ it("lets the current bot owner view and withdraw a share submitted by a previous
   const db = {
     bot: { findFirst: async () => bot("Hi.") },
     routine: { findMany: async () => [] },
+    space,
     agentSkill: { findMany: async () => [] },
     botTemplateShare: {
       findMany: vi.fn(async ({ where }: { where: { botId: string; userId?: string } }) =>
@@ -108,6 +113,7 @@ it("lets the current bot owner view and withdraw a share submitted by a previous
         $executeRaw: async () => 0,
         bot: { findFirst: async () => bot("Hi.") },
         routine: { findMany: async () => [] },
+        space,
         agentSkill: { findMany: async () => [] },
         botTemplateShare: {
           findMany: async ({ where }: { where: { botId: string; userId?: string } }) =>
@@ -234,6 +240,7 @@ it("leaves one-time and end-dated routines out of what a bot shares", async () =
   const db = {
     bot: { findFirst: async () => bot("Write calm digests.") },
     routine: { findMany: async () => routines },
+    space,
     agentSkill: { findMany: async () => [] },
   } as unknown as PrismaClient;
 
@@ -269,6 +276,7 @@ it("resolves forced skills, skips shorter personal matches for longer visible sk
         { name: "Forced", prompt: "Use skill: Weekly digest\n\nSend it.", crons: ["0 10 * * *"] },
       ],
     },
+    space,
     agentSkill: {
       findMany: async () => [
         {
@@ -335,6 +343,7 @@ it("keeps a former owner's waiting or turned down request from the bot's new own
       $executeRaw: async () => 0,
       bot: { findFirst: async () => bot("Hi.") },
       routine: { findMany: async () => [] },
+      space,
       agentSkill: { findMany: async () => [] },
       botTemplateShare: { findMany: async () => rows },
     };

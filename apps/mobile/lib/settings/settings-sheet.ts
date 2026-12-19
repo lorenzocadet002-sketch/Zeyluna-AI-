@@ -81,7 +81,7 @@ export function openFromSettingsSheet(router: { push(href: Href): void }, href: 
   router.push(href);
 }
 
-/** The screen a link (`zeyluna:///models`, `zeyluna://models` or `/models`) opens. */
+/** The screen a link (`rakazo:///models`, `rakazo://models` or `/models`) opens. */
 export function linkScreen(link: string): string {
   return (
     link
@@ -94,21 +94,4 @@ export function linkScreen(link: string): string {
 /** Whether a link opens a settings page. */
 export function isSettingsLink(link: string): boolean {
   return settingsScreens.has(linkScreen(link));
-}
-
-/** The Settings return marker belongs to navigation inside this app. */
-export function stripSettingsReturn(path: string): string {
-  const queryStart = path.indexOf("?");
-  const hashStart = path.indexOf("#");
-  if (queryStart < 0 || (hashStart >= 0 && hashStart < queryStart)) return path;
-
-  const query = new URLSearchParams(
-    path.slice(queryStart + 1, hashStart < 0 ? undefined : hashStart),
-  );
-  if (!query.has("fromSettings")) return path;
-  query.delete("fromSettings");
-
-  const search = query.toString();
-  const hash = hashStart < 0 ? "" : path.slice(hashStart);
-  return `${path.slice(0, queryStart)}${search ? `?${search}` : ""}${hash}`;
 }

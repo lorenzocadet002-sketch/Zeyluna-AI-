@@ -1,9 +1,9 @@
 import { hostname } from "node:os";
 import { PrismaPg } from "@prisma/adapter-pg";
-import type { KeyProvider } from "@zeyluna/adapter-kit";
-import { retry } from "@zeyluna/core";
-import { resolveContentEncryption } from "@zeyluna/core/node/secrets-guard";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+import type { KeyProvider } from "@rakazo/adapter-kit";
+import { retry } from "@rakazo/core";
+import { resolveContentEncryption } from "@rakazo/core/node/secrets-guard";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import type { ClientConfig, PoolClient } from "pg";
 import { Client, Pool } from "pg";
 import { withContentEncryption } from "../encryption/content-encryption.js";
@@ -56,6 +56,17 @@ export const DATABASE_KEEPALIVE = { keepAlive: true, keepAliveInitialDelayMillis
 const QUERY_TIMEOUT_MS = WRAPPED_OPERATION_OPTIONS.timeout + 30_000;
 
 export function createPool(connectionString: string, options: DbClientOptions = {}): Pool {
+  const pool = connectionPool(connectionString, options);
+  installDbContext(pool);
+  return pool;
+}
+
+/** LISTEN uses a separate session whose credentials must never register as runtime RLS keys. */
+export function createListenerPool(connectionString: string, applicationName: string): Pool {
+  return connectionPool(connectionString, { poolMax: 1, applicationName });
+}
+
+function connectionPool(connectionString: string, options: DbClientOptions): Pool {
   const pool = new Pool({
     connectionString,
     max: options.poolMax ?? DEFAULT_POOL_MAX,
@@ -77,7 +88,6 @@ export function createPool(connectionString: string, options: DbClientOptions = 
     client.on("error", () => undefined);
   });
   installConnectRetry(pool);
-  installDbContext(pool);
   installSaturationReport(pool, options.applicationName);
   return pool;
 }
@@ -97,7 +107,7 @@ export function createDb(
   // master keys held on this host.
   if (!options.keyProvider && (process.env.MASTER_KEY_PROVIDER?.trim() || "local") !== "local")
     throw new Error(
-      "MASTER_KEY_PROVIDER needs createDb(url, { keyProvider }) from @zeyluna/adapters",
+      "MASTER_KEY_PROVIDER needs createDb(url, { keyProvider }) from @rakazo/adapters",
     );
   const pool = createPool(connectionString, options);
   const opening = new WeakMap<object, number>();

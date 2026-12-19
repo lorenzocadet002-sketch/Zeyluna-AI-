@@ -4,11 +4,11 @@ import {
   historyCompactJob,
   messagingReplyJob,
   teamChatAmbientJob,
-} from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
-import { DatabaseOutage, databaseCapacityBackoffMs } from "@zeyluna/db";
-import { createLogger, createTestSink, installLogger, wrapJobPayload } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
+import { DatabaseOutage, databaseCapacityBackoffMs } from "@rakazo/db";
+import { createLogger, createTestSink, installLogger, wrapJobPayload } from "@rakazo/logging";
 import type * as GraphileWorker from "graphile-worker";
 import type { Runner } from "graphile-worker";
 import { makeWorkerUtils } from "graphile-worker";
@@ -768,6 +768,26 @@ describe("GraphileJobWorkerHost runner lifecycle", () => {
     expect(second.runner.stop).toHaveBeenCalled();
   });
 
+  it("reports an initial database outage until the embedded queue connects", async () => {
+    const outage = new DatabaseOutage();
+    const ready = deferred<void>();
+    const next = mockRunner();
+    run.mockRejectedValueOnce(tooMany).mockResolvedValueOnce(next.runner);
+    const host = new GraphileJobWorkerHost({} as Pool, {
+      embedded: true,
+      sleep: () => ready.promise,
+      outage,
+    });
+    await host.start(handlers());
+    expect(host.jobsDownSince()).toBeDefined();
+    expect(outage.unavailable).toBe(true);
+    ready.resolve();
+    await vi.waitFor(() => expect(host.jobsDownSince()).toBeUndefined());
+    expect(outage.unavailable).toBe(false);
+    await host.stop();
+    expect(next.runner.stop).toHaveBeenCalledOnce();
+  });
+
   it("backs off then restarts when job writes stop the runner on a pool checkout timeout", async () => {
     const first = mockRunner();
     const second = mockRunner();
@@ -809,6 +829,17 @@ describe("GraphileJobWorkerHost runner lifecycle", () => {
 
     await host.stop();
     expect(recovered.runner.stop).toHaveBeenCalled();
+  });
+
+  it("keeps a fatal embedded runner failure local and reports the queue down", async () => {
+    const first = mockRunner();
+    run.mockResolvedValueOnce(first.runner);
+    const host = new GraphileJobWorkerHost({} as Pool, { embedded: true });
+    await host.start(handlers());
+    first.rejectLife(new Error("runner exploded"));
+    await vi.waitFor(() => expect(host.jobsDownSince()).toBeDefined());
+    await host.stop();
+    expect(run).toHaveBeenCalledTimes(1);
   });
 
   it("leaves a runner failure that is not the database to the process, without restarting", async () => {
@@ -869,7 +900,7 @@ describe("GraphileJobWorkerHost runner lifecycle", () => {
     const first = mockRunner();
     run.mockResolvedValueOnce(first.runner);
     const sink = createTestSink();
-    installLogger(createLogger({ service: "zeyluna-worker", sinks: [sink] }));
+    installLogger(createLogger({ service: "rakazo-worker", sinks: [sink] }));
     const host = new GraphileJobWorkerHost({} as Pool, {
       sleep: async () => undefined,
     });
@@ -912,7 +943,7 @@ describe("GraphileJobWorkerHost runner lifecycle", () => {
       });
     } finally {
       await host.stop();
-      installLogger(createLogger({ service: "zeyluna-worker", level: "off", sinks: [] }));
+      installLogger(createLogger({ service: "rakazo-worker", level: "off", sinks: [] }));
     }
 
     expect(sink.events).toEqual([

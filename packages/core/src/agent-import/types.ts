@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type {
   AgentImportFile,
   AgentImportInstruction,
@@ -6,8 +5,8 @@ import type {
   AgentImportNeed,
   AgentImportPlan,
   AgentImportSkill,
-} from "@zeyluna/contracts";
-import { THREAD_MESSAGE_TEXT_MAX_LENGTH } from "@zeyluna/contracts";
+} from "@rakazo/contracts";
+import { THREAD_MESSAGE_TEXT_MAX_LENGTH } from "@rakazo/contracts";
 import { parse as parseYaml } from "yaml";
 import { parseSkillMd } from "../skills/agent-skill.js";
 
@@ -203,7 +202,7 @@ function skillAssessment(
 
 /**
  * OpenClaw `metadata.openclaw.requires`/`os`; Hermes `platforms`, `prerequisites`,
- * `required_environment_variables`, `metadata.hermes.requires_toolsets`. Zeyluna AI runs skills
+ * `required_environment_variables`, `metadata.hermes.requires_toolsets`. Rakazo runs skills
  * on Linux, so a platform list without it is another platform.
  */
 function skillRequirements(front: Record<string, unknown>): {

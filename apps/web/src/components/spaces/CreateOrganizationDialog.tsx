@@ -10,7 +10,7 @@ import {
   FieldError,
   FieldLabel,
   Input,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { useId, useState } from "react";
 import { useQueryUserId, useSave } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
@@ -18,12 +18,10 @@ import { openOrganizationSpace, organizationsQuery } from "../../lib/spaces/orga
 
 /** Creates an organization and moves into it, where onboarding sets up its first bot. */
 export function CreateOrganizationDialog({
-  open,
-  onOpenChange,
+  onClose,
   openSpaceChat,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
   openSpaceChat?: (spaceId: string, path: string) => void;
 }) {
   const userId = useQueryUserId();
@@ -45,14 +43,9 @@ export function CreateOrganizationDialog({
 
   return (
     <Dialog
-      open={open}
+      open
       onOpenChange={(next) => {
-        if (saving) return;
-        onOpenChange(next);
-        if (!next) {
-          setName("");
-          create.reset();
-        }
+        if (!saving && !next) onClose();
       }}
     >
       <DialogContent>

@@ -3,7 +3,7 @@ import {
   FEEDBACK_DESCRIPTION_MAX_LENGTH,
   FEEDBACK_ISSUE_URL,
   SUPPORT_EMAIL,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   Button,
   buttonVariants,
@@ -16,7 +16,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   toast,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { Check, ExternalLink, Mail } from "lucide-react";
 import { useState } from "react";
 import { useCopyText } from "../../lib/copy-text";

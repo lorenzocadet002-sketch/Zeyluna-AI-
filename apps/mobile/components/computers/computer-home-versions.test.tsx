@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
+import { COMPUTER_RUNNING_ERROR } from "@rakazo/contracts";
 import { notifyManager } from "@tanstack/react-query";
-import { COMPUTER_RUNNING_ERROR } from "@zeyluna/contracts";
 import type { ReactNode } from "react";
 import { act, createElement } from "react";
 import type { Root } from "react-dom/client";
@@ -22,7 +22,7 @@ vi.mock("../../lib/api/api", () => ({
   captureApiRequestContext: async (spaceId?: string) => ({
     apiBase: "http://api.test",
     sessionGeneration: 1,
-    headers: { "x-zeyluna-space-id": spaceId ?? "space-1" },
+    headers: { "x-rakazo-space-id": spaceId ?? "space-1" },
   }),
 }));
 vi.mock("../../lib/api/session", () => ({ currentSessionGeneration: () => 1 }));

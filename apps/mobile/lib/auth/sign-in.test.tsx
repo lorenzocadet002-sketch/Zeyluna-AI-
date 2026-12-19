@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // @vitest-environment jsdom
-import { deferred } from "@zeyluna/core/test-async";
-import { tokensForAppearance } from "@zeyluna/ui-tokens";
+import { deferred } from "@rakazo/core/test-async";
+import { tokensForAppearance } from "@rakazo/ui-tokens";
 import type { ReactNode } from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
@@ -251,7 +250,7 @@ it.each(["in", "up"])("offers a provider before the email form in %s mode", asyn
   expect(input("Email")).toBeNull();
   expect(button("Continue with Example")).toBeDefined();
   expect(button("Continue with email")).toBeDefined();
-  expect(host.textContent).toContain("Welcome to Zeyluna AI");
+  expect(host.textContent).toContain("Welcome to Rakazo");
   expect(host.textContent).not.toContain("account?");
   await press("Continue with email");
   expect(input("Email")).not.toBeNull();

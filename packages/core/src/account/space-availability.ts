@@ -1,4 +1,4 @@
-import type { SpaceAvailability } from "@zeyluna/contracts";
+import type { SpaceAvailability } from "@rakazo/contracts";
 
 /** True when removing an item takes it from more than this one space. */
 export function reachesOtherSpaces(

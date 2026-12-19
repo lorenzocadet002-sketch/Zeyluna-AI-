@@ -1,8 +1,5 @@
 // @vitest-environment jsdom
-import type {
-  ZeylunaDesktopMcpOAuthCallback,
-  ZeylunaDesktopOAuthCallback,
-} from "@zeyluna/contracts";
+import type { RakazoDesktopMcpOAuthCallback, RakazoDesktopOAuthCallback } from "@rakazo/contracts";
 import { beforeEach, expect, it, vi } from "vitest";
 import { connectMcpEndpoint, connectMcpOauth, MCP_OAUTH_CHANNEL } from "./mcp-connect";
 
@@ -38,18 +35,18 @@ beforeEach(() => {
 });
 
 it("gives the desktop shell a per-server sign-in window and completes its captured code once", async () => {
-  let captured: ((callback: ZeylunaDesktopMcpOAuthCallback) => void) | undefined;
+  let captured: ((callback: RakazoDesktopMcpOAuthCallback) => void) | undefined;
   const unsubscribe = vi.fn();
-  window.zeylunaDesktop = {
+  window.rakazoDesktop = {
     platform: "darwin",
     mcpBrowser: {
       clear: vi.fn(),
-      onOAuthCallback: (listener: (callback: ZeylunaDesktopMcpOAuthCallback) => void) => {
+      onOAuthCallback: (listener: (callback: RakazoDesktopMcpOAuthCallback) => void) => {
         captured = listener;
         return unsubscribe;
       },
     },
-  } as unknown as NonNullable<Window["zeylunaDesktop"]>;
+  } as unknown as NonNullable<Window["rakazoDesktop"]>;
   openPopup();
 
   try {
@@ -57,7 +54,7 @@ it("gives the desktop shell a per-server sign-in window and completes its captur
     await vi.waitFor(() => expect(captured).toBeTypeOf("function"));
     expect(window.open).toHaveBeenCalledWith(
       authorizationUrl,
-      "zeyluna-mcp-signin:clx123",
+      "rakazo-mcp-signin:clx123",
       "popup,width=560,height=720",
     );
 
@@ -78,7 +75,7 @@ it("gives the desktop shell a per-server sign-in window and completes its captur
     });
     expect(unsubscribe).toHaveBeenCalled();
   } finally {
-    delete window.zeylunaDesktop;
+    delete window.rakazoDesktop;
   }
 });
 
@@ -102,17 +99,17 @@ it("keeps the browser flow's session-named window and callback page", async () =
 });
 
 it("treats a refusal of this attempt as a cancel and ignores a stale one", async () => {
-  let captured: ((callback: ZeylunaDesktopMcpOAuthCallback) => void) | undefined;
-  window.zeylunaDesktop = {
+  let captured: ((callback: RakazoDesktopMcpOAuthCallback) => void) | undefined;
+  window.rakazoDesktop = {
     platform: "linux",
     mcpBrowser: {
       clear: vi.fn(),
-      onOAuthCallback: (listener: (callback: ZeylunaDesktopMcpOAuthCallback) => void) => {
+      onOAuthCallback: (listener: (callback: RakazoDesktopMcpOAuthCallback) => void) => {
         captured = listener;
         return () => undefined;
       },
     },
-  } as unknown as NonNullable<Window["zeylunaDesktop"]>;
+  } as unknown as NonNullable<Window["rakazoDesktop"]>;
   openPopup();
 
   try {
@@ -124,22 +121,22 @@ it("treats a refusal of this attempt as a cancel and ignores a stale one", async
     await expect(connecting).resolves.toBe("cancelled");
     expect(rpcMock.mcp.oauth.complete).not.toHaveBeenCalled();
   } finally {
-    delete window.zeylunaDesktop;
+    delete window.rakazoDesktop;
   }
 });
 
 it("opens a catalog server's desktop sign-in window once the server exists", async () => {
-  let captured: ((callback: ZeylunaDesktopMcpOAuthCallback) => void) | undefined;
-  window.zeylunaDesktop = {
+  let captured: ((callback: RakazoDesktopMcpOAuthCallback) => void) | undefined;
+  window.rakazoDesktop = {
     platform: "darwin",
     mcpBrowser: {
       clear: vi.fn(),
-      onOAuthCallback: (listener: (callback: ZeylunaDesktopMcpOAuthCallback) => void) => {
+      onOAuthCallback: (listener: (callback: RakazoDesktopMcpOAuthCallback) => void) => {
         captured = listener;
         return () => undefined;
       },
     },
-  } as unknown as NonNullable<Window["zeylunaDesktop"]>;
+  } as unknown as NonNullable<Window["rakazoDesktop"]>;
   openPopup();
 
   try {
@@ -157,14 +154,14 @@ it("opens a catalog server's desktop sign-in window once the server exists", asy
     });
     expect(window.open).toHaveBeenCalledWith(
       authorizationUrl,
-      "zeyluna-mcp-signin:clx456",
+      "rakazo-mcp-signin:clx456",
       "popup,width=560,height=720",
     );
 
     captured?.({ serverId: "clx456", code: "code-1", state: "session-1" });
     await expect(connecting).resolves.toBe("connected");
   } finally {
-    delete window.zeylunaDesktop;
+    delete window.rakazoDesktop;
   }
 });
 
@@ -182,19 +179,19 @@ it("returns a catalog server that needs no sign-in without opening a window", as
 });
 
 it("lets the desktop shell finish a sign-in the provider sent to a loopback address", async () => {
-  let loopback: ((callback: ZeylunaDesktopOAuthCallback) => void) | undefined;
+  let loopback: ((callback: RakazoDesktopOAuthCallback) => void) | undefined;
   const releaseLoopback = vi.fn();
   const releaseCallback = vi.fn();
-  window.zeylunaDesktop = {
+  window.rakazoDesktop = {
     platform: "win32",
     mcpBrowser: { clear: vi.fn(), onOAuthCallback: () => releaseCallback },
     oauth: {
-      onCallback: (listener: (callback: ZeylunaDesktopOAuthCallback) => void) => {
+      onCallback: (listener: (callback: RakazoDesktopOAuthCallback) => void) => {
         loopback = listener;
         return releaseLoopback;
       },
     },
-  } as unknown as NonNullable<Window["zeylunaDesktop"]>;
+  } as unknown as NonNullable<Window["rakazoDesktop"]>;
   openPopup();
 
   try {
@@ -223,7 +220,7 @@ it("lets the desktop shell finish a sign-in the provider sent to a loopback addr
     expect(releaseLoopback).toHaveBeenCalled();
     expect(releaseCallback).toHaveBeenCalled();
   } finally {
-    delete window.zeylunaDesktop;
+    delete window.rakazoDesktop;
   }
 });
 
@@ -233,21 +230,21 @@ it("does not offer a loopback redirect from a browser or an older desktop app", 
   await vi.waitFor(() => expect(rpcMock.mcp.oauth.begin).toHaveBeenCalledOnce());
   expect(rpcMock.mcp.oauth.begin.mock.calls[0]?.[0].capturesLoopback).toBeUndefined();
 
-  window.zeylunaDesktop = {
+  window.rakazoDesktop = {
     platform: "darwin",
     mcpBrowser: { clear: vi.fn(), onOAuthCallback: () => () => undefined },
-  } as unknown as NonNullable<Window["zeylunaDesktop"]>;
+  } as unknown as NonNullable<Window["rakazoDesktop"]>;
   try {
     void connectMcpOauth("clx123").catch(() => undefined);
     await vi.waitFor(() => expect(rpcMock.mcp.oauth.begin).toHaveBeenCalledTimes(2));
     expect(rpcMock.mcp.oauth.begin.mock.calls[1]?.[0].capturesLoopback).toBeUndefined();
   } finally {
-    delete window.zeylunaDesktop;
+    delete window.rakazoDesktop;
   }
 });
 
 it("opens MCP OAuth in the regular system browser on desktop when mcpBrowser.open is available", async () => {
-  let captured: ((callback: ZeylunaDesktopMcpOAuthCallback) => void) | undefined;
+  let captured: ((callback: RakazoDesktopMcpOAuthCallback) => void) | undefined;
   const open = vi.fn(async () => undefined);
   const cancel = vi.fn(async () => undefined);
   const unsubscribe = vi.fn();
@@ -257,19 +254,19 @@ it("opens MCP OAuth in the regular system browser on desktop when mcpBrowser.ope
     sessionId: "desktop-session-1",
     authorizationUrl: "https://provider.example.com/authorize?state=desktop-session-1",
   });
-  window.zeylunaDesktop = {
+  window.rakazoDesktop = {
     platform: "darwin",
     oauth: { onCallback: () => () => undefined },
     mcpBrowser: {
       clear: vi.fn(),
       open,
       cancel,
-      onOAuthCallback: (listener: (callback: ZeylunaDesktopMcpOAuthCallback) => void) => {
+      onOAuthCallback: (listener: (callback: RakazoDesktopMcpOAuthCallback) => void) => {
         captured = listener;
         return unsubscribe;
       },
     },
-  } as unknown as NonNullable<Window["zeylunaDesktop"]>;
+  } as unknown as NonNullable<Window["rakazoDesktop"]>;
 
   try {
     const connecting = connectMcpOauth("clx123");
@@ -298,6 +295,6 @@ it("opens MCP OAuth in the regular system browser on desktop when mcpBrowser.ope
     expect(cancel).not.toHaveBeenCalled();
     expect(unsubscribe).toHaveBeenCalled();
   } finally {
-    delete window.zeylunaDesktop;
+    delete window.rakazoDesktop;
   }
 });

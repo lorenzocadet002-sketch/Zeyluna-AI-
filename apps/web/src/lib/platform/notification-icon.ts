@@ -1,5 +1,5 @@
-import { notificationAvatarSource } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+import { notificationAvatarSource } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
 
 const ICON_SIZE = 96;
 

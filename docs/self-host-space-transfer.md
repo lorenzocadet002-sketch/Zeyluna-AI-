@@ -6,12 +6,21 @@ stored files all keep working. It is an operator tool for moving a team between 
 the operators of both control. To move only your own account, use
 [Settings → Export data](self-host-backups.md#moving-an-account-between-installs) instead.
 
-Both installs must run the same release, and each must use object storage if the Spaces have
-files (run [`shared-storage artifacts`](self-host-storage.md#shared-storage-migration) and
-[`home-storage migrate`](self-host-storage.md#moving-existing-homes) on the source first if they still live on disk).
+Both installs must run the same release. For a real move with stored files, each install
+needs its own [object storage](self-host-storage.md#bot-homes-in-object-storage). Configuring a bucket does not
+move existing files. On the source, follow the instructions for
+[`shared-storage artifacts`](self-host-storage.md#shared-storage-migration) for local artifacts and
+[`home-storage migrate`](self-host-storage.md#moving-existing-homes) for local bot homes.
+These migrations apply to the whole install, not just the selected Spaces.
+
 The source's `ENCRYPTION_KEY`, `BETTER_AUTH_SECRET` and master keys never leave it. The
 destination's keys reach the source's export process, in memory only, so run it only between
 installs you operate.
+
+If the destination uses a different meeting provider account, disconnect auto-join calendars
+on the source before pausing the Spaces. Wait for cancellations to finish, then reconnect and
+select meetings on the destination after the move. The destination cannot cancel reservations
+owned by a different provider account.
 
 ## How it works
 
@@ -54,14 +63,14 @@ says no run is active, then take a backup of both databases. The Spaces arrive p
 Then, from a machine that can reach both hosts:
 
 ```sh
-ssh destination 'cd /path/to/zeyluna && ./space-transfer keys' \
-  | ssh source 'cd /path/to/zeyluna && ./space-transfer export <space-id> <space-id>' \
-  | ssh destination 'cd /path/to/zeyluna && ./space-transfer import --dry-run'
+ssh destination 'cd /path/to/rakazo && ./space-transfer keys' \
+  | ssh source 'cd /path/to/rakazo && ./space-transfer export <space-id> <space-id>' \
+  | ssh destination 'cd /path/to/rakazo && ./space-transfer import --dry-run'
 ```
 
 The dry run reads the whole bundle, checks every value and file, and writes nothing. Run it
 again without `--dry-run` to import. A source checkout uses
-`pnpm --filter ./apps/api space-transfer <command>` instead.
+`pnpm --filter @rakazo/api space-transfer <command>` instead.
 
 Every Space of an organization that should move must be named together with its default
 Space. Members of the moved Spaces and their organizations come with their accounts; a member who owns no organization
@@ -71,10 +80,17 @@ comment by someone who has since left) are copied as an account without a sign-i
 `import` prints row counts, the sample it opened, and a follow-up list. To check again later:
 
 ```sh
-ssh destination 'cd /path/to/zeyluna && ./space-transfer verify <space-id> <space-id>'
+ssh destination 'cd /path/to/rakazo && ./space-transfer verify <space-id> <space-id>'
 ```
 
 ## Practice run
+
+A rehearsal can read local artifacts, page images and bot homes directly from the source's
+data directory. Mount the same volumes as the API. The export encrypts these files for the
+practice install without changing the source. It uses the usual home archive limits and exclusions.
+Keep local files still for a consistent copy. A read failure stops the export, so discard any
+partial bundle. The practice install needs object storage to save files, but
+`import --rehearsal --dry-run` can check the bundle without a bucket.
 
 Before the real move, rehearse on real data without pausing anything: `export --rehearsal`
 skips the check for working runs and leaves the receipt out, so `delete-source` can never act
@@ -85,9 +101,9 @@ The imported Spaces arrive paused and their computers detached, since they hold 
 connections and machines. Both commands log how long each table and step takes.
 
 ```sh
-time (ssh practice 'cd /path/to/zeyluna && ./space-transfer keys' \
-  | ssh source 'cd /path/to/zeyluna && ./space-transfer export <space-id> <space-id> --rehearsal' \
-  | ssh practice 'cd /path/to/zeyluna && ./space-transfer import --rehearsal')
+time (ssh practice 'cd /path/to/rakazo && ./space-transfer keys' \
+  | ssh source 'cd /path/to/rakazo && ./space-transfer export <space-id> <space-id> --rehearsal' \
+  | ssh practice 'cd /path/to/rakazo && ./space-transfer import --rehearsal')
 ```
 
 ## What moves and what changes
@@ -115,8 +131,8 @@ them. Export refuses when the source can see the destination's object storage, s
 the source's files would then delete the destination's.
 
 ```sh
-ssh source "cd /path/to/zeyluna && ./space-transfer delete-source <space-id> <space-id> --receipt <receipt>"  # preview
-ssh source "cd /path/to/zeyluna && ./space-transfer delete-source <space-id> <space-id> --receipt <receipt> --confirm"
+ssh source "cd /path/to/rakazo && ./space-transfer delete-source <space-id> <space-id> --receipt <receipt>"  # preview
+ssh source "cd /path/to/rakazo && ./space-transfer delete-source <space-id> <space-id> --receipt <receipt> --confirm"
 ```
 
 Members' accounts stay on the source, since they may belong to other Spaces there. An

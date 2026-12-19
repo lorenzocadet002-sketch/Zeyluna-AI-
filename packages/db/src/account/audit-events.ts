@@ -5,13 +5,13 @@ import type {
   AuditEventMetadata,
   AuditEventPage,
   AuditOutcome,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   AuditActorTypeSchema,
   AuditEventMetadataSchema,
   AuditOutcomeSchema,
-} from "@zeyluna/contracts";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/contracts";
+import { getLogger } from "@rakazo/logging";
 import { GUEST_ROLE, ownedOrganizationId } from "../billing/billing.js";
 import type { Prisma, PrismaClient } from "../database/client.js";
 import { JsonObject, readJsonColumn, warnJsonColumnOnce } from "../database/json-column.js";
@@ -273,6 +273,10 @@ function filterWhere(
     organizationId,
     ...(filter.spaceId ? { spaceId: filter.spaceId } : {}),
     ...(filter.actorId ? { actorId: filter.actorId } : {}),
+    ...(filter.actorLabel
+      ? { actorLabel: { equals: filter.actorLabel, mode: "insensitive" as const } }
+      : {}),
+    ...(filter.outcome ? { outcome: filter.outcome } : {}),
     ...(filter.action ? { action: filter.action } : {}),
     ...(filter.from || filter.to
       ? {
@@ -290,8 +294,8 @@ function filterWhere(
  * without a read keeps Postgres, which refuses the byte, from failing the query.
  */
 function matchesNoEvent(input: AuditEventListInput): boolean {
-  return [input.spaceId, input.actorId, input.action, input.cursor].some((value) =>
-    value?.includes("\u0000"),
+  return [input.spaceId, input.actorId, input.actorLabel, input.action, input.cursor].some(
+    (value) => value?.includes("\u0000"),
   );
 }
 

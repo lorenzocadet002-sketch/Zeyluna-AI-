@@ -1,23 +1,22 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { SecretStore } from "@zeyluna/adapter-kit";
-import { SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
-import type { Actor, ModelSettings } from "@zeyluna/contracts";
+import type { SecretStore } from "@rakazo/adapter-kit";
+import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
+import type { Actor, ModelSettings, ThinkingLevel } from "@rakazo/contracts";
 import {
   ConnectionSetupError,
   canonicalPiProviderId,
   selectCompatibleModelCredential,
   usableModelId,
-} from "@zeyluna/contracts";
-import { MODEL_UNPRICED_FOR_CREDITS_ERROR } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import { MODEL_UNPRICED_FOR_CREDITS_ERROR } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import {
   chooseModelCredential,
   findModelCredential,
   findModelCredentialById,
   GUEST_ROLE,
-  modelCredentialProviderFilter,
   organizationForMember,
-} from "@zeyluna/db";
+  personalModelIn,
+} from "@rakazo/db";
 import {
   assertPersonalCliAvailable,
   connectablePersonalCli,
@@ -242,7 +241,7 @@ export type SpaceCatalogAuth = {
   modelSettingsBySecretId?: Partial<Record<string, Record<string, ModelSettings>>>;
 };
 
-/** Whether this space would run the model on Zeyluna AI credits rather than a member's own connection. */
+/** Whether this space would run the model on Rakazo credits rather than a member's own connection. */
 export function runsOnHostedCredits(
   auth: SpaceCatalogAuth,
   entry: { provider: string; id: string },
@@ -295,7 +294,7 @@ export async function modelCredentialAuthKindsForSpace(
   const hosted = hostedProvider && managedProviders.includes(hostedProvider);
   // Start with connections so a concurrent detach can only leave an empty list of preferences.
   const accountRows = await prisma.userModelCredential.findMany({
-    where: { userId: scope.userId },
+    where: personalModelIn(scope),
     select: {
       id: true,
       provider: true,
@@ -750,7 +749,7 @@ export async function findConnectedModelCredential(
   };
   if (preferred.enabledModelIds?.includes(id)) return selected;
   const credentials = await prisma.userModelCredential.findMany({
-    where: { userId: actor.userId, provider },
+    where: { ...personalModelIn(actor), provider },
     orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }, { id: "desc" }],
   });
   const candidates = [];
@@ -1010,7 +1009,8 @@ export async function prepareAllowedThinkingLevels(
   enabledModelIds?: string[];
   storedEnabledModelIds?: string[];
 }> {
-  if (provider !== OPENAI_COMPATIBLE_PROVIDER_ID) {
+  const isPersonalCli = connectablePersonalCli(provider) !== undefined;
+  if (provider !== OPENAI_COMPATIBLE_PROVIDER_ID && !isPersonalCli) {
     return {
       allowed: listPiCatalog().find(
         (item) => item.provider === canonicalPiProviderId(provider) && item.id === modelId,
@@ -1025,13 +1025,30 @@ export async function prepareAllowedThinkingLevels(
     modelId,
     resolution,
   );
-  if (!credential) return { allowed: ["off"] };
+  if (!credential) return { allowed: isPersonalCli ? undefined : ["off"] };
   const secret = await loadStoredModelSecret(
     deps.prisma,
     deps.secretStore,
     actor.userId,
     credential.secretId,
   );
+  if (isPersonalCli) {
+    let parsed: StoredModelSecret | undefined;
+    if (secret.status === "loaded") {
+      try {
+        parsed = parseModelSecret(secret.plaintext);
+      } catch {
+        // Unreadable connections must not advertise reasoning support.
+      }
+    }
+    return {
+      allowed: cliThinkingLevels(parsed, modelId),
+      secret:
+        secret.status === "missing"
+          ? undefined
+          : { id: credential.secretId, ciphertext: secret.ciphertext },
+    };
+  }
   return {
     ...compatibleThinkingLevels(
       credential,
@@ -1043,6 +1060,22 @@ export async function prepareAllowedThinkingLevels(
         ? undefined
         : { id: credential.secretId, ciphertext: secret.ciphertext },
   };
+}
+
+/**
+ * Thinking levels probed for `modelId` on a personal CLI connection: the model's own levels when
+ * probed, `"off"` when the model was probed and offered none, and undefined when the model was
+ * not probed (or the connection predates probing).
+ */
+export function cliThinkingLevels(
+  secret: StoredModelSecret | undefined,
+  modelId: string,
+): ThinkingLevel[] | undefined {
+  if (secret?.kind !== "cli" || !secret.modelThinkingLevels) return undefined;
+  const key = modelId.trim();
+  if (!Object.hasOwn(secret.modelThinkingLevels, key)) return undefined;
+  const levels = secret.modelThinkingLevels[key] ?? [];
+  return levels.length > 0 ? [...levels] : ["off"];
 }
 
 /**
@@ -1279,7 +1312,7 @@ export function pinnedModelCredentialError(
 
 /**
  * A server key is available only to a funded organization and only for its configured provider.
- * A personal connection takes precedence over hosted credits in every funding mode.
+ * An allowed personal key takes precedence over hosted credits in every funding mode.
  */
 export async function hasHostedModelCredits(
   prisma: PrismaClient,
@@ -1317,7 +1350,7 @@ export async function hasHostedModelCredits(
   if (credits?.mode !== "credits" && (!credits || credits.balanceMicros <= 0n)) return false;
   if (allowPersonal) return true;
   return !(await prisma.userModelCredential.findFirst({
-    where: { userId: scope.userId, provider: modelCredentialProviderFilter(provider) },
+    where: personalModelIn(scope, provider),
     select: { id: true },
   }));
 }

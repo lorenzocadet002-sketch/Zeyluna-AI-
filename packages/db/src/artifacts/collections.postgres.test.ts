@@ -1,10 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
-import { createWorkspaceCalendarEntry, listWorkspaceCalendarRange } from "./calendar.js";
+import {
+  createWorkspaceCalendarEntry,
+  listWorkspaceCalendarRange,
+} from "./calendar.js";
 import {
   archiveCollectionRecord,
   createCollection,
@@ -93,10 +96,12 @@ describe.skipIf(!enabled)("collections & calendar (PostgreSQL)", () => {
     expect(await runAsTenant(outsiderActor, () => listCollections(prisma, outsiderActor))).toEqual(
       [],
     );
-    expect(await runAsTenant(outsiderActor, () => prisma.collectionRecord.findMany())).toEqual([]);
-    expect(await runAsTenant(outsiderActor, () => prisma.collectionRecordKey.findMany())).toEqual(
-      [],
-    );
+    expect(
+      await runAsTenant(outsiderActor, () => prisma.collectionRecord.findMany()),
+    ).toEqual([]);
+    expect(
+      await runAsTenant(outsiderActor, () => prisma.collectionRecordKey.findMany()),
+    ).toEqual([]);
     expect(
       await runAsTenant(outsiderActor, () => prisma.collectionRecordRelation.findMany()),
     ).toEqual([]);

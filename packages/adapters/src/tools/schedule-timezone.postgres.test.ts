@@ -1,5 +1,5 @@
-import type { PrismaClient } from "@zeyluna/db";
-import { asSystem, createDb, runAsSystem, runAsTenant } from "@zeyluna/db";
+import type { PrismaClient } from "@rakazo/db";
+import { asSystem, createDb, runAsSystem, runAsTenant } from "@rakazo/db";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { changeUserTimezone, createScheduleFromTool } from "./schedule-tools.js";
 
@@ -62,7 +62,7 @@ describePostgres("moving routines with the account timezone (PostgreSQL)", () =>
         data: {
           id,
           name: id,
-          email: `${id}@zeyluna.test`,
+          email: `${id}@rakazo.test`,
           emailVerified: true,
           timezone: "Africa/Cairo",
         },

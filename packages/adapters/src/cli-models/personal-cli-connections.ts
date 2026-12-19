@@ -1,8 +1,7 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { existsSync } from "node:fs";
-import type { ModelCatalogEntry } from "@zeyluna/contracts";
-import { ConnectionSetupError } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { ModelCatalogEntry } from "@rakazo/contracts";
+import { ConnectionSetupError } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import {
   assertModelProviderAllowed,
   modelProviderAllowed,
@@ -10,7 +9,6 @@ import {
 } from "../models/model-provider-allowlist.js";
 import type { ModelProviderDefinition } from "../models/model-provider-registry.js";
 import { modelProviderDefinition } from "../models/model-provider-registry.js";
-import { assertZeylunaApiKeyOnly } from "../models/zeyluna-provider-policy.js";
 import type { AcpAgentDescriptor } from "../runtime/acp/acp-agent.js";
 import type { ProbedCliModels } from "../runtime/acp/acp-probe.js";
 import { probeAcpAgent, raceAbort } from "../runtime/acp/acp-probe.js";
@@ -47,7 +45,7 @@ export function isPersonalCliHostEligible(): boolean {
   return (
     !existsSync("/.dockerenv") &&
     !existsSync("/run/.containerenv") &&
-    process.env.ZEYLUNA_LOOPBACK_HOST !== "host.docker.internal"
+    process.env.RAKAZO_LOOPBACK_HOST !== "host.docker.internal"
   );
 }
 
@@ -56,16 +54,44 @@ export function personalCliHostRefusal(descriptor: Pick<AcpAgentDescriptor, "lab
 }
 
 /**
- * Personal CLI catalog: always empty in Zeyluna AI.
- * A CLI already signed in to a personal subscription is never offered;
- * only provider API keys and local models connect.
+ * Catalog entries for personal local CLI providers available on this install. Stays empty on
+ * hosted Rakazo (model credit billing enabled), multi-user servers, and Docker containers without
+ * the CLI.
  */
-export async function personalCliCatalogEntries(_deps: {
+export async function personalCliCatalogEntries(deps: {
   prisma: PrismaClient;
   billingEnabled?: boolean;
   hostEligible?: PersonalCliHostCheck;
 }): Promise<ModelCatalogEntry[]> {
-  return [];
+  if (deps.billingEnabled) return [];
+  if (typeof deps.prisma.user?.count !== "function") return [];
+  const refusal = await personalCliAccessCheck(deps)();
+  if (refusal) return [];
+  const allowlist = modelProviderAllowlist();
+  const hostEligible = deps.hostEligible ?? isPersonalCliHostEligible;
+  const entries: ModelCatalogEntry[] = [];
+  for (const descriptor of connectableAgentClis()) {
+    const info = connectablePersonalCli(descriptor.id);
+    if (!info) continue;
+    if (!modelProviderAllowed(allowlist, descriptor.id)) continue;
+    if (!hostEligible()) continue;
+    entries.push({
+      provider: descriptor.id,
+      providerName: info.connection.displayName,
+      id: descriptor.id,
+      label: info.connection.displayName,
+      billing: info.connection.billing,
+      auth: "cli",
+      authHint: info.connection.hint,
+      subscription: true,
+      placeholder: true,
+      images: descriptor.acceptsImages === true,
+      cliSetup: {
+        signInCommand: info.connection.signInCommand,
+      },
+    });
+  }
+  return entries;
 }
 
 type InFlightProbe = {
@@ -88,8 +114,6 @@ export async function assertPersonalCliAvailable(
     hostEligible?: PersonalCliHostCheck;
   },
 ): Promise<PersonalCliConnectionInfo> {
-  // Server lock, not just a hidden catalog.
-  assertZeylunaApiKeyOnly(provider);
   assertModelProviderAllowed(provider);
   const info = connectablePersonalCli(provider);
   if (!info) {

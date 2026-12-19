@@ -4,9 +4,9 @@ import type {
   WebFetchProvider,
   WebFetchResult,
   WebProvider,
-} from "@zeyluna/adapter-kit";
-import { WebProviderBusyError } from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
+} from "@rakazo/adapter-kit";
+import { WebProviderBusyError } from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
 import { describe, expect, it, vi } from "vitest";
 import {
   rethrowWebProviderBusy,

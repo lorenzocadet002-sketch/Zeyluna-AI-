@@ -1,5 +1,5 @@
-import type { Actor } from "@zeyluna/contracts";
-import { asSystem, createDb, runAsTenant } from "@zeyluna/db";
+import type { Actor } from "@rakazo/contracts";
+import { asSystem, createDb, runAsTenant } from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { VoiceDeps } from "../calls/voice.js";
 import { effectiveVoiceStatus, synthesizeVoice, transcribeVoice } from "../calls/voice.js";
@@ -156,9 +156,10 @@ suite("hosted speech dispatch (PostgreSQL, offline adapter)", () => {
           })
         ).text,
       ).toBeTruthy();
-      await expect(synthesizeVoice(deps, actor, { text: "Over allowance" })).rejects.toThrow(
-        "Add a voice provider key",
-      );
+      await expect(synthesizeVoice(deps, actor, { text: "Over allowance" })).rejects.toMatchObject({
+        name: "NoVoiceConfigured",
+        reason: "key",
+      });
     });
     const costs = await system.speechCost.findMany({
       where: { userId: actor.userId },

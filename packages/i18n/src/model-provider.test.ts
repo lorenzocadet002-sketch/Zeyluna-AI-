@@ -3,8 +3,8 @@ import {
   connectedBackupOptions,
   modelConnectionNames,
   providerDisplayName,
-} from "@zeyluna/contracts";
-import { botModelState, connectedModelChoices } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { botModelState, connectedModelChoices } from "@rakazo/core";
 import { afterEach, expect, it } from "vitest";
 import { messages as germanMessages } from "../locales/de/messages.po";
 import { localizeModelEntry } from "./model-provider";

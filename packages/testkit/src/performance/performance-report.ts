@@ -1,4 +1,4 @@
-import { isRecord } from "@zeyluna/core";
+import { isRecord } from "@rakazo/core";
 export interface NumericSummary {
   count: number;
   min: number;

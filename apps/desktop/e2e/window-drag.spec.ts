@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { _electron as electron, expect, test } from "@playwright/test";
@@ -6,7 +5,7 @@ import { _electron as electron, expect, test } from "@playwright/test";
 const styles = readFileSync(path.resolve(import.meta.dirname, "../../web/src/styles.css"), "utf8");
 const fixture = `<!doctype html>
 <html lang="en">
-  <head><meta charset="utf-8"><title>Zeyluna AI window drag</title><style>${styles}</style></head>
+  <head><meta charset="utf-8"><title>Rakazo window drag</title><style>${styles}</style></head>
   <body>
     <main>Desktop fixture ready</main>
     <header class="app-drag" id="conversation-header">
@@ -28,7 +27,7 @@ test("an active Electron window keeps header dragging selection-free and control
     cwd: path.resolve(import.meta.dirname, ".."),
     env: {
       ...process.env,
-      ZEYLUNA_WEB_URL: `data:text/html;charset=utf-8,${encodeURIComponent(fixture)}`,
+      RAKAZO_WEB_URL: `data:text/html;charset=utf-8,${encodeURIComponent(fixture)}`,
     },
   });
 

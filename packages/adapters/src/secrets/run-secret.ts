@@ -1,4 +1,4 @@
-import type { AdapterContext, ManagedConnectorProvider, SecretStore } from "@zeyluna/adapter-kit";
+import type { AdapterContext, ManagedConnectorProvider, SecretStore } from "@rakazo/adapter-kit";
 import {
   BOT_SECRET_VALUE_MAX_LENGTH,
   encodeLoginSecret,
@@ -6,10 +6,10 @@ import {
   MessageBlock as MessageBlockSchema,
   normalizeOneTimeCode,
   SecretAskPurpose,
-} from "@zeyluna/contracts";
-import { BACKGROUND_HELPER_TRIGGER, isSecretAskBlock } from "@zeyluna/core";
-import type { PrismaClient, RunSecretWriter } from "@zeyluna/db";
-import { runCodeKind, runLoginKind, runSecretKind, withTransactionRetry } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import { BACKGROUND_HELPER_TRIGGER, isSecretAskBlock } from "@rakazo/core";
+import type { PrismaClient, RunSecretWriter } from "@rakazo/db";
+import { runCodeKind, runLoginKind, runSecretKind, withTransactionRetry } from "@rakazo/db";
 import type { ApprovalPausedToolResult } from "../approvals/approval-effect.js";
 import {
   internalTerminatingResult,

@@ -6,7 +6,7 @@ import type {
   SpendingLimit,
   SpendingPayment,
   SpendingPeriod,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   APPROVAL_RULE_EFFECTS,
   approvalRuleApplies,
@@ -14,8 +14,8 @@ import {
   approvalRuleEffectChoices,
   approvalRuleLabel,
   approvalRulePath,
-} from "@zeyluna/core/action-approval";
-import { formatMinorAmount, parseLimitInput } from "@zeyluna/core/spending";
+} from "@rakazo/core/action-approval";
+import { formatMinorAmount, parseLimitInput } from "@rakazo/core/spending";
 import type { Result, Sources } from "../../app.contract.d.ts";
 import { Refusal, reply, rethrowBake, rpc } from "../api/client.ts";
 

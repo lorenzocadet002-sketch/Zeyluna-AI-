@@ -3,8 +3,8 @@ import type {
   ProductEvent,
   ThreadMessage,
   ThreadSnapshot,
-} from "@zeyluna/contracts";
-import { reconcileRefreshedThread, reduceThreadSnapshot } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { reconcileRefreshedThread, reduceThreadSnapshot } from "@rakazo/core";
 import { describe, expect, it } from "vitest";
 import {
   clearActiveThreadRuns,

@@ -1,4 +1,3 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Deployment model credit offerings
 
 `MODEL_CREDIT_OFFERINGS` is deployment-owned JSON. It is optional: when absent,
@@ -96,7 +95,7 @@ summary callers without a metered resolver fail closed with this configuration.
 Speech and deployment approval checks do not acquire customer tariffs here.
 
 In model settings on web, desktop, and mobile, each approved offering appears under
-“Zeyluna AI credits”. Personal connections remain separate entries, including when they
+“Rakazo credits”. Personal connections remain separate entries, including when they
 serve exactly the same provider/model. The choice persists for the account or the
 Space override being edited. The main model and each auxiliary role can choose
 funding independently. A fallback to a different funding source happens only when

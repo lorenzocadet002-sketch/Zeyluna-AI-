@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-
+import type { SpaceMembers } from "@rakazo/contracts";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { SpaceMembers } from "@zeyluna/contracts";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -14,14 +13,20 @@ import { SpaceMembersSettings } from "./SpaceMembersSettings";
 const { rpc, toast } = vi.hoisted(() => ({
   rpc: {
     spaces: {
-      members: { list: vi.fn(), add: vi.fn(), remove: vi.fn(), leave: vi.fn() },
+      members: {
+        setEnrollment: vi.fn(),
+        list: vi.fn(),
+        add: vi.fn(),
+        remove: vi.fn(),
+        leave: vi.fn(),
+      },
       invites: { create: vi.fn(), cancel: vi.fn() },
     },
   },
-  toast: vi.fn(),
+  toast: Object.assign(vi.fn(), { error: vi.fn() }),
 }));
 
-vi.mock("@zeyluna/ui-web", () => {
+vi.mock("@rakazo/ui-web", async (importOriginal) => {
   const Plain = ({ children }: { children?: ReactNode }) => <>{children}</>;
   const PlainButton = ({
     variant: _variant,
@@ -31,13 +36,7 @@ vi.mock("@zeyluna/ui-web", () => {
     <button type="button" {...props} />
   );
   return {
-    AlertDialog: Plain,
-    AlertDialogAction: PlainButton,
-    AlertDialogCancel: PlainButton,
-    AlertDialogContent: Plain,
-    AlertDialogFooter: Plain,
-    AlertDialogHeader: Plain,
-    AlertDialogTitle: ({ children }: { children?: ReactNode }) => <h2>{children}</h2>,
+    ...(await importOriginal<typeof import("@rakazo/ui-web")>()),
     Badge: Plain,
     Button: PlainButton,
     SectionHeading: ({ children }: { children?: ReactNode }) => <h3>{children}</h3>,
@@ -91,7 +90,7 @@ const member = {
 const space = { id: "space-shared", name: "Home" };
 const otherSpace = { id: "space-other", name: "Work" };
 const invitation = {
-  url: "https://zeyluna.example/invite/token-6",
+  url: "https://rakazo.example/invite/token-6",
   expiresAt: new Date().toISOString(),
   emailed: true,
 };
@@ -116,7 +115,7 @@ afterEach(async () => {
 });
 
 function buttonNamed(label: string) {
-  return [...host.querySelectorAll("button")].find((button) => button.textContent === label);
+  return [...document.querySelectorAll("button")].find((button) => button.textContent === label);
 }
 
 /** Types into the email field as a person would, so React sees the change. */
@@ -168,6 +167,30 @@ async function sendEmailInvitation() {
   return sending;
 }
 
+it("requires a fresh confirmation after another owner renames a Space", async () => {
+  const members = {
+    spaceName: "Home",
+    organizationName: "Example",
+    members: [owner],
+    canManage: true,
+    enrollOrganizationMembers: false,
+  };
+  await renderWith(members);
+  const open = () => host.querySelector<HTMLElement>('[role="switch"]')!.click();
+  await act(async () => open());
+  rpc.spaces.members.list.mockResolvedValue({ ...members, spaceName: "Renamed" });
+  rpc.spaces.members.setEnrollment.mockRejectedValueOnce(new Error("Space changed"));
+  await act(async () => buttonNamed("Share Space")!.click());
+  await vi.waitFor(() => {
+    expect(buttonNamed("Share Space")).toBeUndefined();
+    const toggle = host.querySelector<HTMLElement>('[role="switch"]');
+    expect(toggle?.getAttribute("aria-checked")).toBe("false");
+    expect(toggle?.hasAttribute("data-disabled")).toBe(false);
+  });
+  await act(async () => open());
+  expect(document.querySelector("[role=alertdialog] h2")?.textContent).toContain("Renamed");
+});
+
 it("lets the owner invite and remove members but not leave", async () => {
   await renderWith({ spaceName: "Home", members: [owner, member], canManage: true });
   expect(buttonNamed("Cancel open invites")).toBeUndefined();
@@ -193,7 +216,7 @@ it("a member cannot invite or remove, and leaves after confirming", async () => 
 
   rpc.spaces.members.leave.mockResolvedValue({ ok: true, activeSpaceId: "space-own" });
   await act(async () => buttonNamed("Leave space")?.click());
-  expect(host.querySelector("h2")?.textContent).toBe("Leave Home?");
+  expect(document.querySelector("[role=alertdialog] h2")?.textContent).toBe("Leave Home?");
   expect(rpc.spaces.members.leave).not.toHaveBeenCalled();
   await act(async () => buttonNamed("Leave")?.click());
   expect(rpc.spaces.members.leave).toHaveBeenCalledWith({ spaceId: space.id });
@@ -205,7 +228,7 @@ it("copies a new invite link, and shows it only when copying fails", async () =>
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
   await renderWith({ spaceName: "Home", members: [owner], canManage: true });
   rpc.spaces.invites.create.mockResolvedValue({
-    url: "https://zeyluna.example/invite/token-1",
+    url: "https://rakazo.example/invite/token-1",
     expiresAt: new Date().toISOString(),
   });
   const linkField = () => host.querySelector<HTMLInputElement>('input[aria-label="Invite link"]');
@@ -213,12 +236,12 @@ it("copies a new invite link, and shows it only when copying fails", async () =>
   await act(async () => buttonNamed("Copy invite link")?.click());
   expect(rpc.spaces.invites.create).toHaveBeenCalledWith({ spaceId: space.id });
   await vi.waitFor(() => expect(toast).toHaveBeenCalledWith("Invite link copied"));
-  expect(writeText).toHaveBeenCalledWith("https://zeyluna.example/invite/token-1");
+  expect(writeText).toHaveBeenCalledWith("https://rakazo.example/invite/token-1");
   expect(linkField()).toBeNull();
 
   writeText.mockRejectedValueOnce(new Error("denied"));
   await act(async () => buttonNamed("Copy invite link")?.click());
-  await vi.waitFor(() => expect(linkField()?.value).toBe("https://zeyluna.example/invite/token-1"));
+  await vi.waitFor(() => expect(linkField()?.value).toBe("https://rakazo.example/invite/token-1"));
   expect(linkField()?.readOnly).toBe(true);
 });
 
@@ -405,10 +428,10 @@ it("removes a member only after confirming", async () => {
   });
 
   await act(async () => buttonNamed("Remove")?.click());
-  expect(host.querySelector("h2")?.textContent).toBe("Remove Bob Stone?");
+  expect(document.querySelector("[role=alertdialog] h2")?.textContent).toBe("Remove Bob Stone?");
   expect(rpc.spaces.members.remove).not.toHaveBeenCalled();
 
-  const confirm = [...host.querySelectorAll("button")].filter(
+  const confirm = [...document.querySelectorAll("button")].filter(
     (button) => button.textContent === "Remove",
   );
   await act(async () => confirm.at(-1)?.click());
@@ -419,7 +442,7 @@ it("removes a member only after confirming", async () => {
   await vi.waitFor(() =>
     expect(host.querySelectorAll('ul[aria-label="Members"] > li')).toHaveLength(1),
   );
-  await vi.waitFor(() => expect(host.querySelector("h2")).toBeNull());
+  await vi.waitFor(() => expect(document.querySelector("[role=alertdialog] h2")).toBeNull());
 });
 
 it("re-reads the people who can be added after removing a member", async () => {
@@ -434,7 +457,7 @@ it("re-reads the people who can be added after removing a member", async () => {
   });
 
   await act(async () => buttonNamed("Remove")?.click());
-  const confirm = [...host.querySelectorAll("button")].filter(
+  const confirm = [...document.querySelectorAll("button")].filter(
     (button) => button.textContent === "Remove",
   );
   await act(async () => confirm.at(-1)?.click());
@@ -473,11 +496,11 @@ it("adds someone from the organization, and keeps the link for anyone else", asy
   );
 
   rpc.spaces.invites.create.mockResolvedValue({
-    url: "https://zeyluna.example/invite/token-2",
+    url: "https://rakazo.example/invite/token-2",
     expiresAt: new Date().toISOString(),
   });
   await act(async () => buttonNamed("Copy invite link")?.click());
-  expect(writeText).toHaveBeenCalledWith("https://zeyluna.example/invite/token-2");
+  expect(writeText).toHaveBeenCalledWith("https://rakazo.example/invite/token-2");
 });
 
 it("never shows a Space's people once another Space is open, even after an add", async () => {
@@ -543,7 +566,7 @@ it("tags guests, and says before inviting someone by email that they are outside
   expect(host.textContent).toContain(notice);
 
   rpc.spaces.invites.create.mockResolvedValue({
-    url: "https://zeyluna.example/invite/token-3",
+    url: "https://rakazo.example/invite/token-3",
     expiresAt: new Date().toISOString(),
     emailed: true,
   });
@@ -570,7 +593,7 @@ it("tags guests, and says before inviting someone by email that they are outside
 it("drops a confirmation asked in one Space once another Space is open", async () => {
   await renderWith({ spaceName: "Home", members: [owner, member], canManage: true });
   await act(async () => buttonNamed("Remove")?.click());
-  expect(host.querySelector("h2")?.textContent).toBe("Remove Bob Stone?");
+  expect(document.querySelector("[role=alertdialog] h2")?.textContent).toBe("Remove Bob Stone?");
 
   await act(async () =>
     root.render(
@@ -579,7 +602,7 @@ it("drops a confirmation asked in one Space once another Space is open", async (
       </QueryClientProvider>,
     ),
   );
-  expect(host.querySelector("h2")).toBeNull();
+  expect(document.querySelector("[role=alertdialog] h2")).toBeNull();
   expect(rpc.spaces.members.remove).not.toHaveBeenCalled();
 });
 
@@ -589,7 +612,7 @@ it("never brings back a link whose copy finishes after the invites were cancelle
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
   await renderWith({ spaceName: "Home", members: [owner], canManage: true, openInvites: 1 });
   rpc.spaces.invites.create.mockResolvedValue({
-    url: "https://zeyluna.example/invite/token-4",
+    url: "https://rakazo.example/invite/token-4",
     expiresAt: new Date().toISOString(),
   });
   rpc.spaces.invites.cancel.mockResolvedValue({ ok: true });
@@ -612,6 +635,18 @@ it("shows the latest failure, not an older one", async () => {
   rpc.spaces.invites.cancel.mockRejectedValueOnce(new Error("cancel failed"));
   await act(async () => buttonNamed("Cancel open invites")?.click());
   await vi.waitFor(() => expect(host.textContent).toContain("cancel failed"));
+  expect(host.textContent).not.toContain("link failed");
+});
+
+it("shows the last failure when link and email invitations overlap", async () => {
+  await renderWith({ spaceName: "Home", members: [owner], canManage: true, openInvites: 1 });
+  const sending = await sendEmailInvitation();
+  rpc.spaces.invites.create.mockRejectedValueOnce(new Error("link failed"));
+  await act(async () => buttonNamed("Copy invite link")?.click());
+  await vi.waitFor(() => expect(host.textContent).toContain("link failed"));
+
+  await act(async () => sending.reject(new Error("mailer down")));
+  await vi.waitFor(() => expect(host.textContent).toContain("mailer down"));
   expect(host.textContent).not.toContain("link failed");
 });
 

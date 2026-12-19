@@ -1,22 +1,22 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import { ChatMarkdown, LinkFaviconsContext, RemoteImagesContext } from "@zeyluna/chat-ui/web";
+import { ChatMarkdown, LinkFaviconsContext, RemoteImagesContext } from "@rakazo/chat-ui/web";
 import type {
   Bot,
   BotTemplate,
   BotTemplateListing,
   ConnectionCatalogItem,
-} from "@zeyluna/contracts";
-import { isBotTemplateChanged } from "@zeyluna/contracts";
+} from "@rakazo/contracts";
+import { isBotTemplateChanged } from "@rakazo/contracts";
 import {
   botTemplateApps,
   botTemplateInstructionsText,
   botTemplateSkillText,
   formatCron,
-} from "@zeyluna/core";
-import { botTemplateCopy } from "@zeyluna/i18n/bot-template-copy";
-import { cronLabels } from "@zeyluna/i18n/cron";
-import { Button, SectionHeading, Spinner } from "@zeyluna/ui-web";
+} from "@rakazo/core";
+import { botTemplateCopy } from "@rakazo/i18n/bot-template-copy";
+import { cronLabels } from "@rakazo/i18n/cron";
+import { Button, SectionHeading, Spinner } from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeft,

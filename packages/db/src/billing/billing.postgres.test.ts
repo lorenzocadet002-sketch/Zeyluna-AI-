@@ -1,6 +1,6 @@
-import type { BillingSubscriptionSnapshot } from "@zeyluna/adapter-kit";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
+import type { BillingSubscriptionSnapshot } from "@rakazo/adapter-kit";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
@@ -50,7 +50,7 @@ describePostgres("billing accounts (PostgreSQL)", () => {
     const createdAt = new Date();
     for (const id of [ownerId, memberId]) {
       await prisma.user.create({
-        data: { id, name: id, email: `${id}@zeyluna.test`, emailVerified: false },
+        data: { id, name: id, email: `${id}@rakazo.test`, emailVerified: false },
       });
     }
     await prisma.organization.create({
@@ -103,11 +103,33 @@ describePostgres("billing accounts (PostgreSQL)", () => {
   });
 
   it("overwrites the snapshot idempotently and records the first subscription and payment once", async () => {
-    await expect(syncBillingSnapshot(prisma, "cus_unknown", async () => snapshot)).resolves.toBe(
-      false,
-    );
+    await expect(
+      syncBillingSnapshot(prisma, "cus_unknown", async () => snapshot),
+    ).resolves.toBeNull();
 
-    await expect(syncBillingSnapshot(prisma, customerId, async () => snapshot)).resolves.toBe(true);
+    await expect(
+      syncBillingSnapshot(
+        prisma,
+        customerId,
+        async () => snapshot,
+        undefined,
+        () => "classic",
+      ),
+    ).resolves.toMatchObject({ applied: true, enrolledOwner: ownerId });
+    const repeat = await syncBillingSnapshot(
+      prisma,
+      customerId,
+      async () => snapshot,
+      undefined,
+      () => "quick",
+    );
+    expect(repeat?.enrolledOwner).toBeUndefined();
+    expect(
+      await prisma.user.findMany({
+        where: { id: { in: [ownerId, memberId] }, trialModelPicker: { not: null } },
+        select: { id: true, trialModelPicker: true },
+      }),
+    ).toEqual([{ id: ownerId, trialModelPicker: "classic" }]);
     const first = await billingAccountForOrganization(prisma, organizationId);
     expect(first).toMatchObject({ status: "trialing", seats: 2, subscriptionItemId: "si_1" });
     expect(first?.subscribedAt).toBeInstanceOf(Date);

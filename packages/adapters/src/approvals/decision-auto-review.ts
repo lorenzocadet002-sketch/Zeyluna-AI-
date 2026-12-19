@@ -6,8 +6,8 @@ import type {
   AutoReviewRequest,
   AutoReviewResult,
   DecisionProvider,
-} from "@zeyluna/adapter-kit";
-import { DecisionProviderError } from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
+import { DecisionProviderError } from "@rakazo/adapter-kit";
 import {
   autoReviewMinConfidence,
   autoReviewTimeoutMs,

@@ -1,8 +1,8 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import type { CapabilityInstall, ConnectionCatalogItem, McpServer } from "@zeyluna/contracts";
-import { mcpServerNeedsSignIn } from "@zeyluna/contracts";
-import { catalogItemAccounts, catalogItemKey, mcpPresetSite } from "@zeyluna/core";
-import { Button } from "@zeyluna/ui-web";
+import type { CapabilityInstall, ConnectionCatalogItem, McpServer } from "@rakazo/contracts";
+import { mcpServerNeedsSignIn } from "@rakazo/contracts";
+import { catalogItemAccounts, catalogItemKey, mcpPresetSite } from "@rakazo/core";
+import { Button } from "@rakazo/ui-web";
 import { ChevronRight, Trash2 } from "lucide-react";
 import { useId } from "react";
 import type { PluginSelection } from "../../components/integrations/plugin-marketplace";

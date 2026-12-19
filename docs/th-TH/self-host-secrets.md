@@ -1,4 +1,3 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # รายการตรวจ secret สำหรับ self-host
 
 [English](../self-host-secrets.md) | ไทย
@@ -9,7 +8,7 @@ credential ที่จำเป็นและที่ไม่บังคั
 
 ## Published images: สิ่งที่ตัวติดตั้งเติมให้
 
-`bash zeyluna-install.sh` (เมื่อยังไม่มี `.env`) จะคัดลอก `.env.images.example` แล้วเติมคีย์ที่ว่างด้วย `openssl`:
+`bash install-images.sh` (เมื่อยังไม่มี `.env`) จะคัดลอก `.env.images.example` แล้วเติมคีย์ที่ว่างด้วย `openssl`:
 
 | Key                        | ค่าที่ตัวติดตั้งเติม           | หน้าที่                                                              |
 | -------------------------- | ---------------------- | ----------------------------------------------------------------- |
@@ -19,7 +18,7 @@ credential ที่จำเป็นและที่ไม่บังคั
 | `ENCRYPTION_KEY`           | `openssl rand -hex 32` | เข้ารหัส credential ที่เก็บไว้                                          |
 | `SCREEN_PROXY_SECRET`      | `openssl rand -hex 32` | ลงนาม capability ของหน้าจอ `/novnc/*` อายุสั้น                        |
 | `SANDBOX_SUPERVISOR_TOKEN` | `openssl rand -hex 32` | การยืนยันตัวตนระหว่าง API ↔ sandbox supervisor                        |
-| `ZEYLUNA_UPDATER_TOKEN`    | `openssl rand -hex 32` | credential เฉพาะของ updater ไม่ถูกใช้จนกว่าจะเปิด updater profile      |
+| `RAKAZO_UPDATER_TOKEN`     | `openssl rand -hex 32` | credential เฉพาะของ updater ไม่ถูกใช้จนกว่าจะเปิด updater profile      |
 
 การรันซ้ำจะ**เก็บ** `.env` เดิมไว้ (ไม่หมุน secret) จะเพิ่มเฉพาะ `POSTGRES_APP_PASSWORD` เมื่อ `.env` รุ่นเก่ายังไม่มี คีย์บังคับที่ว่างยังคงล้มเหลวแบบปิดไว้ก่อนตอน Compose validate (`${VAR:?Set … in .env}`)
 
@@ -32,7 +31,7 @@ openssl rand -hex 32   # BETTER_AUTH_SECRET, ENCRYPTION_KEY, SCREEN_PROXY_SECRET
 
 `.env.example` ของ source checkout ก็ต้องมี `POSTGRES_PASSWORD` และ `POSTGRES_APP_PASSWORD` (รูปแบบ `openssl rand -hex 16` เหมือนกัน) สำหรับ `infra/compose/docker-compose.yml` ให้ใส่ค่าเหล่านี้ใน `DATABASE_MIGRATION_URL` และ `DATABASE_URL` ฝั่งโฮสต์เมื่อใช้ overlay `docker-compose.postgres-host.yml` ที่ไม่บังคับ รหัสผ่านต้องปลอดภัยใน URI เพราะ Compose แทนค่าลงใน `DATABASE_URL` แบบเดียวกับ stack ของ images ค่า hex จาก `openssl rand` ปลอดภัย แต่อักขระอย่าง `@ : / ? # %` ไม่ปลอดภัย
 
-volume `pgdata` ของ source checkout ที่มีอยู่จะคง user, password และ database จากการ init ครั้งแรก (มักเป็นค่า hardcode เดิม `zeyluna` / `zeyluna`) เก็บค่าเหล่านั้นไว้ใน `.env` หรือเปลี่ยนในที่ด้วย `ALTER ROLE` / rename สร้าง volume ใหม่เฉพาะหลังสำรองข้อมูลแล้ว (หรือเมื่อข้อมูลทิ้งได้) `docker compose down -v` จะลบ state ของ Postgres ทั้งหมด
+volume `pgdata` ของ source checkout ที่มีอยู่จะคง user, password และ database จากการ init ครั้งแรก (มักเป็นค่า hardcode เดิม `rakazo` / `rakazo`) เก็บค่าเหล่านั้นไว้ใน `.env` หรือเปลี่ยนในที่ด้วย `ALTER ROLE` / rename สร้าง volume ใหม่เฉพาะหลังสำรองข้อมูลแล้ว (หรือเมื่อข้อมูลทิ้งได้) `docker compose down -v` จะลบ state ของ Postgres ทั้งหมด
 
 `.env.example` ของ source checkout ระบุในคอมเมนต์ให้ใช้ `ENCRYPTION_KEY` แบบ **64 hex** ส่วนตัวติดตั้ง published images ใช้ hex 32 ไบต์ (64 ตัวอักษร hex) ผ่าน `openssl rand -hex 32` ไม่ว่าแบบไหน ควรใช้ค่าสุ่มยาวที่ไม่ขึ้นต่อกัน อย่าใช้สตริงเดียวกันกับหลายคีย์
 
@@ -44,7 +43,7 @@ volume `pgdata` ของ source checkout ที่มีอยู่จะค�
 - `ENCRYPTION_KEY`
 - `SCREEN_PROXY_SECRET`
 - `SANDBOX_SUPERVISOR_TOKEN`
-- `ZEYLUNA_UPDATER_TOKEN` (เฉพาะเมื่อเปิด updater profile ยาวอย่างน้อย 32 ตัวอักษร และต้องไม่ซ้ำกับสี่คีย์ข้างบน)
+- `RAKAZO_UPDATER_TOKEN` (เฉพาะเมื่อเปิด updater profile ยาวอย่างน้อย 32 ตัวอักษร และต้องไม่ซ้ำกับสี่คีย์ข้างบน)
 
 การหมุน `ENCRYPTION_KEY` หลังเก็บ credential ไปแล้วจะทำให้ ciphertext เดิมอ่านไม่ได้ สำหรับ deployment ที่มีอยู่ ให้เก็บคีย์เดิมไว้ เว้นแต่ตั้งใจล้างข้อมูลที่เข้ารหัสทิ้ง
 
@@ -59,7 +58,7 @@ volume `pgdata` ของ source checkout ที่มีอยู่จะค�
 | Key(s)                                                         | ใช้เมื่อ                                                                                                 |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `OPENROUTER_API_KEY`                                           | โมเดล OpenRouter สำหรับทั้ง deployment                                                                   |
-| `TYPESAFE_API_KEY`                                             | ตัวตรวจ TypeSafe Jev Auto Review ที่ไม่บังคับ (`ZEYLUNA_AUTO_REVIEW_PROVIDER=jev`)                          |
+| `TYPESAFE_API_KEY`                                             | ตัวตรวจ TypeSafe Jev Auto Review ที่ไม่บังคับ (`RAKAZO_AUTO_REVIEW_PROVIDER=jev`)                           |
 | `COMPOSIO_API_KEY`                                             | แคตตาล็อกที่ Composio จัดการ                                                                              |
 | `E2B_API_KEY` / `DAYTONA_API_KEY` / `BOAT_API_KEY`             | computer ระยะไกลเมื่อ `SANDBOX_PROVIDER` ไม่ใช่ `docker`                                                  |
 | `EMAIL_PROVIDER` / `EMAIL_API_KEY` / `SMTP_URL` / `EMAIL_FROM` | อีเมลบัญชีผ่าน Resend API หรือ SMTP ที่ไม่บังคับ                                                                |
@@ -74,9 +73,9 @@ volume `pgdata` ของ source checkout ที่มีอยู่จะค�
 ## ขั้นตอนของผู้ดูแล
 
 ```bash
-bash zeyluna-install.sh --prepare-only   # creates .env + fills empties
+bash install-images.sh --prepare-only   # creates .env + fills empties
 # inspect key NAMES only if debugging; never log values
-bash zeyluna-install.sh                  # pull + up; preserves .env
+bash install-images.sh                  # pull + up; preserves .env
 curl -fsS http://127.0.0.1:3100/internal/health
 ```
 

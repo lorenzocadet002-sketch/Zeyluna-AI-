@@ -7,7 +7,7 @@ import type {
   MessagingInstallProvider,
   MessagingSendRequest,
   MessagingSurface,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import { credentialDigest } from "../secrets/credential-digest.js";
 import { MessagingSendError, messagingAddresses } from "./chat-sdk-surface.js";
 
@@ -97,6 +97,14 @@ export class InstalledMessagingSurface implements MessagingSurface {
     if (provider !== this.provider.provider)
       return this.fallback?.handleWebhook(provider, request) ?? null;
     return this.webhook(request);
+  }
+
+  handleInstallationWebhook(
+    provider: string,
+    installationId: string,
+    request: Request,
+  ): Promise<Response> | null {
+    return this.fallback?.handleInstallationWebhook?.(provider, installationId, request) ?? null;
   }
 
   private async webhook(request: Request): Promise<Response> {

@@ -2,7 +2,7 @@ import { connect } from "node:net";
 import {
   addScreenProxyCapability,
   openScreenCapability,
-} from "@zeyluna/core/node/screen-capability";
+} from "@rakazo/core/node/screen-capability";
 import { afterEach, describe, expect, it } from "vitest";
 import { FakeScreenServer } from "./fake-screen.js";
 

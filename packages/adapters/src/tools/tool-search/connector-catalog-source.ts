@@ -5,8 +5,8 @@ import type {
   ConnectorRoute,
   ConnectorTool,
   ToolSearchHit,
-} from "@zeyluna/adapter-kit";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { bestEffort } from "@rakazo/logging";
 import type { CatalogSearchHit } from "../lazy-tool-catalog.js";
 import { CATALOG_LOAD, CATALOG_SEARCH, UnknownCatalogToolError } from "../lazy-tool-catalog.js";
 import type { ToolSearchSource } from "./tool-search.js";

@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import dns from "node:dns";
 import type { LookupFunction } from "node:net";
-import { recordSecurityEvent } from "@zeyluna/db";
+import { recordSecurityEvent } from "@rakazo/db";
 
 export type ResolvedAddress = { address: string; family: number };
 export type ResolveHostname = (hostname: string) => Promise<ResolvedAddress[]>;
@@ -89,6 +89,14 @@ export function createAddressCheckedLookup(
         callback(error instanceof Error ? error : new Error(String(error)), "", 0),
       );
   };
+}
+
+/** Why a guard refused these DNS answers. The benchmarking range is what Fake-IP proxies answer with. */
+export function privateAddressReason(addresses: readonly ResolvedAddress[]): string {
+  const reason = "resolves to a private address";
+  return addresses.some(({ address }) => /^198\.1[89]\./.test(address))
+    ? `${reason}. Answers in 198.18.0.0/15 usually come from a proxy's Fake-IP DNS; set it to return real addresses.`
+    : reason;
 }
 
 const refusedEgress = new WeakSet<Error>();

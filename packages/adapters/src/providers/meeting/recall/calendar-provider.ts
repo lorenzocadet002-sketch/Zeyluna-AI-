@@ -3,25 +3,25 @@ import type {
   MeetingCalendarEvent,
   MeetingCalendarProvider,
   MeetingJoinRequest,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   MeetingCalendarConnectRejected,
   MeetingCalendarConnectUnavailable,
   MeetingCalendarScheduleRejected,
   RetryJobLaterError,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   cancelResponseBody,
   parseRetryAfter,
   readBoundedJsonResponse,
   sliceWellFormed,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { z } from "zod";
 import { buildRecallBotConfig } from "./recall-meeting.js";
 
 const calendarSchema = z.object({
   id: z.string().min(1),
-  metadata: z.object({ zeylunaConnectionRef: z.string().optional() }).nullish(),
+  metadata: z.object({ rakazoConnectionRef: z.string().optional() }).nullish(),
   status_changes: z.array(
     z.object({
       created_at: z.iso.datetime({ offset: true }),
@@ -85,7 +85,7 @@ const webhookSchema = z.discriminatedUnion("event", [
 function toConnection(row: z.infer<typeof calendarSchema>): MeetingCalendarConnectionState {
   return {
     calendarId: row.id,
-    connectionRef: row.metadata?.zeylunaConnectionRef,
+    connectionRef: row.metadata?.rakazoConnectionRef,
     status:
       row.status_changes.sort(
         (first, second) => Date.parse(second.created_at) - Date.parse(first.created_at),
@@ -167,7 +167,7 @@ export class RecallCalendarProvider implements MeetingCalendarProvider {
     const calendar = await this.request("/api/v2/calendars/", signal, {
       method: "POST",
       body: {
-        metadata: { zeylunaConnectionRef: connectionRef },
+        metadata: { rakazoConnectionRef: connectionRef },
         platform: "google_calendar",
         oauth_client_id: this.options.oauthClientId,
         oauth_client_secret: this.options.oauthClientSecret,
@@ -214,7 +214,7 @@ export class RecallCalendarProvider implements MeetingCalendarProvider {
         await readBoundedJsonResponse<unknown>(response, 2 * 1024 * 1024, signal),
       );
       const match = page.results.find(
-        (calendar) => calendar.metadata?.zeylunaConnectionRef === connectionRef,
+        (calendar) => calendar.metadata?.rakazoConnectionRef === connectionRef,
       );
       if (match) return toConnection(match);
       next = page.next ? new URL(page.next, url) : null;

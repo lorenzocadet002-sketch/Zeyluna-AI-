@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asSystem, createDb, runAsTenant } from "@zeyluna/db";
+import { asSystem, createDb, runAsTenant } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { createAgentSkillsService } from "./agent-skills.js";
 
@@ -17,12 +17,12 @@ describePostgres("renaming a skill under PostgreSQL row-level security", () => {
     const organizationId = randomUUID();
     const userId = randomUUID();
     const otherUserId = randomUUID();
-    const email = `${userId}@zeyluna.test`;
+    const email = `${userId}@rakazo.test`;
     try {
       await fixtures.user.createMany({
         data: [
           { id: userId, name: "Owner", email },
-          { id: otherUserId, name: "Other user", email: `${otherUserId}@zeyluna.test` },
+          { id: otherUserId, name: "Other user", email: `${otherUserId}@rakazo.test` },
         ],
       });
       await fixtures.organization.create({

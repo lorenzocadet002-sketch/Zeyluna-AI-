@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { Me } from "@zeyluna/contracts";
+import type { Me } from "@rakazo/contracts";
 import {
   Button,
   Dialog,
@@ -7,7 +7,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { useEffect, useState } from "react";
 import { sandboxCheckFailureMessage } from "../../lib/computers/computer-sandbox";
 import { desktopBridge } from "../../lib/platform/desktop";
@@ -15,12 +15,20 @@ import { useSave } from "../../lib/query/query";
 import { rpc } from "../../lib/query/rpc";
 import { errorText } from "../../lib/query/user-error";
 
+// A fresh account read may come from a different landing Space while this one is paused.
+export function withHostComputerChoice(previous: Me | null | undefined, next: Me) {
+  if (!previous) return next;
+  if (previous.userId !== next.userId) return previous;
+  const { computerHost, canChooseHostComputer, sandboxProvider } = next;
+  return { ...previous, computerHost, canChooseHostComputer, sandboxProvider };
+}
+
 export function HostComputerPrompt({
   initialMe,
   onMeUpdated,
 }: {
   initialMe?: Me;
-  onMeUpdated?: (me: Me) => void;
+  onMeUpdated?: (update: (previous: Me | null | undefined) => Me | null | undefined) => void;
 }) {
   const desktop = desktopBridge();
   const [configuring, setConfiguring] = useState(false);
@@ -62,7 +70,9 @@ export function HostComputerPrompt({
     <HostComputerDialog
       configuring={configuring}
       onClose={() => setOpen(false)}
-      onMeUpdated={onMeUpdated}
+      onMeUpdated={
+        onMeUpdated && ((me) => onMeUpdated((previous) => withHostComputerChoice(previous, me)))
+      }
     />
   );
 }

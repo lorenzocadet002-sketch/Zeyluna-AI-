@@ -1,23 +1,22 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { IncomingHttpHeaders } from "node:http";
 import { connect } from "node:net";
 import type { Duplex } from "node:stream";
 import tls from "node:tls";
-import type { ScreenProxyTarget } from "@zeyluna/core/node/screen-capability";
+import type { ScreenProxyTarget } from "@rakazo/core/node/screen-capability";
 import {
   isScreenProxyTarget,
   SCREEN_RECHECK_MS,
   SCREEN_TARGET_ENDPOINT,
   SCREEN_UNCONFIRMED_MAX_MS,
-} from "@zeyluna/core/node/screen-capability";
-import { SCREEN_PROBE_PARAM } from "@zeyluna/core/screen-reconnect";
+} from "@rakazo/core/node/screen-capability";
+import { SCREEN_PROBE_PARAM } from "@rakazo/core/screen-reconnect";
 import WebSocket, { createWebSocketStream } from "ws";
 
 const TUNNEL_HANDSHAKE_TIMEOUT_MS = 10_000;
 
 /**
  * The computer is untrusted, so only what noVNC's pages and socket need reaches it. Anything else,
- * such as credentials an access proxy in front of Zeyluna AI expects, stays here.
+ * such as credentials an access proxy in front of Rakazo expects, stays here.
  */
 const FORWARDED_HEADERS = new Set([
   "accept",

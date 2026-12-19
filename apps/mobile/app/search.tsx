@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@zeyluna/chat-ui/hooks";
-import { botColors, typeScale } from "@zeyluna/ui-tokens";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
+import { botColors, typeScale } from "@rakazo/ui-tokens";
 import type { NativeStackNavigationProp } from "expo-router";
 import { useFocusEffect, useNavigation, useRouter } from "expo-router";
 import {
@@ -46,6 +46,7 @@ import { getSearchInbox, subscribeSearchInbox } from "../lib/search/search-inbox
 import type { SearchSheetRow } from "../lib/search/search-sheet";
 import { searchSheetRows } from "../lib/search/search-sheet";
 import { useSearch } from "../lib/search/use-search";
+import { selectSpaceAcrossOrganizations } from "../lib/spaces/organizations";
 
 const kindIcons = {
   conversation: { ios: "bubble.left.and.bubble.right", android: "chatbubbles-outline" },
@@ -126,7 +127,8 @@ export default function SearchSheet() {
     opening.current = true;
     const currentAttempt = ++attempt.current;
     const isCurrent = () => focused.current && attempt.current === currentAttempt;
-    const previousSpaceId = selectedSpaceId();
+    let previousSpaceId = selectedSpaceId();
+    const initialSeq = spaceSelectionSeq();
     const generation = currentSessionGeneration();
     const apiBase = currentApiBase();
     let selected = false;
@@ -134,11 +136,17 @@ export default function SearchSheet() {
     let navigated = false;
     try {
       if (row.spaceId) {
-        const selection = selectSpace(row.spaceId);
-        selectionSeq = spaceSelectionSeq();
-        selected = await selection;
+        selected = await selectSpaceAcrossOrganizations(row.spaceId, async (spaceId) => {
+          if (!isCurrent() || initialSeq !== spaceSelectionSeq()) return false;
+          previousSpaceId = selectedSpaceId();
+          const selection = selectSpace(spaceId);
+          selectionSeq = spaceSelectionSeq();
+          return selection;
+        });
         if (
           !isCurrent() ||
+          generation !== currentSessionGeneration() ||
+          apiBase !== currentApiBase() ||
           selectionSeq !== spaceSelectionSeq() ||
           (selected && selectedSpaceId() !== row.spaceId)
         )
@@ -151,6 +159,8 @@ export default function SearchSheet() {
       await KeyboardController.dismiss();
       if (
         !isCurrent() ||
+        generation !== currentSessionGeneration() ||
+        apiBase !== currentApiBase() ||
         (selectionSeq !== undefined &&
           (selectionSeq !== spaceSelectionSeq() || selectedSpaceId() !== row.spaceId))
       )

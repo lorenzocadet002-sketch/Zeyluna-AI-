@@ -1,12 +1,11 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import {
   ConnectionSetupError,
   DEFAULT_MODEL_CONTEXT_WINDOW,
   MODEL_KEY_FORMAT_ERROR,
-} from "@zeyluna/contracts";
-import { expectLinearTime } from "@zeyluna/contracts/test-timing";
-import { modelSettingsRequest } from "@zeyluna/core";
-import { deferred } from "@zeyluna/core/test-async";
+} from "@rakazo/contracts";
+import { expectLinearTime } from "@rakazo/contracts/test-timing";
+import { modelSettingsRequest } from "@rakazo/core";
+import { deferred } from "@rakazo/core/test-async";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { COMPATIBLE_ENDPOINT_PRESETS } from "../../../models/endpoints/openai-compatible-url.js";
 import type { SpaceCatalogAuth } from "../../../models/model-selection.js";
@@ -305,7 +304,7 @@ describe("Pi model catalog", () => {
         providerName: "OpenAI",
         auth: "api-key",
         subscription: false,
-        billing: "Uses your OpenAI API key. Zeyluna AI does not pay for model usage.",
+        billing: "Uses your OpenAI API key. Rakazo does not pay for model usage.",
       });
       expect(entry.oauthLabel).toBeUndefined();
       expect(entry.signIn).toBeUndefined();
@@ -318,7 +317,7 @@ describe("Pi model catalog", () => {
         providerName: "Azure OpenAI",
         auth: "api-key",
         subscription: false,
-        billing: "Uses your Azure OpenAI API key. Zeyluna AI does not pay for model usage.",
+        billing: "Uses your Azure OpenAI API key. Rakazo does not pay for model usage.",
       });
     }
   });
@@ -439,8 +438,8 @@ describe("Pi model catalog", () => {
     expect(routing("cloudflare-ai-gateway")).toEqual(["accountId", "gatewayId"]);
     expect(routing("anthropic")).toBeUndefined();
 
-    const previous = process.env.ZEYLUNA_OPENAI_COMPAT_ALLOW_PUBLIC;
-    process.env.ZEYLUNA_OPENAI_COMPAT_ALLOW_PUBLIC = "0";
+    const previous = process.env.RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC;
+    process.env.RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC = "0";
     try {
       await expect(
         probeOpenAiCompatibleModels(
@@ -465,8 +464,8 @@ describe("Pi model catalog", () => {
         expect(requestedUrl).toContain(baseUrl);
       }
     } finally {
-      if (previous === undefined) delete process.env.ZEYLUNA_OPENAI_COMPAT_ALLOW_PUBLIC;
-      else process.env.ZEYLUNA_OPENAI_COMPAT_ALLOW_PUBLIC = previous;
+      if (previous === undefined) delete process.env.RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC;
+      else process.env.RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC = previous;
     }
   });
 
@@ -503,15 +502,15 @@ describe("Pi model catalog", () => {
 
   it("adds a configured OpenRouter model that is newer than the static catalog", async () => {
     vi.stubEnv("PI_DEFAULT_PROVIDER", " openrouter ");
-    vi.stubEnv("PI_DEFAULT_MODEL", " zeyluna-test/unknown-future-model ");
+    vi.stubEnv("PI_DEFAULT_MODEL", " rakazo-test/unknown-future-model ");
     vi.resetModules();
 
     const { listPiCatalog: listConfiguredCatalog } = await import("./pi-models.js");
     const entry = listConfiguredCatalog()[0];
     expect(entry).toMatchObject({
       provider: "openrouter",
-      id: "zeyluna-test/unknown-future-model",
-      label: "zeyluna-test/unknown-future-model",
+      id: "rakazo-test/unknown-future-model",
+      label: "rakazo-test/unknown-future-model",
       contextWindow: DEFAULT_MODEL_CONTEXT_WINDOW,
       live: true,
     });
@@ -582,6 +581,20 @@ describe("Pi model catalog", () => {
     expect(label("claude-haiku-4-5")).toBe("Claude Haiku 4.5 (auto-updates)");
     expect(label("claude-haiku-4-5-20251001")).toBe("Claude Haiku 4.5");
   });
+
+  it("drops stale snapshot dates from undated rolling ids while keeping pinned and sibling dates", () => {
+    const catalog = listPiCatalog();
+    const label = (provider: string, id: string) =>
+      catalog.find((entry) => entry.provider === provider && entry.id === id)?.label;
+    expect(label("opencode-go", "deepseek-v4.1-flash")).toBe("DeepSeek V4.1 Flash");
+    expect(label("opencode", "deepseek-v4.1-flash")).toBe("DeepSeek V4.1 Flash");
+    expect(label("openrouter", "deepseek/deepseek-v4.1-flash-1017")).toBe(
+      "DeepSeek: DeepSeek V4.1 Flash 1017",
+    );
+    expect(label("openrouter", "deepseek/deepseek-v4-flash")).toBe(
+      "DeepSeek: DeepSeek V4 Flash 0423",
+    );
+  });
 });
 
 describe("catalogModelLabel", () => {
@@ -592,6 +605,10 @@ describe("catalogModelLabel", () => {
     "mistral-medium-2508",
     "mistral-small",
     "mistral-small-260401",
+    "deepseek-v4-pro",
+    "deepseek-v4.1-flash",
+    "deepseek/deepseek-v4-flash",
+    "deepseek/deepseek-v4-flash-0731",
     "foo",
     "foo-preview",
   ];
@@ -608,10 +625,25 @@ describe("catalogModelLabel", () => {
     // Pinned: `-preview` is its own model and a dated id is already a snapshot, so promise nothing.
     ["foo", "Foo Latest", "Foo"],
     ["claude-opus-4-5-20251101", "Claude Opus 4.5 (latest)", "Claude Opus 4.5"],
-    // Untouched: no marker, no name, or nothing left once the marker goes.
+    // Rolling undated id with no dated sibling: strip trailing snapshot date from bundled name.
+    ["deepseek-v4.1-flash", "DeepSeek V4.1 Flash 1017", "DeepSeek V4.1 Flash"],
+    // Pinned snapshot ids and undated ids beside a dated sibling keep their trailing snapshot date.
+    ["deepseek-v4.1-flash-1017", "DeepSeek V4.1 Flash 1017", "DeepSeek V4.1 Flash 1017"],
+    [
+      "qwen.qwen3-235b-a22b-2507-v1:0",
+      "Qwen3 235B-A22B Instruct 2507",
+      "Qwen3 235B-A22B Instruct 2507",
+    ],
+    [
+      "deepseek/deepseek-v4-flash",
+      "DeepSeek: DeepSeek V4 Flash 0423",
+      "DeepSeek: DeepSeek V4 Flash 0423",
+    ],
+    // Untouched: no marker, no name, bare date, or nothing left once the marker goes.
     ["claude-opus-5", "Claude Opus 5", "Claude Opus 5"],
     ["some-model", undefined, "some-model"],
     ["latest", "latest", "latest"],
+    ["1017", "1017", "1017"],
     ["foo-latest", "Foo ( - latest )", "Foo (auto-updates)"],
     ["foo-latest", "latest Foo latest", "latest Foo (auto-updates)"],
   ])("labels %s / %s as %s", (id, name, expected) => {
@@ -621,6 +653,12 @@ describe("catalogModelLabel", () => {
   it("stays fast on a long run of spacing", () => {
     expectLinearTime(() =>
       catalogModelLabel("foo", `a${"\t".repeat(200_000)}latest)${"\t".repeat(200_000)}x`),
+    );
+    expectLinearTime(() =>
+      catalogModelLabel(
+        "deepseek-v4.1-flash",
+        `a${"\t".repeat(200_000)}1017${"\t".repeat(200_000)}`,
+      ),
     );
   });
 });
@@ -670,7 +708,7 @@ describe("models agents can run", () => {
     expect(offeredCatalog(entries, new Set(["google:gemini-2.5-flash"]))).toEqual([entries[0]]);
   });
 
-  describe("models Zeyluna AI credits cannot price", () => {
+  describe("models Rakazo credits cannot price", () => {
     const credits: SpaceCatalogAuth = {
       managedProvider: "openrouter",
       byProvider: { openrouter: "api_key" },

@@ -1,11 +1,16 @@
-import type { SemanticMemoryResult } from "@zeyluna/adapter-kit";
-import { isModelImageBlock } from "@zeyluna/contracts";
-import { botMessageAllowsSilence, sliceWellFormed, userTurnMessageForRun } from "@zeyluna/core";
+import type { SemanticMemoryResult } from "@rakazo/adapter-kit";
+import { isModelImageBlock } from "@rakazo/contracts";
+import {
+  botMessageAllowsSilence,
+  expandSkillReferencesInPrompt,
+  sliceWellFormed,
+  userTurnMessageForRun,
+} from "@rakazo/core";
 import {
   isPartialReplyClientNonce,
   loadCurrentRunImageMessages,
   storedMessageBlocks,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { loadAgentMemory } from "../../memory/memory-context.js";
 import { latestEndedDate } from "../../memory/memory-expiry.js";
 import { reportRecallFailure } from "../../memory/memory-failures.js";
@@ -182,6 +187,7 @@ export async function loadTurnContext(
     nonOwnerChatRun,
     ownerComputerRoutine,
     peerMessage,
+    routineInstructions,
     task,
     thread,
     ticketBoardEnabled,
@@ -189,6 +195,13 @@ export async function loadTurnContext(
   // Memory, the scratchpad and tickets hold text other runs and members wrote, which a routine
   // with its owner's computer never reads.
   const savedContextHidden = nonOwnerChatRun || ownerComputerRoutine;
+  // Expand only the saved instructions. A watch's event data cannot select skills.
+  const routinePrompt = task.routinePromptSnapshot
+    ? task.prompt
+    : routineInstructions !== undefined && !savedContextHidden
+      ? expandSkillReferencesInPrompt(routineInstructions, parts.records.agentSkills) +
+        task.prompt.slice(routineInstructions.length)
+      : undefined;
   const { context, discoveredPromise, memoryScope, semanticMemory } = parts.connected;
   const { compactedHistory, threadContext } = parts.thread;
   let history = compactedHistory.history.map(
@@ -289,7 +302,7 @@ export async function loadTurnContext(
       discoveredPromise,
       loadCurrentTurnImages(deps, turnBlocks, context),
       savedContextHidden
-        ? Promise.resolve({ documents: [], hasArchive: false })
+        ? Promise.resolve({ documents: [] })
         : loadAgentMemory(deps.memory, bot.id, context, {
             today: latestEndedDate(deps.now?.() ?? new Date()),
             memberUserId: parts.records.privateMemberUserId,
@@ -305,7 +318,7 @@ export async function loadTurnContext(
         ? Promise.resolve(undefined)
         : loadAgentTicketContext(deps, {
             spaceId: run.spaceId,
-            text: task.prompt,
+            text: routinePrompt ?? task.prompt,
           }),
       recallPromise,
     ]);
@@ -344,9 +357,10 @@ export async function loadTurnContext(
     discovered,
     currentTurnImages,
     memoryDocuments: memoryResult.documents,
-    memoryArchiveAvailable: memoryResult.hasArchive,
+    nativeMemoryEnabled: !savedContextHidden,
     scratchpadContext,
     ticketContext,
+    routinePrompt,
     semanticMemoryEnabled,
     recalledMemories,
   };

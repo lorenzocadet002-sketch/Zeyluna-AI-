@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { MailLabelDto, MailMailboxDto, MailThreadDetailDto } from "@zeyluna/contracts";
+import type { MailLabelDto, MailMailboxDto, MailThreadDetailDto } from "@rakazo/contracts";
 import {
   Badge,
   Button,
@@ -20,7 +20,7 @@ import {
   SectionHeading,
   Textarea,
   toast,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import {
   Archive,
   ArchiveRestore,
@@ -383,7 +383,7 @@ export function ComposeMailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100%-2rem)] overflow-y-auto sm:max-w-[600px]">
+      <DialogContent className="max-h-[calc(100%-2rem)] overflow-y-auto pointer-fine:max-h-[calc(100%-5rem)] sm:max-w-[600px]">
         <DialogHeader>
           <DialogTitle>
             <Trans>New email</Trans>

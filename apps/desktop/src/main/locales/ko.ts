@@ -1,10 +1,9 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 export const KO_MESSAGES: Record<string, string> = {
   "About {name}": "{name}에 관하여",
   "Check for Updates…": "업데이트 확인…",
   "Computer Access…": "컴퓨터 접근…",
   "Revoke Local Computer Access": "로컬 컴퓨터 접근 취소",
-  "Change Zeyluna AI Server…": "Zeyluna AI 서버 변경…",
+  "Change Rakazo Server…": "Rakazo 서버 변경…",
   "Switch Server": "서버 전환",
   "Open Server in New Window": "새 창에서 서버 열기",
   "Add Server…": "서버 추가…",
@@ -12,7 +11,7 @@ export const KO_MESSAGES: Record<string, string> = {
   "Hide Others": "기타 가리기",
   "Show All": "모두 보기",
   "Quick Ask": "빠른 질문",
-  "Open Zeyluna AI": "Zeyluna AI 열기",
+  "Open Rakazo": "Rakazo 열기",
   "Recent Bots": "최근 봇",
   "{name}, unread": "{name}, 읽지 않음",
   "1 unread chat": "읽지 않은 채팅 1개",
@@ -49,14 +48,13 @@ export const KO_MESSAGES: Record<string, string> = {
   "Checking for Updates…": "업데이트 확인 중…",
   "Downloading Update…": "업데이트 다운로드 중…",
   "Restart to Update…": "재시작하여 업데이트…",
-  "Downloading Zeyluna AI {version}…": "Zeyluna AI {version} 다운로드 중…",
-  "Zeyluna AI {version} is ready to install.":
-    "Zeyluna AI {version}을(를) 설치할 준비가 되었습니다.",
+  "Downloading Rakazo {version}…": "Rakazo {version} 다운로드 중…",
+  "Rakazo {version} is ready to install.": "Rakazo {version}을(를) 설치할 준비가 되었습니다.",
   Restart: "재시동",
   Later: "나중에",
   "Could not install the update.": "업데이트를 설치할 수 없습니다.",
   "Could not check for updates.": "업데이트를 확인할 수 없습니다.",
-  "Zeyluna AI is up to date.": "Zeyluna AI가 최신 버전입니다.",
+  "Rakazo is up to date.": "Rakazo가 최신 버전입니다.",
   "Version {version}": "버전 {version}",
   "Automatic updates are turned off for this install.":
     "이 설치에서는 자동 업데이트가 꺼져 있습니다.",
@@ -64,14 +62,19 @@ export const KO_MESSAGES: Record<string, string> = {
     "자동 업데이트는 설치된 빌드에서만 실행됩니다.",
   "No desktop releases are published for this build yet.":
     "이 빌드용 데스크톱 릴리스가 아직 게시되지 않았습니다.",
-  "Move Zeyluna AI to Applications to install updates.":
-    "업데이트를 설치하려면 Zeyluna AI를 응용 프로그램 폴더로 옮기세요.",
+  "Move Rakazo to Applications to install updates.":
+    "업데이트를 설치하려면 Rakazo를 응용 프로그램 폴더로 옮기세요.",
   "Free up disk space to install updates.": "업데이트를 설치하려면 디스크 공간을 확보하세요.",
-  "This update could not be verified. Reinstall Zeyluna AI from a trusted download.":
-    "이 업데이트를 확인할 수 없습니다. 신뢰할 수 있는 다운로드에서 Zeyluna AI를 다시 설치하세요.",
+  "This update could not be verified. Reinstall Rakazo from a trusted download.":
+    "이 업데이트를 확인할 수 없습니다. 신뢰할 수 있는 다운로드에서 Rakazo를 다시 설치하세요.",
   "The update could not be completed. Try again later.":
     "업데이트를 완료할 수 없습니다. 나중에 다시 시도하세요.",
   "Could not reach the update server.": "업데이트 서버에 연결할 수 없습니다.",
+  "Let your voice provider read and control {app} while you talk?":
+    "대화하는 동안 음성 서비스 제공업체가 {app}의 내용을 읽고 앱을 제어하도록 허용할까요?",
+  "It will receive your audio and window text, and may see images of the whole app window.":
+    "제공업체에 음성과 창의 텍스트가 전송되며, 제공업체가 앱 창 전체의 이미지를 볼 수도 있습니다.",
+  "Start live control": "실시간 제어 시작",
   "Allow local computer access?": "로컬 컴퓨터 접근을 허용할까요?",
   "Allow bots to use this computer?": "봇이 이 컴퓨터를 사용하도록 허용할까요?",
   "Let a bot browse through this computer?": "봇이 이 컴퓨터를 통해 웹을 탐색하도록 허용할까요?",
@@ -89,13 +92,13 @@ export const KO_MESSAGES: Record<string, string> = {
     "이미 로그인 시도가 진행 중입니다. 취소한 후 다시 시도하세요.",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "브라우저 로그인을 열 수 없습니다. 다른 로그인 시도를 닫고 다시 시도하세요.",
-  "Sign-in callback rejected. Return to Zeyluna AI to retry.":
-    "로그인 응답이 거부되었습니다. Zeyluna AI로 돌아가 다시 시도하세요.",
-  "You can close this tab and return to Zeyluna AI.": "이 탭을 닫고 Zeyluna AI로 돌아가세요.",
-  "Set up Zeyluna AI": "Zeyluna AI 설정",
-  "Quit Zeyluna AI": "Zeyluna AI 종료",
-  "Welcome to Zeyluna AI": "Zeyluna AI에 오신 것을 환영합니다",
-  "Choose where Zeyluna AI runs.": "Zeyluna AI를 실행할 위치를 선택하세요.",
+  "Sign-in callback rejected. Return to Rakazo to retry.":
+    "로그인 응답이 거부되었습니다. Rakazo로 돌아가 다시 시도하세요.",
+  "You can close this tab and return to Rakazo.": "이 탭을 닫고 Rakazo로 돌아가세요.",
+  "Set up Rakazo": "Rakazo 설정",
+  "Quit Rakazo": "Rakazo 종료",
+  "Welcome to Rakazo": "Rakazo에 오신 것을 환영합니다",
+  "Choose where Rakazo runs.": "Rakazo를 실행할 위치를 선택하세요.",
   Instance: "인스턴스",
   "This computer": "이 컴퓨터",
   "Existing instance": "기존 인스턴스",
@@ -108,15 +111,15 @@ export const KO_MESSAGES: Record<string, string> = {
   Continue: "계속",
   Retry: "다시 시도",
   "Getting ready…": "준비 중…",
-  "Downloading Zeyluna AI…": "Zeyluna AI 다운로드 중…",
-  "Starting Zeyluna AI…": "Zeyluna AI 시작 중…",
+  "Downloading Rakazo…": "Rakazo 다운로드 중…",
+  "Starting Rakazo…": "Rakazo 시작 중…",
   "Almost ready…": "거의 완료…",
-  "Zeyluna AI is ready.": "Zeyluna AI가 준비되었습니다.",
+  "Rakazo is ready.": "Rakazo가 준비되었습니다.",
   "{size} downloaded": "{size} 다운로드됨",
   "{done} of {total}": "{total} 중 {done}",
   "Connecting…": "연결 중…",
   "Checking…": "확인 중…",
-  "Zeyluna AI answered at {url}.": "Zeyluna AI가 {url}에서 응답했습니다.",
+  "Rakazo answered at {url}.": "Rakazo가 {url}에서 응답했습니다.",
   "Enter a server address first.": "먼저 서버 주소를 입력하세요.",
   "Could not save that address.": "해당 주소를 저장할 수 없습니다.",
   "Could not save that address. Try again.": "해당 주소를 저장할 수 없습니다. 다시 시도하세요.",
@@ -125,17 +128,17 @@ export const KO_MESSAGES: Record<string, string> = {
   "Could not start the local stack. Try again.": "로컬 스택을 시작할 수 없습니다. 다시 시도하세요.",
   "Could not run the connection check. Try again.": "연결을 확인할 수 없습니다. 다시 시도하세요.",
   "Setup bridge unavailable.": "설정 브리지를 사용할 수 없습니다.",
-  "Setup could not start. Quit Zeyluna AI and try again.":
-    "설정을 시작할 수 없습니다. Zeyluna AI를 종료하고 다시 시도하세요.",
+  "Setup could not start. Quit Rakazo and try again.":
+    "설정을 시작할 수 없습니다. Rakazo를 종료하고 다시 시도하세요.",
   "Enter a server address.": "서버 주소를 입력하세요.",
   "Enter a valid http:// or https:// address.": "올바른 http:// 또는 https:// 주소를 입력하세요.",
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "올바른 서버 주소를 입력하세요. 공개 서버는 HTTPS가 필요하며, 새 로컬 인스턴스는 localhost를 사용해야 합니다.",
   "Invalid custom headers": "사용자 지정 헤더가 올바르지 않습니다",
-  "That address redirects elsewhere. Enter the final Zeyluna AI server address.":
-    "해당 주소는 다른 곳으로 리디렉션됩니다. 최종 Zeyluna AI 서버 주소를 입력하세요.",
-  "That address did not respond like a Zeyluna AI server.":
-    "해당 주소가 Zeyluna AI 서버처럼 응답하지 않았습니다.",
+  "That address redirects elsewhere. Enter the final Rakazo server address.":
+    "해당 주소는 다른 곳으로 리디렉션됩니다. 최종 Rakazo 서버 주소를 입력하세요.",
+  "That address did not respond like a Rakazo server.":
+    "해당 주소가 Rakazo 서버처럼 응답하지 않았습니다.",
   "The server answered with HTTP {status}.": "서버가 HTTP {status}(으)로 응답했습니다.",
   "Timed out reaching that address.": "해당 주소에 연결하는 중 시간이 초과되었습니다.",
   "Nothing is listening at that address yet.": "해당 주소에서 아직 수신 대기 중인 것이 없습니다.",
@@ -144,8 +147,6 @@ export const KO_MESSAGES: Record<string, string> = {
   "Could not reach that address.": "해당 주소에 연결할 수 없습니다.",
   "A connection attempt is already running.": "이미 연결 시도가 진행 중입니다.",
   "Could not open that server. {detail}": "해당 서버를 열 수 없습니다. {detail}",
-  "Could not reconnect to the saved server. {detail}":
-    "저장된 서버에 다시 연결할 수 없습니다. {detail}",
   "The server page did not become ready.": "서버 페이지가 준비되지 않았습니다.",
   "Page failed to load.": "페이지를 불러오지 못했습니다.",
   "Renderer stopped ({reason}).": "렌더러가 중지되었습니다({reason}).",
@@ -160,8 +161,8 @@ export const KO_MESSAGES: Record<string, string> = {
     "설정을 저장할 수 없습니다. 이전 인스턴스를 복원했습니다.",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "연결되었지만 다음 실행을 위해 설정을 저장할 수 없습니다. 계속을 다시 클릭하세요.",
-  "The app-managed Zeyluna AI services are not ready. Retry setup.":
-    "앱에서 관리하는 Zeyluna AI 서비스가 준비되지 않았습니다. 설정을 다시 시도하세요.",
+  "The app-managed Rakazo services are not ready. Retry setup.":
+    "앱에서 관리하는 Rakazo 서비스가 준비되지 않았습니다. 설정을 다시 시도하세요.",
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
     "Docker는 설치되어 있지만 Docker Compose가 없습니다. Docker Desktop 또는 docker-compose-plugin을 설치하세요.",
   "Could not check Docker Compose. Check the output below, then retry.":
@@ -182,10 +183,10 @@ export const KO_MESSAGES: Record<string, string> = {
     "Docker가 응답하지 않습니다. Docker를 시작한 후 다시 시도하세요.",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Docker Compose가 없습니다. Docker Desktop 또는 docker-compose-plugin을 설치한 후 다시 시도하세요.",
-  "Downloading Zeyluna AI images failed. Check the output below, then retry.":
-    "Zeyluna AI 이미지를 다운로드하지 못했습니다. 아래 출력을 확인한 후 다시 시도하세요.",
-  "Zeyluna AI services did not start. Check the output below, then retry.":
-    "Zeyluna AI 서비스가 시작되지 않았습니다. 아래 출력을 확인한 후 다시 시도하세요.",
+  "Downloading Rakazo images failed. Check the output below, then retry.":
+    "Rakazo 이미지를 다운로드하지 못했습니다. 아래 출력을 확인한 후 다시 시도하세요.",
+  "Rakazo services did not start. Check the output below, then retry.":
+    "Rakazo 서비스가 시작되지 않았습니다. 아래 출력을 확인한 후 다시 시도하세요.",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "스택은 시작되었지만 웹 앱이 응답하지 않았습니다. 다시 시도하고 아래 출력을 확인하세요.",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -210,15 +211,15 @@ export const KO_MESSAGES: Record<string, string> = {
   "Chat Details": "채팅 세부정보",
   Help: "도움말",
   "Keyboard Shortcuts": "키보드 단축키",
-  "Downloading Zeyluna AI failed. Check the internet connection, then retry.":
-    "Zeyluna AI를 다운로드하지 못했습니다. 인터넷 연결을 확인한 다음 다시 시도하세요.",
+  "Downloading Rakazo failed. Check the internet connection, then retry.":
+    "Rakazo를 다운로드하지 못했습니다. 인터넷 연결을 확인한 다음 다시 시도하세요.",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Docker에서 데이터를 옮기지 못했습니다. 아래 출력을 확인한 다음 다시 시도하세요.",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "이미 실행 중인 컴퓨터 런타임이 너무 오래되었습니다. 업데이트하거나 종료한 다음 다시 시도하세요.",
-  "Your Zeyluna AI data is in a different computer runtime. Quit the one running, then retry.":
-    "Zeyluna AI 데이터가 다른 컴퓨터 런타임에 있습니다. 실행 중인 런타임을 종료한 다음 다시 시도하세요.",
-  "Run Zeyluna AI without Docker?": "Docker 없이 Zeyluna AI를 실행할까요?",
+  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
+    "Rakazo 데이터가 다른 컴퓨터 런타임에 있습니다. 실행 중인 런타임을 종료한 다음 다시 시도하세요.",
+  "Run Rakazo without Docker?": "Docker 없이 Rakazo를 실행할까요?",
   "Your bots and data move over. Docker is stopped, not removed.":
     "봇과 데이터가 함께 옮겨집니다. Docker는 삭제되지 않고 중지됩니다.",
   Move: "옮기기",
@@ -227,12 +228,12 @@ export const KO_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "데이터가 이 컴퓨터에 보관됩니다.",
   "Connect to a server you or your team already run.":
     "나 또는 팀이 이미 운영 중인 서버에 연결합니다.",
-  "Zeyluna AI needs Docker Desktop to run on this computer.":
-    "이 컴퓨터에서 Zeyluna AI를 실행하려면 Docker Desktop이 필요합니다.",
-  "Zeyluna AI needs Docker to run on this computer.":
-    "이 컴퓨터에서 Zeyluna AI를 실행하려면 Docker가 필요합니다.",
-  "Docker Desktop is a free app that runs Zeyluna AI in the background. Install it and open it once.":
-    "Docker Desktop은 Zeyluna AI를 백그라운드에서 실행하는 무료 앱입니다. 설치하고 한 번 여세요.",
+  "Rakazo needs Docker Desktop to run on this computer.":
+    "이 컴퓨터에서 Rakazo를 실행하려면 Docker Desktop이 필요합니다.",
+  "Rakazo needs Docker to run on this computer.":
+    "이 컴퓨터에서 Rakazo를 실행하려면 Docker가 필요합니다.",
+  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
+    "Docker Desktop은 Rakazo를 백그라운드에서 실행하는 무료 앱입니다. 설치하고 한 번 여세요.",
   "Install Docker Engine and start it.": "Docker Engine을 설치하고 시작하세요.",
   "Download Docker Desktop": "Docker Desktop 다운로드",
   "Install Docker": "Docker 설치",
@@ -241,19 +242,19 @@ export const KO_MESSAGES: Record<string, string> = {
   "Starting {app}…": "{app} 시작 중…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Docker가 설치되어 있지만 실행 중이 아닙니다. 계속하려면 Docker 서비스를 시작하세요.",
-  "Zeyluna AI stopped unexpectedly.": "Zeyluna AI가 예기치 않게 중단되었습니다.",
+  "Rakazo stopped unexpectedly.": "Rakazo가 예기치 않게 중단되었습니다.",
   Reload: "다시 로드",
   "Mac app control": "Mac 앱 제어",
   "Set up Mac app control": "Mac 앱 제어 설정",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Zeyluna AI in System Settings, then restart Zeyluna AI.":
-    "명령은 이미 사용할 수 있습니다. 앱을 사용하려면 시스템 설정에서 Zeyluna AI의 손쉬운 사용 및 화면 기록을 허용한 다음 Zeyluna AI를 재시동하세요.",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
+    "명령은 이미 사용할 수 있습니다. 앱을 사용하려면 시스템 설정에서 Rakazo의 손쉬운 사용 및 화면 기록을 허용한 다음 Rakazo를 재시동하세요.",
   "Open System Settings": "시스템 설정 열기",
-  "Restart Zeyluna AI": "Zeyluna AI 재시동",
+  "Restart Rakazo": "Rakazo 재시동",
   "Not Now": "나중에",
-  "Restart Zeyluna AI to finish setup": "Zeyluna AI를 재시동하여 설정 완료",
+  "Restart Rakazo to finish setup": "Rakazo를 재시동하여 설정 완료",
   // Page apps
   "Keep on Top": "항상 위에 표시",
-  "Open in Zeyluna AI": "Zeyluna AI에서 열기",
+  "Open in Rakazo": "Rakazo에서 열기",
   "Uninstall…": "제거…",
   "Uninstall {name}?": "{name}을(를) 제거하시겠습니까?",
   Uninstall: "제거",
@@ -261,4 +262,62 @@ export const KO_MESSAGES: Record<string, string> = {
   "Allow {name} to show notifications?": "{name}이(가) 알림을 표시하도록 허용하시겠습니까?",
   "{name} was removed.": "{name}이(가) 제거되었습니다.",
   "Move to Trash": "휴지통으로 이동",
+  "Share calendar names?": "캘린더 이름을 공유할까요?",
+  "Share reminder list names?": "미리 알림 목록 이름을 공유할까요?",
+  "Read calendar events?": "캘린더 일정을 읽을까요?",
+  "Add calendar event?": "캘린더 일정을 추가할까요?",
+  Add: "추가",
+  "All day": "종일",
+  "Repeats every {interval} day(s)": "{interval}일마다 반복",
+  "Repeats every {interval} week(s)": "{interval}주마다 반복",
+  "{count} occurrences": "{count}회",
+  "Read reminders?": "미리 알림을 읽을까요?",
+  "Add reminder?": "미리 알림을 추가할까요?",
+  "Complete reminder?": "미리 알림을 완료할까요?",
+  Complete: "완료",
+  "Search notes?": "메모를 검색할까요?",
+  "Read note?": "메모를 읽을까요?",
+  "Add note?": "메모를 추가할까요?",
+  "Read your messages?": "메시지를 읽을까요?",
+  "All conversations": "모든 대화",
+  "Send this message?": "이 메시지를 보낼까요?",
+  Send: "보내기",
+  "Search contacts?": "연락처를 검색할까요?",
+  "Search Mail?": "Mail을 검색할까요?",
+  Inbox: "받은 편지함",
+  Sent: "보낸 편지함",
+  "Read email?": "이메일을 읽을까요?",
+  "To: {addresses}": "받는 사람: {addresses}",
+  "Cc: {addresses}": "참조: {addresses}",
+  "Create email draft?": "이메일 초안을 만들까요?",
+  Create: "만들기",
+  "Share your location?": "위치를 공유하시겠습니까?",
+  Share: "공유",
+  "Can't read this part of the screen.": "화면의 이 부분을 읽을 수 없습니다.",
+  "Click something to ask about it, or drag to select an area.":
+    "궁금한 항목을 클릭하거나 드래그하여 영역을 선택하세요.",
+  "Drag the app into the list and turn it on.": "앱을 목록으로 드래그한 다음 켜세요.",
+  "Return to Rakazo": "Rakazo로 돌아가기",
+  "Point and Ask works in other apps. Move Rakazo out of the way.":
+    "‘가리키고 질문’은 다른 앱에서 사용할 수 있습니다. Rakazo 창을 옆으로 옮기세요.",
+  "Can't tell which window is on top here.": "여기서 어떤 윈도우가 맨 위에 있는지 알 수 없습니다.",
+  "Password fields can't be picked.": "암호 필드는 선택할 수 없습니다.",
+  "Picking isn't available on this desktop. Press Enter to ask without picking.":
+    "이 데스크톱에서는 선택할 수 없습니다. 선택 없이 질문하려면 Enter 키를 누르세요.",
+  "Point and Ask": "가리키고 질문",
+  "Region of {app}": "{app} 영역",
+  Screen: "화면",
+  "Screen region": "화면 영역",
+  "This looks like a password or key, so it can't be picked.":
+    "암호나 키로 보이므로 선택할 수 없습니다.",
+  "This window is private, so it can't be picked.": "이 윈도우는 비공개이므로 선택할 수 없습니다.",
+  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
+    "영역을 선택하려면 시스템 설정 > 개인정보 보호 및 보안 > 화면 기록에서 Rakazo를 허용하세요.",
+  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
+    "선택하려면 시스템 설정 > 개인정보 보호 및 보안 > 손쉬운 사용에서 Rakazo를 허용하세요.",
+  "Turn on accessibility support to pick.": "선택하려면 접근성 지원을 켜세요.",
+  "Can’t reach Rakazo Cloud": "Rakazo Cloud에 연결할 수 없습니다",
+  "Can’t reach {host}": "{host}에 연결할 수 없습니다",
+  "Reconnecting…": "다시 연결하는 중…",
+  "Switch server": "서버 변경",
 };

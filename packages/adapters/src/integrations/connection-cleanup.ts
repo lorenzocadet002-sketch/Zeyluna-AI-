@@ -3,23 +3,23 @@ import type {
   BackgroundJobPayloads,
   JobPublisher,
   ManagedConnectorProvider,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   CONNECTION_CLEANUP_MAX_ATTEMPTS,
   connectionCleanupJob,
   connectionCleanupJobKey,
   RetryJobLaterError,
-} from "@zeyluna/adapter-kit";
-import { ClientError } from "@zeyluna/core";
-import type { Prisma, PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import { ClientError } from "@rakazo/core";
+import type { Prisma, PrismaClient } from "@rakazo/db";
 import {
   JsonColumnMismatchError,
   ProviderTransactionBusyError,
   readJsonColumn,
   reportJsonColumnOnce,
   runProviderTransaction,
-} from "@zeyluna/db";
-import { getLogger, unwrapJobPayload } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger, unwrapJobPayload } from "@rakazo/logging";
 import { z } from "zod";
 import { advisoryLock } from "../locks/advisory-lock.js";
 import { sanitizeIntegrationError } from "../providers/integration/composio/composio-connector.js";

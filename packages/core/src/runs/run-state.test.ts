@@ -1,4 +1,4 @@
-import { RunStatus } from "@zeyluna/contracts";
+import { RunStatus } from "@rakazo/contracts";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {

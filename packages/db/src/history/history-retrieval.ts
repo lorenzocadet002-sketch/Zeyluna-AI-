@@ -1,17 +1,17 @@
 import { createHash } from "node:crypto";
-import type { HistoryReadInput, HistorySearchInput } from "@zeyluna/contracts";
+import type { HistoryReadInput, HistorySearchInput } from "@rakazo/contracts";
 import {
   HISTORY_ATTACHMENTS_PER_RESPONSE,
   HISTORY_SEARCH_COMPACT_PAGE_SIZE,
   HISTORY_SEARCH_MAX_RESULTS,
   HistoryQueriesSchema,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   attachmentComputerPath,
   originalLowercaseOffset,
   shortenedTextLength,
   textBoundary,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { LISTED_ARTIFACT } from "../artifacts/artifact-versions.js";
 import { safeIsSpaceOwner, visibleBotSql } from "../bots/bot-access.js";
 import type { PrismaClient } from "../database/client.js";

@@ -4,11 +4,11 @@ import type {
   SandboxProvider,
   UnreferencedMachine,
   UnreferencedMachineRecords,
-} from "@zeyluna/adapter-kit";
-import { machineCleanupJob, machineCleanupJobKey } from "@zeyluna/adapter-kit";
-import type { PrismaClient } from "@zeyluna/db";
-import { runAsSystem } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { machineCleanupJob, machineCleanupJobKey } from "@rakazo/adapter-kit";
+import type { PrismaClient } from "@rakazo/db";
+import { runAsSystem } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 
 /** One try's provider budget; the queue's backoff spaces the tries. */
 const ATTEMPT_MS = 30_000;

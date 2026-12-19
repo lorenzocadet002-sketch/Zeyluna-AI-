@@ -1,13 +1,13 @@
-import type { TransactionalEmailProvider } from "@zeyluna/adapter-kit";
-import { EmailRecipientRejectedError } from "@zeyluna/adapter-kit";
+import type { TransactionalEmailProvider } from "@rakazo/adapter-kit";
+import { EmailRecipientRejectedError } from "@rakazo/adapter-kit";
 import {
   configuredBotEmailProvider,
   EmailEmulator,
   configuredEmailProvider as providerFor,
-} from "@zeyluna/adapters";
-import { emailCopyAvailable } from "@zeyluna/auth";
-import { isLocalhostOrLoopbackIp, LIFECYCLE_EMAIL_KINDS } from "@zeyluna/contracts";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapters";
+import { emailCopyAvailable } from "@rakazo/auth";
+import { isLocalhostOrLoopbackIp, LIFECYCLE_EMAIL_KINDS } from "@rakazo/contracts";
+import { getLogger } from "@rakazo/logging";
 import type { AppEnv } from "../env.js";
 
 export function configuredEmailProvider(

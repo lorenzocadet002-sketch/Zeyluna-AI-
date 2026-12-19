@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { describe, expect, it } from "vitest";
 import { parseServerHeaders, serverHeadersFromRows } from "./server-headers.js";
 
@@ -14,8 +13,8 @@ describe("server request headers", () => {
     expect(serverHeadersFromRows([])).toEqual({});
   });
 
-  it("refuses headers Zeyluna AI or the transport own, without echoing values", () => {
-    for (const name of ["Authorization", "Cookie", "Origin", "X-Zeyluna AI-Space-Id", "Host"]) {
+  it("refuses headers Rakazo or the transport own, without echoing values", () => {
+    for (const name of ["Authorization", "Cookie", "Origin", "X-Rakazo-Space-Id", "Host"]) {
       expect(() => serverHeadersFromRows([{ name, value: "secret" }])).toThrow(
         /^Invalid custom headers$/,
       );
@@ -26,7 +25,7 @@ describe("server request headers", () => {
   });
 
   it("rejects injection, duplicate names, reserved prefixes and oversized inputs", () => {
-    for (const name of ["a:b", "a b", "pRoXy-Test", "sEc-Test", "oRiGiN", "x-ZEYLUNA-test"]) {
+    for (const name of ["a:b", "a b", "pRoXy-Test", "sEc-Test", "oRiGiN", "x-RAKAZO-test"]) {
       expect(parseServerHeaders({ [name]: "secret" })).toBeNull();
     }
     for (const value of ["a\r", "a\n", "a\0", "a\t", "a\x7f", "a".repeat(1025)]) {
@@ -40,7 +39,7 @@ describe("server request headers", () => {
 
   it("drops a damaged saved value", () => {
     expect(parseServerHeaders({ "x-a": "1" })).toEqual({ "x-a": "1" });
-    expect(parseServerHeaders({ origin: "zeyluna://" })).toBeNull();
+    expect(parseServerHeaders({ origin: "rakazo://" })).toBeNull();
     expect(parseServerHeaders("x-a: 1")).toBeNull();
     expect(parseServerHeaders({ "x-a": "line\nbreak" })).toBeNull();
   });

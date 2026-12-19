@@ -1,15 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   SpendingCurrency,
   SpendingLimit,
   SpendingPayment,
   SpendingPeriod,
   SpendingStatus,
-} from "@zeyluna/contracts";
-import { SPENDING_CURRENCIES } from "@zeyluna/contracts";
-import { formatMinorAmount, parseLimitInput } from "@zeyluna/core";
-import { writeSaved } from "@zeyluna/core/query";
+} from "@rakazo/contracts";
+import { SPENDING_CURRENCIES } from "@rakazo/contracts";
+import { formatMinorAmount, parseLimitInput } from "@rakazo/core";
+import { writeSaved } from "@rakazo/core/query";
 import {
   Button,
   FormActions,
@@ -20,7 +19,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { formatRelativeTime } from "../../lib/locale/relative-time";

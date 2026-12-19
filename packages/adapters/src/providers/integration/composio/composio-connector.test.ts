@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { ToolkitConnectionState } from "@composio/core";
 import type {
   AdapterContext,
@@ -6,9 +5,9 @@ import type {
   ConnectorCall,
   ConnectorEvent,
   ConnectorTool,
-} from "@zeyluna/adapter-kit";
-import { connectorToolApprovalIdentity, resolveActionApprovalDetail } from "@zeyluna/core";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { connectorToolApprovalIdentity, resolveActionApprovalDetail } from "@rakazo/core";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { collectPages, filterCatalog } from "../../../integrations/connector-catalog.js";
 import { ConnectorRegistry } from "../../../integrations/connector-registry.js";
@@ -35,6 +34,7 @@ import {
   withRecoveryHint,
   withSharedAccessHint,
 } from "./composio-connector.js";
+import { composioTagsDeclareRead } from "./composio-reads.js";
 
 it("lists active accounts once for an owner-scoped identity lookup", async () => {
   const activeRefs = vi.fn(async () => ["account-a", "account-b"]);
@@ -385,6 +385,16 @@ describe("composio app tools", () => {
   });
 });
 
+describe("composio effect tags", () => {
+  it("reads only an action tagged read-only and nothing that changes data", () => {
+    expect(composioTagsDeclareRead(["readOnlyHint", "openWorldHint"])).toBe(true);
+    expect(composioTagsDeclareRead(["readOnlyHint", "destructiveHint"])).toBe(false);
+    expect(composioTagsDeclareRead(["readOnlyHint", "updateHint"])).toBe(false);
+    expect(composioTagsDeclareRead(["openWorldHint"])).toBe(false);
+    expect(composioTagsDeclareRead(undefined)).toBe(false);
+  });
+});
+
 describe("composio tool mapping", () => {
   it("maps OpenAI-style session tools and raw slugs", () => {
     const tools = asConnectorTools([
@@ -495,7 +505,7 @@ describe("composio tool mapping", () => {
     } as never;
     const connector = new ConnectorRegistry([destination, failing]);
     const sink = createTestSink();
-    installLogger(createLogger({ service: "zeyluna-api", sinks: [sink] }));
+    installLogger(createLogger({ service: "rakazo-api", sinks: [sink] }));
 
     try {
       await expect(connector.discoverTools({ userId: "u" } as AdapterContext)).resolves.toEqual([
@@ -509,7 +519,7 @@ describe("composio tool mapping", () => {
       expect(logged).toContain("[redacted]");
       expect(logged).not.toContain("ak_secretvaluehere");
     } finally {
-      installLogger(createLogger({ service: "zeyluna-api", level: "off", sinks: [] }));
+      installLogger(createLogger({ service: "rakazo-api", level: "off", sinks: [] }));
     }
   });
 
@@ -966,7 +976,7 @@ describe("composio tool mapping", () => {
         "connection-personal",
         "connection-work",
       ]);
-      expect(composioSdkState.created.map(({ userId }) => userId)).toEqual(["__zeyluna_catalog__"]);
+      expect(composioSdkState.created.map(({ userId }) => userId)).toEqual(["__rakazo_catalog__"]);
 
       const work = tools[1]!;
       const events = [];
@@ -1383,7 +1393,7 @@ describe("composio tool mapping", () => {
         sessionPreset: config.sessionPreset,
       })),
     ).toEqual([
-      { userId: "__zeyluna_catalog__", toolkits: undefined, sessionPreset: undefined },
+      { userId: "__rakazo_catalog__", toolkits: undefined, sessionPreset: undefined },
       { userId: "user-1", toolkits: ["GITHUB"], sessionPreset: undefined },
     ]);
 
@@ -2209,7 +2219,7 @@ describe("composio tool mapping", () => {
     ).toEqual(["first"]);
   });
 
-  it("only fetches live Composio slugs when a Zeyluna AI row is still pending or errored", () => {
+  it("only fetches live Composio slugs when a Rakazo row is still pending or errored", () => {
     expect(needsLivePluginSync([{ status: "connected" }, { status: "revoked" }])).toBe(false);
     expect(needsLivePluginSync([{ status: "pending" }])).toBe(true);
     expect(needsLivePluginSync([{ status: "error" }])).toBe(true);
@@ -2224,7 +2234,7 @@ describe("composio tool mapping", () => {
     ).toEqual([{ provider: "github", displayName: "GitHub" }]);
   });
 
-  it("plans DB sync when Composio is connected but Zeyluna AI is still pending", () => {
+  it("plans DB sync when Composio is connected but Rakazo is still pending", () => {
     expect(
       planLiveConnectionSync(
         [

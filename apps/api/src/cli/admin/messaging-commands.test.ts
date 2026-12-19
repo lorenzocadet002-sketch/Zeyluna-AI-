@@ -1,8 +1,8 @@
-import type { JobPublisher, SecretStore } from "@zeyluna/adapter-kit";
-import type { DeploymentMessagingProviderCodec } from "@zeyluna/adapters";
-import { DeploymentMessagingSettings } from "@zeyluna/adapters";
-import { ClientError } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+import type { JobPublisher, SecretStore } from "@rakazo/adapter-kit";
+import type { DeploymentMessagingProviderCodec } from "@rakazo/adapters";
+import { DeploymentMessagingSettings } from "@rakazo/adapters";
+import { ClientError } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import type { AdminContext } from "./admin-command.js";

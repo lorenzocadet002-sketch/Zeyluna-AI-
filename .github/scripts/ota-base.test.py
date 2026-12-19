@@ -1,4 +1,3 @@
-# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
 """Choose the commit the mobile OTA diff starts from, without network access."""
 
 import json
@@ -18,7 +17,7 @@ MOBILE_OTA = REPO / "scripts" / "release" / "mobile-ota.mjs"
 
 OLD_RUNTIME = "1.0.11"
 RUNTIME = "1.0.12"
-SWIFT_FILE = "apps/mobile/modules/zeyluna-foo/ios/FooModule.swift"
+SWIFT_FILE = "apps/mobile/modules/rakazo-foo/ios/FooModule.swift"
 
 
 def app_json(version, icon_key=None):
@@ -388,7 +387,7 @@ class OtaBaseStepTests(OtaBaseTestCase):
 
     def test_classifies_source_from_every_workspace_package_the_bundle_imports(self):
         tokens = "packages/ui-tokens/src/index.ts"
-        icon = "packages/ui-tokens/assets/Zeyluna AI.icon/icon.json"
+        icon = "packages/ui-tokens/assets/Rakazo.icon/icon.json"
         eligible = "Mobile OTA eligible"
         for files, expected, summary_line in (
             ({tokens: "export const a = 1;\n"}, "publish=true", eligible),
@@ -414,7 +413,7 @@ class OtaBaseStepTests(OtaBaseTestCase):
             "importers:\n"
             "  apps/mobile:\n"
             "    dependencies:\n"
-            "      '@zeyluna/chat-ui':\n"
+            "      '@rakazo/chat-ui':\n"
             "        specifier: workspace:*\n"
             "        version: link:../../packages/chat-ui\n"
             "  packages/chat-ui:\n"

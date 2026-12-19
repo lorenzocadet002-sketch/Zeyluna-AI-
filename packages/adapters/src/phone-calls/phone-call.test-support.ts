@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { BackgroundJob, RealtimeFanout } from "@zeyluna/adapter-kit";
-import { createDb, createThreadEvents, runAsSystem, storedMessageBlocks } from "@zeyluna/db";
+import type { BackgroundJob, RealtimeFanout } from "@rakazo/adapter-kit";
+import { createDb, createThreadEvents, runAsSystem, storedMessageBlocks } from "@rakazo/db";
 import { vi } from "vitest";
 import { TelephonyEmulator } from "../providers/telephony/emulator/telephony-emulator.js";
 import { phoneCallBlock, phoneCallCardNonce } from "./phone-call-cards.js";
@@ -45,6 +45,7 @@ export function phoneCallFixture() {
   const organizationIds: string[] = [];
   // One phone network for the file, so provider ids stay unique across its calls.
   const telephony = new TelephonyEmulator();
+  const providerId = `emulator-${randomUUID()}`;
 
   /** A user with one bot, its thread and a running run, as `place` receives them. */
   async function seed(): Promise<PlaceCallRun> {
@@ -56,7 +57,7 @@ export function phoneCallFixture() {
     organizationIds.push(organizationId);
     return fixture(async () => {
       await prismaOf().user.create({
-        data: { id: userId, name: CALLER_NAME, email: `${id}@zeyluna.test` },
+        data: { id: userId, name: CALLER_NAME, email: `${id}@rakazo.test` },
       });
       await prismaOf().organization.create({
         data: { id: organizationId, name: "Call tests", slug: id, createdAt: new Date() },
@@ -101,9 +102,9 @@ export function phoneCallFixture() {
       jobs,
       realtime: options.realtime,
       telephony,
-      providerId: "emulator",
+      providerId,
       publicOrigin: "http://127.0.0.1:3110",
-      limits: { maxNumbers: 10, dailyCalls: 10, maxCallMinutes: 5, ...options.limits },
+      limits: { maxNumbers: 100, dailyCalls: 10, maxCallMinutes: 5, ...options.limits },
     });
     return { calls, telephony, jobs };
   }
@@ -128,6 +129,7 @@ export function phoneCallFixture() {
           outcome: true,
           externalId: true,
           streamTokenHash: true,
+          wakePending: true,
         },
       }),
     );

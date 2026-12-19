@@ -9,12 +9,12 @@ import {
   MessagingInstallRefusedError,
   routineWakeupJob,
   SecretStoreUnavailableError,
-} from "@zeyluna/adapter-kit";
-import * as adapters from "@zeyluna/adapters";
-import { LocalAgentHomeStore, serializeModelSecret } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
-import { accountPreferencesChangesScope } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import * as adapters from "@rakazo/adapters";
+import { LocalAgentHomeStore, serializeModelSecret } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import { accountPreferencesChangesScope } from "@rakazo/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "./router.js";
 import { createRouter as createRouterWith } from "./router.js";
@@ -23,7 +23,7 @@ import { appHandler, createRouter, handle } from "./router-test-support.js";
 describe("account preferences", () => {
   function preferencesDeps(avatarStyle: string, timezone: string | null = null) {
     const user = {
-      email: "user@zeyluna.test",
+      email: "user@rakazo.test",
       name: "Test User",
       avatarStyle,
       timezone,
@@ -47,6 +47,7 @@ describe("account preferences", () => {
       );
     const prisma = {
       user: {
+        findFirst: async () => null,
         update,
         updateMany,
         findUnique: vi.fn(async () => ({ timezone: user.timezone })),
@@ -100,12 +101,12 @@ describe("account preferences", () => {
         screenProxySecret: "fake-test-secret",
         sandboxProvider: "fake",
       },
-      dataDir: "/tmp/zeyluna-router-test",
+      dataDir: "/tmp/rakazo-router-test",
     } as unknown as RouterDeps;
     const actor = {
       spaceId: "workspace-1",
       userId: "user-1",
-      email: "user@zeyluna.test",
+      email: "user@rakazo.test",
       isDeploymentOwner: true,
     } satisfies Actor;
     return {
@@ -144,6 +145,28 @@ describe("account preferences", () => {
       anonymous.analytics.screen({ screen: "chat", surface: "web" }),
     ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     expect(capture).toHaveBeenCalledTimes(1);
+  });
+
+  it("records voice timings without accepting conversation content", async () => {
+    const { deps, actor } = preferencesDeps("robot");
+    const capture = vi.fn();
+    deps.analytics = { capture, setPersonProperties: vi.fn(), flush: async () => undefined };
+    const client = createRouterClient(createRouter(deps), { context: { actor } as never });
+    const event = {
+      surface: "ios",
+      mode: "fallback",
+      outcome: "playing",
+      elapsedMs: 350,
+      playbackStartMs: 350,
+    } as const;
+    await client.analytics.voiceTiming(event);
+    await expect(
+      client.analytics.voiceTiming({ ...event, text: "private" } as never),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(capture).toHaveBeenCalledExactlyOnceWith(actor.userId, {
+      name: "voice_timing",
+      ...event,
+    });
   });
 
   it("reports model credential store outages as service unavailable", async () => {
@@ -346,7 +369,7 @@ describe("account preferences", () => {
       new Request("http://127.0.0.1/rpc/preferences/update", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ json: { botAvatarSet: "zeyluna" } }),
+        body: JSON.stringify({ json: { botAvatarSet: "rakazo" } }),
       }),
       { prefix: "/rpc", context: { actor } },
     );
@@ -354,11 +377,11 @@ describe("account preferences", () => {
     expect(response.status).toBe(200);
     expect(update).toHaveBeenCalledWith({
       where: { id: "user-1" },
-      data: { botAvatarSet: "zeyluna" },
+      data: { botAvatarSet: "rakazo" },
     });
     expect(botFindMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { userId: "user-1", avatarSetPinned: false, avatarSet: { not: "zeyluna" } },
+        where: { userId: "user-1", avatarSetPinned: false, avatarSet: { not: "rakazo" } },
       }),
     );
   });
@@ -695,21 +718,15 @@ describe("billing", () => {
     billing?: RouterDeps["billing"],
     signupSurvey: { userId: string } | null = null,
     analytics?: RouterDeps["analytics"],
-    experiment?: {
-      assignment: NonNullable<RouterDeps["experiments"]>;
-      surface: string;
-      hadPlan?: boolean;
-    },
   ) {
     const prisma = {
       user: {
+        findFirst: async () => null,
         findUniqueOrThrow: vi.fn().mockResolvedValue({
-          email: "user@zeyluna.test",
+          email: "user@rakazo.test",
           name: "Test User",
           avatarStyle: "robot",
           signupSurvey,
-          signupSurface: experiment?.surface,
-          billingTrialUsedAt: experiment?.hadPlan ? surveyCreatedAt : null,
           secrets: [],
         }),
       },
@@ -721,7 +738,6 @@ describe("billing", () => {
       prisma,
       billing,
       analytics,
-      experiments: experiment?.assignment,
       env: {
         defaultProvider: "fake",
         defaultModel: "fake-model",
@@ -729,12 +745,12 @@ describe("billing", () => {
         screenProxySecret: "fake-test-secret",
         sandboxProvider: "fake",
       },
-      dataDir: "/tmp/zeyluna-router-test",
+      dataDir: "/tmp/rakazo-router-test",
     } as unknown as RouterDeps;
     const actor = {
       spaceId: "workspace-1",
       userId: "user-1",
-      email: "user@zeyluna.test",
+      email: "user@rakazo.test",
       isDeploymentOwner,
     } satisfies Actor;
     return createRouterClient(createRouter(deps), { context: { actor } });
@@ -775,35 +791,6 @@ describe("billing", () => {
     await expect(billingDeps(false, billing, { userId: "user-1" }).me()).resolves.toMatchObject({
       needsSignupSurvey: false,
     });
-  });
-
-  it("only moves the survey for web and desktop signups assigned survey-first", async () => {
-    const billing = { status: vi.fn() } as unknown as RouterDeps["billing"];
-    const assignment = {
-      variant: vi.fn().mockReturnValue("survey-first"),
-      tags: vi.fn(),
-      running: vi.fn(),
-    };
-    for (const surface of ["web", "desktop", "ios"]) {
-      const client = billingDeps(false, billing, null, undefined, { assignment, surface });
-      await expect(client.me()).resolves.toMatchObject({
-        signupSurveyBeforePayment: surface !== "ios",
-      });
-    }
-    expect(assignment.variant).toHaveBeenCalledWith("signup-survey-order", "user-1");
-    await expect(
-      billingDeps(false, billing, null, undefined, {
-        assignment,
-        surface: "web",
-        hadPlan: true,
-      }).me(),
-    ).resolves.toMatchObject({ signupSurveyBeforePayment: false });
-    await expect(
-      billingDeps(false, billing, { userId: "user-1" }, undefined, {
-        assignment,
-        surface: "web",
-      }).me(),
-    ).resolves.toMatchObject({ signupSurveyBeforePayment: false });
   });
 
   it("sends survey choices and email-redacted text to analytics on billing deployments", async () => {
@@ -906,8 +893,9 @@ describe("updater owner gate", () => {
   function updaterDeps() {
     const prisma = {
       user: {
+        findUnique: async () => null,
         findUniqueOrThrow: vi.fn().mockResolvedValue({
-          email: "user@zeyluna.test",
+          email: "user@rakazo.test",
           name: "Test User",
           avatarStyle: "robot",
           secrets: [],
@@ -926,7 +914,7 @@ describe("updater owner gate", () => {
         sandboxProvider: "fake",
         gitSha: "deadbeef",
       },
-      dataDir: "/tmp/zeyluna-router-test",
+      dataDir: "/tmp/rakazo-router-test",
     } as unknown as RouterDeps;
     return { deps, handler: new RPCHandler(createRouter(deps)) };
   }
@@ -936,7 +924,7 @@ describe("updater owner gate", () => {
     const actor = {
       spaceId: "workspace-1",
       userId: "user-2",
-      email: "member@zeyluna.test",
+      email: "member@rakazo.test",
       isDeploymentOwner: false,
     } satisfies Actor;
 
@@ -958,7 +946,7 @@ describe("updater owner gate", () => {
     const actor = {
       spaceId: "workspace-1",
       userId: "user-1",
-      email: "owner@zeyluna.test",
+      email: "owner@rakazo.test",
       isDeploymentOwner: true,
     } satisfies Actor;
 
@@ -980,7 +968,7 @@ describe("updater owner gate", () => {
     const actor = {
       spaceId: "workspace-1",
       userId: "user-1",
-      email: "owner@zeyluna.test",
+      email: "owner@rakazo.test",
       isDeploymentOwner: true,
     } satisfies Actor;
 
@@ -1002,7 +990,11 @@ describe("server operation authorization", () => {
   it.each([false, true])(
     "rejects server administration even with legacy owner flag %s",
     async (isDeploymentOwner) => {
-      const prisma = { deploymentSettings: { update: vi.fn() }, $transaction: vi.fn() };
+      const prisma = {
+        user: { findUnique: async () => null },
+        deploymentSettings: { update: vi.fn() },
+        $transaction: vi.fn(),
+      };
       const client = createRouterClient(
         createRouter({
           prisma,
@@ -1043,7 +1035,7 @@ describe("link favicons", () => {
       prisma: {} as PrismaClient,
       favicons: { favicon },
       env: { webOrigin: "http://127.0.0.1:5173", screenProxySecret: "fake-test-secret" },
-      dataDir: "/tmp/zeyluna-router-test",
+      dataDir: "/tmp/rakazo-router-test",
     } as unknown as RouterDeps;
     const client = createRouterClient(createRouter(deps), { context: { actor } });
     return { client, favicon };
@@ -1052,7 +1044,7 @@ describe("link favicons", () => {
   const reader = {
     spaceId: "workspace-1",
     userId: "user-1",
-    email: "user@zeyluna.test",
+    email: "user@rakazo.test",
     isDeploymentOwner: false,
   } satisfies Actor;
 
@@ -1099,7 +1091,7 @@ describe("adapter refusals answered by type", () => {
   const actor = {
     spaceId: "workspace-1",
     userId: "user-1",
-    email: "user@zeyluna.test",
+    email: "user@rakazo.test",
     isDeploymentOwner: true,
   } satisfies Actor;
   const call = (deps: RouterDeps, path: string, body: unknown) =>
@@ -1207,7 +1199,7 @@ describe("export.bot", () => {
   const actor = {
     spaceId: "workspace-1",
     userId: "user-1",
-    email: "user@zeyluna.test",
+    email: "user@rakazo.test",
     isDeploymentOwner: true,
   } satisfies Actor;
   const roots: string[] = [];
@@ -1217,7 +1209,7 @@ describe("export.bot", () => {
   });
 
   async function homeWith(files: Record<string, string | Uint8Array>) {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-export-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-export-"));
     roots.push(root);
     const home = new LocalAgentHomeStore(root);
     for (const [file, content] of Object.entries(files)) {
@@ -1231,7 +1223,7 @@ describe("export.bot", () => {
   async function exportManifest(
     scope: "team" | "dedicated",
     home: LocalAgentHomeStore,
-    botFields?: { color?: string; avatarSet?: "organic" | "zeyluna"; conversationMode?: "private" },
+    botFields?: { color?: string; avatarSet?: "organic" | "rakazo"; conversationMode?: "private" },
   ) {
     const prisma = {
       bot: {
@@ -1263,7 +1255,7 @@ describe("export.bot", () => {
         screenProxySecret: "fake-test-secret",
         sandboxProvider: "docker",
       },
-      dataDir: "/tmp/zeyluna-router-test",
+      dataDir: "/tmp/rakazo-router-test",
     } as unknown as RouterDeps;
     const client = createRouterClient(createRouter(deps), { context: { actor } as never });
     const manifest = await client.export.bot({ botId: "bot-1" });
@@ -1286,9 +1278,9 @@ describe("export.bot", () => {
     async (color) => {
       const manifest = await exportManifest("team", await homeWith({}), {
         color,
-        avatarSet: "zeyluna",
+        avatarSet: "rakazo",
       });
-      expect(manifest.bot).toMatchObject({ color, avatarSet: "zeyluna" });
+      expect(manifest.bot).toMatchObject({ color, avatarSet: "rakazo" });
     },
   );
 
@@ -1371,7 +1363,7 @@ describe("export.bot", () => {
 });
 
 describe("memory documents", () => {
-  const actor = { userId: "user-1", spaceId: "space-1", email: "user@zeyluna.test" };
+  const actor = { userId: "user-1", spaceId: "space-1", email: "user@rakazo.test" };
 
   function memoryClient(
     doc: {
@@ -1498,7 +1490,7 @@ describe("a paused Space", () => {
     const actor = {
       spaceId: "space-paused",
       userId: "user-1",
-      email: "user@zeyluna.test",
+      email: "user@rakazo.test",
       isDeploymentOwner: false,
     } satisfies Actor;
     const write = vi.fn();

@@ -4,8 +4,8 @@ import type {
   MediaGenerationInput,
   MediaGenerationProvider,
   MediaVideoJob,
-} from "@zeyluna/adapter-kit";
-import { MediaGenerationError } from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
+import { MediaGenerationError } from "@rakazo/adapter-kit";
 import {
   checkMediaModelId,
   imageDataUrl,

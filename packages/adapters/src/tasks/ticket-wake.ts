@@ -1,12 +1,12 @@
-import type { JobPublisher } from "@zeyluna/adapter-kit";
-import type { LabFeature } from "@zeyluna/contracts";
+import type { JobPublisher } from "@rakazo/adapter-kit";
+import type { LabFeature } from "@rakazo/contracts";
 import {
   hasLab,
   isTicketCompletedStatus,
   resolveLabs,
   TicketStatusSchema,
-} from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import { wakeRun } from "../runs/wakeups/wake-run.js";
 import { ticketWakePrompt } from "../runs/wakeups/wakes.prompt.js";
 

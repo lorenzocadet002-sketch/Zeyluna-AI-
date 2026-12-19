@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { botDisplayName } from "@zeyluna/core";
+import { botDisplayName } from "@rakazo/core";
 
 type NamedBot = {
   id: string;

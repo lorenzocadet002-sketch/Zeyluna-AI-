@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 export interface IosGalleryShot {
   name: string;
   src: string;
@@ -44,7 +43,7 @@ export function renderIosScreenshotGallery(sections: IosGallerySection[]): strin
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Zeyluna AI iOS screenshots</title>
+  <title>Rakazo iOS screenshots</title>
   <style>
     :root { color-scheme: light dark; }
     * { box-sizing: border-box; }

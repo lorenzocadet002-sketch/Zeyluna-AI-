@@ -1,21 +1,16 @@
 import { ORPCError } from "@orpc/server";
-import type { CodexLiveCatalog } from "@zeyluna/adapters";
-import { nativeCalendarDeviceDigest } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { AttachmentValidationError, ClientError, MODEL_REQUIRED_SEND_ERROR } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+import type { CodexLiveCatalog } from "@rakazo/adapters";
+import { isStopMessage, nativeCalendarDeviceDigest } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { AttachmentValidationError, ClientError, MODEL_REQUIRED_SEND_ERROR } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import { assertTeachingSendAllowed } from "../bots/taught-skills.js";
 import type { RouterDeps } from "../router.js";
 import { botsRunOwnModels, modelSetup } from "../routes/shared.js";
 import { assertShownThread } from "./chat-moved.js";
-import { isStopMessage } from "./thread-stop.js";
+import { sendThreadMessage } from "./thread-dispatch.js";
 import { takeoverReleaser } from "./thread-takeover.js";
-import {
-  replyParentBotId,
-  resolveThreadTarget,
-  sendTargetBotIds,
-  sendThreadMessage,
-} from "./thread-target.js";
+import { replyParentBotId, resolveThreadTarget, sendTargetBotIds } from "./thread-target.js";
 
 export type UserSendInput = Parameters<typeof sendThreadMessage>[3] & {
   botId?: string;

@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import path from "node:path";
 import type {
   AdapterContext,
@@ -11,15 +10,15 @@ import type {
   UnreferencedMachine,
   UnreferencedMachineRecords,
   WorkspaceExportLimits,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   SandboxFileTooLargeError,
   SandboxRateLimitError,
   WorkspaceTooLargeError,
-} from "@zeyluna/adapter-kit";
-import { anySignal, cancelResponseBody, parseRetryAfter } from "@zeyluna/core";
-import { COMPUTER_CACHE_ENV } from "@zeyluna/core/node/desktop-runtime";
-import { boundedSandboxCommandTimeoutMs } from "@zeyluna/core/node/sandbox-command";
+} from "@rakazo/adapter-kit";
+import { anySignal, cancelResponseBody, parseRetryAfter } from "@rakazo/core";
+import { COMPUTER_CACHE_ENV } from "@rakazo/core/node/desktop-runtime";
+import { boundedSandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
 import type * as Railway from "railway";
 import type { ConnectOptions, Sandbox, SandboxStatus } from "railway";
 import WebSocket from "ws";
@@ -57,7 +56,7 @@ import {
 import { readBodyCapped } from "../../../web/web-ssrf.js";
 
 const DISPLAY_START = 1;
-const WORKSPACE = "/home/zeyluna";
+const WORKSPACE = "/home/rakazo";
 const SCREEN_PORT = 6080;
 const RAILWAY_API = "https://backboard.railway.com/graphql/v2";
 const MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
@@ -566,7 +565,7 @@ export class RailwaySandboxProvider extends LinuxDesktopSandbox implements Sandb
 
 /**
  * Railway destroys an idle sandbox, so it must outlast the checkpointing idle sleep. When no
- * finite timeout can, Railway never idles it out and Zeyluna AI's own idle sleep stops it.
+ * finite timeout can, Railway never idles it out and Rakazo's own idle sleep stops it.
  */
 function railwayIdleTimeoutMinutes() {
   if (!computerIdleSleepEnabled()) return 0;
@@ -574,13 +573,7 @@ function railwayIdleTimeoutMinutes() {
   return minutes <= MAX_IDLE_TIMEOUT_MINUTES ? minutes : 0;
 }
 
-let railwayModule: Promise<typeof Railway> | undefined;
-
-/** Deferred so deployments that never select this provider do not load the SDK at boot. */
-function loadRailway(): Promise<typeof Railway> {
-  railwayModule ??= import("railway");
-  return railwayModule;
-}
+const loadRailway = () => import("railway");
 
 async function connectSandbox(railway: typeof Railway, id: string, options: ConnectOptions) {
   try {
@@ -749,7 +742,7 @@ function railwayErrorCode(error: unknown) {
 
 const PREPARE_RAILWAY_DESKTOP = [
   "set -eu",
-  "exec 9>/tmp/zeyluna-prepare.lock; flock -w 300 9",
+  "exec 9>/tmp/rakazo-prepare.lock; flock -w 300 9",
   PREPARE_LINUX_DESKTOP,
   INSTALL_LINUX_BROWSER,
   PREPARE_COMPUTER_PROXY,

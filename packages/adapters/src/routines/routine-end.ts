@@ -5,9 +5,9 @@ import {
   wallClock,
   zonedDateTime,
   zonedEndDateTime,
-} from "@zeyluna/core";
-import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/core";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import { postRoutineNotice, routineNoticeTarget } from "./routine-notice.js";
 
 type RoutineTiming = { crons: string[]; watch: unknown };

@@ -1,7 +1,7 @@
-import type { AgentRunRequest } from "@zeyluna/adapter-kit";
-import type { MessageBlock } from "@zeyluna/contracts";
-import { APP_CONNECTION_FOLLOW_UP_NONCE_PREFIX } from "@zeyluna/core";
-import { personalOrManagedOrganizationItemIn } from "@zeyluna/db";
+import type { AgentRunRequest } from "@rakazo/adapter-kit";
+import type { MessageBlock } from "@rakazo/contracts";
+import { APP_CONNECTION_FOLLOW_UP_NONCE_PREFIX } from "@rakazo/core";
+import { personalOrManagedOrganizationItemIn } from "@rakazo/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toHistory } from "../../runtime/pi/pi-runtime-history.js";
 import { createRunExecutor } from "./executor.js";
@@ -93,7 +93,10 @@ async function runInSpace(space: Space, options: RunOptions = {}) {
     $queryRaw: vi.fn(async () => []),
     space: {
       findUnique: vi.fn(async () => null),
-      findFirst: vi.fn(async () => ({ organizationId: "org-1" })),
+      findFirst: vi.fn(async () => ({
+        organizationId: "org-1",
+        organization: { allowPersonalPlugins: true, members: [{ id: "member" }] },
+      })),
     },
     user: { findUnique: vi.fn(async () => null), findMany: users },
     spaceMember: {
@@ -288,7 +291,7 @@ describe("message authors in the prompt", () => {
     expect(toHistory(request.history, request.prompt, request.sourceMessageId)).toContainEqual(
       expect.objectContaining({
         role: "user",
-        zeylunaMessageId: "current",
+        rakazoMessageId: "current",
         content: "Book the table",
       }),
     );

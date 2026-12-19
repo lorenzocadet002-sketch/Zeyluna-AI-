@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { RPCHandler } from "@orpc/server/fetch";
-import type { SecretStore } from "@zeyluna/adapter-kit";
-import type { Actor, MessageBlock } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { SecretStore } from "@rakazo/adapter-kit";
+import type { Actor, MessageBlock } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import {
   asSystem,
   createDb,
   createOrganizationForUser,
   runAsSystem,
   runAsTenant,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { Hono } from "hono";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { queueMcpConnectedRun } from "../integrations/mcp-approval.js";
@@ -44,7 +44,7 @@ describePostgres("caller and tenant scoping (PostgreSQL)", () => {
   const actorA: Actor = {
     userId: userA,
     spaceId: shared,
-    email: `${userA}@zeyluna.test`,
+    email: `${userA}@rakazo.test`,
     isDeploymentOwner: false,
   };
 
@@ -57,13 +57,22 @@ describePostgres("caller and tenant scoping (PostgreSQL)", () => {
     system = asSystem(runtime.prisma);
     for (const user of [userA, userB])
       await system.user.create({
-        data: { id: user, name: user, email: `${user}@zeyluna.test`, emailVerified: true },
+        data: { id: user, name: user, email: `${user}@rakazo.test`, emailVerified: true },
       });
     await system.organization.create({
       data: { id: organizationId, name: "Scoping", slug: organizationId, createdAt: new Date() },
     });
     for (const space of [shared, other])
       await system.space.create({ data: { id: space, organizationId, name: space } });
+    await system.member.createMany({
+      data: [userA, userB].map((userId) => ({
+        id: randomUUID(),
+        organizationId,
+        userId,
+        role: "member",
+        createdAt: new Date(),
+      })),
+    });
   });
 
   afterAll(async () => {

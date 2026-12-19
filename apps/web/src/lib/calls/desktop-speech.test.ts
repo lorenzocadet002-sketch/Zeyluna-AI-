@@ -1,23 +1,22 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { ZeylunaDesktopSpeechEvent } from "@zeyluna/contracts";
+import type { RakazoDesktopSpeechEvent } from "@rakazo/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DesktopSpeechRecognition } from "./desktop-speech.js";
 import { Dictation } from "./dictation.js";
 
 function fakeSpeech(started: () => Promise<boolean> = async () => true) {
-  const listeners = new Set<(event: ZeylunaDesktopSpeechEvent) => void>();
+  const listeners = new Set<(event: RakazoDesktopSpeechEvent) => void>();
   const speech = {
     start: vi.fn((_language: string, _session: number) => started()),
     stop: vi.fn(async (_session: number) => undefined),
     abort: vi.fn(async (_session: number) => undefined),
-    onEvent: vi.fn((listener: (event: ZeylunaDesktopSpeechEvent) => void) => {
+    onEvent: vi.fn((listener: (event: RakazoDesktopSpeechEvent) => void) => {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
       };
     }),
   };
-  const emit = (event: ZeylunaDesktopSpeechEvent) => {
+  const emit = (event: RakazoDesktopSpeechEvent) => {
     for (const listener of [...listeners]) listener(event);
   };
   const session = () => speech.start.mock.calls.at(-1)?.[1] ?? 0;
@@ -27,7 +26,7 @@ function fakeSpeech(started: () => Promise<boolean> = async () => true) {
 function useDesktop(speech: ReturnType<typeof fakeSpeech>["speech"]) {
   vi.stubGlobal("window", {
     location: { href: "http://127.0.0.1:5173" },
-    zeylunaDesktop: { platform: "darwin", speech },
+    rakazoDesktop: { platform: "darwin", speech },
   });
   vi.stubGlobal("navigator", { language: "es-CL", userAgent: "Mozilla/5.0 Electron/45.0.0" });
 }
@@ -153,7 +152,7 @@ describe("Dictation on the desktop app", () => {
     desktop.emit({ session: desktop.session(), type: "error", error: "not-allowed" });
     expect(dictation.state.permissionDenied).toBe(true);
     expect(dictation.state.error).toBe(
-      "Allow Zeyluna AI to use Speech Recognition and the microphone in System Settings.",
+      "Allow Rakazo to use Speech Recognition and the microphone in System Settings.",
     );
   });
 });

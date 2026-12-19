@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /** @jsxRuntime automatic */
-import type { TransactionalEmail } from "@zeyluna/adapter-kit";
+import type { TransactionalEmail } from "@rakazo/adapter-kit";
 import { Text } from "react-email";
 import { Button, emailText, greeting, message } from "./email.js";
 
@@ -33,7 +32,7 @@ export function homeDeletionEmail(
               date,
             })}
       </Text>
-      <Button href={appUrl}>{say("Open Zeyluna AI")}</Button>
+      <Button href={appUrl}>{say("Open Rakazo")}</Button>
     </>,
   );
 }

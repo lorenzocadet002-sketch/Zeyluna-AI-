@@ -1,24 +1,23 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import {
   EmailEmulator,
   fetchAnonymousGitHubRepo,
   parsePluginDirectory,
   parsePluginSource,
-} from "@zeyluna/adapters";
-import { writeEmailCopyDir } from "@zeyluna/auth/test-email-copy";
+} from "@rakazo/adapters";
+import { writeEmailCopyDir } from "@rakazo/auth/test-email-copy";
 import {
   APPROVED_PLUGINS_PATH,
   INTEGRATION_CLAIMS_PATH,
   PLUGIN_SUBMISSION_PREVIEW_PATH,
   PLUGIN_SUBMISSIONS_PATH,
   PluginSubmissionSchema,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const preview = vi.hoisted(() => vi.fn());
 const remoteDetails = vi.hoisted(() => vi.fn());
-vi.mock("@zeyluna/adapters", async (original) => ({
-  ...(await original<typeof import("@zeyluna/adapters")>()),
+vi.mock("@rakazo/adapters", async (original) => ({
+  ...(await original<typeof import("@rakazo/adapters")>()),
   previewPluginInstall: preview,
   readRemoteMcpDetails: remoteDetails,
 }));
@@ -161,6 +160,7 @@ function fakePrisma(users: Array<{ id: string; email: string; emailVerified: boo
         ),
   };
   const user = {
+    findMany: async () => [],
     findUnique: async ({ where }: { where: { id: string } }) =>
       users.find((candidate) => candidate.id === where.id) ?? null,
   };
@@ -321,7 +321,7 @@ describe("public plugin submissions", () => {
     };
     const prisma = { pluginSubmission: { findFirst: async () => listing } };
     const fetch = withListedServers(prisma as never, fetchAnonymousGitHubRepo);
-    const repo = await fetch(parsePluginSource("https://zeyluna.com/mcp/sub-1"));
+    const repo = await fetch(parsePluginSource("https://rakazo.com/mcp/sub-1"));
     const plugin = parsePluginDirectory({ ...repo, fallbackName: "sub-1" });
     expect(plugin.skills).toEqual([]);
     expect(plugin.mcpServers).toEqual([
@@ -351,11 +351,11 @@ describe("public plugin submissions", () => {
   it("updates a pending submission for the same repository instead of queueing it twice", async () => {
     const { rows, prisma } = fakePrisma();
     const { submit, email } = routes(prisma);
-    await submit(valid);
+    await submit({ ...valid, category: "code" });
     const again = await submit({ ...valid, description: "Better words." });
     expect(again.status).toBe(200);
     expect(rows).toHaveLength(1);
-    expect(rows[0]!.description).toBe("Better words.");
+    expect(rows[0]).toMatchObject({ description: "Better words.", category: null });
     // Admins hear about the first one only.
     await vi.waitFor(() => expect(email.sent).toHaveLength(3));
     expect(email.sent.filter((message) => message.to === "admin@example.test")).toHaveLength(1);
@@ -426,9 +426,9 @@ describe("public plugin submissions", () => {
 });
 
 describe("reviewing submissions", () => {
-  async function submitted() {
+  async function submitted(category?: string) {
     const { rows, prisma } = fakePrisma();
-    await routes(prisma).submit(valid);
+    await routes(prisma).submit({ ...valid, category });
     const email = new EmailEmulator();
     const deps = {
       prisma,
@@ -488,7 +488,7 @@ describe("reviewing submissions", () => {
       expect.objectContaining({
         name: "acme-tickets",
         displayName: "Acme Tickets",
-        registry: "Zeyluna AI",
+        registry: "Rakazo",
         source: `https://github.com/acme/plugins@${SHA}#tickets`,
         installedSource: "https://github.com/acme/plugins#tickets",
         hasConnector: false,
@@ -498,7 +498,7 @@ describe("reviewing submissions", () => {
   });
 
   it("publishes approved plugins by slug without exposing submitter emails", async () => {
-    const { deps, prisma, rows } = await submitted();
+    const { deps, prisma, rows } = await submitted("code");
     preview.mockResolvedValue({
       source: { gitUrl: "https://github.com/acme/plugins", subdir: "tickets" },
       resolvedSha: SHA,
@@ -507,6 +507,7 @@ describe("reviewing submissions", () => {
       skipped: [],
     });
     await reviewPluginSubmission(deps, { id: "sub-1", decision: "approve" });
+    expect(await approvedPluginEntries(prisma)).toMatchObject([{ category: "code" }]);
     rows.push(
       {
         ...rows[0]!,
@@ -530,7 +531,7 @@ describe("reviewing submissions", () => {
         description: valid.description,
         logo: valid.logo,
         website: null,
-        category: null,
+        category: "code",
         hasConnector: false,
         skillCount: 1,
         actions: [{ name: "a", description: "Search tickets", readOnly: false }],
@@ -540,8 +541,8 @@ describe("reviewing submissions", () => {
   });
 
   it.each([
-    ["approved", "https://zeyluna.com/integrations/acme-tickets/"],
-    ["pending", "https://zeyluna.com/integrations/"],
+    ["approved", "https://rakazo.com/integrations/acme-tickets/"],
+    ["pending", "https://rakazo.com/integrations/"],
   ])(
     "links to the right integration destination when the linked claim is %s",
     async (status, url) => {
@@ -814,7 +815,7 @@ describe("integration page claims", () => {
     const opened = await open(confirmLink(confirm!));
     expect(opened.status).toBe(303);
     expect(opened.headers.get("location")).toBe(
-      "https://zeyluna.com/integrations/acme-tickets/claim/?confirmed",
+      "https://rakazo.com/integrations/acme-tickets/claim/?confirmed",
     );
     expect(rows[0]).toMatchObject({ status: "pending", confirmToken: null });
     await vi.waitFor(() => expect(email.sent).toHaveLength(2));
@@ -837,17 +838,21 @@ describe("integration page claims", () => {
     rows[0]!.confirmExpiresAt = new Date(Date.now() - 1);
     const opened = await open(confirmLink(email.sent[0]!));
     expect(opened.headers.get("location")).toBe(
-      "https://zeyluna.com/integrations/acme-tickets/claim/?expired",
+      "https://rakazo.com/integrations/acme-tickets/claim/?expired",
     );
     expect(rows[0]!.status).toBe("unconfirmed");
   });
 
   it.each([
-    ["a free mail address", "someone@mail.example"],
-    ["a lookalike domain", "owner@notacme.test"],
-  ])("refuses a claim from %s", async (_name, address) => {
+    ["a free mail address", "someone@mail.example", claim.website],
+    ["a registry suffix", "owner@co.uk", "https://acme.co.uk"],
+    ["a shared host", "owner@github.io", "https://acme.github.io"],
+    ["a tenant claiming its host", "owner@acme.github.io", "https://github.io"],
+    ["a sibling domain", "owner@team.acme.test", "https://docs.acme.test"],
+    ["a lookalike domain", "owner@notacme.test", claim.website],
+  ])("refuses a claim from %s", async (_name, address, website) => {
     const { rows, prisma } = fakePrisma();
-    const response = await routes(prisma).submit({ ...claim, email: address });
+    const response = await routes(prisma).submit({ ...claim, email: address, website });
     expect(response.status).toBe(400);
     const body = (await response.json()) as { issues: Array<{ field: string }> };
     expect(body.issues.map((issue) => issue.field)).toEqual(["email"]);
@@ -865,6 +870,7 @@ describe("integration page claims", () => {
 
   it.each([
     ["acme.test", "https://acme.test"],
+    ["docs.acme.test", "https://docs.acme.test"],
     ["acme.test:8443", "https://acme.test:8443"],
   ])("accepts the bare domain %s as the website", async (website, stored) => {
     const { rows, prisma } = fakePrisma();

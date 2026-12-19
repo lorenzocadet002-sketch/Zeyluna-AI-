@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
-import type { CollectionField, CollectionRecord } from "@zeyluna/contracts";
+import type { CollectionField, CollectionRecord } from "@rakazo/contracts";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -107,6 +107,14 @@ describe("collection views", () => {
       ),
     );
     expect(host.textContent).toContain("Prepare launch");
+  });
+
+  it("names calendar weekdays in the app's language", async () => {
+    i18n.loadAndActivate({ locale: "es", messages: {} });
+    await act(async () =>
+      root.render(<CollectionCalendarView fields={fields} records={[]} onSelectRecord={vi.fn()} />),
+    );
+    expect(host.textContent).toContain(["dom", "lun", "mar", "mié", "jue", "vie", "sáb"].join(""));
   });
 
   it("moves a record between columns on drag and drop", async () => {

@@ -1,7 +1,7 @@
-import type { SkillRecord } from "@zeyluna/core";
-import { expandSkillReferencesInPrompt } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import * as Logging from "@zeyluna/logging";
+import type { SkillRecord } from "@rakazo/core";
+import { expandSkillReferencesInPrompt } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import * as Logging from "@rakazo/logging";
 import { describe, expect, it, vi } from "vitest";
 import {
   routineComputerFingerprint,
@@ -61,7 +61,7 @@ describe("routineRunUsesOwnerComputer", () => {
     expect(await routineRunUsesOwnerComputer(prisma(routine), run)).toBe(true);
   });
 
-  it("refuses once a skill newly matches, as the run's text then differs", async () => {
+  it("refuses a previously expanded task whose text differs from the approved prompt", async () => {
     const fired = expandSkillReferencesInPrompt("Send the @report", [skill("report", "Upload.")]);
     const approved = {
       ...routine,

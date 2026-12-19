@@ -19,11 +19,11 @@ import type {
   TerminalRequest,
   WorkspaceDirectoryRequest,
   WorkspaceExportLimits,
-} from "@zeyluna/adapter-kit";
-import { RELEASED_CONTROL } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { draftRecordingsOfLease, runAsSystem } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { RELEASED_CONTROL } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { draftRecordingsOfLease, runAsSystem } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import {
   assertHostCommandsAllowed,
   DesktopSandboxProvider,

@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
-import type { DesktopSetup } from "@zeyluna/contracts";
-import { getLogger } from "@zeyluna/logging";
+import type { DesktopSetup } from "@rakazo/contracts";
+import { getLogger } from "@rakazo/logging";
 import {
   parseStoredServers,
   parseStoredSetup,

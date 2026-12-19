@@ -1,6 +1,6 @@
-import type { BrowserEgressConsentProof } from "@zeyluna/contracts";
-import { BrowserEgressApproval, BrowserEgressHosts, PAIRED_DEVICE_KIND } from "@zeyluna/contracts";
-import type { Prisma } from "@zeyluna/db";
+import type { BrowserEgressConsentProof } from "@rakazo/contracts";
+import { BrowserEgressApproval, BrowserEgressHosts, PAIRED_DEVICE_KIND } from "@rakazo/contracts";
+import type { Prisma } from "@rakazo/db";
 import type { UserDeviceGateway } from "./host/user-device-protocol.js";
 
 /** A bot lending this machine's network is confined to its owner's dedicated computer. */

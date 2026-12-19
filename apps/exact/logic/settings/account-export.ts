@@ -1,4 +1,4 @@
-import { isIdentityConfirmationRequired } from "@zeyluna/contracts/auth";
+import { isIdentityConfirmationRequired } from "@rakazo/contracts/auth";
 import type { Sources } from "../../app.contract.d.ts";
 import { Refusal, reply, rpc } from "../api/client.ts";
 import { identityConfirmationMethods, readAccountSecurity } from "./account.ts";

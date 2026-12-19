@@ -1,10 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { MessageBlock, ThreadMessage } from "@zeyluna/contracts";
+import type { MessageBlock, ThreadMessage } from "@rakazo/contracts";
 import {
   OutgoingDraftValues,
   outgoingDraftAnswer,
   outgoingDraftPresentation,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   Button,
   buttonVariants,
@@ -13,7 +13,7 @@ import {
   Textarea,
   toast,
   writeClipboard,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { ArrowUpRight, Copy, Globe, Mail, MessageSquare } from "lucide-react";
 import { useId, useState } from "react";
 import type { ArtifactTarget } from "../../lib/pages/artifact-open";

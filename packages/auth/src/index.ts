@@ -1,18 +1,17 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { expo } from "@better-auth/expo";
 import { passkey } from "@better-auth/passkey";
 import type {
   PartnerProgram,
   ProductAnalytics,
   TransactionalEmailProvider,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   AnalyticsVisitorId,
   EXACT_SIGN_IN_CALLBACK_URL,
   LAST_SIGN_IN_COOKIE,
   PartnerClickId,
   SignupAttribution,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   analyticsVisitorIdFromHeaders,
   ClientError,
@@ -25,15 +24,10 @@ import {
   partnerClickFromHeaders,
   signupAttributionFromHeaders,
   signupPolicyFromEnv,
-} from "@zeyluna/core";
-import type { PrismaClient, SecurityEventType } from "@zeyluna/db";
-import {
-  bootstrapUserSpace,
-  clearAccountIdentity,
-  recordSecurityEvent,
-  runAsSystem,
-} from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/core";
+import type { PrismaClient, SecurityEventType } from "@rakazo/db";
+import { clearAccountIdentity, recordSecurityEvent, runAsSystem } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import type { BetterAuthOptions, BetterAuthPlugin } from "better-auth";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
@@ -63,7 +57,8 @@ import { accountSwitching } from "./account-switching.js";
 import { API_KEY_RATE_LIMIT, apiKeyMethods, apiKeys, syncApiKeyRateLimit } from "./api-keys.js";
 import { createAppleClientSecretCache } from "./apple-client-secret.js";
 import { breachedPasswordCheck } from "./breached-password.js";
-import { DEACTIVATED_AT_FIELD } from "./directory.js";
+import type { DirectoryEnrollment } from "./directory.js";
+import { DEACTIVATED_AT_FIELD, directoryAdmission } from "./directory.js";
 import type { EmailLocaleOf } from "./email.js";
 import { emailLocale, passwordResetEmail, signInCodeEmail, verificationEmail } from "./email.js";
 import { EXACT_SIGN_IN_CODE_PREFIX, exactSignIn } from "./exact-sign-in.js";
@@ -74,6 +69,7 @@ import type { OidcConfig } from "./oidc.js";
 import { isCurrentOidcAccount, oidcDiscovery } from "./oidc.js";
 import { passkeyRelyingParty } from "./passkey.js";
 import { PHONE_PAIRING_CODE_PREFIX, phonePairing } from "./phone-pairing.js";
+import { signupAdmission } from "./signup/admission.js";
 import type { AppleProviderConfig, GoogleProviderConfig, SocialAuthConfig } from "./social.js";
 import {
   appleUserInfo,
@@ -137,6 +133,7 @@ export interface AuthEnv {
   webOrigin: string;
   signupsEnabled: string | undefined;
   signupAllowlist: string | undefined;
+  blockDisposableEmails?: boolean;
   /** When set, only a request it accepts may create an account, whatever the signup policy. */
   admitsSignup?: (headers: Headers | undefined) => boolean;
   /** False on desktop `This computer` stacks while phone access is turned off. */
@@ -158,6 +155,7 @@ export interface AuthEnv {
   afterSignIn?: (userId: string, headers?: Headers) => Promise<void>;
   /** The operator provisions accounts from a directory over SCIM (see `createDirectory`). */
   directoryProvisioning?: boolean;
+  enrollMember?: DirectoryEnrollment;
   /** Requests one API key may make per minute; defaults to `API_KEY_RATE_LIMIT.maxRequests`. */
   apiKeyRequestsPerMinute?: number;
 }
@@ -180,7 +178,7 @@ export const SIGN_IN_CODE_EXPIRES_IN_SECONDS = 10 * 60;
 
 /**
  * The email OTP plugin also exposes OTP email verification, password reset and
- * email change. Zeyluna AI uses links for those, so only sign-in codes stay open.
+ * email change. Rakazo uses links for those, so only sign-in codes stay open.
  */
 function isUnusedEmailCodePath(path: string, body: { type?: unknown } | undefined): boolean {
   if (path === SEND_SIGN_IN_CODE_PATH) return body?.type !== "sign-in";
@@ -191,7 +189,7 @@ function isUnusedEmailCodePath(path: string, body: { type?: unknown } | undefine
  * The only header Better Auth reads a client IP from. The API sets it from the socket peer and its
  * trusted proxies and drops any client-supplied copy, so a caller cannot choose its own address.
  */
-export const CLIENT_IP_HEADER = "x-zeyluna-client-ip";
+export const CLIENT_IP_HEADER = "x-rakazo-client-ip";
 
 /** Routes that end sessions other than the caller's own sign-out. Recorded per deleted session. */
 const REVOCATION_PATHS = new Set([
@@ -273,32 +271,11 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
     }
   };
   const discovery = env.oidc ? oidcDiscovery(env.oidc) : undefined;
-  /** The signup policy as it applies to the request asking. */
-  const admission = (headers: Headers | undefined) => {
-    const policy = signupPolicyFromEnv(env);
-    return env.admitsSignup && !env.admitsSignup(headers) ? { ...policy, enabled: false } : policy;
-  };
-  /** The directory provisioned this account, so it is admitted whatever the signup policy. */
-  const provisioned = async (userId: string) =>
-    Boolean(env.directoryProvisioning) &&
-    Boolean(
-      await prisma.scimUser.findFirst({ where: { userId, active: true }, select: { id: true } }),
-    );
-  /**
-   * The directory created this account and nobody has signed in to it yet. Every first
-   * sign-in, by any method, gives the account its workspace, so one without a workspace has
-   * never been used. Its first SSO sign-in with the same verified email claims it.
-   */
-  const claimable = async (userId: string) => {
-    if (!env.directoryProvisioning) return false;
-    const [subject, membership, user] = await Promise.all([
-      prisma.scimSubject.findUnique({ where: { userId }, select: { profileSourceId: true } }),
-      prisma.spaceMember.findFirst({ where: { userId }, select: { userId: true } }),
-      prisma.user.findUnique({ where: { id: userId }, select: { deactivatedAt: true } }),
-    ]);
-    // A deactivated account takes no new login, so nothing is linked while it is off.
-    return Boolean(subject?.profileSourceId) && !membership && !user?.deactivatedAt;
-  };
+  const { admission, signupEmailAllowed } = signupAdmission(env);
+  const { provisioned, claimable, setupWorkspace } = directoryAdmission(
+    prisma,
+    env.directoryProvisioning,
+  );
   // SSO-only deployments keep every email credential closed, codes included.
   const emailCodeSignIn = Boolean(env.email) && env.passwordAuth !== false;
   // SSO-only deployments keep the identity provider as the only way in.
@@ -323,7 +300,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
     returned: false,
   } as const;
   const auth = betterAuth({
-    appName: "Zeyluna AI",
+    appName: "Rakazo",
     logger: env.logger,
     secret: env.secret,
     baseURL: env.baseURL,
@@ -334,8 +311,6 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
         extraOrigins: env.extraOrigins,
       }),
       APP_SCHEME_ORIGIN,
-      // compat-shim(after v0.31.0): native builds from before the rename send rakazo://.
-      "rakazo://",
       EXACT_SCHEME_ORIGIN,
       ...socialTrustedOrigins(env.social, request),
     ],
@@ -475,7 +450,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
           const policy = admission(ctx?.headers);
           const bypassAllowlist = providerId === "oidc" && env.oidc?.allowSignupBypass;
           if (!policy.enabled) return { error: "REGISTRATION_CLOSED" };
-          if (!bypassAllowlist && !emailAllowed(email, policy.allowlist))
+          if (!signupEmailAllowed(email, bypassAllowlist ? [] : policy.allowlist))
             return { error: "EMAIL_NOT_ALLOWED" };
           if (!verified && (builtinSocial || (!bypassAllowlist && policy.allowlist.length > 0)))
             return { error: "EMAIL_VERIFICATION_REQUIRED" };
@@ -591,7 +566,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
         ? [
             passkey({
               rpID: relyingParty.rpID,
-              rpName: "Zeyluna AI",
+              rpName: "Rakazo",
               origin: relyingParty.origins,
             }) as BetterAuthPlugin,
             mobilePasskeySignIn(env.webOrigin),
@@ -699,7 +674,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
             .toLowerCase();
           if (!(await ctx.context.internalAdapter.findUserByEmail(email))) {
             const policy = admission(ctx.headers);
-            if (!policy.enabled || !emailAllowed(email, policy.allowlist)) {
+            if (!policy.enabled || !signupEmailAllowed(email, policy.allowlist)) {
               if (ctx.path === SEND_SIGN_IN_CODE_PATH) return ctx.json({ success: true });
               throw new APIError("BAD_REQUEST", { code: "INVALID_OTP", message: "Invalid OTP" });
             }
@@ -720,7 +695,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
             });
           }
           const email = String(ctx.body?.email ?? "");
-          if (!emailAllowed(email, policy.allowlist)) {
+          if (!signupEmailAllowed(email, policy.allowlist)) {
             throw new APIError("BAD_REQUEST", {
               code: "EMAIL_NOT_ALLOWED",
               message: "Email is not allowed to register",
@@ -769,7 +744,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
               internalAdapter: {
                 ...ctx.context.internalAdapter,
                 // Better Auth drops an unverified account's logins and sessions when a
-                // code proves the mailbox; credentials Zeyluna AI stores elsewhere go too.
+                // code proves the mailbox; credentials Rakazo stores elsewhere go too.
                 ...(ctx.path === CODE_SIGN_IN_PATH
                   ? {
                       updateUser: async (...args: Parameters<typeof updateUser>) => {
@@ -890,7 +865,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
                   message: "Registration is closed",
                 });
               }
-              await bootstrapUserSpace(prisma, user);
+              await setupWorkspace(user, oidcSignIn && Boolean(env.oidc), env.enrollMember);
             }
           },
           after: async (session, ctx) => {
@@ -1219,7 +1194,7 @@ export function buildTrustedOrigins({
   return [...new Set([...listed, ...extraOrigins, ...variants])];
 }
 
-const APP_SCHEME_ORIGIN = "zeyluna://";
+const APP_SCHEME_ORIGIN = "rakazo://";
 const EXACT_SCHEME_ORIGIN = `${new URL(EXACT_SIGN_IN_CALLBACK_URL).protocol}//`;
 
 function requestOriginVariants(origin: string): string[] {

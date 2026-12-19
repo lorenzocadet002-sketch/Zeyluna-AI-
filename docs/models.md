@@ -1,14 +1,13 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Models
 
-Choose which AI models your bots think with, using your own provider API key or a
-model you run yourself. Personal AI subscriptions (OAuth or an already signed-in local CLI)
-are not connected; credits, balance and limits stay with the provider.
+Choose which AI models your bots think with, using your own subscription, your own API key, or a
+model you run yourself.
 
 ## Connect a provider
 
 Open **Settings → Models**. Under **Add provider**, pick a provider and connect it:
 
+- **Sign in with ChatGPT** to use an eligible plan's Codex allowance.
 - **Connect API key** for OpenAI, Anthropic, Google, OpenRouter and many others.
 - **OpenAI-compatible server URL** for a model you host yourself, such as Ollama or vLLM on your own
   machine, or a remote gateway that serves the OpenAI API (for example
@@ -25,8 +24,12 @@ Connected providers are listed under **Providers** and are available in every [s
 You can connect the same provider more than once; the bot model picker lists each connection's
 models separately and runs the bot on the connection you pick.
 
-See [Providers and API keys](./model-subscriptions.md) for the API-key-only policy,
-provider-side credits and Usage limits (RPM/RPD, tokens, concurrency).
+Have a ChatGPT, Claude, OpenCode, or other plan? See [Model subscriptions](./model-subscriptions.md)
+for connection options, separate API billing, and provider restrictions.
+
+> [!NOTE]
+> On rakazo.com you can skip this and choose **Use Rakazo credits**, which includes monthly model
+> credits. See [Account and billing](./account.md).
 
 ## Main model and fallbacks
 
@@ -54,10 +57,10 @@ model, for example a cheaper one for a simple daily check.
 
 ## Usage
 
-On web and desktop, **Settings → Usage** shows runs, tokens and known cost by model and
-connection, plus declared or provider-observed limits (requests per minute/day, tokens per
-minute/day, concurrency — for example NVIDIA keys). Unknown limits are shown as managed by the
-provider, never invented. On mobile, **Settings** shows a **Usage** summary. For a breakdown by model, type `/` at the start of a draft
+On web and desktop, **Settings → Usage** shows runs, tokens and cost by model, plus remaining
+allowance and reset times for connected ChatGPT and Claude subscriptions (with a refresh button per
+connection). On mobile, **Settings** shows a **Usage** summary and subscription allowances under
+**Account**. For a breakdown by model, type `/` at the start of a draft
 in a bot chat and choose **Settings: Usage**.
 
 ## Compatible server wire protocol

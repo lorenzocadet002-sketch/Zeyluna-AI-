@@ -5,7 +5,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@zeyluna/ui-web/components/ui/dropdown-menu";
+} from "@rakazo/ui-web/components/ui/dropdown-menu";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";

@@ -1,5 +1,5 @@
-import type { SearchHit } from "@zeyluna/contracts";
-import { SEARCH_QUERY_MAX_LENGTH } from "@zeyluna/contracts";
+import type { SearchHit } from "@rakazo/contracts";
+import { SEARCH_QUERY_MAX_LENGTH } from "@rakazo/contracts";
 import {
   plainTextFromMarkdown,
   textBoundary,

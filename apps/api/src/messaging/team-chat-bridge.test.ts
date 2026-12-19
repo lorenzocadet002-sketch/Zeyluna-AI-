@@ -4,8 +4,8 @@ import type {
   JobTransaction,
   SandboxProvider,
   TeamChatInboundMessage,
-} from "@zeyluna/adapter-kit";
-import { teamChatEngageJobKey } from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
+import { teamChatEngageJobKey } from "@rakazo/adapter-kit";
 import {
   TEAM_CHAT_ENGAGE_BACKUP_MS,
   TEAM_CHAT_ROUTING_MS,
@@ -13,17 +13,12 @@ import {
   teamChatAttachmentNonce,
   teamChatMirrorLeaseKey,
   updateUnderLease,
-} from "@zeyluna/adapters";
-import type { MessageBlock } from "@zeyluna/contracts";
-import { promptTextForAttachments, userTurnMessageForRun } from "@zeyluna/core";
-import { deferred } from "@zeyluna/core/test-async";
-import type {
-  Prisma,
-  PrismaClient,
-  SendUserMessageInput,
-  SendUserMessageResult,
-} from "@zeyluna/db";
-import { LeaseLostError, SendClaimLostError, withLease } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { MessageBlock } from "@rakazo/contracts";
+import { promptTextForAttachments, userTurnMessageForRun } from "@rakazo/core";
+import { deferred } from "@rakazo/core/test-async";
+import type { Prisma, PrismaClient, SendUserMessageInput, SendUserMessageResult } from "@rakazo/db";
+import { LeaseLostError, SendClaimLostError, withLease } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { materializeCurrentTurnFiles } from "../../../../packages/adapters/src/storage/thread-artifacts.js";
 import type { InboundAttachmentStore, InboundVoiceTranscriber } from "./inbound-attachments.js";
@@ -284,14 +279,13 @@ function setup(
           throw Object.assign(new Error("Unique constraint failed"), { code: "P2002" });
         return structuredClone(insert(data));
       },
-      upsert: async ({
-        where,
-        create,
-      }: {
-        where: Where;
-        create: Partial<ExternalMessageRow>;
-        update: object;
-      }) => query([...externalMessages.values()], { where })[0] ?? structuredClone(insert(create)),
+      createMany: async ({ data }: { data: Partial<ExternalMessageRow>[] }) => {
+        for (const item of data) {
+          const { externalConversationId, providerEventId } = item;
+          if (!query(externalRows(), { where: { externalConversationId, providerEventId } }).length)
+            insert(item);
+        }
+      },
       update: async ({ where, data }: { where: { id: string }; data: object }) => {
         const row = externalMessages.get(where.id);
         if (!row) throw new Error(`No external message ${where.id}`);
@@ -1261,7 +1255,7 @@ describe("TeamChatBridge thread history", () => {
     const second = chat.bridge.receive({ ...mention, eventId: "100.10" });
     const ambient = chat.bridge.receive({ ...mention, kind: "ambient", eventId: "100.11" });
     await new Promise((resolve) => setImmediate(resolve));
-    expect(chat.rows().map(({ providerEventId }) => providerEventId)).toEqual(["100.1"]);
+    expect(chat.rows().map(({ providerEventId }) => providerEventId)).toEqual(["100.1", "100.2"]);
     expect(chat.sendUserMessage).not.toHaveBeenCalled();
     blocked.resolve();
     await Promise.all([first, second, ambient]);

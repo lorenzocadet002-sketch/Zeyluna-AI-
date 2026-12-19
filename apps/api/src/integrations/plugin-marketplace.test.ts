@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createRouterClient } from "@orpc/server";
-import type { PluginRepoFetcher } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
+import type { PluginRepoFetcher } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";
@@ -81,7 +80,7 @@ describe("marketplace RPC", () => {
     const { client } = setup([approved]);
     const result = await client(actor).marketplace.catalog({ query: "notes" });
     expect(result.entries.map((row) => [row.registry, row.description])).toEqual([
-      ["Zeyluna AI", "Reviewed notes."],
+      ["Rakazo", "Reviewed notes."],
       ["Cursor", ""],
     ]);
   });

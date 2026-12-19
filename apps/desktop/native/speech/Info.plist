@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Linked into the helper binary: macOS refuses speech recognition to a process without these. -->
 <plist version="1.0">
   <dict>
     <key>CFBundleIdentifier</key>
-    <string>dev.zeyluna.desktop.speech</string>
+    <string>dev.rakazo.desktop.speech</string>
     <key>CFBundleName</key>
-    <string>Zeyluna AI</string>
+    <string>Rakazo</string>
     <key>NSSpeechRecognitionUsageDescription</key>
-    <string>Zeyluna AI turns what you say into text for dictation and voice calls with your bots.</string>
+    <string>Rakazo turns what you say into text for dictation and voice calls with your bots.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Zeyluna AI uses the microphone for dictation and voice calls with your bots.</string>
+    <string>Rakazo uses the microphone for dictation and voice calls with your bots.</string>
   </dict>
 </plist>

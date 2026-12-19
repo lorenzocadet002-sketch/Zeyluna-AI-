@@ -1,8 +1,7 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { ModelHeaderRow } from "../models/model-headers.js";
 import { ModelHeaderRowsSchema, ModelHeadersSchema } from "../models/model-headers.js";
 
-/** Zeyluna AI names its own request headers; a configured header must not replace them. */
+/** Rakazo names its own request headers; a configured header must not replace them. */
 function allowedServerHeaderName(name: string): boolean {
   const lower = name.trim().toLowerCase();
   return (
@@ -16,7 +15,7 @@ function allowedServerHeaderName(name: string): boolean {
       "x-forwarded-for",
       "x-forwarded-host",
       "x-forwarded-proto",
-    ].includes(lower) && !lower.startsWith("x-zeyluna-")
+    ].includes(lower) && !lower.startsWith("x-rakazo-")
   );
 }
 

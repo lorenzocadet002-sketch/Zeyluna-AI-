@@ -1,15 +1,15 @@
-import type { RealtimeFanout } from "@zeyluna/adapter-kit";
+import type { RealtimeFanout } from "@rakazo/adapter-kit";
 import {
   BOT_SECRET_VALUE_MAX_LENGTH,
   connectionToolRuleValue,
   encodeLoginSecret,
   STEP_SCREENSHOT_MIME_TYPES,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   TAKEOVER_COMPUTER_DONE_STATE,
   TAKEOVER_COMPUTER_PENDING_STATE,
   TAKEOVER_COMPUTER_SKIPPED_STATE,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { describe, expect, it, vi } from "vitest";
 import { installSecurityEventStore } from "../account/security-events.js";
 import { commitBotUpdate } from "../bots/bot-update.js";
@@ -2701,6 +2701,8 @@ describe("eligibleWaitingTextAnswer in a shared group", () => {
         ),
       },
       run: {
+        findUnique: async ({ where }: { where: { id: string } }) =>
+          where.id === "run-2" && newerRun ? { task: { prompt: "Say hello" } } : null,
         findFirst: vi.fn(
           async ({
             where,
@@ -3166,6 +3168,9 @@ describe("answerRunInput approvals", () => {
           updateMany: vi.fn().mockResolvedValue({ count: 1 }),
           update: vi.fn().mockResolvedValue({ id: "effect-1" }),
         },
+        space: {
+          findUniqueOrThrow: async () => ({ organization: { allowPermanentApprovals: true } }),
+        },
         spaceSettingOverride: {
           findUnique: vi
             .fn()
@@ -3334,6 +3339,9 @@ describe("answerRunInput approvals", () => {
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
         update: vi.fn().mockResolvedValue({ id: "effect-1" }),
       },
+      space: {
+        findUniqueOrThrow: async () => ({ organization: { allowPermanentApprovals: true } }),
+      },
       spaceSettingOverride: { findUnique: vi.fn().mockResolvedValue(null) },
       userActionApprovalRule: {
         findMany: vi.fn().mockResolvedValue([]),
@@ -3425,6 +3433,9 @@ describe("answerRunInput approvals", () => {
         }),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
         update: vi.fn().mockResolvedValue({ id: "effect-1" }),
+      },
+      space: {
+        findUniqueOrThrow: async () => ({ organization: { allowPermanentApprovals: true } }),
       },
       spaceSettingOverride: { findUnique: vi.fn().mockResolvedValue(null) },
       userActionApprovalRule: {

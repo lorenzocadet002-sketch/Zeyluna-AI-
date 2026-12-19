@@ -1,5 +1,5 @@
-import { routineWakeupJob } from "@zeyluna/adapter-kit";
-import { ChatPreferencesSchema } from "@zeyluna/contracts";
+import { routineWakeupJob } from "@rakazo/adapter-kit";
+import { ChatPreferencesSchema } from "@rakazo/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { selectBuiltinToolsForRun } from "./run-tool-selection.js";
 import { preferenceTools } from "./run-tools-preferences.js";

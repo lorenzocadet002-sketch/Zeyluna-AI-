@@ -1,4 +1,4 @@
-import { bestEffort } from "@zeyluna/logging";
+import { bestEffort } from "@rakazo/logging";
 import type { PrismaClient } from "../database/client.js";
 import { retryWhileDatabaseUnavailable } from "../database/database-outage.js";
 import { runAsSystem } from "../database/row-security.js";

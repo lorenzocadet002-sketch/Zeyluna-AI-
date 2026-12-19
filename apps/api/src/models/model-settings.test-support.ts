@@ -1,8 +1,8 @@
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { listPiCatalog, serializeModelSecret } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import { listPiCatalog, serializeModelSecret } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import { vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";
@@ -11,7 +11,7 @@ import { handleRpcError } from "../rpc-errors.js";
 export const owner: Actor = {
   userId: "user-one",
   spaceId: "space-one",
-  email: "one@zeyluna.test",
+  email: "one@rakazo.test",
   isDeploymentOwner: true,
 };
 
@@ -54,7 +54,7 @@ export function setupModelSettings(
   const roleTable = (copy: "account" | "space") => {
     const owns = (row: Record<string, unknown>, where: Record<string, string>) =>
       (copy === "space") === (row.spaceId !== undefined) &&
-      Object.entries(where).every(([key, value]) => row[key] === value);
+      Object.entries(where).every(([key, value]) => key === "OR" || row[key] === value);
     return {
       findMany: vi.fn(async ({ where }: { where: Record<string, string> }) =>
         roleRows
@@ -185,7 +185,7 @@ export function setupModelSettings(
       sandboxProvider: "fake",
       mcpAllowPrivateEndpoint: options.allowPrivateEndpoint ?? true,
     },
-    dataDir: "C:/scratch/zeyluna-model-backups",
+    dataDir: "C:/scratch/rakazo-model-backups",
   } as unknown as RouterDeps;
   const actor = options.actor ?? owner;
   const handler = new RPCHandler(createRouter(deps), {

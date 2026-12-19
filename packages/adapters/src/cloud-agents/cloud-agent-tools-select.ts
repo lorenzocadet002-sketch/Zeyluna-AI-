@@ -1,4 +1,4 @@
-import type { ConnectorTool } from "@zeyluna/adapter-kit";
+import type { ConnectorTool } from "@rakazo/adapter-kit";
 
 export const CLOUD_AGENT_TOOL_NAMES = new Set([
   "cloud_agent_launch",
@@ -10,9 +10,13 @@ export const CLOUD_AGENT_TOOL_NAMES = new Set([
 /** Existing agents keep cleanup tools even when no connection may start work. */
 export function selectCloudAgentTools(
   tools: ConnectorTool[],
-  cloudAgentConfigured: boolean,
+  cloudAgentConfigured: boolean | "reply" | "launch",
   cleanupAvailable = false,
 ): ConnectorTool[] {
+  if (cloudAgentConfigured === "launch")
+    return tools.filter((tool) => tool.name !== "cloud_agent_reply");
+  if (cloudAgentConfigured === "reply")
+    return tools.filter((tool) => tool.name !== "cloud_agent_launch");
   return cloudAgentConfigured
     ? tools
     : tools.filter(

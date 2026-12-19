@@ -2,8 +2,8 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@zeyluna/ui-web/components/ui/collapsible";
-import { cn } from "@zeyluna/ui-web/lib/utils";
+} from "@rakazo/ui-web/components/ui/collapsible";
+import { cn } from "@rakazo/ui-web/lib/utils";
 import { ChevronDown } from "lucide-react";
 import type * as React from "react";
 

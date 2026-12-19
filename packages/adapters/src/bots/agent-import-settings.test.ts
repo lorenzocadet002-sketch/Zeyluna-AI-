@@ -1,5 +1,4 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { agentImportUpload, parseGrokBotExport, readAgentImportFolder } from "@zeyluna/core";
+import { agentImportUpload, parseGrokBotExport, readAgentImportFolder } from "@rakazo/core";
 import { describe, expect, it } from "vitest";
 import {
   intervalCron,
@@ -215,7 +214,7 @@ describe("OpenClaw settings", () => {
     });
   });
 
-  it("maps MCP servers and skips what Zeyluna AI cannot express", () => {
+  it("maps MCP servers and skips what Rakazo cannot express", () => {
     const settings = openclaw(false);
     expect(settings.mcpServers.map((server) => [server.title, server.config])).toEqual([
       [

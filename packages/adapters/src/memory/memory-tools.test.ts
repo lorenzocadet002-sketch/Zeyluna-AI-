@@ -1,4 +1,4 @@
-import type { ConnectorTool, SemanticMemoryProvider } from "@zeyluna/adapter-kit";
+import type { ConnectorTool, SemanticMemoryProvider } from "@rakazo/adapter-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RunContext } from "../runs/assembly/run-context.js";
 import type { ToolCall } from "../runs/tools/run-tool-gate.js";
@@ -355,16 +355,28 @@ describe("editMemory", () => {
     const rememberDescription = () =>
       builtinAgentTools.find((entry) => entry.name === "remember")?.description;
 
-    it("refuses a save over 4 KB by default", () => {
-      vi.stubEnv("ZEYLUNA_BOT_MEMORY_MAX_KB", undefined);
-      expect(editMemory("", [add(fiveKilobytes)])).toMatchObject({
-        error: expect.stringContaining("over the 4096-byte limit"),
-      });
-      expect(rememberDescription()).toContain("the 4 KB limit");
+    it("charges one character for each code point regardless of UTF-8 width", () => {
+      vi.stubEnv("RAKAZO_BOT_MEMORY_MAX_KB", undefined);
+      const fact = `${"測🌱".repeat(7999)}字`;
+      expect(editMemory("", [add(fact)])).toEqual({ content: `${fact}\n` });
+      expect(editMemory("", [add(`${fact}字`)])).toHaveProperty("error");
     });
 
-    it("takes ZEYLUNA_BOT_MEMORY_MAX_KB for saves and the remember description", () => {
-      vi.stubEnv("ZEYLUNA_BOT_MEMORY_MAX_KB", " 32 ");
+    it("keeps storage bounded beyond the default prompt window", () => {
+      vi.stubEnv("RAKAZO_BOT_MEMORY_MAX_KB", undefined);
+      expect(editMemory("", [add("x".repeat(16000))])).toMatchObject({
+        error: expect.stringContaining("over the 16000-character limit"),
+      });
+      expect(rememberDescription()).toContain("the 16000-character limit");
+      expect(editMemory("", [add(fiveKilobytes)])).toEqual({ content: `${fiveKilobytes}\n` });
+      vi.stubEnv("RAKAZO_BOT_MEMORY_MAX_KB", "4");
+      expect(editMemory("", [add(fiveKilobytes)])).toMatchObject({
+        error: expect.stringContaining("4096-byte limit"),
+      });
+    });
+
+    it("takes RAKAZO_BOT_MEMORY_MAX_KB for saves and the remember description", () => {
+      vi.stubEnv("RAKAZO_BOT_MEMORY_MAX_KB", " 32 ");
       expect(editMemory("", [add(fiveKilobytes)])).toEqual({ content: `${fiveKilobytes}\n` });
       expect(editMemory("", [add("x".repeat(33 * 1024))])).toMatchObject({
         error: expect.stringContaining("over the 32768-byte limit"),
@@ -372,12 +384,15 @@ describe("editMemory", () => {
       expect(rememberDescription()).toContain("the 32 KB limit");
     });
 
-    it.each(["0", "-5", "12.5", "lots"])("keeps 4 KB for ZEYLUNA_BOT_MEMORY_MAX_KB=%j", (value) => {
-      vi.stubEnv("ZEYLUNA_BOT_MEMORY_MAX_KB", value);
-      expect(editMemory("", [add(fiveKilobytes)])).toMatchObject({
-        error: expect.stringContaining("over the 4096-byte limit"),
-      });
-    });
+    it.each(["0", "-5", "12.5", "lots"])(
+      "keeps 16000 characters for RAKAZO_BOT_MEMORY_MAX_KB=%j",
+      (value) => {
+        vi.stubEnv("RAKAZO_BOT_MEMORY_MAX_KB", value);
+        expect(editMemory("", [add("x".repeat(16000))])).toMatchObject({
+          error: expect.stringContaining("over the 16000-character limit"),
+        });
+      },
+    );
   });
 });
 

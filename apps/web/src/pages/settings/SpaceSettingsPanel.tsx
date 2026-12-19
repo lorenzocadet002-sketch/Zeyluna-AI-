@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Button, Input } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
-import { Button, Input } from "@zeyluna/ui-web";
 import { Trash2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { SettingsGroup, SettingsRow } from "../../components/settings/SettingsRows";
@@ -10,6 +10,7 @@ import type { RpcClient } from "../../lib/query/rpc";
 import type { SettingsSpace } from "../shell/create-delete-dialogs";
 import { DeleteSpaceDialog } from "../shell/create-delete-dialogs";
 import { ExportBotsDialog } from "./ExportBotsDialog";
+import { SpaceBrowserSetting } from "./SpaceBrowserSetting";
 import { SpacePolicySettings } from "./SpacePolicySettings";
 import { SpaceSettingOverrides } from "./SpaceSettingOverrides";
 
@@ -109,6 +110,7 @@ export function SpaceSettingsPanel({
         </SettingsGroup>
       ) : null}
       <SpaceMembersSettings space={space} onLeft={onLeft} />
+      {space.canRename ? <SpaceBrowserSetting /> : null}
       <SpacePolicySettings spaceId={space.id} />
       <SpaceSettingOverrides
         hideUntilCustomized={lone}

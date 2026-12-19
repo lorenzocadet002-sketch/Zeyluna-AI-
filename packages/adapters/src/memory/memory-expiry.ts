@@ -1,6 +1,6 @@
-import { wallClock } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+import { wallClock } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import { userTimeZone } from "../tools/schedule-tools.js";
 
 const STAMP = /\(saved (\d{4}-\d{2}-\d{2})(?:, ends (.+))?\)$/;

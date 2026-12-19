@@ -1,4 +1,3 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Storage and encryption
 
 Decide where files and bot homes live, how content is encrypted at rest, and how large uploads
@@ -30,7 +29,7 @@ need no shared directory.
 
 ## Content encryption
 
-Zeyluna AI encrypts chat messages, thread events, compacted history summaries, memory documents and
+Rakazo encrypts chat messages, thread events, compacted history summaries, memory documents and
 their revisions, and uploaded or generated files before they reach PostgreSQL or `DATA_DIR`.
 Names, ids, timestamps and other metadata stay readable. Credentials are always encrypted,
 whatever this setting says. Details and the threat model are in
@@ -38,21 +37,21 @@ whatever this setting says. Details and the threat model are in
 
 **The key.** Content is encrypted under keys derived from `ENCRYPTION_KEY` (and
 `ENCRYPTION_MASTER_KEYS`, if set). Without them, a backup of the database and `DATA_DIR` cannot
-be read, by you or by anyone else. `zeyluna-install.sh` says so once, when it generates the key:
+be read, by you or by anyone else. `install-images.sh` says so once, when it generates the key:
 
 ```text
-Back up ENCRYPTION_KEY from /path/to/zeyluna/.env. Encrypted content cannot be recovered without it.
+Back up ENCRYPTION_KEY from /path/to/rakazo/.env. Encrypted content cannot be recovered without it.
 ```
 
 It never prints the key. Store a copy somewhere other than the server and its backups.
 
 **The switch.** `CONTENT_ENCRYPTION=on|off` in `.env`:
 
-| Install                                                                      | Unset means                                      |
-| ---------------------------------------------------------------------------- | ------------------------------------------------ |
-| Compose files, published images, Railway                                     | `on`                                             |
-| Desktop app, **This computer**                                               | `off` (the computer's disk encryption covers it) |
-| Source checkout with `NODE_ENV=development` or `ZEYLUNA_ALLOW_DEV_SECRETS=1` | `off`                                            |
+| Install                                                                     | Unset means                                      |
+| --------------------------------------------------------------------------- | ------------------------------------------------ |
+| Compose files, published images, Railway                                    | `on`                                             |
+| Desktop app, **This computer**                                              | `off` (the computer's disk encryption covers it) |
+| Source checkout with `NODE_ENV=development` or `RAKAZO_ALLOW_DEV_SECRETS=1` | `off`                                            |
 
 With `off`, new content and files are stored readable, so you can query your own database
 directly and a lost key cannot lose them. Content encrypted earlier still reads with the key, so
@@ -63,8 +62,8 @@ To switch on later, set `CONTENT_ENCRYPTION=on`, restart, then encrypt what was 
 it was off. From the published-images folder (other stacks use their own Compose file):
 
 ```bash
-docker compose -f docker-compose.images.yml exec api pnpm --filter ./apps/api content-encryption migrate
-docker compose -f docker-compose.images.yml exec api pnpm --filter ./apps/api content-encryption status
+docker compose -f docker-compose.images.yml exec api pnpm --filter @rakazo/api content-encryption migrate
+docker compose -f docker-compose.images.yml exec api pnpm --filter @rakazo/api content-encryption status
 ```
 
 Search works in both modes and while rows are mixed.
@@ -75,7 +74,7 @@ documents and revisions as JSON lines. It reads the whole database by default; n
 
 ```bash
 docker compose -f docker-compose.images.yml exec -T api \
-  pnpm -s --filter @zeyluna/api content-encryption export --bot <bot id> > zeyluna-export.jsonl
+  pnpm -s --filter @rakazo/api content-encryption export --bot <bot id> > rakazo-export.jsonl
 ```
 
 The export is plaintext: store it like the database itself. Files are not included; use
@@ -93,7 +92,7 @@ The same connection also stores new artifacts; see [shared storage migration](#s
 for migrating existing files and push registrations.
 
 ```env
-OBJECT_STORAGE_BUCKET=zeyluna-homes
+OBJECT_STORAGE_BUCKET=rakazo-homes
 OBJECT_STORAGE_ENDPOINT=https://storage.example.com
 OBJECT_STORAGE_REGION=us-east-1
 OBJECT_STORAGE_ACCESS_KEY_ID=replace-me
@@ -117,7 +116,7 @@ advice below, use the account's blob versioning and lifecycle management.
 
 ```env
 OBJECT_STORAGE_PROTOCOL=azure-blob
-OBJECT_STORAGE_BUCKET=zeyluna-homes
+OBJECT_STORAGE_BUCKET=rakazo-homes
 OBJECT_STORAGE_ACCESS_KEY_ID=mystorageaccount
 OBJECT_STORAGE_SECRET_ACCESS_KEY=replace-me
 ```
@@ -136,7 +135,7 @@ meaning — the storage account name — for every kind, and each kind adds its 
 
 ```env
 OBJECT_STORAGE_PROTOCOL=azure-blob
-OBJECT_STORAGE_BUCKET=zeyluna-homes
+OBJECT_STORAGE_BUCKET=rakazo-homes
 OBJECT_STORAGE_ACCESS_KEY_ID=mystorageaccount
 OBJECT_STORAGE_AUTH=client-secret
 OBJECT_STORAGE_TENANT=00000000-0000-0000-0000-000000000000
@@ -184,8 +183,16 @@ objects within the hour, along with any revision an interrupted save left behind
 **The cache.** `DATA_DIR/homes` holds a copy of homes in use. A copy whose revision matches the
 bucket is downloaded again whenever it is missing, so you can remove it. Docker computers work
 directly in their copy until their next save, so only remove the copy of a Docker computer that
-is stopped. Remote computers save straight from their files to the bucket; the worker removes
-their copies after an hour unread. Homes never saved to the bucket keep their only copy.
+is stopped. Remote computers save straight from their files to the bucket. Each API and worker
+cleans its local cache at startup and every ten minutes. The idle cutoff is an hour, or fifteen
+minutes when less than 25% of the disk is free. Homes never saved to the bucket keep their only copy.
+
+If a remote checkpoint wins a race with an import, the server keeps the conflicting import in
+version history before opening the checkpoint or clearing the idle copy. If saving fails, cleanup
+leaves the edit in place for a later attempt. If the rejected import is too large to save,
+the server sets its local copy aside in `DATA_DIR/homes/.recovery-*/<home key>` instead.
+An operator can recover files there until the next cleanup after the same idle cutoff.
+Import staging lives beside the homes so that scratch storage can use a separate volume.
 
 **Saving large homes.** A save streams files through `DATA_DIR/staging` on the data volume,
 so memory use does not grow with file or home size. A computer with more than 5 GiB (the
@@ -195,7 +202,7 @@ The worker also logs `computer.sleep_deferred` with reason `too_large` or `too_m
 leave out rebuildable caches, dependencies (`node_modules` and `.venv`), build output (`.next`
 and `.turbo`), logs and core dump files. These files stay on the running computer but are absent
 on a fresh restore.
-Docker, Kubernetes and Railway put tool caches under `/tmp/zeyluna-cache`, outside the saved home.
+Docker, Kubernetes and Railway put tool caches under `/tmp/rakazo-cache`, outside the saved home.
 Staging left by a killed process is removed at startup and by the worker within minutes.
 
 `WORKSPACE_SAVE_MAX_GB` sets the size limit in GiB. It defaults to `5` and accepts a positive
@@ -212,8 +219,8 @@ is mounted. It skips homes already stored, so it can be stopped and run again. E
 downloaded and checked before the home counts as moved. It never deletes local files.
 
 ```bash
-docker compose -f docker-compose.images.yml exec api pnpm --filter ./apps/api home-storage migrate --dry-run
-docker compose -f docker-compose.images.yml exec api pnpm --filter ./apps/api home-storage migrate
+docker compose -f docker-compose.images.yml exec api pnpm --filter @rakazo/api home-storage migrate --dry-run
+docker compose -f docker-compose.images.yml exec api pnpm --filter @rakazo/api home-storage migrate
 ```
 
 Homes listed as having no computer belong to bots that no longer exist; they are left alone.
@@ -236,8 +243,8 @@ shared data volume while the home writers are stopped:
 
 ```sh
 docker compose -f docker-compose.images.yml stop api worker
-docker compose -f docker-compose.images.yml run --rm --no-deps api pnpm --filter ./apps/api home-storage localize --dry-run
-docker compose -f docker-compose.images.yml run --rm --no-deps api pnpm --filter ./apps/api home-storage localize
+docker compose -f docker-compose.images.yml run --rm --no-deps api pnpm --filter @rakazo/api home-storage localize --dry-run
+docker compose -f docker-compose.images.yml run --rm --no-deps api pnpm --filter @rakazo/api home-storage localize
 ```
 
 The dry run lists candidates. After a successful conversion, set `HOME_STORAGE=local` in
@@ -280,8 +287,8 @@ node dist/cli/shared-storage.js push-tokens --dry-run
 node dist/cli/shared-storage.js push-tokens
 
 # Source checkout equivalents:
-pnpm --filter ./apps/api shared-storage artifacts
-pnpm --filter ./apps/api shared-storage push-tokens
+pnpm --filter @rakazo/api shared-storage artifacts
+pnpm --filter @rakazo/api shared-storage push-tokens
 ```
 
 The artifact migration uploads and decrypts each file to verify it before conditionally
@@ -316,14 +323,14 @@ REMOTE_DISK_API_KEY=replace-me
 # Optional: defaults to aws-us-east-1.
 REMOTE_DISK_REGION=aws-us-east-1
 # Optional: unique prefix when multiple deployments share one remote-disk account.
-REMOTE_DISK_PREFIX=zeyluna
+REMOTE_DISK_PREFIX=rakazo
 ```
 
-On FUSE-capable Linux VM providers (`boat`, `daytona`, `e2b`, `novita`, `boxd`, `instabox`, `createos`), Zeyluna AI mounts the computer's disk directly at the workspace root during startup using a per-session disk-scoped mount token, skips tar export and import on start and checkpoint, flushes and unmounts cleanly (`archil unmount`) before stopping, and revokes the session token. The `archil` CLI must be pre-installed in the sandbox image or template for in-guest mounts (images without `/dev/fuse` or `archil` fall back automatically to the direct object API); Zeyluna AI never executes an unpinned remote installer at runtime. Switching a computer between supported providers or recovering a failed VM attaches the same disk without copying workspace archives.
+On FUSE-capable Linux VM providers (`boat`, `daytona`, `e2b`, `novita`, `boxd`, `instabox`, `createos`), Rakazo mounts the computer's disk directly at the workspace root during startup using a per-session disk-scoped mount token, skips tar export and import on start and checkpoint, flushes and unmounts cleanly (`archil unmount`) before stopping, and revokes the session token. The `archil` CLI must be pre-installed in the sandbox image or template for in-guest mounts (images without `/dev/fuse` or `archil` fall back automatically to the direct object API); Rakazo never executes an unpinned remote installer at runtime. Switching a computer between supported providers or recovering a failed VM attaches the same disk without copying workspace archives.
 
-Non-FUSE providers (such as `docker`, `railway`, and `digitalocean`) and stopped-computer file reads access the same disk through its direct object API. Existing computers with a saved local or object-storage home copy their files into the new disk once when it is first attached; if a computer is already running with unsaved local files when remote disks are enabled, Zeyluna AI waits until its next checkpoint to populate the disk instead of shadowing live work. Set `HOME_STORAGE=local` to keep homes on local disk even when `REMOTE_DISK_PROVIDER` is configured. Disabling `REMOTE_DISK_PROVIDER` does not copy files back from remote disks automatically; export or migrate homes before switching back.
+Non-FUSE providers (such as `docker`, `railway`, and `digitalocean`) and stopped-computer file reads access the same disk through its direct object API. Existing computers with a saved local or object-storage home copy their files into the new disk once when it is first attached; if a computer is already running with unsaved local files when remote disks are enabled, Rakazo waits until its next checkpoint to populate the disk instead of shadowing live work. Set `HOME_STORAGE=local` to keep homes on local disk even when `REMOTE_DISK_PROVIDER` is configured. Disabling `REMOTE_DISK_PROVIDER` does not copy files back from remote disks automatically; export or migrate homes before switching back.
 
-**Encryption.** Unlike object-storage home archives, files written through a live FUSE mount are stored as readable POSIX files on the remote disk (protected by the disk provider's transport and at-rest encryption, not Zeyluna AI's `ENCRYPTION_KEY`). Only the API and worker hold `REMOTE_DISK_API_KEY`; sandboxes receive only a single-disk mount token revoked on stop. Custom `REMOTE_DISK_ENDPOINT` and `REMOTE_DISK_OBJECT_ENDPOINT` values require `https://` (`http://` is accepted only for loopback addresses).
+**Encryption.** Unlike object-storage home archives, files written through a live FUSE mount are stored as readable POSIX files on the remote disk (protected by the disk provider's transport and at-rest encryption, not Rakazo's `ENCRYPTION_KEY`). Only the API and worker hold `REMOTE_DISK_API_KEY`; sandboxes receive only a single-disk mount token revoked on stop. Custom `REMOTE_DISK_ENDPOINT` and `REMOTE_DISK_OBJECT_ENDPOINT` values require `https://` (`http://` is accepted only for loopback addresses).
 
 ## Upload size
 

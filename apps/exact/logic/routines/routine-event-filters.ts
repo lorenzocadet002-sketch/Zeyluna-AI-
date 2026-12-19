@@ -3,19 +3,19 @@ import type {
   RoutineEventFilters,
   RoutineEventTrigger,
   RoutineWatch,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   buildRoutineEventFilters,
   ROUTINE_EVENT_CONTAINS_MAX,
   ROUTINE_EVENT_PHRASE_MAX_LENGTH,
   ROUTINE_EVENT_TRIGGERS,
   routineEventTriggers,
-} from "@zeyluna/core/routine-presets";
+} from "@rakazo/core/routine-presets";
 import {
   describeRoutineEventField,
   englishRoutineEventMessage,
   routineEventConditionParts,
-} from "@zeyluna/i18n/routine-event-messages";
+} from "@rakazo/i18n/routine-event-messages";
 import type { Result } from "../../app.contract.d.ts";
 import { Refusal } from "../api/client.ts";
 

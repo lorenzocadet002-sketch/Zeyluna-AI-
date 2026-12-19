@@ -1,5 +1,5 @@
 {
-  "name": "@zeyluna/exact",
+  "name": "@rakazo/exact",
   "private": true,
   "scripts": {
     "parity": "node ../../scripts/feature-map/parity.mjs",
@@ -10,11 +10,11 @@
   },
   "dependencies": {
     "@orpc/contract": "1.16.2",
-    "@zeyluna/contracts": "workspace:*",
-    "@zeyluna/core": "workspace:*",
-    "@zeyluna/i18n": "workspace:*",
-    "@zeyluna/logging": "workspace:*",
-    "@zeyluna/ui-tokens": "workspace:*",
+    "@rakazo/contracts": "workspace:*",
+    "@rakazo/core": "workspace:*",
+    "@rakazo/i18n": "workspace:*",
+    "@rakazo/logging": "workspace:*",
+    "@rakazo/ui-tokens": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {

@@ -1,5 +1,5 @@
-import type { IncomingBotCall } from "@zeyluna/contracts";
-import { followStream } from "@zeyluna/core";
+import type { IncomingBotCall } from "@rakazo/contracts";
+import { followStream } from "@rakazo/core";
 import { useEffect, useState } from "react";
 import { rpc } from "../../lib/query/rpc";
 

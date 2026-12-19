@@ -1,10 +1,10 @@
-import type { ProductAnalytics } from "@zeyluna/adapter-kit";
-import { BillingEmulator } from "@zeyluna/adapters";
-import type { Actor, AnalyticsEvent, AnalyticsPersonProperties } from "@zeyluna/contracts";
-import { BYOK_TIERS } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
-import { asSystem, billingAccountForOrganization, createDb } from "@zeyluna/db";
-import { getLogContext, runWithLogContext } from "@zeyluna/logging";
+import type { ProductAnalytics } from "@rakazo/adapter-kit";
+import { BillingEmulator } from "@rakazo/adapters";
+import type { Actor, AnalyticsEvent, AnalyticsPersonProperties } from "@rakazo/contracts";
+import { BYOK_TIERS } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import { asSystem, billingAccountForOrganization, createDb } from "@rakazo/db";
+import { getLogContext, runWithLogContext } from "@rakazo/logging";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createBillingService, TRIAL_DAYS } from "./billing.js";
 
@@ -21,7 +21,7 @@ dbTests("plan choice funnel", () => {
   const actor: Actor = {
     userId,
     spaceId,
-    email: `funnel-${stamp}@zeyluna.test`,
+    email: `funnel-${stamp}@rakazo.test`,
     isDeploymentOwner: false,
   };
   const provider = new BillingEmulator({ modelCredits: true, namespace: `funnel-${stamp}` });
@@ -54,7 +54,7 @@ dbTests("plan choice funnel", () => {
         data: {
           id: fixture.userId,
           name: "Demo owner",
-          email: `${fixture.userId}@zeyluna.test`,
+          email: `${fixture.userId}@rakazo.test`,
           emailVerified: false,
         },
       });
@@ -134,6 +134,7 @@ dbTests("plan choice funnel", () => {
       { name: "checkout_opened", plan: "credits", interval: "month", amountCents: 2000 },
       { name: "checkout_opened", ...terms },
       { name: "subscription_started", ...terms, billingCustomerId: customer, trial: true },
+      { name: "model_credit_granted" },
       { name: "subscription_first_paid", ...terms, billingCustomerId: customer },
       {
         name: "trial_ended",
@@ -148,6 +149,7 @@ dbTests("plan choice funnel", () => {
       undefined,
       undefined,
       subscriptionId,
+      undefined,
       organizationId,
       subscriptionId,
     ]);
@@ -211,6 +213,7 @@ dbTests("plan choice funnel", () => {
     };
     expect(events.slice(before).filter((event) => event.name !== "checkout_opened")).toEqual([
       { name: "subscription_started", ...terms, trial: true },
+      { name: "model_credit_granted" },
       { name: "trial_ended", ...terms, converted: false, outcome: "payment_failed" },
       { name: "subscription_first_paid", ...terms, paymentDateEstimated: true },
       { name: "payment_recovered", ...terms },

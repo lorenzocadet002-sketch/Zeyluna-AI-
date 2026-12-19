@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
-src="$root/zeyluna-install.sh"
+src="$root/install-images.sh"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 g() { grep -F -e "$1" "$src" >/dev/null || fail "missing $1"; }
 g 'sync_curl_proxy_env'

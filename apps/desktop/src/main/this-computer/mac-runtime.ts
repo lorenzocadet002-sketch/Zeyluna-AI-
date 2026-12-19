@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // What This computer runs on an Apple silicon Mac without Docker, fetched only when it is chosen:
-// the Zeyluna AI server bundle and, unless the person already runs one, the computer runtime. Every
+// the Rakazo server bundle and, unless the person already runs one, the computer runtime. Every
 // download is pinned by size and SHA-256 and checked before it is unpacked.
 import { createHash, randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
@@ -258,7 +257,7 @@ export interface ServerManifest {
   entrypoints: Record<"api" | "worker" | "web" | "migrate", string>;
 }
 
-/** Returns the unpacked `zeyluna-server/` directory and its manifest. */
+/** Returns the unpacked `rakazo-server/` directory and its manifest. */
 export async function installServerBundle(
   deps: RuntimeDeps,
   bundle: ServerBundle,
@@ -270,7 +269,7 @@ export async function installServerBundle(
       () => undefined,
     ),
   );
-  const dir = path.join(root, "zeyluna-server");
+  const dir = path.join(root, "rakazo-server");
   const manifest = JSON.parse(
     await readFile(path.join(dir, "manifest.json"), "utf8"),
   ) as ServerManifest;

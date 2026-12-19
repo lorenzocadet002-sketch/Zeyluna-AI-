@@ -1,5 +1,5 @@
-import { InMemoryRealtimeFanout } from "@zeyluna/adapters";
-import type { PrismaClient } from "@zeyluna/db";
+import { InMemoryRealtimeFanout } from "@rakazo/adapters";
+import type { PrismaClient } from "@rakazo/db";
 
 /** Capture progress at publication: finalization deletes these transient database rows. */
 export class SilenceObserver extends InMemoryRealtimeFanout {

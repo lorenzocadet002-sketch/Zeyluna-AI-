@@ -1,6 +1,6 @@
 import type { Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import type { BillingStatus, PlanLimits, UsageBreakdownInput } from "@zeyluna/contracts";
+import type { BillingStatus, PlanLimits, UsageBreakdownInput } from "@rakazo/contracts";
 import {
   captureScreenshot,
   chooseOption,
@@ -273,13 +273,14 @@ test("account menu shows the usage hint and Usage shows allowances and credits o
           overTime: input.range === "30d" ? monthlyUsage : breakdown.overTime,
           ...(filtered
             ? {
-                totals: { ...point, runs: 14, tokensPartial: true },
+                totals: { ...point, runs: 14, partial: ["inputTokens", "totalTokens"] },
                 models: [
                   {
                     provider: "subscription",
                     model: "claude-sonnet-4-5",
                     ...point,
                     cachedTokens: 0,
+                    partial: ["inputTokens", "totalTokens"],
                   },
                 ],
                 routines: [],
@@ -291,7 +292,7 @@ test("account menu shows the usage hint and Usage shows allowances and credits o
     });
   });
   const stamp = Date.now();
-  await signup(page, `usage-limits-${stamp}@zeyluna.test`, "password12", "Usage limits");
+  await signup(page, `usage-limits-${stamp}@rakazo.test`, "password12", "Usage limits");
   await completeOnboarding(page);
 
   await page.getByTestId("user-menu-trigger").click();
@@ -425,7 +426,7 @@ test("Usage adds up every Space, and breaks it down by Space once there are two"
     return route.fulfill({ json: { json: { ...breakdown, range: input.range } } });
   });
   const stamp = Date.now();
-  await signup(page, `usage-spaces-${stamp}@zeyluna.test`, "password12", "Usage spaces");
+  await signup(page, `usage-spaces-${stamp}@rakazo.test`, "password12", "Usage spaces");
   await completeOnboarding(page);
   const work = await rpc<{ id: string }>(page, "spaces/create", { name: "Work" });
 

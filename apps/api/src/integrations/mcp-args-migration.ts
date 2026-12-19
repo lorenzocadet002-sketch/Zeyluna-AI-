@@ -1,8 +1,8 @@
-import type { SecretStore } from "@zeyluna/adapter-kit";
-import { lockMcpOAuthMaterial, persistPreparedSecret } from "@zeyluna/adapters";
-import type { PrismaClient } from "@zeyluna/db";
-import { serverSecretOwner } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+import type { SecretStore } from "@rakazo/adapter-kit";
+import { lockMcpOAuthMaterial, persistPreparedSecret } from "@rakazo/adapters";
+import type { PrismaClient } from "@rakazo/db";
+import { serverSecretOwner } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import type { McpSecretMaterial } from "./mcp-material.js";
 import { legacyMcpArgs } from "./mcp-material.js";
 

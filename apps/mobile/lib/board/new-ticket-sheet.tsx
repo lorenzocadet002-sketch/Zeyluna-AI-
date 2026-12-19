@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import type { TicketPriority } from "@zeyluna/contracts";
+import type { TicketPriority } from "@rakazo/contracts";
 import {
   TICKET_DESCRIPTION_MAX_LENGTH,
   TICKET_PRIORITIES,
   TICKET_TITLE_MAX_LENGTH,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, StyleSheet, Text } from "react-native";
 import { FormModalSheet } from "../../components/native/form-modal-sheet";

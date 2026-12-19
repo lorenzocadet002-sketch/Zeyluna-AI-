@@ -1,4 +1,4 @@
-import { typeScale } from "@zeyluna/ui-tokens";
+import { typeScale } from "@rakazo/ui-tokens";
 import type { ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import { StyleSheet, Text, View } from "react-native";

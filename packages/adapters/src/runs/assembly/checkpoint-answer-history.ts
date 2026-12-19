@@ -1,7 +1,7 @@
-import type { AgentRunRequest } from "@zeyluna/adapter-kit";
-import { isQuestionAskBlock, resolveAskChoice } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { storedMessageBlocks } from "@zeyluna/db";
+import type { AgentRunRequest } from "@rakazo/adapter-kit";
+import { isQuestionAskBlock, resolveAskChoice } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { storedMessageBlocks } from "@rakazo/db";
 import { neutralizeSpeakerLabels } from "../../runtime/context/history-speakers.js";
 import { messageToAgentHistoryText } from "./reply-context.js";
 

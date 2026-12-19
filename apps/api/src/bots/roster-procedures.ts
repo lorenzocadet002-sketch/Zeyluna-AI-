@@ -1,5 +1,5 @@
-import type { Actor } from "@zeyluna/contracts";
-import type { RosterChange } from "@zeyluna/db";
+import type { Actor } from "@rakazo/contracts";
+import type { RosterChange } from "@rakazo/db";
 
 type RosterScope = (actor: Actor, input: unknown, output: unknown) => RosterChange;
 
@@ -32,6 +32,10 @@ export const ROSTER_PROCEDURES: Record<string, RosterScope> = {
   "bots.duplicate": actorSpace,
   "bots.reorder": actorSpace,
   "bots.update": actorSpace,
+  "bots.distribute": (actor, input) => ({
+    spaceIds: [actor.spaceId],
+    userIds: ids(field(input, "userId")),
+  }),
   "bots.setAccess": actorSpace,
   "bots.restoreInstructions": actorSpace,
   "bots.setComputer": actorSpace,

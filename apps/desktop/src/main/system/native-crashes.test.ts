@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { deferred } from "@zeyluna/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({

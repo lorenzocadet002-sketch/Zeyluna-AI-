@@ -1,3 +1,11 @@
+# Bounded container logs: Docker's default driver never rotates, so they would fill the disk.
+# Same driver and limits as docker-compose.prod.yml.
+x-logging: &logging
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 # What the api and worker both read. Each service adds the keys only it reads, so a process
 # only sees what it uses instead of the whole .env. A key with no value is passed through
 # when .env (or the shell) sets it and left unset otherwise. Keep in sync with the code:
@@ -5,7 +13,7 @@
 x-app-environment: &app-environment # Runtime
   NODE_ENV: ${NODE_ENV:-production}
   # The app's own login, subject to row-level security (docs/self-host-configuration.md#database-roles).
-  DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-zeyluna}
+  DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rakazo}
   REALTIME_DATABASE_URL:
   DB_POOL_MAX:
   DATA_DIR: /data
@@ -44,12 +52,16 @@ x-app-environment: &app-environment # Runtime
   MAX_UPLOAD_SIZE_MB:
   MAX_ATTACHMENTS_PER_MESSAGE:
   WORKSPACE_SAVE_MAX_GB:
-  ZEYLUNA_UPDATE_RESTART_SUPERVISOR: ${ZEYLUNA_UPDATE_RESTART_SUPERVISOR:-}
+  RAKAZO_UPDATE_RESTART_SUPERVISOR:
   TICKET_BOARD_ENABLED:
   AUTH_RATE_LIMIT_ENABLED:
   USER_DEVICES_ENABLED:
-  ZEYLUNA_MESSAGE_USER_MAX_CHARS: ${ZEYLUNA_MESSAGE_USER_MAX_CHARS:-}
-  ZEYLUNA_BOT_MEMORY_MAX_KB: ${ZEYLUNA_BOT_MEMORY_MAX_KB:-}
+  RAKAZO_MESSAGE_USER_MAX_CHARS:
+  RAKAZO_BOT_MEMORY_MAX_KB:
+  RAKAZO_EMBEDDING_MODEL:
+  RAKAZO_EMBEDDING_BASE_URL:
+  RAKAZO_EMBEDDING_API_KEY:
+  RAKAZO_MAX_PARALLEL_SUBAGENTS:
   TEACH_RECORDING_TTL_MS:
   STUCK_WORK_NOTIFY_AFTER_MS:
   STUCK_WORK_EXPIRE_AFTER_MS:
@@ -67,13 +79,14 @@ x-app-environment: &app-environment # Runtime
   EMAIL_FROM:
   EMAIL_REPLY_TO:
   EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
-  ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP: ${ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP:-}
+  RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP:
   EXPO_ACCESS_TOKEN:
   APNS_VOIP_KEY_ID:
   APNS_VOIP_TEAM_ID:
   APNS_VOIP_PRIVATE_KEY:
   APNS_VOIP_ENVIRONMENT:
   APNS_VOIP_BUNDLE_ID:
+  APNS_VOIP_ADDITIONAL_BUNDLE_IDS:
   # Secret storage
   SECRET_STORE: ${SECRET_STORE:-encrypted}
   INFISICAL_URL: ${INFISICAL_URL:-}
@@ -117,36 +130,37 @@ x-app-environment: &app-environment # Runtime
   PI_DEFAULT_MODEL:
   PI_DEFAULT_CREDENTIALS:
   PI_SESSION_RECORDING:
-  ZEYLUNA_LIVE_MODEL_CATALOG: ${ZEYLUNA_LIVE_MODEL_CATALOG:-}
+  RAKAZO_LIVE_MODEL_CATALOG:
   OPENROUTER_API_KEY:
   ANTHROPIC_API_KEY:
   TYPESAFE_API_KEY:
   MAX_TOOL_CALLS_PER_TURN:
+  CODE_MODE_DENO:
   MODEL_STREAM_MAX_RETRIES:
   MODEL_STREAM_TIMEOUT_MS:
   MODEL_CONNECT_TIMEOUT_MS:
   MODEL_CREDIT_OFFERINGS:
   MODEL_STREAM_IDLE_TIMEOUT_MS:
-  ZEYLUNA_LOCAL_MODELS: ${ZEYLUNA_LOCAL_MODELS:-}
-  ZEYLUNA_LOCAL_MODELS_URL: ${ZEYLUNA_LOCAL_MODELS_URL:-}
-  ZEYLUNA_LOCAL_MODELS_API_KEY: ${ZEYLUNA_LOCAL_MODELS_API_KEY:-}
+  RAKAZO_LOCAL_MODELS:
+  RAKAZO_LOCAL_MODELS_URL:
+  RAKAZO_LOCAL_MODELS_API_KEY:
   # Where a localhost model or speech URL goes: the computer running Docker.
-  ZEYLUNA_LOOPBACK_HOST: host.docker.internal
-  ZEYLUNA_LOCAL_VISION_MODELS: ${ZEYLUNA_LOCAL_VISION_MODELS:-}
-  ZEYLUNA_LOCAL_REASONING_MODELS: ${ZEYLUNA_LOCAL_REASONING_MODELS:-}
-  ZEYLUNA_LOCAL_CONTEXT_WINDOW: ${ZEYLUNA_LOCAL_CONTEXT_WINDOW:-}
-  ZEYLUNA_LOCAL_MAX_TOKENS: ${ZEYLUNA_LOCAL_MAX_TOKENS:-}
-  ZEYLUNA_LOCAL_TOKENS_PER_MINUTE: ${ZEYLUNA_LOCAL_TOKENS_PER_MINUTE:-}
-  ZEYLUNA_LOCAL_PROMPT_CACHE: ${ZEYLUNA_LOCAL_PROMPT_CACHE:-}
-  ZEYLUNA_OPENAI_COMPATIBLE_VISION_MODELS: ${ZEYLUNA_OPENAI_COMPATIBLE_VISION_MODELS:-}
-  ZEYLUNA_OPENAI_COMPAT_ALLOW_PUBLIC: ${ZEYLUNA_OPENAI_COMPAT_ALLOW_PUBLIC:-}
-  ZEYLUNA_OPENAI_COMPAT_PRIVATE_HOSTS: ${ZEYLUNA_OPENAI_COMPAT_PRIVATE_HOSTS:-}
-  ZEYLUNA_MODEL_PROVIDER_ALLOWLIST: ${ZEYLUNA_MODEL_PROVIDER_ALLOWLIST:-}
-  ZEYLUNA_AUTO_REVIEW_PROVIDER: ${ZEYLUNA_AUTO_REVIEW_PROVIDER:-}
-  ZEYLUNA_AUTO_REVIEW_MODEL: ${ZEYLUNA_AUTO_REVIEW_MODEL:-}
-  ZEYLUNA_AUTO_REVIEW_MIN_CONFIDENCE: ${ZEYLUNA_AUTO_REVIEW_MIN_CONFIDENCE:-}
-  ZEYLUNA_AUTO_REVIEW_TIMEOUT_MS: ${ZEYLUNA_AUTO_REVIEW_TIMEOUT_MS:-}
-  ZEYLUNA_CREDENTIAL_PROVIDER_ORIGINS: ${ZEYLUNA_CREDENTIAL_PROVIDER_ORIGINS:-}
+  RAKAZO_LOOPBACK_HOST: host.docker.internal
+  RAKAZO_LOCAL_VISION_MODELS:
+  RAKAZO_LOCAL_REASONING_MODELS:
+  RAKAZO_LOCAL_CONTEXT_WINDOW:
+  RAKAZO_LOCAL_MAX_TOKENS:
+  RAKAZO_LOCAL_TOKENS_PER_MINUTE:
+  RAKAZO_LOCAL_PROMPT_CACHE:
+  RAKAZO_OPENAI_COMPATIBLE_VISION_MODELS:
+  RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC:
+  RAKAZO_OPENAI_COMPAT_PRIVATE_HOSTS:
+  RAKAZO_MODEL_PROVIDER_ALLOWLIST:
+  RAKAZO_AUTO_REVIEW_PROVIDER:
+  RAKAZO_AUTO_REVIEW_MODEL:
+  RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE:
+  RAKAZO_AUTO_REVIEW_TIMEOUT_MS:
+  RAKAZO_CREDENTIAL_PROVIDER_ORIGINS:
   RELEASE_WATCH_EVAL_MODEL:
   FISH_TTS_MODEL:
   FISH_ASR_MODEL:
@@ -173,6 +187,7 @@ x-app-environment: &app-environment # Runtime
   MEETING_SIGNING_KEY:
   MEETING_PUBLIC_ORIGIN:
   MEETING_LIVE_VOICE:
+  MEETING_CALENDAR_PROVIDER:
   MEETING_CALENDAR_CLIENT_ID:
   MEETING_CALENDAR_CLIENT_SECRET:
   MEETING_CALENDAR_WEBHOOK_SECRET:
@@ -287,7 +302,7 @@ x-app-environment: &app-environment # Runtime
   RAILWAY_ENVIRONMENT_ID:
   RAILWAY_SANDBOX_REGION:
   RAILWAY_MAX_WORKSPACE_FILE_BYTES:
-  ZEYLUNA_COMPUTER_PROXY: ${ZEYLUNA_COMPUTER_PROXY:-}
+  RAKAZO_COMPUTER_PROXY:
   WUYING_ACCESS_KEY_ID:
   WUYING_ACCESS_KEY_SECRET:
   WUYING_DESKTOP_ID:
@@ -393,9 +408,12 @@ x-app-environment: &app-environment # Runtime
   https_proxy: ${https_proxy:-${HTTPS_PROXY:-}}
   no_proxy: ${no_proxy:-${NO_PROXY:-}}
   # Hosts the proxy must be asked for by name instead of the checked address.
-  ZEYLUNA_PROXY_CONNECT_BY_HOSTNAME_HOSTS: ${ZEYLUNA_PROXY_CONNECT_BY_HOSTNAME_HOSTS:-}
+  RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS:
+
 services:
   postgres:
+    restart: unless-stopped
+    logging: *logging
     image: ${POSTGRES_IMAGE:-postgres:18}
     # A Postgres 16 POSTGRES_IMAGE would ignore these mounts and open an empty database.
     entrypoint:
@@ -413,9 +431,9 @@ services:
       # USER/PASSWORD/DB apply only on first volume init. Keep existing values in
       # .env, or ALTER ROLE / rename in place. Recreate the volume only after backup
       # (or when it is disposable); down -v deletes all DB state.
-      POSTGRES_USER: ${POSTGRES_USER:-zeyluna}
+      POSTGRES_USER: ${POSTGRES_USER:-rakazo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-zeyluna}
+      POSTGRES_DB: ${POSTGRES_DB:-rakazo}
     volumes:
       # Postgres 18 keeps each major version's cluster in /var/lib/postgresql/<major>/docker.
       - postgres:/var/lib/postgresql
@@ -424,12 +442,19 @@ services:
       # upgrade-postgres.sh (docs/self-host-upgrading.md#upgrading-to-postgres-18).
       - pgdata:/var/lib/postgresql/16/docker:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-zeyluna} -d ${POSTGRES_DB:-zeyluna}"]
+      # Over TCP: the temporary server that sets up a new volume answers only on the socket.
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-rakazo} -d ${POSTGRES_DB:-rakazo}",
+        ]
       interval: 3s
       timeout: 5s
       retries: 20
 
   supervisor:
+    restart: unless-stopped
+    logging: *logging
     build:
       context: ../..
       dockerfile: infra/sandboxes/supervisor/Dockerfile
@@ -439,11 +464,11 @@ services:
       SUPERVISOR_HOST: "0.0.0.0"
       SUPERVISOR_PORT: "7091"
       DOCKER_SOCKET: /var/run/docker.sock
-      ZEYLUNA_COMPUTER_IMAGE: zeyluna/computer:local
-      ZEYLUNA_COMPUTER_MEMORY: ${ZEYLUNA_COMPUTER_MEMORY:-2g}
-      ZEYLUNA_COMPUTER_SWAP: ${ZEYLUNA_COMPUTER_SWAP:-0}
-      ZEYLUNA_COMPUTER_CPUS: ${ZEYLUNA_COMPUTER_CPUS:-2}
-      ZEYLUNA_COMPUTER_PIDS_LIMIT: ${ZEYLUNA_COMPUTER_PIDS_LIMIT:-2048}
+      RAKAZO_COMPUTER_IMAGE: rakazo/computer:local
+      RAKAZO_COMPUTER_MEMORY: ${RAKAZO_COMPUTER_MEMORY:-2g}
+      RAKAZO_COMPUTER_SWAP: ${RAKAZO_COMPUTER_SWAP:-0}
+      RAKAZO_COMPUTER_CPUS: ${RAKAZO_COMPUTER_CPUS:-2}
+      RAKAZO_COMPUTER_PIDS_LIMIT: ${RAKAZO_COMPUTER_PIDS_LIMIT:-2048}
       SANDBOX_COMMAND_TIMEOUT_MS: ${SANDBOX_COMMAND_TIMEOUT_MS:-300000}
       SANDBOX_TEAM_SCREEN_LIMIT: ${SANDBOX_TEAM_SCREEN_LIMIT:-0}
       SANDBOX_MAX_COMPUTERS_PER_SPACE: ${SANDBOX_MAX_COMPUTERS_PER_SPACE:-0}
@@ -473,11 +498,12 @@ services:
         condition: service_completed_successfully
 
   computer:
-    image: zeyluna/computer:local
+    image: rakazo/computer:local
     build:
       context: ../sandboxes/computer
     command: ["true"]
     restart: "no"
+    logging: *logging
 
   data-init:
     image: ${BUSYBOX_IMAGE:-busybox:1}
@@ -502,6 +528,7 @@ services:
         "+",
       ]
     restart: "no"
+    logging: *logging
     volumes:
       - ../../data:/data
 
@@ -515,14 +542,20 @@ services:
     working_dir: /app/apps/api
     command: ["pnpm", "db:deploy"]
     restart: "no"
+    logging: *logging
     environment:
-      DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-zeyluna}
-      DATABASE_MIGRATION_URL: postgres://${POSTGRES_USER:-zeyluna}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-zeyluna}
+      DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rakazo}
+      DATABASE_MIGRATION_URL: postgres://${POSTGRES_USER:-rakazo}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rakazo}
+      # Set by the updater and deploy script to the running release's migrations. No default: an
+      # empty value would hold back every deferred migration.
+      RAKAZO_DEPLOYED_MIGRATIONS:
     depends_on:
       postgres:
         condition: service_healthy
 
   api:
+    restart: unless-stopped
+    logging: *logging
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -530,6 +563,9 @@ services:
     # process before its graceful shutdown finishes in-flight requests and jobs.
     working_dir: /app/apps/api
     command: ["node", "--enable-source-maps", "dist/index.js"]
+    # A stop drains requests for up to 20 seconds and hands back running turns; Docker's default
+    # of 10 would kill it first.
+    stop_grace_period: 30s
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
@@ -542,9 +578,7 @@ services:
       BETTER_AUTH_SECRET:
       BETTER_AUTH_URL:
       WEB_ORIGIN:
-      ZEYLUNA_EXTRA_AUTH_ORIGINS: ${ZEYLUNA_EXTRA_AUTH_ORIGINS:-}
-      ZEYLUNA_HOST: ${ZEYLUNA_HOST:-localhost}
-      ZEYLUNA_ALLOWED_HOSTS: ${ZEYLUNA_ALLOWED_HOSTS:-}
+      RAKAZO_EXTRA_AUTH_ORIGINS:
       AUTH_PASSWORD_ENABLED: ${AUTH_PASSWORD_ENABLED:-true}
       AUTH_BREACHED_PASSWORD_CHECK_ENABLED: ${AUTH_BREACHED_PASSWORD_CHECK_ENABLED:-false}
       PASSKEY_APPLE_APP_IDS:
@@ -570,17 +604,20 @@ services:
       APPLE_KEY_ID: ${APPLE_KEY_ID:-}
       APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
       APPLE_PRIVATE_KEY_FILE: ${APPLE_PRIVATE_KEY_FILE:-}
+      AUTH_ENROLLMENT_ORGANIZATION_ID: ${AUTH_ENROLLMENT_ORGANIZATION_ID:-}
       SCIM_BEARER_TOKEN: ${SCIM_BEARER_TOKEN:-}
       SIGNUPS_ENABLED:
-      ZEYLUNA_FIRST_ACCOUNT_SETUP: ${ZEYLUNA_FIRST_ACCOUNT_SETUP:-}
+      RAKAZO_FIRST_ACCOUNT_SETUP:
       SIGNUP_ALLOWLIST:
+      BLOCK_DISPOSABLE_EMAILS:
       SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET:?Set SCREEN_PROXY_SECRET in .env}
-      ZEYLUNA_DESKTOP_STACK_TOKEN: ${ZEYLUNA_DESKTOP_STACK_TOKEN:-}
-      ZEYLUNA_DESKTOP_PHONE_PAIRING: ${ZEYLUNA_DESKTOP_PHONE_PAIRING:-}
-      ZEYLUNA_GIT_SHA: ${ZEYLUNA_GIT_SHA:-}
+      RAKAZO_DESKTOP_STACK_TOKEN:
+      RAKAZO_DESKTOP_PHONE_PAIRING:
+      RAKAZO_GIT_SHA:
       SENTRY_BROWSER_DSN: ${SENTRY_BROWSER_DSN:-}
       PRIVACY_POLICY_URL:
       INBOUND_EMAIL_SECRET:
+      STORE_BILLING_CONFIG:
       STRIPE_SECRET_KEY:
       STRIPE_WEBHOOK_SECRET:
       STRIPE_PRICE_ID:
@@ -588,18 +625,18 @@ services:
       CRISP_WEBSITE_ID:
       PLUGIN_SHARE_CARDS_URL:
       TEAM_CHAT_BOT_ID:
-      SLACK_ZEYLUNA_BOT_ID:
+      SLACK_RAKAZO_BOT_ID:
       SPACE_TEARDOWN_TIMEOUT_MS:
-      ZEYLUNA_MIN_CLIENT_BUILD: ${ZEYLUNA_MIN_CLIENT_BUILD:-}
-      ZEYLUNA_NAV_LINKS: ${ZEYLUNA_NAV_LINKS:-}
-      ZEYLUNA_ADMIN_EMAILS: ${ZEYLUNA_ADMIN_EMAILS:-}
+      RAKAZO_MIN_CLIENT_BUILD:
+      RAKAZO_NAV_LINKS:
+      RAKAZO_ADMIN_EMAILS:
       CREDIT_CODES:
       DEPLOYMENT_VOICE:
       VOICE_SUMMARY_MIN_CHARS:
       MAX_API_KEYS_PER_ACCOUNT:
       API_KEY_REQUESTS_PER_MINUTE:
-      ZEYLUNA_UPDATER_URL: ${ZEYLUNA_UPDATER_URL:-}
-      ZEYLUNA_UPDATER_TOKEN: ${ZEYLUNA_UPDATER_URL:+${ZEYLUNA_UPDATER_TOKEN:-}}
+      RAKAZO_UPDATER_URL:
+      RAKAZO_UPDATER_TOKEN: ${RAKAZO_UPDATER_URL:+${RAKAZO_UPDATER_TOKEN:-}}
     healthcheck:
       test:
         - CMD
@@ -623,6 +660,8 @@ services:
         condition: service_completed_successfully
 
   worker:
+    restart: unless-stopped
+    logging: *logging
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -659,6 +698,8 @@ services:
         condition: service_healthy
 
   web:
+    restart: unless-stopped
+    logging: *logging
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -671,14 +712,14 @@ services:
     environment:
       API_PROXY_TARGET: http://api:3100
       SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET:?Set SCREEN_PROXY_SECRET in .env}
-      ZEYLUNA_HOST: ${ZEYLUNA_HOST:-localhost}
-      ZEYLUNA_ALLOWED_HOSTS: ${ZEYLUNA_ALLOWED_HOSTS:-}
-      ZEYLUNA_CSP_SCRIPT_SRC: ${ZEYLUNA_CSP_SCRIPT_SRC:-}
-      ZEYLUNA_CSP_CONNECT_SRC: ${ZEYLUNA_CSP_CONNECT_SRC:-}
-      ZEYLUNA_THEME: ${ZEYLUNA_THEME:-}
+      RAKAZO_HOST: ${RAKAZO_HOST:-localhost}
+      RAKAZO_ALLOWED_HOSTS: ${RAKAZO_ALLOWED_HOSTS:-}
+      RAKAZO_CSP_SCRIPT_SRC: ${RAKAZO_CSP_SCRIPT_SRC:-}
+      RAKAZO_CSP_CONNECT_SRC: ${RAKAZO_CSP_CONNECT_SRC:-}
+      RAKAZO_THEME: ${RAKAZO_THEME:-}
       CRISP_WEBSITE_ID:
     ports:
-      - "${ZEYLUNA_WEB_BIND:-127.0.0.1}:5173:5173"
+      - "${RAKAZO_WEB_BIND:-127.0.0.1}:5173:5173"
     depends_on:
       - api
 
@@ -689,6 +730,7 @@ services:
     image: ${TAILSCALE_IMAGE:-tailscale/tailscale:v1.94.2@sha256:95e528798bebe75f39b10e74e7051cf51188ee615934f232ba7ad06a3390ffa1}
     profiles: [tailscale-ingress]
     restart: unless-stopped
+    logging: *logging
     security_opt:
       - no-new-privileges:true
     environment:
@@ -712,19 +754,20 @@ services:
     image: ${TAILSCALE_IMAGE:-tailscale/tailscale:v1.94.2@sha256:95e528798bebe75f39b10e74e7051cf51188ee615934f232ba7ad06a3390ffa1}
     profiles: [tailscale]
     restart: unless-stopped
+    logging: *logging
     security_opt:
       - no-new-privileges:true
     environment:
       TS_AUTHKEY: ${TAILSCALE_AUTH_KEY:-}
-      TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-zeyluna}
+      TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-rakazo}
       TS_STATE_DIR: /var/lib/tailscale
       TS_USERSPACE: "true"
       TS_SERVE_CONFIG: /tmp/serve.json
-      ZEYLUNA_SERVE_CONFIG: '{"TCP": {"443": {"HTTPS": true}}, "Web": {"$${TS_CERT_DOMAIN}:443": {"Handlers": {"/": {"Proxy": "http://web:5173"}}}}}'
+      RAKAZO_SERVE_CONFIG: '{"TCP": {"443": {"HTTPS": true}}, "Web": {"$${TS_CERT_DOMAIN}:443": {"Handlers": {"/": {"Proxy": "http://web:5173"}}}}}'
     entrypoint:
       - /bin/sh
       - -c
-      - printf "%s" "$$ZEYLUNA_SERVE_CONFIG" > /tmp/serve.json && exec /usr/local/bin/containerboot
+      - printf "%s" "$$RAKAZO_SERVE_CONFIG" > /tmp/serve.json && exec /usr/local/bin/containerboot
     volumes:
       - tailscale-state:/var/lib/tailscale
     depends_on:

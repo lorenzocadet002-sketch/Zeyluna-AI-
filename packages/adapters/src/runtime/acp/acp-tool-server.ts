@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -6,7 +5,7 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { getLogger } from "@zeyluna/logging";
+import { getLogger } from "@rakazo/logging";
 
 export interface ToolServerTool {
   name: string;
@@ -26,8 +25,8 @@ export interface ToolServer {
 }
 
 /**
- * Lists this turn's Zeyluna AI tools to the agent on a loopback-only MCP endpoint and hands every call
- * to `call`, which runs it the way Zeyluna AI runs any tool, approvals included. A random bearer token
+ * Lists this turn's Rakazo tools to the agent on a loopback-only MCP endpoint and hands every call
+ * to `call`, which runs it the way Rakazo runs any tool, approvals included. A random bearer token
  * minted for the turn is the only way in, and the endpoint closes when the turn ends.
  */
 export async function startToolServer(

@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { createRouterClient } from "@orpc/server";
-import type { MessagingInboundMessage } from "@zeyluna/adapter-kit";
-import { MessagingDelivery } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { MessagingInboundMessage } from "@rakazo/adapter-kit";
+import { MessagingDelivery } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import {
   asSystem,
   createDb,
@@ -13,8 +13,8 @@ import {
   removeSpaceMember,
   runAsSystem,
   runAsTenant,
-} from "@zeyluna/db";
-import { MarkdownMemoryStore } from "@zeyluna/memory";
+} from "@rakazo/db";
+import { MarkdownMemoryStore } from "@rakazo/memory";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";
@@ -61,7 +61,7 @@ describe.skipIf(!enabled)("chat apps on a private bot (API, PostgreSQL)", () => 
   const actor = (userId: string): Actor => ({
     spaceId,
     userId,
-    email: `${userId}@zeyluna.test`,
+    email: `${userId}@rakazo.test`,
     isDeploymentOwner: false,
   });
   const as = (userId: string) =>
@@ -151,10 +151,12 @@ describe.skipIf(!enabled)("chat apps on a private bot (API, PostgreSQL)", () => 
   const recipientsOf = async (text: string) =>
     (
       await system.messagingOutbound.findMany({
-        where: { body: text },
-        select: { identityId: true },
+        where: { identityId: { not: null } },
+        select: { identityId: true, body: true },
       })
-    ).map((row) => row.identityId);
+    )
+      .filter((row) => row.body === text)
+      .map((row) => row.identityId);
 
   beforeAll(async () => {
     owner = createDb(migrationUrl!);
@@ -172,7 +174,7 @@ describe.skipIf(!enabled)("chat apps on a private bot (API, PostgreSQL)", () => 
     ] as const;
     for (const [userId, role] of people) {
       await system.user.create({
-        data: { id: userId, name: userId, email: `${userId}@zeyluna.test`, emailVerified: true },
+        data: { id: userId, name: userId, email: `${userId}@rakazo.test`, emailVerified: true },
       });
       await system.member.create({
         data: { id: `${userId}-member`, organizationId, userId, role, createdAt },

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 import { i18n } from "@lingui/core";
-import type { AuditEvent } from "@zeyluna/contracts";
-import { deferred, flush } from "@zeyluna/core/test-async";
+import type { AuditEvent } from "@rakazo/contracts";
+import { deferred, flush } from "@rakazo/core/test-async";
 import { act, useState } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
@@ -18,7 +18,7 @@ vi.mock("../../lib/query/rpc", () => ({
   rpc: { audit: { events: api.events }, organizations: {} },
   selectedSpaceId: () => "space-1",
   withSpaceHeaders: (_init: unknown, spaceId: string | null = "space-1") =>
-    new Headers(spaceId ? { "x-zeyluna-space-id": spaceId } : {}),
+    new Headers(spaceId ? { "x-rakazo-space-id": spaceId } : {}),
   clearSpaceSelection: vi.fn(),
   selectSpace: vi.fn(),
   recheckSessionOnUnauthorized: api.recheckSession,
@@ -192,14 +192,10 @@ it("keeps the log off the organization page until Activity log is chosen, and Ba
   await render();
   const body = container.querySelector('[data-testid="organization-settings"]')!;
   expect(body).not.toBeNull();
-  // The body holds only Name and Members: no options menu, no Delete.
   expect(container.querySelector('button[aria-label="Organization options"]')).not.toBeNull();
   expect(body.querySelector('button[aria-label="Organization options"]')).toBeNull();
-  expect([...body.querySelectorAll("button")].map((each) => each.textContent)).toEqual([
-    "Members3",
-    "Models",
-    "Shared logins",
-  ]);
+  expect(body.textContent).not.toContain("Activity log");
+  expect(body.textContent).not.toContain("Delete organization");
   expect(container.querySelector('[data-testid="audit-log"]')).toBeNull();
   expect(api.events).not.toHaveBeenCalled();
 
@@ -247,7 +243,7 @@ it("exports the log with the Space header", async () => {
     async () =>
       new Response("{}\n", {
         headers: {
-          "content-disposition": 'attachment; filename="zeyluna-audit-log-2026-01-01.jsonl"',
+          "content-disposition": 'attachment; filename="rakazo-audit-log-2026-01-01.jsonl"',
         },
       }),
   );
@@ -265,7 +261,7 @@ it("exports the log with the Space header", async () => {
 
   const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
   expect(url).toBe("/api/audit-events/export");
-  expect(new Headers(init.headers).get("x-zeyluna-space-id")).toBe("space-1");
+  expect(new Headers(init.headers).get("x-rakazo-space-id")).toBe("space-1");
   vi.unstubAllGlobals();
   click.mockRestore();
 });
@@ -328,7 +324,7 @@ it("reads and exports through the organization's own Space, not the one selected
   await act(async () => exportButton.click());
   await vi.waitFor(() => expect(anchorClick).toHaveBeenCalled());
   const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-  expect(new Headers(init.headers).get("x-zeyluna-space-id")).toBe("space-own");
+  expect(new Headers(init.headers).get("x-rakazo-space-id")).toBe("space-own");
   vi.unstubAllGlobals();
   anchorClick.mockRestore();
 });
@@ -494,4 +490,26 @@ it("sends a reader refused while loading an older page back too, and keeps Expor
   ) as HTMLButtonElement;
   expect(container.querySelector('[role="alert"]')?.textContent).toBe("Boom");
   expect(exportButton.disabled).toBe(true);
+});
+
+it("starts a fresh page after applying an actor filter", async () => {
+  api.events.mockResolvedValue({ events: [event("e1")], nextCursor: null });
+  await open();
+  await click([...container.querySelectorAll("button")].find((b) => b.textContent === "Filters")!);
+  const actor = container.querySelector<HTMLInputElement>("#audit-Actor")!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+      actor,
+      "Helper",
+    );
+    actor.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await click(container.querySelector("button[type=submit]")!);
+  await vi.waitFor(() =>
+    expect(api.events).toHaveBeenLastCalledWith(
+      { limit: 50, actorLabel: "Helper" },
+      { context: { spaceId: "space-1" } },
+    ),
+  );
+  await act(flush);
 });

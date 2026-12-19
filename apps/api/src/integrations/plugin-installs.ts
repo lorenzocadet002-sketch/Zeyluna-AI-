@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { ORPCError } from "@orpc/server";
-import type { SecretStore } from "@zeyluna/adapter-kit";
-import type { PluginMcpServerEntry, PluginRepoFetcher } from "@zeyluna/adapters";
+import type { SecretStore } from "@rakazo/adapter-kit";
+import type { PluginMcpServerEntry, PluginRepoFetcher } from "@rakazo/adapters";
 import {
   buildMcpCredentialBlob,
   isPluginLoadFault,
@@ -10,16 +10,17 @@ import {
   pluginPreviewDto,
   pluginSourceErrorMessage,
   previewPluginInstall,
-} from "@zeyluna/adapters";
-import type { Actor, CapabilityInstall, PluginPart } from "@zeyluna/contracts";
-import { spaceToolKey } from "@zeyluna/contracts";
-import { ClientError, installedPluginParts } from "@zeyluna/core";
-import type { Prisma, PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { Actor, CapabilityInstall, PluginPart } from "@rakazo/contracts";
+import { spaceToolKey } from "@rakazo/contracts";
+import { ClientError, installedPluginParts } from "@rakazo/core";
+import type { Prisma, PrismaClient } from "@rakazo/db";
 import {
   AVAILABILITY_SELECT,
   allowConnectedTool,
   assertNameFreeWhereAvailable,
   assertOwnsSpacesAllowing,
+  assertPersonalToolAllowed,
   assertToolAllowed,
   isUniqueViolation,
   JsonObject,
@@ -33,8 +34,8 @@ import {
   runAsSystemInTransaction,
   spaceAvailability,
   withMcpApprovalTransaction,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { assertNotInOrganization } from "./mcp-servers.js";
 
 export type PluginInstallOAuthInspection = {
@@ -233,7 +234,17 @@ async function addServerRows(
   prepared: PreparedServer[],
   shared: boolean,
 ) {
+  if (!prepared.length) return;
   const installId = install.id;
+  // An account-wide plugin can gain a connector outside its home organization.
+  const inventoryOrganizationId = install.organizationId
+    ? null
+    : (
+        await tx.space.findUniqueOrThrow({
+          where: { id: actor.spaceId },
+          select: { organizationId: true },
+        })
+      ).organizationId;
   for (const { server, stored, index, oauth } of prepared) {
     if (install.organizationId) await assertNotInOrganization(tx, actor, server.endpoint);
     if (stored)
@@ -255,6 +266,7 @@ async function addServerRows(
         userId: install.userId,
         allSpaces: install.allSpaces,
         installId,
+        inventoryOrganizationId,
         organizationId: install.organizationId,
         ...(install.organizationId ? { allBots: true } : {}),
         slug: `${plugin.name.slice(0, 48)}-${suffix}`,
@@ -374,6 +386,20 @@ function installDto(row: {
   };
 }
 
+async function requirePluginPartsAllowed(
+  db: Pick<PrismaClient, "space">,
+  actor: Actor,
+  organizationId: string | null,
+  parts: readonly PluginPart[],
+) {
+  if (organizationId) return;
+  await assertPersonalToolAllowed(
+    db,
+    actor.spaceId,
+    parts.includes("connector") ? "plugin" : "pluginSkills",
+  );
+}
+
 export async function installPlugin(
   deps: PluginInstallDeps,
   actor: Actor,
@@ -409,6 +435,7 @@ export async function installPlugin(
     });
   }
   const servers = parts.includes("connector") ? plugin.mcpServers : [];
+  await requirePluginPartsAllowed(deps.prisma, actor, organizationId, parts);
   if (servers.length) await assertToolAllowed(deps.prisma, actor);
   return withPreparedServers(deps, actor, servers, signal, async (prepared) => {
     const source = plugin.source.gitUrl + (plugin.source.subdir ? `#${plugin.source.subdir}` : "");
@@ -419,6 +446,7 @@ export async function installPlugin(
       const row = await deps.prisma.$transaction(
         async (tx) => {
           await lockPluginInstalls(tx, actor, organizationId);
+          await requirePluginPartsAllowed(tx, actor, organizationId, parts);
           await lockOrganizationEndpoints(tx, organizationId, servers);
           if (
             organizationId &&
@@ -525,6 +553,9 @@ export async function setPluginParts(
   const current = installedPluginParts(installConfig(existing, "reject"));
   const adding = input.parts.filter((part) => !current.includes(part));
   const removing = current.filter((part) => !input.parts.includes(part));
+  // Keep removal available when a policy has changed.
+  if (adding.length)
+    await requirePluginPartsAllowed(deps.prisma, actor, existing.organizationId, adding);
   const plugin = adding.length
     ? await loadPlugin(deps, pinnedSource(existing), existing.digest, signal)
     : null;
@@ -536,6 +567,8 @@ export async function setPluginParts(
     try {
       const save = async (tx: Prisma.TransactionClient) => {
         await lockPluginInstalls(tx, actor, existing.organizationId);
+        if (adding.length)
+          await requirePluginPartsAllowed(tx, actor, existing.organizationId, added);
         await lockOrganizationEndpoints(tx, existing.organizationId, servers);
         const managedId = existing.organizationId
           ? await requireManagedOrganizationId(tx, actor)

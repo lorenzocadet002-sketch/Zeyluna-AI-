@@ -1,15 +1,15 @@
-import type { ZeylunaDesktop, ZeylunaDesktopOAuthCallback } from "@zeyluna/contracts";
+import type { RakazoDesktop, RakazoDesktopOAuthCallback } from "@rakazo/contracts";
 
-export type { ZeylunaDesktop, ZeylunaDesktopOAuthCallback } from "@zeyluna/contracts";
+export type { RakazoDesktop, RakazoDesktopOAuthCallback } from "@rakazo/contracts";
 
 declare global {
   interface Window {
-    zeylunaDesktop?: ZeylunaDesktop;
+    rakazoDesktop?: RakazoDesktop;
   }
 }
 
-export function desktopBridge(): ZeylunaDesktop | undefined {
-  return typeof window === "undefined" ? undefined : window.zeylunaDesktop;
+export function desktopBridge(): RakazoDesktop | undefined {
+  return typeof window === "undefined" ? undefined : window.rakazoDesktop;
 }
 
 /** Which app this is, as measurement names it. */
@@ -18,7 +18,7 @@ export function analyticsSurface(): "desktop" | "web" {
 }
 
 /** The compact `code#state` form the manual paste flow already accepts. */
-export function desktopOAuthCode(callback: ZeylunaDesktopOAuthCallback) {
+export function desktopOAuthCode(callback: RakazoDesktopOAuthCallback) {
   return callback.state === undefined ? callback.code : `${callback.code}#${callback.state}`;
 }
 
@@ -53,7 +53,7 @@ export function onDesktopOAuthCallback(
   });
 }
 
-export function windowChromeKind(desktop?: ZeylunaDesktop): "none" | "darwin" | "controls" {
+export function windowChromeKind(desktop?: RakazoDesktop): "none" | "darwin" | "controls" {
   if (!desktop || desktop.nativeWindowFrame) return "none";
   if (desktop.platform === "darwin") return "darwin";
   return "controls";

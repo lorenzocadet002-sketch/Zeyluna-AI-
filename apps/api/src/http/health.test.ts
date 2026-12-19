@@ -1,8 +1,8 @@
-import { InfisicalSecretStore } from "@zeyluna/adapters";
-import { deferred } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
-import { DatabaseOutage } from "@zeyluna/db";
-import { logSinkHealth } from "@zeyluna/logging";
+import { InfisicalSecretStore } from "@rakazo/adapters";
+import { deferred } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
+import { DatabaseOutage } from "@rakazo/db";
+import { logSinkHealth } from "@rakazo/logging";
 import { describe, expect, it, vi } from "vitest";
 import { infisicalFake } from "../../../../packages/adapters/src/secrets/secret-store-fake.js";
 import {

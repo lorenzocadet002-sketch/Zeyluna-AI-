@@ -10,9 +10,9 @@ function run(scenario: string, args = ["migrate"]) {
   const dir = mkdtempSync(path.join(tmpdir(), "home-storage-test-"));
   try {
     const source = readFileSync(new URL("./home-storage.ts", import.meta.url), "utf8")
-      .replace('"@zeyluna/adapters"', '"./stubs.mjs"')
-      .replace('"@zeyluna/core/node/load-root-env"', '"./stubs.mjs"')
-      .replace('"@zeyluna/db"', '"./stubs.mjs"');
+      .replace('"@rakazo/adapters"', '"./stubs.mjs"')
+      .replace('"@rakazo/core/node/load-root-env"', '"./stubs.mjs"')
+      .replace('"@rakazo/db"', '"./stubs.mjs"');
     writeFileSync(path.join(dir, "cli.mts"), source);
     writeFileSync(
       path.join(dir, "stubs.mjs"),
@@ -38,7 +38,7 @@ export class ObjectAgentHomeStore {
     return ["first", "second"];
   }
   async hydrate(key, options) {
-    if (options?.keepLiveCache) throw Error("must refresh stale caches");
+    if (options?.mount === "reconnect") throw Error("must refresh stale caches");
     console.log("hydrate: " + key);
   }
   async migrateLocal(key, { replaceStored }) {

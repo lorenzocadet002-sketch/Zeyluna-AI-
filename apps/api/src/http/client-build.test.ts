@@ -7,8 +7,8 @@ import {
   CLIENT_SURFACE_HEADER,
   CLIENT_UPDATE_REQUIRED,
   SERVER_BUILD_HEADER,
-} from "@zeyluna/contracts";
-import { getLogContext, runWithLogContext } from "@zeyluna/logging";
+} from "@rakazo/contracts";
+import { getLogContext, runWithLogContext } from "@rakazo/logging";
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import {

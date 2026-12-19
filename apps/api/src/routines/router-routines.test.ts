@@ -1,6 +1,6 @@
 import { createRouterClient } from "@orpc/server";
-import type { Actor } from "@zeyluna/contracts";
-import { Prisma } from "@zeyluna/db";
+import type { Actor } from "@rakazo/contracts";
+import { Prisma } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { appHandler, createRouter, handle } from "../router-test-support.js";
@@ -9,7 +9,7 @@ describe("routine live Codex model validation", () => {
   it.each(["create", "update"] as const)(
     "saves a listed live-only model on %s and rejects an unlisted id",
     async (operation) => {
-      const actor = { userId: "user-1", spaceId: "space-1", email: "user@zeyluna.test" };
+      const actor = { userId: "user-1", spaceId: "space-1", email: "user@rakazo.test" };
       const modelId = "gpt-6-luna-latest";
       const stamp = new Date("2026-01-01T00:00:00Z");
       const row = {
@@ -274,7 +274,7 @@ describe("routines.update", () => {
   const actor = {
     spaceId: "space-1",
     userId: "user-1",
-    email: "user@zeyluna.test",
+    email: "user@rakazo.test",
     isDeploymentOwner: true,
   } satisfies Actor;
   const routine = {
@@ -321,6 +321,9 @@ describe("routines.update", () => {
     const enqueue = vi.fn(async () => undefined);
     const cancel = vi.fn(async () => undefined);
     const prisma = {
+      space: { findFirst: async () => null, findUnique: async () => null },
+      connection: { findMany: async () => [] },
+      spacePolicy: { findUnique: async () => null },
       spaceMember: {
         findMany: vi.fn(async () => [
           { userId: "user-1", member: { user: { name: "Riley", email: "riley@example.test" } } },
@@ -355,6 +358,15 @@ describe("routines.update", () => {
       },
     };
     const handler = appHandler({
+      connectors: {
+        discoverTools: async () => [
+          {
+            name: "list_items",
+            readOnly: true,
+            route: { connectorId: "installed", resourceId: "first", toolName: "list_items" },
+          },
+        ],
+      },
       prisma,
       env: { sandboxProvider: "fake" },
       events: { append: vi.fn(async () => undefined) },
@@ -526,6 +538,16 @@ describe("routines.update", () => {
     expect(await saved({ loud: true })).not.toHaveProperty("watchState");
     expect((await saved({ url: "https://shop.example.com/hats" })).watchState).toBe(Prisma.DbNull);
     expect((await saved({ variant: "Red / L" })).watchState).toBe(Prisma.DbNull);
+  });
+
+  it("binds a replacement tool before the first scheduled check", async () => {
+    const { call, update } = fixture(false, false, {
+      crons: [],
+      watch: { kind: "tool", tool: "list_old", installId: "old" },
+    });
+    const watch = { kind: "tool", tool: "list_items", everyMinutes: 30 };
+    expect((await call({ runAt: undefined, watch })).status).toBe(200);
+    expect(update.mock.calls[0]![0].data.watch).toMatchObject({ installId: "first" });
   });
 
   it("re-arms a watch when its condition changes without clearing the last reading", async () => {
@@ -827,7 +849,7 @@ describe("routine watch creation boundaries", () => {
   const actor = {
     spaceId: "space-1",
     userId: "user-1",
-    email: "user@zeyluna.test",
+    email: "user@rakazo.test",
     isDeploymentOwner: true,
   } satisfies Actor;
 
@@ -1006,14 +1028,14 @@ describe("creator-only inbound event triggers", () => {
         },
         run: { updateManyAndReturn: vi.fn(async () => []) },
       },
-      env: { sandboxProvider: "fake", inboundEmailDomain: "bots.zeyluna.test" },
+      env: { sandboxProvider: "fake", inboundEmailDomain: "bots.rakazo.test" },
       events: { append: vi.fn(async () => undefined) },
       jobs: { enqueue: vi.fn(), cancel: vi.fn() },
     } as unknown as RouterDeps;
     const actor = {
       spaceId: "space-1",
       userId: caller,
-      email: `${caller}@zeyluna.test`,
+      email: `${caller}@rakazo.test`,
       isDeploymentOwner: false,
     } satisfies Actor;
     const client = createRouterClient(createRouter(deps), { context: { actor } as never });
@@ -1113,7 +1135,7 @@ describe("creator-only inbound event triggers", () => {
             actor: {
               spaceId: "space-1",
               userId: caller,
-              email: `${caller}@zeyluna.test`,
+              email: `${caller}@rakazo.test`,
               isDeploymentOwner: false,
             } satisfies Actor,
           } as never,

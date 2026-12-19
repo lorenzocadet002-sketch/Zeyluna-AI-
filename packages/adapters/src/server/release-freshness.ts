@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { deadlineSignal, OFFICIAL_REPO_URL, readBoundedJsonResponse } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging";
+import { deadlineSignal, OFFICIAL_REPO_URL, readBoundedJsonResponse } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging";
 
 const API = `https://api.github.com/repos${new URL(OFFICIAL_REPO_URL).pathname}`;
 const STABLE_TAG = /^v\d+\.\d+\.\d+$/;
@@ -39,7 +38,7 @@ export function createReleaseFreshness(
     const signal = deadlineSignal(TIMEOUT_MS);
     const read = async <T>(path: string): Promise<T> => {
       const response = await fetchImpl(`${API}${path}`, {
-        headers: { accept: "application/vnd.github+json", "user-agent": "Zeyluna AI" },
+        headers: { accept: "application/vnd.github+json", "user-agent": "Rakazo" },
         signal,
       });
       if (!response.ok) throw new Error(`release lookup answered ${response.status}`);

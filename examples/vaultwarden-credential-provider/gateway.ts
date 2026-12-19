@@ -1,5 +1,4 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-// Self-hosted Vaultwarden / Bitwarden external credential provider for Zeyluna AI (ecp1).
+// Self-hosted Vaultwarden / Bitwarden external credential provider for Rakazo (ecp1).
 // Speaks docs/external-credentials.md over a paired, encrypted channel and delegates vault
 // operations to ./bw.ts. Node 24 runs it directly: `node gateway.ts serve`.
 
@@ -510,7 +509,7 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
 }
 
 async function pair() {
-  process.stderr.write("Paste the pairing string from Zeyluna AI, then press Enter: ");
+  process.stderr.write("Paste the pairing string from Rakazo, then press Enter: ");
   const lines = createInterface({ input: process.stdin, terminal: false });
   const { value: line = "" } = await lines[Symbol.asyncIterator]().next();
   lines.close();
@@ -522,7 +521,7 @@ async function pair() {
     !ID.test(userId) ||
     decodeBase64Url(key)?.length !== 32
   ) {
-    console.error("\nThat is not a pairing string. Copy it again from Zeyluna AI.");
+    console.error("\nThat is not a pairing string. Copy it again from Rakazo.");
     process.exitCode = 1;
     return;
   }

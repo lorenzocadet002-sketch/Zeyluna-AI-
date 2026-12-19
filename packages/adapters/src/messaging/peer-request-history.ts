@@ -1,7 +1,7 @@
-import type { MessageBlock } from "@zeyluna/contracts";
-import { ACTIVE_RUN_STATUSES, botMessageContext, isQuietPeerRequest } from "@zeyluna/core";
-import type { Prisma, PrismaClient } from "@zeyluna/db";
-import { readMessageBlocks } from "@zeyluna/db";
+import type { MessageBlock } from "@rakazo/contracts";
+import { ACTIVE_RUN_STATUSES, botMessageContext, isQuietPeerRequest } from "@rakazo/core";
+import type { Prisma, PrismaClient } from "@rakazo/db";
+import { readMessageBlocks } from "@rakazo/db";
 
 /** How many rows to inspect per history read while holding the delivery lock. */
 const OPEN_REQUEST_LOOKBACK = 100;

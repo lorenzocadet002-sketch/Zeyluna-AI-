@@ -1,16 +1,15 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # เริ่มต้นใช้งาน
 
 [English](../getting-started.md) | ไทย
 
-Zeyluna AI ให้ bot AI ที่ทำงานต่อเนื่อง แต่ละตัวมีบทสนทนา ความจำ routine และคอมพิวเตอร์ของตัวเอง
+Rakazo ให้ bot AI ที่ทำงานต่อเนื่อง แต่ละตัวมีบทสนทนา ความจำ routine และคอมพิวเตอร์ของตัวเอง
 และทำงานต่อได้บนเว็บ เดสก์ท็อป และมือถือ
 
 ## เริ่มใช้ bot ตัวแรก
 
-1. ลงชื่อเข้าใช้ที่ [Zeyluna AI](https://github.com/lorenzocadet002-sketch/zeyluna-ai) หรือรัน instance ของคุณเองตาม
+1. ลงชื่อเข้าใช้ที่ [app.rakazo.com](https://app.rakazo.com) หรือรัน instance ของคุณเองตาม
    [คู่มือ self-host](./self-host.md)
-2. เมื่อตั้งค่าบัญชีใหม่ Zeyluna AI จะสร้าง bot ตัวแรกชื่อ **Chief** ให้ บนเว็บและเดสก์ท็อป
+2. เมื่อตั้งค่าบัญชีใหม่ Rakazo จะสร้าง bot ตัวแรกชื่อ **Chief** ให้ บนเว็บและเดสก์ท็อป
    แชทของ Chief จะเปิดโดยอัตโนมัติ บนมือถือ แตะ **Chief** ในรายการ bot หาก space ที่ใช้อยู่
    ยังไม่มี bot ให้เลือก **New bot**
 3. บอกงานของ bot ด้วยภาษาธรรมดา bot จะถามสิ่งที่ยังต้องการ

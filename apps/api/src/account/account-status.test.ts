@@ -1,10 +1,10 @@
-import type * as Db from "@zeyluna/db";
+import type * as Db from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { revokeUserDevices } from "../auth/user-devices.js";
 import type { AccountStatusDeps } from "./account-status.js";
 import { endDeactivatedAccess } from "./account-status.js";
 
-vi.mock("@zeyluna/db", async (original) => ({
+vi.mock("@rakazo/db", async (original) => ({
   ...(await original<typeof Db>()),
   cancelDeactivatedAccountRuns: vi.fn(
     async (_prisma: unknown, events: { notify(threadId: string, seq: number): Promise<void> }) => {
@@ -32,6 +32,7 @@ describe("ending a deactivated account's access", () => {
     const deps = {
       prisma: {
         session: { deleteMany: step("sessions", true) },
+        desktopPushDevice: { deleteMany: step("desktop pushes") },
         callPushDevice: { deleteMany: step("call pushes") },
         messagingLinkCode: { deleteMany: step("link codes") },
         bot: { updateMany: step("screens") },
@@ -47,6 +48,7 @@ describe("ending a deactivated account's access", () => {
     expect(calls).toEqual([
       "sessions",
       "pushes",
+      "desktop pushes",
       "call pushes",
       "link codes",
       "screens",

@@ -53,7 +53,7 @@ describePostgres("deleteBotSection (PostgreSQL)", () => {
       data: {
         id: neighborId,
         name: "Section Neighbor",
-        email: `${neighborId}@zeyluna.test`,
+        email: `${neighborId}@rakazo.test`,
         emailVerified: false,
       },
     });

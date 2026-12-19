@@ -1,5 +1,5 @@
-import { purgeClearedConversationMemory } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
+import { purgeClearedConversationMemory } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
 import type { RouterDeps } from "../router.js";
 import { computerContext } from "../routes/shared.js";
 

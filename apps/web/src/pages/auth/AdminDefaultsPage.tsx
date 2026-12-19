@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Button, buttonVariants, SectionHeading } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
-import { Button, buttonVariants, SectionHeading } from "@zeyluna/ui-web";
 import { ChevronLeft } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 import { ComputerProviderSettings } from "../../components/computers/ComputerProviderSettings";

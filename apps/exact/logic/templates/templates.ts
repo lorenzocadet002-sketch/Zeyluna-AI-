@@ -1,7 +1,7 @@
-import type { Connection, ConnectionCatalogItem } from "@zeyluna/contracts";
-import { isCatalogItemConnected } from "@zeyluna/core/app-catalog";
-import { botTemplateApps } from "@zeyluna/core/bot-templates";
-import { formatCron } from "@zeyluna/core/routine-presets";
+import type { Connection, ConnectionCatalogItem } from "@rakazo/contracts";
+import { isCatalogItemConnected } from "@rakazo/core/app-catalog";
+import { botTemplateApps } from "@rakazo/core/bot-templates";
+import { formatCron } from "@rakazo/core/routine-presets";
 import type { Sources } from "../../app.contract.d.ts";
 import { ApiError, Refusal, reply, rpc } from "../api/client.ts";
 import { initial } from "../common/initial.ts";

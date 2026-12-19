@@ -1,4 +1,3 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Tools and integrations
 
 Configure the services bots reach beyond the model: web search, memory, MCP servers, apps,
@@ -44,7 +43,7 @@ and [Flights](https://docs.parallel.ai/flight-search/flight-search-quickstart) A
 Supermemory, Honcho and Hindsight can run on your own network. In **Settings → Memory**, open **Advanced**, choose **Self-hosted**
 and enter the instance's base URL. The operator must set `MCP_ALLOW_PRIVATE_ENDPOINT=true`; workspace owners can then save a local endpoint. It must
 be loopback or resolve to private addresses (a Compose service name, an RFC1918 or unique-local
-address, or a `.internal` name such as Railway's private network); Zeyluna AI pins the resolved
+address, or a `.internal` name such as Railway's private network); Rakazo pins the resolved
 address for every request. Space members use the saved connection without seeing its key.
 
 A self-hosted Supermemory server must be v0.0.9 or later; run `supermemory-server upgrade` on
@@ -54,18 +53,18 @@ For [Honcho](https://github.com/plastic-labs/honcho), enable `AUTH_USE_AUTH` on 
 server and use an admin JWT from its `scripts/generate_jwt.py --admin` as the key, so each Space
 gets its own workspace. A workspace-scoped JWT works when you enter that workspace. Honcho needs
 its own PostgreSQL with pgvector, an LLM provider, and an embedding provider; set
-`EMBEDDING_VECTOR_DIMENSIONS` before its first start. Zeyluna AI stores only explicitly saved facts
-in Honcho; conversation summaries stay in Zeyluna AI. Bots can forget a saved fact on Honcho v3.2 or
+`EMBEDDING_VECTOR_DIMENSIONS` before its first start. Rakazo stores only explicitly saved facts
+in Honcho; conversation summaries stay in Rakazo. Bots can forget a saved fact on Honcho v3.2 or
 later.
 
 For [Hindsight](https://github.com/vectorize-io/hindsight) 1.0 or later, the key is optional when
-the server has no authentication. Hindsight needs its own LLM provider to extract facts. Zeyluna AI
+the server has no authentication. Hindsight needs its own LLM provider to extract facts. Rakazo
 creates a bank per bot and, for the Shared scope, one per Space. Bank names use the reserved
-`zeyluna-` prefix and fixed-length hashes of the identifiers so legacy identifiers cannot collide.
-It does not configure banks, so set extraction missions in Hindsight if you want them. Zeyluna AI sends each finished turn (unless **Learn from conversations** is off) and the
+`rakazo-` prefix and fixed-length hashes of the identifiers so legacy identifiers cannot collide.
+It does not configure banks, so set extraction missions in Hindsight if you want them. Rakazo sends each finished turn (unless **Learn from conversations** is off) and the
 facts bots save; banks under **Recall from banks** are only read. A bank under **Recall from banks**
 must be on the same Hindsight server or Cloud account; an app that runs Hindsight embedded on its
-own machine keeps its banks there. All names starting with `zeyluna-` are reserved and cannot be
+own machine keeps its banks there. All names starting with `rakazo-` are reserved and cannot be
 listed there, including banks created by another app using that prefix.
 
 ## MCP servers
@@ -76,7 +75,7 @@ owner can attach one on localhost, the same LAN, or a Docker network. Set
 lets bots send [saved credentials](./bot-secrets.md) to HTTPS origins on private addresses. Cloud
 metadata addresses stay blocked. Leave the flag unset on public installs.
 
-Remote MCP servers that use OAuth normally register Zeyluna AI with their provider on the first
+Remote MCP servers that use OAuth normally register Rakazo with their provider on the first
 **Connect OAuth**. Some providers only accept a client you create in their console. When no
 deployment default client covers the server, plugin and MCP server setup surfaces prompt for the
 client ID (and secret, for a confidential client), show the **Redirect URI**
@@ -85,7 +84,7 @@ required authorization parameters for known issuers. You can also enter or updat
 **Advanced** when adding or editing the server. The client is stored encrypted with the server's
 other credentials and survives **Disconnect**; switching to a different client drops the current
 grant. On first use the client is bound to the authorization server the MCP server pointed to, and
-Zeyluna AI refuses to send it anywhere else afterwards. Replacing the client clears the binding.
+Rakazo refuses to send it anywhere else afterwards. Replacing the client clears the binding.
 
 To avoid entering the same client for every user, an admin adds it once under **Admin → Server
 defaults → MCP OAuth clients**: the authorization server's HTTPS issuer URL, the MCP servers that
@@ -111,28 +110,70 @@ malformed value stops the API and worker from starting.
 MCP_OAUTH_DEFAULT_CLIENTS='{"https://issuer.example.com":{"client_id":"your-client-id","client_secret":"your-client-secret","servers":["https://mcp.example.com"],"scope":"read write","authorization_params":"access_type=offline"}}'
 ```
 
-A server that may use a default client discovers its authorization server directly: Zeyluna AI does
+A server that may use a default client discovers its authorization server directly: Rakazo does
 not fall back to metadata served by the MCP server itself, so the issuer's metadata must be
 reachable from the API and worker. That is what keeps the client secret at the issuer the entry is
 keyed by.
 
 ### Servers that need your own OAuth client
 
-Most servers offered under **Browse MCP servers** sign in with one click. These need an OAuth
+Many servers offered under **Browse MCP servers** register automatically. These need an OAuth
 client you create in the provider's console first. In each, register
-`<your web origin>/mcp/oauth/callback` as the redirect URL, then paste the client ID and secret
-when Zeyluna AI asks, or add them once for everyone under **Admin → Server defaults → MCP OAuth
+`<your web origin>/mcp/oauth/callback` as the redirect URL, then paste the client ID and, if required, the secret
+when Rakazo asks, or add them once for everyone under **Admin → Server defaults → MCP OAuth
 clients** with the issuer and servers below.
 
-| Server                                                      | Issuer                        | Servers to list                                                                                   | Create the client                                                                                                                                                                                                                          |
-| ----------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Google Workspace, Search Console, Analytics, BigQuery, Maps | `https://accounts.google.com` | `https://gmailmcp.googleapis.com`, `https://searchconsole.googleapis.com`, and the others you use | [Google Cloud console](https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=web&isAgent=true): a **Web application** client; set **Authorization parameters** to `access_type=offline&prompt=consent` |
-| Slack                                                       | `https://mcp.slack.com`       | `https://mcp.slack.com`                                                                           | [Slack apps](https://api.slack.com/apps): an app internal to your workspace, with the redirect URL under **OAuth & Permissions** and the user scopes for the tools you want ([guide](https://docs.slack.dev/ai/slack-mcp-server))          |
-| HubSpot                                                     | `https://mcp.hubspot.com`     | `https://mcp.hubspot.com`                                                                         | [MCP connectors](https://app.hubspot.com/l/mcp-auth-apps/): **Create MCP connector** ([guide](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-a-custom-mcp-connector))                                       |
-| Asana                                                       | `https://app.asana.com`       | `https://mcp.asana.com`                                                                           | [My apps](https://app.asana.com/0/my-apps): **Create new app**, type **MCP app**, and under **Manage distribution** allow your workspace ([guide](https://developers.asana.com/docs/integrating-with-asanas-mcp-server))                   |
+| Server                                                      | Issuer                        | Servers to list                                                                                   | Create the client                                                                                                                                                                                                                 |
+| ----------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Google Workspace, Search Console, Analytics, BigQuery, Maps | `https://accounts.google.com` | `https://gmailmcp.googleapis.com`, `https://searchconsole.googleapis.com`, and the others you use | [Google Cloud console](https://console.cloud.google.com/auth/clients/create): a **Web application** client; set **Authorization parameters** to `access_type=offline&prompt=consent`                                              |
+| Slack                                                       | `https://mcp.slack.com`       | `https://mcp.slack.com`                                                                           | [Slack apps](https://api.slack.com/apps): an app internal to your workspace, with the redirect URL under **OAuth & Permissions** and the user scopes for the tools you want ([guide](https://docs.slack.dev/ai/slack-mcp-server)) |
+| HubSpot                                                     | `https://mcp.hubspot.com`     | `https://mcp.hubspot.com`                                                                         | [MCP connectors](https://app.hubspot.com/l/mcp-auth-apps/): **Create MCP connector** ([guide](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-a-custom-mcp-connector))                              |
+| Asana                                                       | `https://app.asana.com`       | `https://mcp.asana.com`                                                                           | [My apps](https://app.asana.com/0/my-apps): **Create new app**, type **MCP app**, and under **Manage distribution** allow your workspace ([guide](https://developers.asana.com/docs/integrating-with-asanas-mcp-server))          |
 
-Any other server that asks for a client works the same way: its provider's documentation names
-the console, and the issuer is the authorization server the setup form shows.
+#### Connect multiple Gmail inboxes
+
+Google's **Quick setup for personal use** limits the client to the Google Account that created
+it, even if both inboxes belong to you. For two or more inboxes, follow the
+[Gmail MCP multi-user or custom setup](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server#enable-apis)
+once, starting at **Enable the APIs**.
+
+1. Enable the **Gmail API** and **Gmail MCP API**. Configure the consent screen and Gmail scopes
+   in **Data Access**. For accounts in different Workspace organizations, choose **External**
+   under **Audience**. While testing, add each address under **Test users**. Each organization's
+   administrator must allow the app and the requested access.
+2. Create a **Web application** OAuth client. Select **Use this client for an AI-powered agent**
+   and register the exact redirect URI shown by Rakazo.
+3. Enter the client ID and secret once on the original Gmail server in Rakazo. Sign in and
+   grant access to the first inbox.
+4. In **Manage MCP servers**, open that server's menu and choose **Add account**. Name the
+   inbox, leave **Advanced** unchanged, then choose the other Google Account and grant access.
+   Repeat this step for each additional inbox. Rakazo reuses the client registration and stores
+   separate access and refresh tokens for each inbox.
+
+**Already using Personal mode?** Google may show `403 client_user_mismatch` on its own page
+without returning to Rakazo. Close that page. Retrying with the same Personal client or adding
+test users to it won't unlock another account.
+
+Prepare the new client first. Keep the original server and its assignments. When you're ready
+to sign in again, choose **Edit** on the original Gmail server and replace its client using
+step 3. Saving a different client clears that inbox's old grant. Authorize the original inbox
+again and verify it works before adding the next one. Other saved accounts keep their own
+credentials. If an unfinished account already copied the Personal client, delete only that
+unused entry and repeat step 4. Leave working accounts in place.
+
+#### Other MCP servers
+
+**Meta Ads** advertises automatic registration but can reject a new client before login.
+In a [Meta developer app](https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/ads-mcp-server-get-started),
+add **Create & manage ads with ads MCP server**. In **Facebook Login for Business**, register the
+exact redirect URI shown in Rakazo, including the scheme and port. Even on mobile, use the web
+callback above. Enter the **App ID** as the client ID and leave the secret blank. For a server
+default, use issuer `https://www.facebook.com/ads` and server `https://mcp.facebook.com`.
+The issuer path matters because other Meta tools use different issuers.
+
+Some providers restrict access to approved clients. Check the provider's eligibility rules
+before creating an app. A registration endpoint alone does not guarantee that a provider
+accepts your callback or issues client IDs to new apps.
 
 Composio's own MCP server is offered only while Composio is not set up as this server's
 integration provider, and an offered server is hidden when the connected-app catalog already has
@@ -145,10 +186,10 @@ instead and reads the result from its own sign-in window. A browser and the mobi
 and show the provider's refusal.
 
 Stdio MCP servers can use OAuth too. They do not authorize themselves (the MCP spec has them
-read credentials from the environment), so Zeyluna AI runs the flow for them. They are off unless
+read credentials from the environment), so Rakazo runs the flow for them. They are off unless
 the API and worker have `MCP_STDIO_ENABLED=true` and the command is listed in
 `MCP_STDIO_ALLOWED_COMMANDS`. A stdio server runs inside the API and worker with their access,
-so only admins (verified accounts listed in `ZEYLUNA_ADMIN_EMAILS`) can add or edit one, in
+so only [server admins](./self-host-accounts.md#server-admin-setup) can add or edit one, in
 **Settings** or through an agent import; with no admins listed, nobody can. Bots never add stdio servers. Everyone can still add remote servers, and a
 stdio server an admin added keeps working for everyone it is available to. When adding the
 server, enter the OAuth client, its
@@ -165,12 +206,12 @@ through its environment variables:
   written to a private temporary directory when the process starts, and the variable receives
   the file's path. Use this for packages that read a credentials or token file path.
 
-Zeyluna AI refreshes the grant and restarts the process shortly before an access token it passed
+Rakazo refreshes the grant and restarts the process shortly before an access token it passed
 expires, so a long-running process never keeps a dead token. A process that only receives the
 refresh token refreshes on its own. Temporary files are removed when the process stops.
 
 A server launched as `npx [-y] <package>[@version]` (or `npx -p <package> <bin>`) is not
-downloaded on every start. Zeyluna AI installs the package once, without running its install
+downloaded on every start. Rakazo installs the package once, without running its install
 scripts, with `npm install` into
 `MCP_PACKAGES_DIR` (default `DATA_DIR/mcp-packages`, shared by the API and worker), then runs
 its bin directly; `npx` must still be in `MCP_STDIO_ALLOWED_COMMANDS`. The install has its own
@@ -242,7 +283,7 @@ before the change must disconnect and reconnect Outlook.
 
 `INTEGRATIONS_CATALOG_URL` points API connector search at an
 [integrations.sh](https://integrations.sh/)-compatible catalog, such as a mirror you host. Give the
-base URL. Zeyluna AI appends `api/search`. With the setting unset, **Search public MCP directory** can still
+base URL. Rakazo appends `api/search`. With the setting unset, **Search public MCP directory** can still
 search the public directory on demand. Each service handles its own authorization.
 
 ## Messaging apps
@@ -253,7 +294,22 @@ direct-message and group flows. Teams, WhatsApp, Feishu/Lark, and Photon are dir
 Slack channels use workspace installations; Telegram and iMessage through Sendblue use personal
 group linking.
 
-Each platform turns on when its full set of credentials is present on the API and worker.
+To set up Slack, Microsoft Teams, Telegram and other server chat apps without editing
+`.env`, open **Settings → Messaging → Server chat apps** on web or desktop. Verified
+[server admins](./self-host-accounts.md#server-admin-setup) already have access. If you see **Self-hosted setup**,
+the operator can grant a verified account access to manage all server chat apps without
+granting other admin permissions. Run this once inside the API container:
+
+```sh
+node dist/cli/admin.js messaging access grant you@example.com
+```
+
+Reload Settings, choose **Set up**, copy the webhook URL to the chat app and save its credentials.
+They're encrypted in the database and take effect without a restart. To remove the grant,
+run `node dist/cli/admin.js messaging access revoke you@example.com`. This leaves configured
+apps and server admin access intact. Workspace-based Slack installations keep their own setup.
+
+Alternatively, each platform turns on when its full set of credentials is present on the API and worker.
 Webhooks arrive at `/api/v1/messaging/webhook/<provider>`.
 
 | Platform                    | Settings                                                                                                                                                                                           |
@@ -287,7 +343,7 @@ Telegram groups use personal group linking, like iMessage: each linked member ap
 bot, and the per-room listening settings belong to Slack team conversations only. In BotFather
 run `/setprivacy` on the bot and choose **Disable** (or make it a group admin), or the bot only
 receives group messages that mention it. Broadcast channel posts never start runs. Multiple bots
-can run side by side, allowing one person to link a different Zeyluna AI bot through each.
+can run side by side, allowing one person to link a different Rakazo bot through each.
 
 ### iMessage through Photon
 
@@ -333,11 +389,11 @@ Cross-company distribution has not been verified for this configuration.
 5. Have a Microsoft 365 administrator upload the package to the organization's Teams app catalog
    and allow the app for its intended users. Install that catalog app in Teams and open its
    personal chat.
-6. In Zeyluna AI, pick a bot under **Settings → Messaging**, choose `teams`, and send the code in a
+6. In Rakazo, pick a bot under **Settings → Messaging**, choose `teams`, and send the code in a
    direct message to the Teams app within 10 minutes.
 
 One server registration serves individually linked users; it does not bind the deployment to one
-Zeyluna AI account, space, or bot. Replies use each user's linked conversation, including after a
+Rakazo account, space, or bot. Replies use each user's linked conversation, including after a
 server restart. Teams channels, group chats, and starting a new DM by user address are not
 supported. No Microsoft Graph history permissions are needed.
 
@@ -351,7 +407,7 @@ already published it there; a Developer Portal preview is a separate upload path
 See Microsoft's [custom app installation guide](https://learn.microsoft.com/en-us/microsoftteams/platform/concepts/deploy-and-publish/apps-upload)
 and [app setup policies](https://learn.microsoft.com/en-us/microsoftteams/teams-app-setup-policies).
 Before considering setup complete, link a user in the registration's tenant and verify a
-message/reply roundtrip. Repeat with a second user linked to a different Zeyluna AI bot to check
+message/reply roundtrip. Repeat with a second user linked to a different Rakazo bot to check
 individual routing. A validated package or successful installation alone does not verify message
 delivery.
 
@@ -368,7 +424,7 @@ settings so other workspaces can install it. Enable Slack Events API delivery to
 message/history, channel/user lookup, file read and write, and reaction-write scopes it uses;
 reinstall the Slack app after changing scopes. Socket Mode is not used.
 
-Replies post as the Slack app's bot user, so every Zeyluna AI bot answering in a workspace shows
+Replies post as the Slack app's bot user, so every Rakazo bot answering in a workspace shows
 that one name and icon. Change the name in the app manifest
 (`features.bot_user.display_name`); editing it under App Home does not change what Slack shows.
 The bot's @handle is set when the app is first installed in a workspace and does not follow
@@ -380,7 +436,7 @@ in the workspace, from any of your spaces; the workspace belongs to that bot's s
 another of your bots in that space. A channel's own
 **Bot** setting gives that channel a different bot; **Change bot** moves only the channels
 answering as the workspace's current bot. Each Slack workspace
-belongs to one Zeyluna AI space and one installation owner; installing it from another
+belongs to one Rakazo space and one installation owner; installing it from another
 space is rejected. To DM that bot, use **Link DMs** and send the code in a DM to the
 Slack app. Teammates in the same space can link their own bots the same way.
 Invite the Slack app to channels and mention it to receive replies there. The
@@ -392,7 +448,7 @@ finishes. Channel listening settings currently live in the web/desktop interface
 Tokens are encrypted with the configured secret store. Workers resolve the
 installation for every outbound operation, including queued replies; disconnecting
 an installation stops further delivery and unlinks its personal DMs. Slack's signed
-`app_uninstalled` event also removes the installation. Disconnect removes Zeyluna AI's
+`app_uninstalled` event also removes the installation. Disconnect removes Rakazo's
 local credentials; remove the app in Slack to revoke Slack's installation itself.
 The installation owner must retain space membership and an active bot. Workspace
 installations require a workspace-level bot token without Slack token rotation;
@@ -425,13 +481,13 @@ The key and explicit Space ID are both required. Use a credential whose connecte
 
 ### Connect T3 Code
 
-T3 Code runs agents on a machine you control. Each user connects their own T3 Code environment; it needs no deployment setting, whatever `CLOUD_AGENT_PROVIDER` says, and follows the MCP server's usual access: the Zeyluna AI agents it is assigned to, in the Spaces where it is available. Cloud agents those Zeyluna AI agents launch then run on T3 Code instead of the deployment's provider; ones already running on the deployment's provider stay reachable.
+T3 Code runs agents on a machine you control. Each user connects their own T3 Code environment; it needs no deployment setting, whatever `CLOUD_AGENT_PROVIDER` says, and follows the MCP server's usual access: the Rakazo agents it is assigned to, in the Spaces where it is available. Cloud agents those Rakazo agents launch then run on T3 Code instead of the deployment's provider; ones already running on the deployment's provider stay reachable.
 
 1. In T3 Code, copy the address from **Use T3 Code in another app (MCP)**. It ends in `/mcp`.
-2. In Zeyluna AI, add it under **MCP servers** as a remote server and click **Connect OAuth**.
+2. In Rakazo, add it under **MCP servers** as a remote server and click **Connect OAuth**.
 3. On the T3 Code page that opens, set the access level to **Auto** (without a sign-in code it starts at **Read only**) and approve.
 
-Zeyluna AI identifies a compatible connection by its orchestrator tools and input schemas, an explicit operate grant, and matching OAuth resource and authorization origins, rather than a display name.
+Rakazo identifies a compatible connection by its orchestrator tools and input schemas, an explicit operate grant, and matching OAuth resource and authorization origins, rather than a display name.
 
 With **Read only**, the server is not used for new agents. With **Supervised**, every run that edits files waits for approval in T3 Code, and its card shows it running until then. To change the level, disconnect the server and connect it again; disconnecting ends its running agents as expired. T3 Code also refuses follow-ups and cancellation on threads running above the chosen level, such as full-access threads started in its own UI.
 
@@ -439,7 +495,7 @@ T3 Code's approval lasts 30 days and cannot be renewed. Once it lapses or is rev
 
 The address from step 1 goes through T3 Connect and is public HTTPS. A direct private address, such as a Tailscale one, needs `MCP_ALLOW_PRIVATE_ENDPOINT=true` on the API and worker. That setting is deployment-wide: it lets every user's MCP servers reach private addresses.
 
-A launch with a repository runs in a new worktree of the unarchived T3 Code project whose Git remote matches it, branched from that project's current checkout; a repository with no matching project is rejected. A launch without one uses a scratch folder. Agents use T3 Code's default model or, with none set, the first model of a provider that can run. Images are not supported. Zeyluna AI sends a follow-up only after the agent's run ends; it waits behind a turn started in T3 Code itself. Cancel stops only the agent's current run, or removes a follow-up that has not started. When another run starts on the thread right after the agent's run finishes, as when T3 Code continues on its own, the card follows that run. A follow-up T3 Code holds instead of starting, as after a stopped or failed worktree setup, a provider failure or **Stop** in T3 Code, ends the card as failed after about a minute and is removed from T3 Code's queue where the connection's access allows it. A T3 Code version without the tools Zeyluna AI uses fails the card.
+A launch with a repository runs in a new worktree of the unarchived T3 Code project whose Git remote matches it, branched from that project's current checkout; a repository with no matching project is rejected. A launch without one uses a scratch folder. Agents use T3 Code's default model or, with none set, the first model of a provider that can run. Images are not supported. Rakazo sends a follow-up only after the agent's run ends; it waits behind a turn started in T3 Code itself. Cancel stops only the agent's current run, or removes a follow-up that has not started. When another run starts on the thread right after the agent's run finishes, as when T3 Code continues on its own, the card follows that run. A follow-up T3 Code holds instead of starting, as after a stopped or failed worktree setup, a provider failure or **Stop** in T3 Code, ends the card as failed after about a minute and is removed from T3 Code's queue where the connection's access allows it. A T3 Code version without the tools Rakazo uses fails the card.
 
 The tools are `cloud_agent_launch`, `cloud_agent_status`, `cloud_agent_reply`, and `cloud_agent_cancel`. All three mutations participate in the existing action-approval rules and auto-review policy. As with other consequential tools, an empty rule set and disabled auto-review permit execution by default.
 

@@ -1,5 +1,5 @@
-import { BOT_COLOR_LIST } from "@zeyluna/contracts";
-import { contrastRatio, seededLogoAvatarColor } from "@zeyluna/core";
+import { BOT_COLOR_LIST } from "@rakazo/contracts";
+import { contrastRatio, seededLogoAvatarColor } from "@rakazo/core";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BotAvatar } from "./bot-avatar.js";
@@ -13,7 +13,7 @@ describe("logo-derived avatar prototype", () => {
         `data-color="${expected}"`,
       );
       expect(
-        renderToString(<BotAvatar color="" identity={identity} avatarSet="zeyluna" />),
+        renderToString(<BotAvatar color="" identity={identity} avatarSet="rakazo" />),
       ).toContain(`data-color="${expected}"`);
     }
   });
@@ -50,16 +50,14 @@ describe("logo-derived avatar prototype", () => {
   });
 
   it("leaves an uploaded avatar intact", () => {
-    const html = renderToString(
-      <BotAvatar color="data:image/png;base64,abc" avatarSet="zeyluna" />,
-    );
+    const html = renderToString(<BotAvatar color="data:image/png;base64,abc" avatarSet="rakazo" />);
     expect(html).toContain('src="data:image/png;base64,abc"');
     expect(html).not.toContain("bot-avatar-body.png");
   });
 
   it("leaves a manually selected shape intact", () => {
-    const html = renderToString(<BotAvatar color="#8B5CF6::shape_3" avatarSet="zeyluna" />);
-    expect(html).toContain("zeyluna-shape-avatar");
+    const html = renderToString(<BotAvatar color="#8B5CF6::shape_3" avatarSet="rakazo" />);
+    expect(html).toContain("rakazo-shape-avatar");
     expect(html).not.toContain("bot-avatar-body.png");
   });
 

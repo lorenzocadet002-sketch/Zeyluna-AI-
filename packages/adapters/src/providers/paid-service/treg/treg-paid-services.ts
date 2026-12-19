@@ -6,8 +6,8 @@ import type {
   PaidServiceInput,
   PaidServiceParam,
   PaidServiceProvider,
-} from "@zeyluna/adapter-kit";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { getLogger } from "@rakazo/logging";
 import { z } from "zod";
 import { asRecord, readBoundedText } from "../../../integrations/connector-http.js";
 

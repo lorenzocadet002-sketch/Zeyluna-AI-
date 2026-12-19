@@ -1,8 +1,8 @@
-import type { MessagingInboundMessage } from "@zeyluna/adapter-kit";
-import type { TeamChat } from "@zeyluna/adapters";
-import { toTeamChatInbound } from "@zeyluna/adapters";
-import { SpaceDeletionInProgressError } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+import type { MessagingInboundMessage } from "@rakazo/adapter-kit";
+import type { TeamChat } from "@rakazo/adapters";
+import { toTeamChatInbound } from "@rakazo/adapters";
+import { SpaceDeletionInProgressError } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import type { MessagingInboundDeps } from "./messaging-inbound.js";
 import {
   teamChatSenderCanWakeMessageRoutines,

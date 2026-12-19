@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { socialPresentation } from "../../../../packages/auth/src/social-presentation";
@@ -32,6 +31,38 @@ async function mockSignedOut(page: Page, providers: typeof both | []) {
     route.fulfill({ json: { ...passwordOnly, providers } }),
   );
 }
+
+test("desktop can cancel browser sign-in and start again", async ({ page }, testInfo) => {
+  await mockSignedOut(page, both);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "rakazoDesktop", {
+      value: {
+        platform: "win32",
+        nativeWindowFrame: true,
+        sso: {
+          prepare: async () => ({ nonce: crypto.randomUUID(), challenge: "example" }),
+          onComplete: () => () => {},
+          open: async () => {},
+          cancel: async () => {},
+        },
+      },
+    });
+  });
+  await page.route("**/api/auth/sign-in/social", (route) => {
+    return route.fulfill({ json: { url: "https://identity.example.test/authorize" } });
+  });
+  await page.goto("/sign-in");
+  const google = page.getByRole("button", { name: "Continue with Google" });
+  const start = () =>
+    Promise.all([page.waitForRequest("**/api/auth/sign-in/social"), google.click()]);
+  await start();
+  await expect(google).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Continue with email" })).toBeEnabled();
+  await captureScreenshot(page, testInfo, "desktop-browser-sign-in");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(google).toBeEnabled();
+  await start();
+});
 
 test("sign-in offers Google and Apple before email", async ({ page }, testInfo) => {
   await mockSignedOut(page, both);
@@ -190,7 +221,7 @@ test("returning people see the sign-in method they used last", async ({ page }, 
 });
 
 test("a successful email sign-up is remembered for the next sign-in", async ({ page }) => {
-  await signup(page, `last-used-${Date.now()}@zeyluna.test`, "password12", "Last Used QA");
+  await signup(page, `last-used-${Date.now()}@rakazo.test`, "password12", "Last Used QA");
   const cookie = (await page.context().cookies()).find(({ name }) => name === LAST_SIGN_IN_COOKIE);
   expect(cookie?.value).toBe("email");
   expect(cookie?.httpOnly).toBe(false);
@@ -221,7 +252,7 @@ test("one provider spans the chooser row", async ({ page }, testInfo) => {
 test("sign-in hides the chooser when none are configured", async ({ page }, testInfo) => {
   await mockSignedOut(page, []);
   await page.goto("/sign-in");
-  await expect(page.getByRole("heading", { name: "Sign in to Zeyluna AI" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to Rakazo" })).toBeVisible();
   await expect(page.getByText("Welcome back")).toHaveCount(0);
   await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
@@ -265,7 +296,7 @@ test("linked social accounts use a supported deletion confirmation method", asyn
 }, testInfo) => {
   await signup(
     page,
-    `social-confirmation-${Date.now()}@zeyluna.test`,
+    `social-confirmation-${Date.now()}@rakazo.test`,
     "password12",
     "Confirmation QA",
   );

@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
-
+import type { CapabilityInstall, McpServer } from "@rakazo/contracts";
+import { MCP_OAUTH_CLIENT_REQUIRED } from "@rakazo/contracts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { CapabilityInstall, McpServer } from "@zeyluna/contracts";
-import { MCP_OAUTH_CLIENT_REQUIRED } from "@zeyluna/contracts";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -56,13 +55,13 @@ vi.mock("../../lib/integrations/mcp-connect", () => ({
 vi.mock("../../lib/copy-text", () => ({
   useCopyText: () => [false, api.copy] as const,
 }));
-vi.mock("@zeyluna/chat-ui/web", () => ({
+vi.mock("@rakazo/chat-ui/web", () => ({
   useLinkFavicon: (site: string) => {
     api.favicon(site);
     return { icon: null, unusable: () => undefined };
   },
 }));
-vi.mock("@zeyluna/ui-web", () => {
+vi.mock("@rakazo/ui-web", () => {
   const Container = ({ children, summary }: { children?: ReactNode; summary?: ReactNode }) => (
     <div>
       {summary}
@@ -269,7 +268,7 @@ describe("plugin detail", () => {
     await click("Sign in");
     const alert = container.querySelector('[role="alert"]');
     expect(alert?.querySelector("a")?.getAttribute("href")).toBe(
-      "https://zeyluna.com/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
+      "https://rakazo.com/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
     );
     api.connect.mockRejectedValue(new Error("Could not sign in"));
     await click("Sign in");
@@ -407,8 +406,8 @@ describe("plugin detail", () => {
   );
 
   it("shows inline OAuth client setup when a manageable server needs a client, saves with Google defaults, and signs in", async () => {
-    api.updateServer.mockResolvedValue({});
-    api.connect.mockResolvedValue("connected");
+    api.updateServer.mockResolvedValue({ ...server, oauthClientId: "client-id-1", revision: 2 });
+    api.connect.mockResolvedValueOnce("cancelled").mockResolvedValue("connected");
     const googleInstall = {
       ...install,
       config: {
@@ -424,6 +423,7 @@ describe("plugin detail", () => {
     } as CapabilityInstall;
     const needsClientServer = {
       ...server,
+      revision: 1,
       oauthRedirectUri: "https://deploy.example.test/mcp/oauth/callback",
       health: {
         status: "error",
@@ -465,9 +465,20 @@ describe("plugin detail", () => {
     expect(submitButton.disabled).toBe(false);
 
     await act(async () => submitButton.click());
-    await vi.waitFor(() => expect(api.connect).toHaveBeenCalledWith("server-1", null));
+    await vi.waitFor(() =>
+      expect(api.connect).toHaveBeenCalledWith(
+        "server-1",
+        null,
+        undefined,
+        expect.objectContaining({
+          expectedEndpoint: needsClientServer.endpoint,
+          signal: expect.any(AbortSignal),
+        }),
+      ),
+    );
     expect(api.updateServer).toHaveBeenCalledWith({
       id: "server-1",
+      expectedRevision: needsClientServer.revision,
       config: expect.objectContaining({
         oauthClient: {
           clientId: "client-id-1",
@@ -475,6 +486,21 @@ describe("plugin detail", () => {
         },
       }),
     });
+    // After cancelling, only the newly saved client can reuse the stored secret.
+    await act(async () => setInput(inputs[1]!, ""));
+    expect(submitButton.disabled).toBe(false);
+    await act(async () => setInput(inputs[0]!, "client-id-2"));
+    expect(submitButton.disabled).toBe(true);
+    await act(async () => setInput(inputs[1]!, "client-secret-2"));
+    await act(async () => submitButton.click());
+    expect(api.updateServer).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        expectedRevision: 2,
+        config: expect.objectContaining({
+          oauthClient: expect.objectContaining({ clientId: "client-id-2" }),
+        }),
+      }),
+    );
     expect(onChanged).toHaveBeenCalled();
   });
 

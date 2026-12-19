@@ -10,8 +10,8 @@ import type {
   PaymentWalletProvider,
   PurchaseRequest,
   PurchaseSnapshot,
-} from "@zeyluna/adapter-kit";
-import type { PrismaClient, Purchase } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import type { PrismaClient, Purchase } from "@rakazo/db";
 import { fakeSpendingPrisma } from "../billing/fake-spending.js";
 import {
   readStripeChargeChallenge,

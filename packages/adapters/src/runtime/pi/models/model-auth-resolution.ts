@@ -1,9 +1,9 @@
 import type { OAuthAuth, OAuthCredential } from "@earendil-works/pi-ai";
 import { builtinModels } from "@earendil-works/pi-ai/providers/all";
-import type { ModelCredentialFailedState, ModelCredentialRetireReason } from "@zeyluna/adapter-kit";
-import { canonicalPiProviderId } from "@zeyluna/contracts";
-import { MODEL_SIGN_IN_EXPIRED_ERROR } from "@zeyluna/core";
-import { getLogger } from "@zeyluna/logging";
+import type { ModelCredentialFailedState, ModelCredentialRetireReason } from "@rakazo/adapter-kit";
+import { canonicalPiProviderId } from "@rakazo/contracts";
+import { MODEL_SIGN_IN_EXPIRED_ERROR } from "@rakazo/core";
+import { getLogger } from "@rakazo/logging";
 import type { StoredModelSecret } from "../../../models/model-secret.js";
 import {
   keptModelSettings,
@@ -247,6 +247,8 @@ export function matchesFailedOAuthSecret(
     }
   };
 }
+
+export const CODEX_RESIDENCY_HEADER = "x-openai-internal-codex-residency";
 
 /**
  * Forwarded unvalidated so future regions work without a client update. Never

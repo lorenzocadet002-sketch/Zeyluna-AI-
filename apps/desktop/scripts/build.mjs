@@ -27,6 +27,7 @@ const result = await build({
   format: "esm",
   target: "node24",
   sourcemap: true,
+  minifySyntax: true,
   metafile: true,
   plugins: [zodEnglishLocaleOnly, desktopLocaleCatalogFiles(localeTags)],
   banner: {
@@ -35,11 +36,10 @@ const result = await build({
   external: ["electron", "electron-updater", "koffi", "@sentry/electron"],
   // Only the release workflow's builds report errors; local and agent builds never do.
   define: {
-    "process.env.ZEYLUNA_DESKTOP_RELEASE": JSON.stringify(
-      process.env.ZEYLUNA_DESKTOP_RELEASE ?? "",
-    ),
+    "process.env.RAKAZO_DESKTOP_RELEASE": JSON.stringify(process.env.RAKAZO_DESKTOP_RELEASE ?? ""),
     // Self-hosted builds associated with their own passkey domain (see src/main/auth/passkeys.ts).
-    "process.env.ZEYLUNA_PASSKEY_RP_ID": JSON.stringify(process.env.ZEYLUNA_PASSKEY_RP_ID ?? ""),
+    "process.env.RAKAZO_PASSKEY_RP_ID": JSON.stringify(process.env.RAKAZO_PASSKEY_RP_ID ?? ""),
+    "process.env.RAKAZO_DESKTOP_PUSH": JSON.stringify(process.env.RAKAZO_DESKTOP_PUSH ?? ""),
   },
 });
 
@@ -67,9 +67,7 @@ await build({
   },
   external: ["electron", "electron-updater", "koffi", "@sentry/electron"],
   define: {
-    "process.env.ZEYLUNA_DESKTOP_RELEASE": JSON.stringify(
-      process.env.ZEYLUNA_DESKTOP_RELEASE ?? "",
-    ),
+    "process.env.RAKAZO_DESKTOP_RELEASE": JSON.stringify(process.env.RAKAZO_DESKTOP_RELEASE ?? ""),
   },
 });
 

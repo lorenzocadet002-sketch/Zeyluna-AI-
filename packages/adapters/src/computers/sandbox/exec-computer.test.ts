@@ -1,5 +1,5 @@
-import type { AdapterContext, ComputerRef } from "@zeyluna/adapter-kit";
-import { SandboxFileTooLargeError } from "@zeyluna/adapter-kit";
+import type { AdapterContext, ComputerRef } from "@rakazo/adapter-kit";
+import { SandboxFileTooLargeError } from "@rakazo/adapter-kit";
 import { describe, expect, it, vi } from "vitest";
 import type { RawExec, RawExecEvent } from "./exec-computer.js";
 import { ExecComputer, encodeTarEntry, RawExecChannel, TarReader } from "./exec-computer.js";

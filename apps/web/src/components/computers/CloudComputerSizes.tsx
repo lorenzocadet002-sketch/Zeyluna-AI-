@@ -1,15 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ComputerSize, ComputerSizeSetting, SettingsScope } from "@zeyluna/contracts";
+import type { ComputerSize, ComputerSizeSetting, SettingsScope } from "@rakazo/contracts";
 import {
   applySavedComputerSize,
   computerSizeOptions,
   pickComputerSize,
   SAME_AS_ACCOUNT_SIZE,
-} from "@zeyluna/contracts";
-import { writeSaved } from "@zeyluna/core/query";
-import { computerSizeLabel } from "@zeyluna/i18n/computer-usage";
-import { Button, OptionSelect } from "@zeyluna/ui-web";
+} from "@rakazo/contracts";
+import { writeSaved } from "@rakazo/core/query";
+import { computerSizeLabel } from "@rakazo/i18n/computer-usage";
+import { Button, OptionSelect } from "@rakazo/ui-web";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { Notice } from "../Notice";

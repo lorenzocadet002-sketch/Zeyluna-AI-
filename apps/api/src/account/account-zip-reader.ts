@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { FileHandle } from "node:fs/promises";
 import { Inflate } from "fflate";
 import {
@@ -34,7 +33,7 @@ const ZIP64_EXTRA_TAG = 0x0001;
 
 /** An entry failed to parse or to verify; the caller reports it as unreadable. */
 export class ZipFormatError extends Error {
-  constructor(message = "The file is not a readable Zeyluna AI export.") {
+  constructor(message = "The file is not a readable Rakazo export.") {
     super(message);
     this.name = "ZipFormatError";
   }

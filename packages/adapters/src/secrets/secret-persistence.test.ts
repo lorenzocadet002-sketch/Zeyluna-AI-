@@ -1,12 +1,12 @@
 import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
-import type { AdapterContext, BackgroundJobHandlers } from "@zeyluna/adapter-kit";
-import { BOT_SECRET_VALUE_MAX_LENGTH, encodeLoginSecret } from "@zeyluna/contracts";
-import type { Prisma, PrismaClient } from "@zeyluna/db";
-import { currentDbContext, runAsTenant, withTransactionRetry } from "@zeyluna/db";
+import type { AdapterContext, BackgroundJobHandlers } from "@rakazo/adapter-kit";
+import { BOT_SECRET_VALUE_MAX_LENGTH, encodeLoginSecret } from "@rakazo/contracts";
+import type { Prisma, PrismaClient } from "@rakazo/db";
+import { currentDbContext, runAsTenant, withTransactionRetry } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { McpConnector } from "../mcp/mcp-connector.js";
-import { McpOAuthBroker } from "../mcp/mcp-oauth.js";
 import { McpSession } from "../mcp/mcp-transport.js";
+import { McpOAuthBroker } from "../mcp/oauth/mcp-oauth.js";
 import { retireToReconnectMarker } from "../models/model-credential-refresh.js";
 import { InfisicalSecretStore } from "../providers/secret-store/infisical/infisical-secret-store.js";
 import { InMemoryJobQueue } from "../runs/wakeups/wakeup.js";

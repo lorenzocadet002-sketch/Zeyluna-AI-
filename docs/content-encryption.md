@@ -1,18 +1,19 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Content encryption at rest
 
-Zeyluna AI encrypts user content before it reaches PostgreSQL or the artifact
+Rakazo encrypts user content before it reaches PostgreSQL or the artifact
 directory, so a copied database dump, backup or disk does not reveal it.
 
 ## What is encrypted
 
 | Data                                                                                                                                                                                                                         | Where                                                                         |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Chat messages                                                                                                                                                                                                                | `messages.blocks`, `messages.replyQuotes`                                     |
+| Chat messages, including steering text                                                                                                                                                                                       | `messages.blocks`, `messages.replyQuotes`                                     |
+| Outbound messaging bodies after migration                                                                                                                                                                                    | `messaging_outbound.body`                                                     |
 | Thread events (they repeat message content)                                                                                                                                                                                  | `events.payload`                                                              |
 | Compacted history summaries                                                                                                                                                                                                  | `threads.historyCompactionSummary`                                            |
 | The text that starts each run, answers to a bot's questions included                                                                                                                                                         | `tasks.prompt`                                                                |
-| Team chat voice note transcripts                                                                                                                                                                                             | `external_messages.voiceTranscripts`                                          |
+| Team chat messages and voice note transcripts                                                                                                                                                                                | `external_messages.content`, `external_messages.voiceTranscripts`             |
+| Saved ambient prompts and engagement reasons that can quote team chat messages                                                                                                                                               | `external_messages.batchContext`, `external_messages.engagementReason`        |
 | Text of a direct message whose files are still downloading, in its backup job                                                                                                                                                | `graphile_worker.jobs` (`payload.text`)                                       |
 | Memory documents and their revisions                                                                                                                                                                                         | `memory_documents.content`, `memory_revisions.content`                        |
 | What a reader set on a page's controls (ticks, notes, answers)                                                                                                                                                               | `page_reader_states.values`                                                   |
@@ -21,11 +22,9 @@ directory, so a copied database dump, backup or disk does not reveal it.
 | Vault items (logins, cards, contacts, API credentials and command variables) that `migrate` moved, and later saves to the same vault while encryption is on and `SECRET_STORE` is the default ([vault items](#how-it-works)) | `vault_credentials.ciphertext`                                                |
 | Other credentials, and vault items not yet moved (unchanged scheme)                                                                                                                                                          | `secrets`, `bot_secrets`, `integration_provider_configs`, `vault_credentials` |
 
-Not yet encrypted, planned next: external conversation messages, outbound
-messaging bodies, steering messages, ticket comments, agent skills, taught
-skill playbooks and recordings, and bot instruction history. Names and other
-metadata stay plaintext: bot, group, file and thread names, routine prompts,
-memory paths, timestamps, ids, block kinds and statuses.
+Ticket comments, agent skills, taught skill playbooks and recordings, and bot
+instruction history still use plaintext. Names and other metadata also stay
+readable, including routine prompts, memory paths, timestamps, ids and statuses.
 
 ## Turning it off
 
@@ -48,6 +47,13 @@ read-only and runs across spaces.
 - **Envelope encryption.** Each space has a random 256-bit data key, stored in
   `space_keys` wrapped (AES-256-GCM) by a master key. New content uses the
   space's newest key version; every version still decrypts.
+- **Outbound messages.** Provider thread ids are external and a receipt can
+  outlive its messaging identity. The queue therefore has one installation-wide
+  data key in `space_keys` (`system:messaging_outbound`). Deleting a Space
+  does not shred retained queue bodies. The row id, idempotency key, kind,
+  identity and provider thread authenticate the body. Delivery metadata stays
+  readable. Steering rows reference the original encrypted message and store
+  no separate text.
 - **Master keys.** The default key provider reads them from the environment.
   `ENCRYPTION_MASTER_KEYS="k2:<key>,k1:<key>"` lists them, active first; each
   key is 32 bytes as 64 hex characters or base64 (`openssl rand -hex 32`).
@@ -160,6 +166,17 @@ Does not protect against:
 
 ## Rollout
 
+The schema upgrade prepends a zero-width space to legacy message text
+that looks like an encrypted value. Run a dry run after old writers drain
+to catch any ambiguous values written during the overlap.
+
+Team chat text and outbound bodies start using encryption together when
+the first full migration creates the queue key. Team chat text uses the
+Space key. Voice notes keep their existing encryption during the upgrade.
+The `external_messages.content` line of `status` counts rows with plaintext in
+the message body, saved prompt or engagement reason. Voice notes have
+their own count. To roll back, run `decrypt` before starting old processes.
+
 1. **Back up first.** Take a PostgreSQL backup and a copy of `DATA_DIR`, and
    store `ENCRYPTION_KEY` (and `ENCRYPTION_MASTER_KEYS`, if set) separately.
    Encrypted content is unreadable without them: losing the keys loses the
@@ -167,17 +184,26 @@ Does not protect against:
 2. Optionally set `ENCRYPTION_MASTER_KEYS` on the API and worker so the master
    key is independent of `ENCRYPTION_KEY`.
 3. Deploy. Migrations add `space_keys` and the search index; new content is
-   encrypted from the first request.
+   encrypted from the first request except for team chat text, outbound bodies and vault items.
 4. Once the previous release has stopped (its worker runs until its jobs
    finish), encrypt existing content, then check nothing is left. Vault items
    move to their keys only here, since the previous release cannot read them
    afterwards:
 
    ```bash
-   pnpm --filter @zeyluna/api content-encryption migrate --dry-run
-   pnpm --filter @zeyluna/api content-encryption migrate
-   pnpm --filter @zeyluna/api content-encryption status
+   pnpm --filter @rakazo/api content-encryption migrate --dry-run
+   pnpm --filter @rakazo/api content-encryption migrate
+   pnpm --filter @rakazo/api content-encryption status
    ```
+
+   Only the first real `migrate` creates the outbound key, even on an empty
+   queue. Until then, old workers can read incoming messages and deliver replies.
+   **Drain all old API and worker processes before activating it.** An older
+   sender could deliver ciphertext to a recipient. After migration, check that
+   `messaging_outbound` reports zero plaintext rows and rerun `migrate --dry-run`
+   to authenticate every sealed body. Rerun migration if overlapping writes
+   left plaintext. A legacy body resembling `rkz1:<id>:…` can fail verification.
+   Investigate before proceeding. Never assume a failed decryption is plaintext.
 
    `migrate` works in batches, locks each batch while rewriting it, and can be
    interrupted and rerun. It also upgrades credentials still stored in the
@@ -214,8 +240,8 @@ ciphertext, and releases before this one cannot read vault items under a vault
 key. An item edited while it runs can keep its vault key, so rerun it until it
 reports none changed concurrently. After rolling back to a release that has content encryption, turn
 `CONTENT_ENCRYPTION` back on there and run its `migrate` to encrypt content
-again; vault items stay in the `ENCRYPTION_KEY` format on that release. Vault
-keys stay after `decrypt`, so when deploying this release again later, keep
+again. Vault items stay in the `ENCRYPTION_KEY` format on that release.
+Vault and outbound keys stay after `decrypt`, so when redeploying, keep
 `CONTENT_ENCRYPTION=off` until the previous release has stopped, then turn it on
 and run `migrate`.
 
@@ -226,7 +252,7 @@ Rotate the master key:
 1. Generate a key and put it first: `ENCRYPTION_MASTER_KEYS="k2:<new>,k1:<old>"`
    (omit `k1` if you never set one; the derived `env` key stays available).
 2. Deploy the API and worker with the new value.
-3. `pnpm --filter @zeyluna/api content-encryption rotate` re-wraps every space
+3. `pnpm --filter @rakazo/api content-encryption rotate` re-wraps every space
    key under `k2`. Each new wrap is verified before it replaces the old one.
 4. `status` should list space keys only under `k2`. Remove `k1` once backups
    that depend on it have expired.
@@ -314,8 +340,8 @@ be set, so leave the pair out of the laptop's `.env`, and the key policy must
 allow that principal:
 
 ```bash
-aws login --profile zeyluna-kms
-AWS_KMS_PROFILE=zeyluna-kms pnpm -s --filter @zeyluna/api content-encryption export --bot <bot id> > zeyluna-export.jsonl
+aws login --profile rakazo-kms
+AWS_KMS_PROFILE=rakazo-kms pnpm -s --filter @rakazo/api content-encryption export --bot <bot id> > rakazo-export.jsonl
 ```
 
 ### Wrapped settings
@@ -343,7 +369,7 @@ read, such as `POSTGRES_PASSWORD`, `POSTGRES_APP_PASSWORD` and `SCREEN_PROXY_SEC
 without a key manager stops startup with the variable's name.
 
 Other key managers implement the `KeyProvider` interface in
-`@zeyluna/adapter-kit` (`activeKeyId`, `wrap`, `unwrap`), pass the shared suite in
+`@rakazo/adapter-kit` (`activeKeyId`, `wrap`, `unwrap`), pass the shared suite in
 `packages/adapters/src/secrets/key-provider-conformance.test.ts`, and are selected in
 `keyManagerFromEnv`. A provider only wraps 32-byte data keys: one per space
 key and one per wrapped setting, never per stored message or file.

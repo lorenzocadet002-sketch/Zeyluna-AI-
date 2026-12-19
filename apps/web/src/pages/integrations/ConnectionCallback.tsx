@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@zeyluna/ui-web";
+import { Button } from "@rakazo/ui-web";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageLoading } from "../../components/PageLoading";
@@ -43,7 +42,7 @@ export function ConnectionCallbackPage({
           <Trans>Could not connect</Trans>
         </div>
         <Button type="button" className="mt-5" onClick={() => navigate(settingsPath)}>
-          <Trans>Return to Zeyluna AI</Trans>
+          <Trans>Return to Rakazo</Trans>
         </Button>
       </div>
     </div>

@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { Api, Model } from "@earendil-works/pi-ai";
 import { getSupportedThinkingLevels } from "@earendil-works/pi-ai";
 import { builtinModels } from "@earendil-works/pi-ai/providers/all";
@@ -8,14 +7,14 @@ import type {
   ModelOAuthSignInMode,
   ModelRoutingField,
   ThinkingLevel,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   assertHeaderSafeApiKey,
   ConnectionSetupError,
   canonicalPiProviderId,
   DEFAULT_MODEL_CONTEXT_WINDOW,
   trimEndChars,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   approvedModelCreditOffering,
   modelCreditOfferings,
@@ -30,11 +29,11 @@ import {
   modelProviderAllowlist,
 } from "../../../models/model-provider-allowlist.js";
 import { modelProviderDefinition } from "../../../models/model-provider-registry.js";
-import { zeylunaProviderBlocked } from "../../../models/zeyluna-provider-policy.js";
 import { MODEL_CONNECT_TIMEOUT_MS } from "../pi-runtime-limits.js";
 import { maximumModelCallCost } from "../usage/pi-usage.js";
 import { LOCAL_PROVIDER_ID, registerLocalProvider } from "./pi-local-provider.js";
 import { applyPiModelCompatibility } from "./pi-model-compat.js";
+import { loadProviderOAuth } from "./pi-oauth.js";
 import {
   OPENAI_COMPATIBLE_PROVIDER_ID,
   probeOpenAiCompatibleModels,
@@ -116,7 +115,7 @@ export function hiddenCatalogModel(entry: { provider: string; id: string }): boo
 const hiddenCatalogKeys = new Set<string>();
 const pricedCatalogKeys = new Set<string>();
 
-/** Zeyluna AI credits reserve a call's price before sending it, so they only run a model with one. */
+/** Rakazo credits reserve a call's price before sending it, so they only run a model with one. */
 export function creditsCanPriceModel(entry: { provider: string; id: string }): boolean {
   if (modelCreditOfferings()) return Boolean(approvedModelCreditOffering(entry.provider, entry.id));
   listPiCatalog();
@@ -230,7 +229,7 @@ export function listPiCatalog(): PiCatalogEntry[] {
   const allowlist = modelProviderAllowlist();
   if (allowlist === null) return cachedCatalog;
   // Built once per distinct list, not once per call: the catalog filters run per entry.
-  const key = process.env.ZEYLUNA_MODEL_PROVIDER_ALLOWLIST?.trim() ?? "";
+  const key = process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST?.trim() ?? "";
   if (filteredCatalogKey === key) return filteredCatalogEntries ?? cachedCatalog;
   const entries = cachedCatalog.flatMap((entry) => {
     if (!modelProviderAllowed(allowlist, entry.provider)) return [];
@@ -258,20 +257,15 @@ function buildPiCatalog(): PiCatalogEntry[] {
   );
   const entries: PiCatalogEntry[] = [];
   for (const provider of models.getProviders()) {
-    // Zeyluna policy: no OAuth/CLI subscription. Subscription-only
-    // providers disappear from the catalog; the others keep only their
-    // API-key path (see zeyluna-provider-policy.ts).
-    if (zeylunaProviderBlocked(provider.id)) continue;
     const definition = modelProviderDefinition(provider.id);
     const providerName = definition?.displayName ?? provider.name;
     const apiKey = Boolean(provider.auth.apiKey);
-    // Subscription OAuth locked: never offered, even if the upstream
-    // registry knows it. Only the API key (or local) connects.
-    const oauth = false;
-    const auth: PiCatalogAuth = "api-key";
-    const signInMeta = undefined;
-    const oauthLabel = undefined;
-    const subscription = false;
+    const oauthAuth = loadProviderOAuth(provider.id);
+    const oauth = Boolean(oauthAuth);
+    const auth: PiCatalogAuth = apiKey && oauth ? "both" : oauth ? "oauth" : "api-key";
+    const signInMeta = definition?.signIn;
+    const oauthLabel = signInMeta?.loginLabel ?? oauthAuth?.loginLabel ?? oauthAuth?.name;
+    const subscription = Boolean(oauthAuth?.isSubscription);
     const billing = catalogBilling(provider.id, providerName, {
       apiKey,
       oauth,
@@ -375,6 +369,12 @@ function latestMarkerStart(label: string): number {
  * recency claim, so it lands on families like Claude Opus 4.5 while the actually newest models
  * (Claude Opus 5, Claude Fable 5) carry no marker at all. Read straight off a picker it says the
  * opposite of the truth, so state what the id really does instead.
+ *
+ * Likewise, when an undated rolling model id (with no dated snapshot sibling) carries a trailing
+ * snapshot date in its bundled display name (e.g. `deepseek-v4.1-flash` labeled
+ * `DeepSeek V4.1 Flash 1017`), the provider can advance the model behind that id in place while
+ * the bundled date stays stale. Strip that trailing date unless the id itself pins it or sits
+ * beside a dated sibling.
  */
 export function catalogModelLabel(
   id: string,
@@ -383,10 +383,47 @@ export function catalogModelLabel(
 ): string {
   const label = name || id;
   const marker = latestMarkerStart(label);
-  if (marker < 0) return label;
-  const base = label.slice(0, marker).trim();
-  if (!base) return label;
-  return isAliasModelId(id, providerModelIds) ? `${base} (auto-updates)` : base;
+  if (marker >= 0) {
+    const base = label.slice(0, marker).trim();
+    if (!base) return label;
+    return isAliasModelId(id, providerModelIds) ? `${base} (auto-updates)` : base;
+  }
+  const snapshot = trailingSnapshotDate(label);
+  if (
+    snapshot &&
+    !idHasSnapshotDate(id, snapshot.digits) &&
+    !isAliasModelId(id, providerModelIds)
+  ) {
+    return label.slice(0, snapshot.start);
+  }
+  return label;
+}
+
+/** Trailing 4-, 6-, or 8-digit snapshot date token preceded by whitespace and a non-empty base. */
+function trailingSnapshotDate(label: string): { start: number; digits: string } | undefined {
+  let end = label.length;
+  while (end > 0 && /\s/.test(label[end - 1]!)) end--;
+  let digitStart = end;
+  while (digitStart > 0 && /[0-9]/.test(label[digitStart - 1]!)) digitStart--;
+  const digitLen = end - digitStart;
+  if (digitLen !== 4 && digitLen !== 6 && digitLen !== 8) return undefined;
+  if (digitStart === 0 || !/\s/.test(label[digitStart - 1]!)) return undefined;
+  let baseEnd = digitStart;
+  while (baseEnd > 0 && /\s/.test(label[baseEnd - 1]!)) baseEnd--;
+  if (baseEnd === 0) return undefined;
+  return { start: baseEnd, digits: label.slice(digitStart, end) };
+}
+
+function idHasSnapshotDate(id: string, digits: string): boolean {
+  let idx = id.indexOf(digits);
+  while (idx !== -1) {
+    const beforeOk = idx === 0 || !/[0-9]/.test(id[idx - 1]!);
+    const afterIdx = idx + digits.length;
+    const afterOk = afterIdx === id.length || !/[0-9]/.test(id[afterIdx]!);
+    if (beforeOk && afterOk) return true;
+    idx = id.indexOf(digits, idx + 1);
+  }
+  return false;
 }
 
 /**
@@ -409,18 +446,18 @@ function catalogBilling(
   const signInMeta = modelProviderDefinition(providerId)?.signIn;
   if (signInMeta) return signInMeta.billing;
   if (providerId === LOCAL_PROVIDER_ID) {
-    return "Runs on infrastructure configured by the server operator. No model charges from Zeyluna AI.";
+    return "Runs on infrastructure configured by the server operator. No model charges from Rakazo.";
   }
   if (providerId === OPENAI_COMPATIBLE_PROVIDER_ID) {
-    return "Runs on a URL you control. Zeyluna AI does not pay for model usage.";
+    return "Runs on a URL you control. Rakazo does not pay for model usage.";
   }
   if (opts.oauth && !opts.apiKey) {
-    return `${name} subscription login is not in the Zeyluna AI UI yet. Skip if this deployment already has credentials.`;
+    return `${name} subscription login is not in the Rakazo UI yet. Skip if this deployment already has credentials.`;
   }
   if (opts.apiKey) {
-    return `Uses your ${name} API key. Zeyluna AI does not pay for model usage.`;
+    return `Uses your ${name} API key. Rakazo does not pay for model usage.`;
   }
-  return `Uses your ${name} key. Zeyluna AI does not pay for model usage.`;
+  return `Uses your ${name} key. Rakazo does not pay for model usage.`;
 }
 
 export const scriptedCatalogEntry: PiCatalogEntry = {

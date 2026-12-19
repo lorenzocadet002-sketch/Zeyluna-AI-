@@ -1,13 +1,13 @@
-import type { AdapterContext } from "@zeyluna/adapter-kit";
-import { devSandboxTemplateDeleteJob } from "@zeyluna/adapter-kit";
+import type { AdapterContext } from "@rakazo/adapter-kit";
+import { devSandboxTemplateDeleteJob } from "@rakazo/adapter-kit";
 import {
   destroyBot,
   forgetPageShareSecrets,
   removeDeletedBotsFromLegacyTeamHome,
   toComputerRef,
-} from "@zeyluna/adapters";
-import { requestDeadline } from "@zeyluna/core";
-import type { HeldLease, Prisma, ThreadEvents } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import { requestDeadline } from "@rakazo/core";
+import type { HeldLease, Prisma, ThreadEvents } from "@rakazo/db";
 import {
   accountDepartureTransferSpaces,
   assertLeaseHeld,
@@ -33,8 +33,8 @@ import {
   setOrganizationDeletionLease,
   withLease,
   withTransactionRetry,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import type { BillingService } from "../billing/billing.js";
 import { DELETABLE_COMPUTER_SELECT, deleteUnusedComputer } from "../computers/computer-deletion.js";
 import { cleanOrganizationConnections } from "../integrations/organization-connection-deletion.js";
@@ -147,6 +147,12 @@ export async function deleteAccountContent(
       await handBack(claim);
       lease.signal.throwIfAborted();
     }
+    // The auth hook deletes the user after this lease ends. Keep workspace setup
+    // closed across that gap and any retry after partial teardown.
+    await deps.prisma.$transaction(async (tx) => {
+      await assertLeaseHeld(tx, lease);
+      await tx.user.updateMany({ where: { id: userId }, data: { accountTeardownStarted: true } });
+    });
     stage = "teardown";
     // Then leave other people's Spaces, so what this account made there passes to their owners
     // instead of being torn down with it. None of them is claimed above: each keeps another full

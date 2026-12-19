@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { AssistantMessage, Message, ToolCall } from "@earendil-works/pi-ai";
-import type { AgentRunRequest, AgentSteeringMessage } from "@zeyluna/adapter-kit";
-import { TOOL_STEP_CALLS_KEPT, toolStepOutcomeText } from "@zeyluna/core";
+import type { AgentRunRequest, AgentSteeringMessage } from "@rakazo/adapter-kit";
+import { TOOL_STEP_CALLS_KEPT, toolStepOutcomeText } from "@rakazo/core";
 import {
   bounded,
   IMAGE_NOT_KEPT,
@@ -17,8 +17,9 @@ import {
   toolNotAvailableNote,
 } from "../context/history-replay.prompt.js";
 import { neutralizeSpeakerLabels } from "../context/history-speakers.js";
+import { turnCache } from "../context/turn-cache.js";
 import { readTurnTranscript } from "./pi-runtime-transcript.js";
-import { normalizeAgentToolName } from "./tools/pi-runtime-tools.js";
+import { normalizeAgentToolName } from "./tools/pi-runtime-tool-names.js";
 
 export function toPiImages(images: AgentRunRequest["currentTurnImages"]) {
   return (images ?? []).map((image) => ({
@@ -32,14 +33,18 @@ export function toPiImages(images: AgentRunRequest["currentTurnImages"]) {
  * Bump when the shape of replayed history changes (roles, labels, tool steps, images), so runs
  * record which replay format they used. Part of the prompt version.
  */
-export const HISTORY_FORMAT_VERSION = 6;
+export const HISTORY_FORMAT_VERSION = 7;
 
 /**
  * Provider, api and model stamped on replayed own replies. None matches a real model, so Pi
  * replays them as plain text from another model: no signatures or reasoning, same on every provider.
  */
-const HISTORY_ASSISTANT = { api: "zeyluna-history", provider: "zeyluna-history", model: "history" };
-const NO_USAGE = {
+export const HISTORY_ASSISTANT = {
+  api: "rakazo-history",
+  provider: "rakazo-history",
+  model: "history",
+};
+export const NO_USAGE = {
   input: 0,
   output: 0,
   cacheRead: 0,
@@ -49,9 +54,9 @@ const NO_USAGE = {
 };
 
 type HistoryMessage = Message & {
-  zeylunaHistory: true;
-  zeylunaMessageId?: string;
-  zeylunaCreatedAt?: string;
+  rakazoHistory: true;
+  rakazoMessageId?: string;
+  rakazoCreatedAt?: string;
 };
 
 type HistoryEntry = AgentRunRequest["history"][number];
@@ -61,7 +66,7 @@ type HistoryStep = Extract<
 >["steps"][number];
 type HistoryCommon = Pick<
   HistoryMessage,
-  "timestamp" | "zeylunaHistory" | "zeylunaMessageId" | "zeylunaCreatedAt"
+  "timestamp" | "rakazoHistory" | "rakazoMessageId" | "rakazoCreatedAt"
 >;
 
 /** The bot's words before a step, capped as the text form caps step notes. */
@@ -367,9 +372,9 @@ export function toHistory(
     const created = m.createdAt ? Date.parse(m.createdAt) : Number.NaN;
     const common = {
       timestamp: Number.isNaN(created) ? 0 : created,
-      zeylunaHistory: true as const,
-      zeylunaMessageId: m.id,
-      zeylunaCreatedAt: m.createdAt,
+      rakazoHistory: true as const,
+      rakazoMessageId: m.id,
+      rakazoCreatedAt: m.createdAt,
     };
     const turn = stored.turns.get(index);
     // The whole turn goes in under its reply, as sent: its prompt with that turn's notes, each
@@ -385,7 +390,8 @@ export function toHistory(
             ...message,
             ...(message.role === "assistant" ? { usage: NO_USAGE } : {}),
             ...common,
-            ...(prompt && at === prompt.at ? { zeylunaMessageId: prompt.id } : {}),
+            ...(turn.cache && at === turn.messages.length - 1 ? { [turnCache]: turn.cache } : {}),
+            ...(prompt && at === prompt.at ? { rakazoMessageId: prompt.id } : {}),
           }) as HistoryMessage,
       );
     }
@@ -441,7 +447,7 @@ export function toHistory(
 export function isHistoryReply(message: Message | undefined): boolean {
   return (
     (message?.role === "assistant" || message?.role === "toolResult") &&
-    Boolean((message as Message & { zeylunaHistory?: true }).zeylunaHistory)
+    Boolean((message as Message & { rakazoHistory?: true }).rakazoHistory)
   );
 }
 

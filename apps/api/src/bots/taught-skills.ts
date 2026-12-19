@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { ORPCError } from "@orpc/server";
-import type { AgentHomeStore, JobPublisher, SandboxProvider } from "@zeyluna/adapter-kit";
+import type { AgentHomeStore, JobPublisher, SandboxProvider } from "@rakazo/adapter-kit";
 import {
   createAdapterContext,
   skillTeachingExpireJob,
   skillTeachingExpireJobKey,
-} from "@zeyluna/adapter-kit";
-import type { TaughtSkillRow, TeachComputerInput } from "@zeyluna/adapters";
+} from "@rakazo/adapter-kit";
+import type { TaughtSkillRow, TeachComputerInput } from "@rakazo/adapters";
 import {
   acquireComputerExecutionLease,
   anotherPersonHoldsControl,
@@ -27,9 +27,9 @@ import {
   sandboxKindCapabilities,
   screenLeaseIdForRun,
   wakeRun,
-} from "@zeyluna/adapters";
-import type { Actor, MessageBlock, TaughtSkill } from "@zeyluna/contracts";
-import type { SkillPlaybook, TeachRecordingEvent } from "@zeyluna/core";
+} from "@rakazo/adapters";
+import type { Actor, MessageBlock, TaughtSkill } from "@rakazo/contracts";
+import type { SkillPlaybook, TeachRecordingEvent } from "@rakazo/core";
 import {
   ACTIVE_RUN_STATUSES,
   buildPlaybookFromRecording,
@@ -38,8 +38,8 @@ import {
   formatSkillRunPrompt,
   runStatusSources,
   teachRecordingTtlMs,
-} from "@zeyluna/core";
-import type { createRepos, PrismaClient, ThreadEvents } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { createRepos, PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   assertCanChangeBot,
   canViewBot,
@@ -53,8 +53,8 @@ import {
   storedMessageBlocks,
   taughtSkillChatId,
   taughtSkillVisibleWhere,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { getComputerBot, takeComputerControl } from "../computers/computer-control.js";
 
 export interface TaughtSkillsDeps {

@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type {
   BotSecretMetadata,
   CredentialProvidersStatus,
   ProviderLogin,
   SettingsScope,
-} from "@zeyluna/contracts";
-import { deferred, flush } from "@zeyluna/core/test-async";
+} from "@rakazo/contracts";
+import { deferred, flush } from "@rakazo/core/test-async";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";

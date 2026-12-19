@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { MessagingInboundMessage, MessagingSurface } from "@zeyluna/adapter-kit";
-import { messagingInboundSettleJob, messagingInboundSettleJobKey } from "@zeyluna/adapter-kit";
+import type { MessagingInboundMessage, MessagingSurface } from "@rakazo/adapter-kit";
+import { messagingInboundSettleJob, messagingInboundSettleJobKey } from "@rakazo/adapter-kit";
 import {
   GraphileJobPublisher,
   inboundDeliveryClientNonce,
@@ -10,9 +10,9 @@ import {
   ownerStopKey,
   sealSettleText,
   settleInboundMessage,
-} from "@zeyluna/adapters";
-import { deferred } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import { deferred } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
 import {
   asSystem,
   createDb,
@@ -22,7 +22,7 @@ import {
   provisionMessagingIdentity,
   runAsSystem,
   runAsTenant,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createMessagingInboundHandler } from "./messaging-inbound.js";
 
@@ -126,7 +126,7 @@ describe.skipIf(!enabled)("group roster versioning under concurrency (PostgreSQL
         data: {
           id: ids.userId,
           name: ids.userId,
-          email: `${ids.userId}@zeyluna.test`,
+          email: `${ids.userId}@rakazo.test`,
           emailVerified: false,
         },
       });

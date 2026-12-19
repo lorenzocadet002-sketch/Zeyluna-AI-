@@ -1,4 +1,4 @@
-import type { Artifact } from "@zeyluna/contracts";
+import type { Artifact } from "@rakazo/contracts";
 import type { File } from "expo-file-system";
 import { captureApiRequestContext } from "../api/api";
 import { assertSpaceScope } from "../query/query";

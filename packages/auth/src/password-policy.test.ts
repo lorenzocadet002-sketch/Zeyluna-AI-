@@ -1,4 +1,4 @@
-import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@zeyluna/core";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@rakazo/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAuth } from "./index.js";
 
@@ -10,8 +10,8 @@ vi.mock("better-auth/adapters/prisma", async () => {
       memoryAdapter(prisma.authData),
   };
 });
-vi.mock("@zeyluna/db", () => ({
-  bootstrapUserSpace: vi.fn(async () => ({ spaceId: "space-1" })),
+vi.mock("@rakazo/db", () => ({
+  bootstrapSessionSpace: vi.fn(async () => ({ spaceId: "space-1" })),
   leaveInvitedSpaces: vi.fn(async () => ({ ownedOrganizationIds: [] })),
   recordSecurityEvent: vi.fn(async () => undefined),
 }));

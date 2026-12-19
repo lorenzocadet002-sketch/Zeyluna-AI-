@@ -4,8 +4,8 @@ import type {
   MessagingPlatformDescriptor,
   MessagingSendRequest,
   MessagingSurface,
-} from "@zeyluna/adapter-kit";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { bestEffort } from "@rakazo/logging";
 import {
   ChatSdkMessagingSurface,
   MessagingSendError,
@@ -164,6 +164,14 @@ export class DeploymentMessagingSurface implements MessagingSurface {
       return this.fallback?.handleWebhook(provider, request) ?? null;
     }
     return this.dispatchManagedWebhook(provider, request);
+  }
+
+  handleInstallationWebhook(
+    provider: string,
+    installationId: string,
+    request: Request,
+  ): Promise<Response> | null {
+    return this.fallback?.handleInstallationWebhook?.(provider, installationId, request) ?? null;
   }
 
   async sendToThread(request: MessagingSendRequest, context: AdapterContext) {

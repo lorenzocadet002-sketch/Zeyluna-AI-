@@ -1,9 +1,9 @@
-import type { BillingProvider } from "@zeyluna/adapter-kit";
-import { BillingNoMonthlyCreditsError } from "@zeyluna/adapter-kit";
-import type { Actor } from "@zeyluna/contracts";
-import { ClientError } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { billingAccountForOrganization } from "@zeyluna/db";
+import type { BillingProvider } from "@rakazo/adapter-kit";
+import { BillingNoMonthlyCreditsError } from "@rakazo/adapter-kit";
+import type { Actor } from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { billingAccountForOrganization } from "@rakazo/db";
 import { withCheckoutLease } from "./checkout-lease.js";
 
 type Dependencies = {
@@ -27,6 +27,8 @@ export async function changeMonthlyCreditAmount(
       throw new ClientError("FORBIDDEN", "This Space changed organizations. Open billing again.");
     const account = await billingAccountForOrganization(prisma, organizationId);
     if (!account) throw new ClientError("NOT_FOUND", "No billing account.");
+    if (account.storePurchaseToken)
+      throw new ClientError("CONFLICT", "Manage your subscription in the app store.");
 
     if (expectedAmountCents !== undefined) {
       // A provider change may have reached billing before its webhook reaches the app.

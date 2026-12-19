@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@zeyluna/ui-web";
+import { Button } from "@rakazo/ui-web";
 
 /** The bot step only renders when creating the first bot failed. */
 export function FirstBotRetry({ error, onRetry }: { error: string | null; onRetry: () => void }) {

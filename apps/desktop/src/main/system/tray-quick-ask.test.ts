@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // @vitest-environment jsdom
 
 import { EventEmitter } from "node:events";
@@ -29,7 +28,7 @@ const native = vi.hoisted(() => ({
 vi.mock("electron", () => ({
   app: {
     getAppPath: () => "/fake/desktop",
-    name: "Zeyluna AI",
+    name: "Rakazo",
     focus: vi.fn(),
     once: native.onQuit,
     setBadgeCount: native.setBadgeCount,
@@ -258,9 +257,9 @@ describe("desktop tray quick ask", () => {
     handler("desktop.tray.setRecentBots")({ sender: testWindow().webContents } as never, [bot]);
     expect(menuItems().map(({ label }) => label)).toEqual([
       "Quick Ask",
-      "Open Zeyluna AI",
+      "Open Rakazo",
       undefined,
-      "Quit Zeyluna AI",
+      "Quit Rakazo",
     ]);
   });
 
@@ -332,5 +331,32 @@ describe("desktop tray quick ask", () => {
     const [, cleanup] = native.onQuit.mock.calls.at(-1)!;
     cleanup();
     startDesktopLocale("en", "en-US");
+  });
+
+  it("clears pending settings state when main-frame load fails so later clicks still work", () => {
+    const window = testWindow();
+    desktop.mainWindow = window.browserWindow;
+    window.webContents.isLoadingMainFrame.mockReturnValue(true);
+    registerTray()();
+
+    choose("Settings…");
+    window.webContents.emit(
+      "did-fail-load",
+      {},
+      -105,
+      "ERR_NAME_NOT_RESOLVED",
+      "https://a.test",
+      true,
+    );
+    expect(window.webContents.send).not.toHaveBeenCalled();
+
+    // A subsequent unrelated load does not trigger the aborted settings open.
+    window.webContents.emit("did-finish-load");
+    expect(window.webContents.send).not.toHaveBeenCalled();
+
+    // Clicking Settings again after recovery works normally.
+    window.webContents.isLoadingMainFrame.mockReturnValue(false);
+    choose("Settings…");
+    expect(window.webContents.send).toHaveBeenCalledExactlyOnceWith("desktop.settings.open");
   });
 });

@@ -1,4 +1,4 @@
-import type { ComputerAction, ComputerInput } from "@zeyluna/adapter-kit";
+import type { ComputerAction, ComputerInput } from "@rakazo/adapter-kit";
 import { clampRounded, shellQuote } from "./computer-support.js";
 export interface ExtraDisplayLayout {
   display: string;
@@ -10,8 +10,8 @@ export function observeExtraDisplayCommand(layout: ExtraDisplayLayout): string {
   // Fresh files per call: concurrent observations of one display (a bot and its subagent, a
   // viewer snapshot) shared one path, so one could read the other's half-written screenshot.
   return [
-    "mkdir -p /tmp/zeyluna",
-    `dir=$(mktemp -d /tmp/zeyluna/observe-${n}-XXXXXX)`,
+    "mkdir -p /tmp/rakazo",
+    `dir=$(mktemp -d /tmp/rakazo/observe-${n}-XXXXXX)`,
     `trap 'rm -rf "$dir"' EXIT`,
     'image="$dir/screen.png"; cursor="$dir/cursor.txt"',
     `DISPLAY=${layout.display} xdotool getmouselocation --shell >"$cursor" || true`,

@@ -1,5 +1,5 @@
 {
-  "name": "@zeyluna/logging",
+  "name": "@rakazo/logging",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "module",
@@ -42,12 +42,12 @@
   },
   "dependencies": {
     "@axiomhq/js": "2.0.0",
-    "@sentry/node": "11.11.0",
-    "hono": "4.13.24"
+    "@sentry/node": "11.27.0",
+    "hono": "4.13.27"
   },
   "devDependencies": {
     "fast-check": "4.10.2",
     "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }

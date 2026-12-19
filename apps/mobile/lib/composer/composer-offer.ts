@@ -1,4 +1,4 @@
-import { createKeyedListeners } from "@zeyluna/core";
+import { createKeyedListeners } from "@rakazo/core";
 
 const offers = createKeyedListeners<string>();
 

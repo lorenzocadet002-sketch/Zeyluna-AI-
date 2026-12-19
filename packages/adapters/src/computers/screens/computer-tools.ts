@@ -2,8 +2,8 @@ import type {
   AgentToolExecutionResult,
   ComputerAction,
   ComputerObservation,
-} from "@zeyluna/adapter-kit";
-import { scrollDirection } from "@zeyluna/core";
+} from "@rakazo/adapter-kit";
+import { scrollDirection } from "@rakazo/core";
 import { internalAgentToolResult } from "../../approvals/approval-effect.js";
 import { computerActionCount, MAX_ACTIONS_PER_CALL } from "../../runs/turn/tool-loop.js";
 

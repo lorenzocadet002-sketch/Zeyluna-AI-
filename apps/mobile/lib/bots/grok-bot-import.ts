@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { t } from "@lingui/core/macro";
-import { agentImportErrorReason, GROK_BOT_EXPORT_MAX_LENGTH } from "@zeyluna/contracts";
-import type { GrokBotExportBundle, GrokBotExportErrorCode } from "@zeyluna/core";
+import { agentImportErrorReason, GROK_BOT_EXPORT_MAX_LENGTH } from "@rakazo/contracts";
+import type { GrokBotExportBundle, GrokBotExportErrorCode } from "@rakazo/core";
 import {
   AGENT_IMPORT_ARCHIVE_LIMITS,
   AgentImportArchiveError,
@@ -11,7 +10,7 @@ import {
   mergeGrokGroups,
   parseGrokBotBundle,
   readGrokBotArchive,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 
@@ -115,7 +114,7 @@ export function grokExportErrorText(code: GrokBotExportErrorCode): string {
     case "too_large":
       return t`This export is too large to import.`;
     case "newer_version":
-      return t`This export is newer than Zeyluna AI can read. Update Zeyluna AI and try again.`;
+      return t`This export is newer than Rakazo can read. Update Rakazo and try again.`;
   }
 }
 

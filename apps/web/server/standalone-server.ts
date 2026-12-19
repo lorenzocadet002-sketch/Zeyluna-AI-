@@ -12,14 +12,13 @@ import type { Duplex } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import tls from "node:tls";
 import { pathToFileURL } from "node:url";
-import { createServiceLogger } from "@zeyluna/logging";
+import { createServiceLogger } from "@rakazo/logging";
 import { forwardsToApi, hostAllowed } from "./api-proxy.js";
 import { appendForwardedFor } from "./forwarded-for.js";
 import { CONTENT_TYPES } from "./missing-asset.js";
 import type { Middleware } from "./preview-middleware.js";
 import { attachPreviewMiddleware, webServerSettings } from "./preview-middleware.js";
 import { novncRequestPath } from "./screen-proxy.js";
-import { skinInterfaceMiddleware } from "./skin-interface.js";
 
 const HOP_BY_HOP = new Set(["connection", "keep-alive", "proxy-connection", "transfer-encoding"]);
 
@@ -170,13 +169,8 @@ function forwardUpgrade(api: string, req: IncomingMessage, socket: Duplex, head:
 export function createWebServer(root: string, env: NodeJS.ProcessEnv): http.Server {
   const settings = webServerSettings(
     (name) => env[name],
-    createServiceLogger({ service: "zeyluna-web" }),
+    createServiceLogger({ service: "rakazo-web" }),
   );
-  // Main Zeyluna AI interface: the friend's visual design
-  // (apps/zeyluna-skin) on the main chat addresses, with the established
-  // web interface kept for account pages and every other existing route.
-  // In the desktop bundle the skin itself is copied into dist, and the
-  // skin middleware simply finds no sibling build and falls through.
   const dist = path.join(root, "dist");
   const chain: Middleware[] = [];
   const server = http.createServer((req, res) => {
@@ -225,12 +219,7 @@ export function createWebServer(root: string, env: NodeJS.ProcessEnv): http.Serv
     assetsDir: path.join(dist, "assets"),
     assetsUrl: "/assets/",
   });
-  chain.push(
-    forwardRequests(settings.api),
-    skinInterfaceMiddleware(root, env),
-    staticFiles(dist),
-    spaFallback(dist),
-  );
+  chain.push(forwardRequests(settings.api), staticFiles(dist), spaFallback(dist));
   afterFallback();
   chain.push(staticFiles(dist));
   return server;

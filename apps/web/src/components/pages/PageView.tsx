@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { PageIcon } from "@zeyluna/chat-ui/web";
-import type { PageSectionAnchor, PageState } from "@zeyluna/contracts";
-import { PAGE_TITLE_MAX_LENGTH } from "@zeyluna/contracts";
+import { PageIcon } from "@rakazo/chat-ui/web";
+import type { PageSectionAnchor, PageState } from "@rakazo/contracts";
+import { PAGE_TITLE_MAX_LENGTH } from "@rakazo/contracts";
 import {
   Button,
   cn,
@@ -10,7 +10,7 @@ import {
   DialogContent,
   DialogTitle,
   TooltipProvider,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { Pencil, X } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { useRef, useState } from "react";

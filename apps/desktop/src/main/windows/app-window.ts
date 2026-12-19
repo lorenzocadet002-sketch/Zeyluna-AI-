@@ -1,10 +1,10 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { AppIcon } from "@zeyluna/contracts";
-import { DEFAULT_APP_ICON } from "@zeyluna/contracts";
-import { requestDeadline, withAbort } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging";
+import type { AppIcon } from "@rakazo/contracts";
+import { DEFAULT_APP_ICON } from "@rakazo/contracts";
+import { requestDeadline, withAbort } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging";
 import type { Session } from "electron";
 import { app, BrowserWindow, Menu, nativeTheme, screen, session, shell } from "electron";
 import {
@@ -15,12 +15,11 @@ import {
 import { appWindowTargets, desktop } from "../desktop-state.js";
 import { t, withDetail } from "../i18n.js";
 import { handleIpc } from "../ipc/ipc.js";
+import { macAppsHelperPath } from "../mac-apps/mac-apps-ipc.js";
 import { PAGE_APPS_ARGUMENT, pageAppsSupported } from "../page-apps/page-apps-support.js";
 import { installServerHeaders } from "../setup/server-request-headers.js";
 import {
-  probeFailureMessage,
   safeExternalUrl,
-  serverHeadersFor,
   servesBundledRenderer,
   sessionPartitionForServerUrl,
 } from "../setup/setup-config.js";
@@ -43,6 +42,7 @@ import {
   registerDesktopAppearance,
   systemUsesDarkColors,
 } from "../system/appearance.js";
+import { DESKTOP_PUSH_BUILD } from "../system/desktop-push.js";
 import { reportDesktopError } from "../system/monitoring.js";
 import type { LocalSignup } from "../this-computer/local-signup.js";
 import { LAUNCH_CHECK_DELAY_MS } from "../updates/auto-update.js";
@@ -87,13 +87,13 @@ import {
   warmWindowTtlMs,
 } from "./window-options.js";
 
-export const PROBE_TIMEOUT_MS = 8_000;
+export const PROBE_TIMEOUT_MS = 15_000;
 /** The server or the network refused the page; the setup window says so and the server logs its side. */
 export class ServerUnavailable extends Error {}
 const bundledRendererInstallations = new Map<string, string>();
-const WARM_WINDOW_TTL_MS = warmWindowTtlMs(process.env.ZEYLUNA_WARM_WINDOW_TTL_MS);
+const WARM_WINDOW_TTL_MS = warmWindowTtlMs(process.env.RAKAZO_WARM_WINDOW_TTL_MS);
 /** Test hook: how long a loaded page may take to mount the app before the server is rejected. */
-const appMountTimeout = Number(process.env.ZEYLUNA_APP_MOUNT_TIMEOUT_MS);
+const appMountTimeout = Number(process.env.RAKAZO_APP_MOUNT_TIMEOUT_MS);
 const APP_MOUNT_TIMEOUT_MS = appMountTimeout > 0 ? appMountTimeout : undefined;
 export function markOnce(name: string) {
   if (performance.getEntriesByName(name).length === 0) performance.mark(name);
@@ -501,6 +501,7 @@ export function createWindow(
   options?: { waitForMount?: boolean; alongside?: boolean; signup?: LocalSignup },
 ) {
   markOnce("rk:main:window-create-start");
+  const hidden = desktop.launchHidden && desktop.mainWindow === null;
   const icon = windowIcon();
   // A window being replaced may have moved within the save delay; record it so this one opens there.
   if (desktop.mainWindow && !desktop.mainWindow.isDestroyed()) saveWindowBounds(desktop.mainWindow);
@@ -517,6 +518,10 @@ export function createWindow(
   preparePendingAppearance(url, nativeTheme);
   // What the preload offers depends on where the app runs, so main says so when it starts the window.
   const additionalArguments = [
+    ...(process.platform === "darwin" && existsSync(macAppsHelperPath())
+      ? ["--rakazo-mac-apps"]
+      : []),
+    ...(DESKTOP_PUSH_BUILD ? ["--rakazo-desktop-push"] : []),
     ...(pageAppsSupported() ? [PAGE_APPS_ARGUMENT] : []),
     ...(ssoBrowserSupported() ? [SSO_BROWSER_ARGUMENT] : []),
   ];
@@ -537,6 +542,7 @@ export function createWindow(
           ...(saved.fullScreen ? { fullscreen: true } : {}),
         }),
     ...(icon ? { icon } : {}),
+    ...(hidden ? { show: false } : {}),
     webPreferences: {
       preload: path.join(import.meta.dirname, "preload.cjs"),
       nodeIntegration: false,
@@ -549,13 +555,16 @@ export function createWindow(
       ...(additionalArguments.length > 0 ? { additionalArguments } : {}),
     },
   });
-  if (saved?.maximized === true && !saved.fullScreen) win.maximize();
+  if (saved?.maximized === true && !saved.fullScreen)
+    if (hidden) win.once("show", () => win.maximize());
+    else win.maximize();
   const contents = win.webContents;
   const removeHeaders = installServerHeaders(
     contents.session,
     desktop.currentSetup,
     contents.id,
     options?.signup,
+    process.platform === "darwin" ? targetOrigin : null,
   );
   if (removeHeaders) win.once("closed", removeHeaders);
   bindPendingAppearanceSender(contents);
@@ -677,7 +686,7 @@ export function createWindow(
       process.platform === "darwin" &&
       !desktop.quitting &&
       !hasOtherServerWindow(win) &&
-      process.env.ZEYLUNA_DISABLE_WARM_WINDOW !== "1"
+      process.env.RAKAZO_DISABLE_WARM_WINDOW !== "1"
     ) {
       event.preventDefault();
       warmWindows.add(win);
@@ -722,34 +731,7 @@ export function createWindow(
 }
 /** Connection checks precede window registration and must bypass all window header hooks. */
 export function serverProbeSession() {
-  return session.fromPartition("zeyluna-server-probes");
-}
-export async function probeDocument(url: string): Promise<ServerUnavailable | null> {
-  // Test/dev harnesses may load data: or file: documents; only probe real servers.
-  if (!url.startsWith("http://") && !url.startsWith("https://")) return null;
-  try {
-    const response = await serverProbeSession().fetch(url, {
-      method: "GET",
-      ...(desktop.currentSetup?.headers
-        ? { headers: serverHeadersFor(url, desktop.currentSetup) }
-        : {}),
-      redirect: "manual",
-      cache: "no-store",
-      credentials: "omit",
-      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
-    });
-    // Allow 3xx (e.g. / → /login); reject hard HTTP errors before opening a window.
-    if (response.status >= 400) {
-      return withDetail(
-        new ServerUnavailable(`The server answered with HTTP ${response.status}.`),
-        t("The server answered with HTTP {status}.", { status: response.status }),
-      );
-    }
-    return null;
-  } catch (error) {
-    const detail = probeFailureMessage(error);
-    return withDetail(new ServerUnavailable(detail), detail);
-  }
+  return session.fromPartition("rakazo-server-probes");
 }
 /**
  * loadURL alone treats many HTTP error documents as success. Reject main-frame
@@ -916,7 +898,7 @@ export async function installBundledRenderer(
   partition: string | null,
   managedLocalStack: boolean,
 ) {
-  if (!app.isPackaged || process.env.ZEYLUNA_DISABLE_BUNDLED_RENDERER === "1") return;
+  if (!app.isPackaged || process.env.RAKAZO_DISABLE_BUNDLED_RENDERER === "1") return;
   if (!servesBundledRenderer(targetUrl, managedLocalStack)) return;
   const webUrl = new URL(targetUrl);
   const installationKey = `${partition ?? "default"}:${webUrl.protocol}`;

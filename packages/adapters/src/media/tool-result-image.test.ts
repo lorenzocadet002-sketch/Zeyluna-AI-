@@ -1,5 +1,5 @@
-import type { AgentToolExecutionResult } from "@zeyluna/adapter-kit";
-import { createLogger, getLogger, installLogger } from "@zeyluna/logging";
+import type { AgentToolExecutionResult } from "@rakazo/adapter-kit";
+import { createLogger, getLogger, installLogger } from "@rakazo/logging";
 import sharp from "sharp";
 import { afterEach, describe, expect, it } from "vitest";
 import { imageToolResult, TOOL_IMAGE_MAX_EDGE } from "./tool-result-image.js";

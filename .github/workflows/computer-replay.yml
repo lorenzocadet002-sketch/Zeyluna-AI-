@@ -1,18 +1,6 @@
 name: Computer runtime
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/computer-replay.yml
-      - infra/sandboxes/computer/**
-      - infra/sandboxes/supervisor/**
-      - packages/core/src/node/**
-      - packages/adapters/src/providers/computer/docker/docker-sandbox.ts
-      - packages/adapters/src/computers/screens/computer-browser.ts
-      - packages/testkit/src/computers/computer-*.ts
-      - packages/testkit/src/cli/computer-replay.ts
-      - pnpm-lock.yaml
   pull_request:
     paths:
       - .github/workflows/computer-replay.yml
@@ -45,12 +33,6 @@ jobs:
       - uses: ./.github/actions/setup-workspace
       - run: pnpm db:generate
         env:
-          DATABASE_URL: postgres://zeyluna:zeyluna@127.0.0.1:5433/zeyluna
+          DATABASE_URL: postgres://rakazo:rakazo@127.0.0.1:5433/rakazo
       - run: pnpm sandbox:build
-      - run: pnpm test:computer-replay --screenshot=computer-replay-screenshot.png
-      - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: computer-replay-screenshot
-          path: computer-replay-screenshot.png
-          if-no-files-found: warn
+      - run: pnpm test:computer-replay

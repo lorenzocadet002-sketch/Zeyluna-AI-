@@ -1,10 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ORPCError } from "@orpc/client";
+import type { ListedBot } from "@rakazo/contracts";
+import { BOT_INSTRUCTIONS_MAX_LENGTH } from "@rakazo/contracts";
+import { Button, Disclosure, Textarea } from "@rakazo/ui-web";
+import { Popover, PopoverContent, PopoverTrigger } from "@rakazo/ui-web/components/ui/popover";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ListedBot } from "@zeyluna/contracts";
-import { BOT_INSTRUCTIONS_MAX_LENGTH } from "@zeyluna/contracts";
-import { Button, Disclosure, Textarea } from "@zeyluna/ui-web";
-import { Popover, PopoverContent, PopoverTrigger } from "@zeyluna/ui-web/components/ui/popover";
 import { History } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Notice } from "../../../components/Notice";

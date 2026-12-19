@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -35,7 +35,7 @@ vi.mock("../../lib/query/rpc", () => {
   };
 });
 // Menus and popovers render open and inline, so a test clicks straight through them.
-vi.mock("@zeyluna/ui-web", async () => {
+vi.mock("@rakazo/ui-web", async () => {
   const { createContext, useContext } = await import("react");
   const Group = createContext<{ value: string[]; onValueChange: (value: string[]) => void }>({
     value: [],

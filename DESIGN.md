@@ -1,41 +1,36 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 ---
-
 # Normative token names and roles. Values live in code; this file never copies them.
-
 sources:
-colors: packages/ui-tokens/src/index.ts # webDarkTokens / webLightTokens (web, Electron); darkTokens / lightTokens (mobile)
-colors-css: packages/ui-tokens/src/tokens.css # generated, do not edit
-tailwind-theme: packages/ui-web/src/styles.css # @theme: type scale, radius, color utilities
-sizes: packages/ui-tokens/src/layout.ts # control and row heights, corner radii (web reads control heights through packages/ui-web/src/lib/control-size.ts)
-icons: packages/ui-tokens/src/icons.ts # icon roles: the web's Lucide name, mobile's SF Symbol, Exact's symbol
-components: packages/ui-web/src/components/ui
+  colors: packages/ui-tokens/src/index.ts # webDarkTokens / webLightTokens (web, Electron); darkTokens / lightTokens (mobile)
+  colors-css: packages/ui-tokens/src/tokens.css # generated, do not edit
+  tailwind-theme: packages/ui-web/src/styles.css # @theme: type scale, radius, color utilities
+  sizes: packages/ui-tokens/src/layout.ts # control and row heights, corner radii (web reads control heights through packages/ui-web/src/lib/control-size.ts)
+  icons: packages/ui-tokens/src/icons.ts # icon roles: the web's Lucide name, mobile's SF Symbol, Exact's symbol
+  components: packages/ui-web/src/components/ui
 default-theme: dark
 surfaces: # bottom to top in dark mode; see "Surfaces" for light
-
-- background # page
-- sidebar # app navigation (same fill as background in dark)
-- dialog # modal panels
-- card # raised blocks, also muted and popover
-  fills:
+  - background # page
+  - sidebar # app navigation (same fill as background in dark)
+  - dialog # modal panels
+  - card # raised blocks, also muted and popover
+fills:
   muted: tracks, wells, quiet containers
   accent: hover and pressed fill (ink at low opacity)
   secondary: quiet button fill
   input: control borders and dark-mode selected fills
-  ink:
+ink:
   foreground: primary text
   muted-foreground: secondary text
   faint-foreground: tertiary text
   primary: the one strong action (ink, not a hue)
-  status: [destructive, success, warning]
-  identity: botColors # the only hues in app chrome
-  type-scale: [caption, label, body-sm, body, body-lg, heading3, heading2, heading1, display]
-  control-sizes: [xs, sm, default, lg, xl]
-  radius: [sm, md, lg, xl, 2xl] # all derived from --radius
-
+status: [destructive, success, warning]
+identity: botColors # the only hues in app chrome
+type-scale: [caption, label, body-sm, body, body-lg, heading3, heading2, heading1, display]
+control-sizes: [xs, sm, default, lg, xl]
+radius: [sm, md, lg, xl, 2xl] # all derived from --radius
 ---
 
-# Zeyluna AI design
+# Rakazo design
 
 The token roles above are the machine-readable summary; values live in the files under `sources`.
 How to build and check UI is the [ui-design skill](.agents/skills/ui-design/SKILL.md), with

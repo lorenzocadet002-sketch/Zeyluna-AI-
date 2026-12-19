@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { Pool, fetch as pooledFetch } from "undici";
@@ -6,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { OpenRouterUsageLookup, openRouterInferenceFetch } from "./openrouter-usage.js";
 
 describe("OpenRouter attribution and usage recovery", () => {
-  it("sends the normal user id and Zeyluna AI attribution while preserving request controls", async () => {
+  it("sends the normal user id and Rakazo attribution while preserving request controls", async () => {
     const fetcher = vi.fn<typeof fetch>(async () => new Response("ok"));
     const controller = new AbortController();
     await openRouterInferenceFetch(fetcher, "user_fixture")(
@@ -20,8 +19,8 @@ describe("OpenRouter attribution and usage recovery", () => {
     );
     const init = fetcher.mock.calls[0]![1]!;
     const headers = new Headers(init.headers);
-    expect(headers.get("HTTP-Referer")).toBe("https://zeyluna.com");
-    expect(headers.get("X-OpenRouter-Title")).toBe("Zeyluna AI");
+    expect(headers.get("HTTP-Referer")).toBe("https://rakazo.com");
+    expect(headers.get("X-OpenRouter-Title")).toBe("Rakazo");
     expect(headers.get("Authorization")).toBe("Bearer fixture");
     expect(init.signal).toBe(controller.signal);
     expect(JSON.parse(String(init.body))).toMatchObject({ user: "user_fixture", model: "fixture" });

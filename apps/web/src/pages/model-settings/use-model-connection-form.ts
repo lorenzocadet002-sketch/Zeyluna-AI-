@@ -1,18 +1,18 @@
 import { useLingui } from "@lingui/react/macro";
-import { useCompatibleModelDiscovery } from "@zeyluna/chat-ui/model-discovery";
+import { useCompatibleModelDiscovery } from "@rakazo/chat-ui/model-discovery";
 import type {
   ModelApiProtocol,
   ModelCredential,
   ModelHeaderRow,
   ThinkingLevel,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   compatibleEndpointPresets,
   matchCompatibleEndpointPreset,
   modelRoutingForm,
   OPENAI_COMPATIBLE_PROVIDER_ID,
-} from "@zeyluna/contracts";
-import type { ConnectionFormFields } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import type { ConnectionFormFields } from "@rakazo/core";
 import {
   deadlineSignal,
   modelConnectionFormSecrets,
@@ -20,7 +20,7 @@ import {
   sameCompatibleModelEndpoint,
   sanitizeModelConnectionError,
   savedCompatibleModelIds,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ModelCatalogEntry } from "../../lib/models/model-auth";
 import type { RpcClient } from "../../lib/query/rpc";
@@ -175,6 +175,7 @@ export function useModelConnectionForm({
 
   function updateApiKey(nextApiKey: string) {
     setApiKey(nextApiKey);
+    setError(null);
     if (!matchedEndpoint?.publicModels && nextApiKey.trim() !== apiKey.trim()) {
       resetOpenAiCompatibleProbe();
     }

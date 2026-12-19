@@ -1,11 +1,10 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { t } from "@lingui/core/macro";
 import {
   DESKTOP_MEETING_CALENDAR_DENIED,
   DESKTOP_MEETING_CALENDAR_FAILED,
   DESKTOP_MEETING_CALENDAR_UNAVAILABLE,
-} from "@zeyluna/contracts";
-import { deadlineSignal, withAbort } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { deadlineSignal, withAbort } from "@rakazo/core";
 import { desktopBridge } from "../platform/desktop";
 import type { RpcClient } from "../query/rpc";
 
@@ -19,12 +18,14 @@ export async function connectMeetingCalendar(rpc: RpcClient, botId: string, sign
 
   const oauth = desktop.oauth;
   if (!oauth?.open)
-    throw new Error(t`Update Zeyluna AI to connect your calendar from the desktop app.`);
+    throw new Error(t`Update Rakazo to connect your calendar from the desktop app.`);
   const value = crypto.getRandomValues(new Uint16Array(1))[0]!;
   const loopbackPort = 49_152 + (value % 16_384);
   const started = await rpc.meetingCalendar.begin({ botId, client: "desktop", loopbackPort });
   signal.throwIfAborted();
   const deadline = deadlineSignal(10 * 60_000, signal);
+  const cleanup = new AbortController();
+  const waitSignal = AbortSignal.any([deadline, cleanup.signal]);
   let release: (() => void) | undefined;
   const returned = new Promise<string>((resolve) => {
     release = oauth.onCallback(({ code, state }) => {
@@ -34,7 +35,7 @@ export async function connectMeetingCalendar(rpc: RpcClient, botId: string, sign
   try {
     const [, code] = await Promise.all([
       oauth.open(started.authorizationUrl),
-      withAbort(returned, deadline),
+      withAbort(returned, waitSignal),
     ]);
     if (code === DESKTOP_MEETING_CALENDAR_UNAVAILABLE) {
       throw new Error(t`Calendar sign-in is temporarily unavailable.`);
@@ -46,6 +47,7 @@ export async function connectMeetingCalendar(rpc: RpcClient, botId: string, sign
       await rpc.meetingCalendar.complete({ state: started.state, code });
     }
   } finally {
+    cleanup.abort();
     release?.();
     if (deadline.aborted) await oauth.cancel?.(started.authorizationUrl);
   }

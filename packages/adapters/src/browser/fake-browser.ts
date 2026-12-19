@@ -8,7 +8,7 @@ import type {
   BrowserSnapshotRequest,
   BrowserSnapshotResult,
   ComputerRef,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import { fetchSafeWebText } from "../web/web-ssrf.js";
 import { PageBrowserSessionStore, pageBrowserSessionKey } from "./page-browser-session.js";
 

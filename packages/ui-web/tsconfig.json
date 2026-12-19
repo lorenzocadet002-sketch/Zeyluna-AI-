@@ -8,7 +8,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "paths": {
-      "@zeyluna/ui-web/*": ["./src/*"]
+      "@rakazo/ui-web/*": ["./src/*"]
     }
   },
   "include": ["src"]

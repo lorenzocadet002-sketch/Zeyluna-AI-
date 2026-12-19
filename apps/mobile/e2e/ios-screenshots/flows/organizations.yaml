@@ -1,12 +1,12 @@
-appId: com.zeyluna.app
+appId: com.rakazo.app
 name: Organizations
 ---
 # Last in the catalog: it leaves a second organization in the populated account.
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
-      ZEYLUNA_ACTIVE_EMAIL: ${ZEYLUNA_SCREENSHOT_EMAIL}
-- openLink: "zeyluna:///account"
+      RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
+- openLink: "rakazo:///account"
 - scrollUntilVisible:
     element: "Organization.*"
     direction: DOWN
@@ -51,7 +51,7 @@ name: Organizations
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 05-organization-inbox
-- openLink: "zeyluna:///account"
+- openLink: "rakazo:///account"
 - extendedWaitUntil:
     visible: "Organization.*"
     timeout: 15000
@@ -72,7 +72,7 @@ name: Organizations
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 07-organization-delete-confirm
-- openLink: "zeyluna:///account"
+- openLink: "rakazo:///account"
 - extendedWaitUntil:
     visible: "Organization.*"
     timeout: 15000
@@ -87,10 +87,28 @@ name: Organizations
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 09-organization-members
-- openLink: "zeyluna:///organization/models"
+- openLink: "rakazo:///organization/activity"
+- extendedWaitUntil:
+    visible: "Filters"
+    timeout: 15000
+- tapOn: "Filters"
+- extendedWaitUntil:
+    visible: "Apply"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 09-organization-activity
+- openLink: "rakazo:///organization/models"
 - extendedWaitUntil:
     visible: "Add model"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 10-organization-models
+- openLink: "rakazo:///organization/integrations"
+- extendedWaitUntil:
+    visible: "No integrations recorded|.*member.*|.*shared connection.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 11-organization-integrations

@@ -1,6 +1,12 @@
-import type { SandboxProvider } from "@zeyluna/adapter-kit";
-import type { Actor } from "@zeyluna/contracts";
-import type { ThreadEvents } from "@zeyluna/db";
+import type { SandboxProvider } from "@rakazo/adapter-kit";
+import {
+  cancelThreadRuns,
+  STOPPED_BY_MESSAGE_NOTE,
+  stoppedRoutineNote,
+  stopThreadRuns,
+} from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import type { ThreadEvents } from "@rakazo/db";
 import {
   appendEventInTransaction,
   createDb,
@@ -9,15 +15,9 @@ import {
   provisionMessagingIdentity,
   runAsSystem,
   runAsTenant,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { threadSnapshot } from "./thread-snapshot.js";
-import {
-  cancelThreadRuns,
-  STOPPED_BY_MESSAGE_NOTE,
-  stoppedRoutineNote,
-  stopThreadRuns,
-} from "./thread-stop.js";
 import { resolveThreadTarget } from "./thread-target.js";
 
 const enabled = process.env.VERIFY_DATABASE === "1" && Boolean(process.env.DATABASE_URL);

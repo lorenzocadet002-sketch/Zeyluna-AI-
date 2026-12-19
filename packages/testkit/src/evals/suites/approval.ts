@@ -1,5 +1,5 @@
-import type { AutoReviewProvider, AutoReviewRequest, AutoReviewResult } from "@zeyluna/adapter-kit";
-import { ActionApprovalRuleSchema } from "@zeyluna/contracts";
+import type { AutoReviewProvider, AutoReviewRequest, AutoReviewResult } from "@rakazo/adapter-kit";
+import { ActionApprovalRuleSchema } from "@rakazo/contracts";
 import { z } from "zod";
 import { readCasesFile } from "../cases.js";
 import type { EvalPricing, MeasuredCall } from "../measurement.js";

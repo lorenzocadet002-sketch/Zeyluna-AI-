@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { MessageBlock, ToolQuestion } from "@zeyluna/contracts";
-import { answerToolQuestion, createDb, createThreadEvents, runAsSystem } from "@zeyluna/db";
+import type { MessageBlock, ToolQuestion } from "@rakazo/contracts";
+import { answerToolQuestion, createDb, createThreadEvents, runAsSystem } from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { InMemoryRealtimeFanout } from "../../notifications/realtime.js";
 import type { RunContext } from "../assembly/run-context.js";
@@ -31,9 +31,7 @@ postgres("a tool's question in a running run (PostgreSQL)", () => {
 
   beforeAll(async () => {
     run = await fixture(async () => {
-      await prisma.user.create({
-        data: { id: userId, name: "Asker", email: `${id}@zeyluna.test` },
-      });
+      await prisma.user.create({ data: { id: userId, name: "Asker", email: `${id}@rakazo.test` } });
       await prisma.organization.create({
         data: { id: organizationId, name: "Question tests", slug: id, createdAt: new Date() },
       });
@@ -163,7 +161,19 @@ postgres("a tool's question in a running run (PostgreSQL)", () => {
     expect(await card(posted.id)).toMatchObject({ status: "expired" });
   });
 
-  it("has nobody to ask in runs the person did not start in the app", () => {
+  it("asks in routines and background helpers, and declines non-owner or messaging runs", () => {
+    expect(
+      toolAskFor({
+        ...runContext({ ownerStartedRun: true, messagingChannelRun: false }),
+        run: { ...run, trigger: "routine" },
+      } as unknown as RunContext),
+    ).toBeTypeOf("function");
+    expect(
+      toolAskFor({
+        ...runContext({ ownerStartedRun: true, messagingChannelRun: false }),
+        run: { ...run, trigger: "helper" },
+      } as unknown as RunContext),
+    ).toBeTypeOf("function");
     expect(toolAskFor(runContext({ ownerStartedRun: false, messagingChannelRun: false }))).toBe(
       undefined,
     );

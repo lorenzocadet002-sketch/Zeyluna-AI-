@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createServer, Socket } from "node:net";
-import { EmailRecipientRejectedError } from "@zeyluna/adapter-kit";
+import { EmailRecipientRejectedError } from "@rakazo/adapter-kit";
 import nodemailer from "nodemailer";
 import { describe, expect, it, vi } from "vitest";
 import { SmtpEmailProvider } from "./smtp-email.js";
@@ -9,10 +8,7 @@ describe("SmtpEmailProvider", () => {
   it("delivers product-authored content through the injected transport", async () => {
     const sendMail = vi.fn(async () => ({ messageId: "message-1" }));
     const provider = new SmtpEmailProvider(
-      {
-        url: "smtps://user:secret@smtp.example.test:465",
-        from: "Zeyluna AI <no-reply@example.test>",
-      },
+      { url: "smtps://user:secret@smtp.example.test:465", from: "Rakazo <no-reply@example.test>" },
       { transport: { sendMail } as never },
     );
 
@@ -25,7 +21,7 @@ describe("SmtpEmailProvider", () => {
 
     expect(provider.describe().id).toBe("smtp");
     expect(sendMail).toHaveBeenCalledWith({
-      from: "Zeyluna AI <no-reply@example.test>",
+      from: "Rakazo <no-reply@example.test>",
       to: "ada@example.test",
       subject: "Reset password",
       text: "Plain text",

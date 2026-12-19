@@ -1,28 +1,30 @@
-import type { CodexLiveCatalog } from "@zeyluna/adapters";
+import type { CodexLiveCatalog } from "@rakazo/adapters";
 import {
   mcpStdioRefusal,
   providerCatalogCache,
   teamBotWorkspaceDirectory,
   validateBotModelChange,
   wakeableComputerRef,
-} from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { canonicalPiProviderId, ModelConnectInputSchema } from "@zeyluna/contracts";
+} from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { canonicalPiProviderId, ModelConnectInputSchema } from "@rakazo/contracts";
 import {
   isCredentialWorkspacePath,
   isSafeWorkspaceImportPath,
   looksLikeCredential,
-} from "@zeyluna/core";
-import type { createGroupRepos, createRepos } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { createGroupRepos, createRepos } from "@rakazo/db";
 import {
   findModelCredential,
   IsolationError,
   Prisma,
   parseComputerMode,
+  personalModelIn,
   serverSecretIn,
   withTransactionRetry,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
+import { managedAppCatalog } from "../account/onboarding.js";
 import { isAdmin } from "../auth/admins.js";
 import type { createMcpServers } from "../integrations/mcp-servers.js";
 import { mcpCredentialRecords, mcpStdioPolicy } from "../integrations/mcp-servers.js";
@@ -93,7 +95,7 @@ export function createAgentImportServices({
     },
     connectedProviders: async (actor, providers) => {
       const rows = await deps.prisma.userModelCredential.findMany({
-        where: { userId: actor.userId },
+        where: personalModelIn(actor),
         select: { provider: true },
       });
       const have = new Set(rows.map((row) => canonicalPiProviderId(row.provider)));
@@ -185,6 +187,7 @@ export function createAgentImportServices({
           listGroups: (actor) => groupRepos.listGroups(actor),
         }
       : {}),
+    managedAppCatalog: (actor) => managedAppCatalog(deps.connectors, actor, "bots.import"),
   };
   return agentImportServices;
 }

@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { Button, cn } from "@zeyluna/ui-web";
+import { Button, cn } from "@rakazo/ui-web";
 import { TextQuote } from "lucide-react";
 import { memo, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -70,7 +70,7 @@ export const QuoteSelectionButton = memo(function QuoteSelectionButton({
         className="px-3 shadow-md"
       >
         <TextQuote strokeWidth={2} />
-        {t`Reply`}
+        {t`Cite`}
         <span className="hidden text-label text-muted-foreground pointer-fine:inline">
           {quoteShortcutLabel({ desktop: Boolean(desktopBridge()), apple: isApplePlatform() })}
         </span>

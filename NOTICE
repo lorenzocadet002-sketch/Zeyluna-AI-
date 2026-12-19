@@ -1,9 +1,3 @@
-Zeyluna AI
-
-Some components come from the Rakazo project, https://github.com/elie222/rakazo, distributed under the Apache 2.0 licence. Zeyluna modifications: identity, user experience, local policy with no imposed cloud, providers via API keys, and documentation.
-
-Interface and animation integrated with permission. Generic attribution.
-
 Rakazo includes third-party code under the notices below.
 
 Importing a Grok Bot (packages/core/src/agent-import/grok-bot.ts) adapts the
@@ -33,5 +27,3 @@ Nous Research, used under the MIT License:
   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
-
-See THIRD-PARTY-NOTICES.md for centralised third-party attributions and the list of modified files.

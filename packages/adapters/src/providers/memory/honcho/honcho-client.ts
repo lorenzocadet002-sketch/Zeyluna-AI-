@@ -1,4 +1,4 @@
-import { sliceWellFormed, truncateUtf8 } from "@zeyluna/core";
+import { sliceWellFormed, truncateUtf8 } from "@rakazo/core";
 import { memoryHttpRequest } from "../../../memory/memory-http.js";
 import type { LocalServiceConnection } from "../../../network/local-service-endpoint.js";
 import { fetchLocalService } from "../../../network/local-service-endpoint.js";

@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@zeyluna/chat-ui/hooks";
-import type { ComputerStatus } from "@zeyluna/contracts";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
+import type { ComputerStatus } from "@rakazo/contracts";
 import {
   abortableDelay,
   createScreenReconnects,
   screenProbeUrl,
   waitForScreenPage,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ComputerScreenResult } from "../../../lib/computers/computer-screen";
@@ -232,15 +232,15 @@ export function useComputerState({
       if (event.source !== screenFrame.contentWindow) return;
       const message = screenFrameMessage(event.data);
       if (!message) return;
-      if (message.zeylunaScreen !== "loading" && message.zeylunaScreen !== "connecting") {
+      if (message.rakazoScreen !== "loading" && message.rakazoScreen !== "connecting") {
         setHeldScreen(null);
       }
       if (screenFrameStarted(message)) screenFrameReported.current = true;
-      if (message.zeylunaScreen === "connected") screenConnected = true;
-      else if (message.zeylunaScreen === "failed" || message.zeylunaScreen === "disconnected")
+      if (message.rakazoScreen === "connected") screenConnected = true;
+      else if (message.rakazoScreen === "failed" || message.rakazoScreen === "disconnected")
         screenConnected = false;
       const singleUse = Boolean(screen.singleUseSignIn);
-      if (singleUse && message.zeylunaScreen === "connected") {
+      if (singleUse && message.rakazoScreen === "connected") {
         // The screen page can rejoin by itself, and a fresh read would end that session again.
         clearTimeout(reconnect);
         // A reconnected screen releases a retry it kept queued; a read already out holds
@@ -249,13 +249,13 @@ export function useComputerState({
         liveSingleUseUrl.current = screenUrl;
       }
       if (
-        message.zeylunaScreen === "connected" &&
+        message.rakazoScreen === "connected" &&
         screenRefocus.current.connected(document.activeElement, screenFrame, document.body)
       ) {
         screenFrame.focus();
-        screenFrame.contentWindow?.postMessage({ zeylunaScreenFocus: true }, "*");
+        screenFrame.contentWindow?.postMessage({ rakazoScreenFocus: true }, "*");
       }
-      const ended = message.zeylunaScreen === "failed" || message.zeylunaScreen === "disconnected";
+      const ended = message.rakazoScreen === "failed" || message.rakazoScreen === "disconnected";
       if (singleUse && ended) {
         // The sign-in works once, so a dropped session, such as one another viewer took over,
         // comes back only through a fresh read; remounting would replay the spent sign-in.
@@ -263,7 +263,7 @@ export function useComputerState({
         liveSingleUseUrl.current = null;
         if (
           document.visibilityState === "visible" &&
-          screenReconnect().report(message.zeylunaScreen) === "reconnect"
+          screenReconnect().report(message.rakazoScreen) === "reconnect"
         ) {
           if (reconnectPending) return;
           reconnectPending = true;
@@ -312,7 +312,7 @@ export function useComputerState({
         setScreenLoadError(screenFrameError(message, fallback));
         return;
       }
-      if (screenReconnect().report(message.zeylunaScreen) === "reconnect") {
+      if (screenReconnect().report(message.rakazoScreen) === "reconnect") {
         if (reconnectPending) return;
         reconnectPending = true;
         screenRefocus.current.dropped(document.activeElement === screenFrame);

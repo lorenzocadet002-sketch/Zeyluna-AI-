@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { describe, expect, it } from "vitest";
 import { expectLinearTime } from "../testing/timing.test-support.js";
 import {
@@ -503,7 +502,7 @@ it("offers credit and personal funding for the same model as separate connection
   expect(options).toContainEqual(
     expect.objectContaining({
       creditOfferingId: "offering-example",
-      connectionName: "Zeyluna AI credits",
+      connectionName: "Rakazo credits",
     }),
   );
   expect(options).toContainEqual(expect.objectContaining({ credentialId: "personal-example" }));

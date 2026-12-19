@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@zeyluna/db";
+import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { PrismaPushTokenStore, PushSessionEndedError } from "../notifications/push-token-store.js";
 
@@ -55,6 +55,7 @@ function fixture() {
       strings.join("").includes('FROM "session"') ? (live ? [{ id: "session-1" }] : []) : [],
     ),
     pushRegistration: { deleteMany: vi.fn(async () => {}) },
+    desktopPushDevice: { deleteMany: vi.fn(async () => {}), updateMany: vi.fn(async () => {}) },
   };
   const prisma = {
     ...tx,

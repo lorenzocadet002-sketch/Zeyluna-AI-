@@ -1,5 +1,5 @@
+import { writeSaved } from "@rakazo/core/query";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { writeSaved } from "@zeyluna/core/query";
 import { useCallback } from "react";
 import { spaceQueries, useQueryUserId } from "../query/query";
 import type { RpcClient } from "../query/rpc";

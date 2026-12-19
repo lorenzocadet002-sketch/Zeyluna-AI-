@@ -3,13 +3,19 @@ import type {
   JobPublisher,
   ProductAnalytics,
   TransactionalEmailProvider,
-} from "@zeyluna/adapter-kit";
-import { lifecycleEmailJob } from "@zeyluna/adapter-kit";
-import type { LifecycleEmailKind } from "@zeyluna/contracts";
-import { ActorSchema } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
-import { claimProductEmail, grantModelCredit, hasBillingAccess, isOwnerRole } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { lifecycleEmailJob } from "@rakazo/adapter-kit";
+import type { LifecycleEmailKind } from "@rakazo/contracts";
+import { ActorSchema } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import {
+  claimProductEmail,
+  grantModelCredit,
+  hasBillingAccess,
+  isOwnerRole,
+  modelCreditGrantId,
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 
 /** No person gets two of our mails closer together than this, whichever kinds they are. */
 export const LIFECYCLE_EMAIL_GAP_MS = 24 * 60 * 60 * 1000;
@@ -40,7 +46,16 @@ async function needsModelConnection(prisma: PrismaClient, target: Target): Promi
       where: { id: target.organizationId },
       select: {
         billing: { select: { status: true, creditAmountCents: true } },
-        modelCredits: { select: { mode: true, balanceMicros: true } },
+        modelCredits: {
+          select: {
+            mode: true,
+            balanceMicros: true,
+            lots: {
+              where: { id: modelCreditGrantId(target.organizationId), usedMicros: { gt: 0n } },
+              select: { id: true },
+            },
+          },
+        },
         modelConnections: { select: { id: true }, take: 1 },
       },
     }),
@@ -54,7 +69,7 @@ async function needsModelConnection(prisma: PrismaClient, target: Target): Promi
   if (!hasBillingAccess(organization.billing.status) || organization.billing.creditAmountCents)
     return false;
   const credits = organization.modelCredits;
-  // An own-key organization runs on its own model whatever balance it kept.
+  if (credits?.lots.length) return false;
   if (credits?.mode === "byok") return true;
   return credits?.mode !== "credits" && (credits?.balanceMicros ?? 0n) <= 0n;
 }

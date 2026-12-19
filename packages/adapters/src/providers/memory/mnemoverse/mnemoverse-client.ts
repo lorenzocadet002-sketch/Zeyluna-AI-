@@ -1,4 +1,4 @@
-import { sliceWellFormed } from "@zeyluna/core";
+import { sliceWellFormed } from "@rakazo/core";
 import { memoryHttpRequest } from "../../../memory/memory-http.js";
 
 export const MNEMOVERSE_BASE_URL = "https://core.mnemoverse.com/api/v1";

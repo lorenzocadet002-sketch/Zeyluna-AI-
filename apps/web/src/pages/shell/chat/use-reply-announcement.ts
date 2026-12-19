@@ -1,6 +1,6 @@
-import { useTimeout } from "@zeyluna/chat-ui/hooks";
-import type { ThreadMessage } from "@zeyluna/contracts";
-import { isPeerReceiptBlocks, selectableMessageText, truncatedPlainText } from "@zeyluna/core";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
+import type { ThreadMessage } from "@rakazo/contracts";
+import { isPeerReceiptBlocks, selectableMessageText, truncatedPlainText } from "@rakazo/core";
 import { useEffect, useRef, useState } from "react";
 
 const ANNOUNCED_CHARS = 200;

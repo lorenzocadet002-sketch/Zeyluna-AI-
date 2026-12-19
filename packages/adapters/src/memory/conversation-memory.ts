@@ -3,10 +3,10 @@ import type {
   JobPublisher,
   SemanticMemoryConversationTurn,
   SemanticMemoryProvider,
-} from "@zeyluna/adapter-kit";
-import { memoryRetainTurnJob } from "@zeyluna/adapter-kit";
-import type { MessageBlock } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import { memoryRetainTurnJob } from "@rakazo/adapter-kit";
+import type { MessageBlock } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import {
   effectiveMemoryScope,
   isPartialReplyClientNonce,
@@ -14,8 +14,8 @@ import {
   loadMessageAuthors,
   partialReplyClientNonce,
   storedMessageBlocks,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { messageBlocksText } from "../runs/assembly/run-replies.prompt.js";
 import {
   isUserProgressClientNonce,

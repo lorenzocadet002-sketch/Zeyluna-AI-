@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@zeyluna/db";
+import type { PrismaClient } from "@rakazo/db";
 import { expect, it, vi } from "vitest";
 import { operatorReviewObserver } from "./operator-review-usage.js";
 

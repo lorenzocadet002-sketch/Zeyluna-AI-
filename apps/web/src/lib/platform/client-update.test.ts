@@ -1,5 +1,5 @@
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred, flush } from "@zeyluna/core/test-async";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred, flush } from "@rakazo/core/test-async";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../query/rpc", () => ({ onRpcResponse: () => () => {} }));
@@ -81,9 +81,7 @@ function setup(overrides: Partial<ClientUpdateDeps> = {}) {
     fire: (type: string) => listeners.get(type)?.(),
     idleTick: () => tick(),
     reply: (status: number, build?: string) =>
-      onResponse(
-        new Response(null, { status, headers: build ? { "x-zeyluna-build": build } : {} }),
-      ),
+      onResponse(new Response(null, { status, headers: build ? { "x-rakazo-build": build } : {} })),
   };
 }
 afterEach(() => vi.restoreAllMocks());

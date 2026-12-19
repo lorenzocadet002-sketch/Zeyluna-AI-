@@ -1,5 +1,4 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-// What a person can do in Zeyluna AI, and where each client has it. Areas and entries run in the order a
+// What a person can do in Rakazo, and where each client has it. Areas and entries run in the order a
 // daily user meets them. Places are ids, never labels:
 //   web: a route from App.tsx, `settings:<section>`, `overlay:<kind>`, `panel:<right panel>`, or a
 //        file under apps/web/src for something no route or section names.
@@ -30,12 +29,12 @@ export const areas = [
       },
       {
         id: "local-server",
-        name: "Run Zeyluna AI on this computer",
+        name: "Run Rakazo on this computer",
         web: [],
         mobile: [],
         exact: [],
         status: "missing",
-        gap: "Electron can start and manage a Zeyluna AI server on the Mac. Exact for Mac can connect to an existing server.",
+        gap: "Electron can start and manage a Rakazo server on the Mac. Exact for Mac can connect to an existing server.",
       },
       {
         id: "phone-server-pairing",
@@ -491,7 +490,7 @@ export const areas = [
         mobile: ["routine"],
         exact: ["route:newRoutine", "route:routine", "src/routines/routine.contract"],
         status: "partial",
-        gap: "MCP event triggers and per-trigger conditions can be edited. The Email trigger can claim the bot's address in the editor. The editor accepts a password or emailed code to confirm identity. Mac and iPhone can confirm with a fresh sign-in and then retry the original action. The Exact browser build still uses Zeyluna AI web for that confirmation.",
+        gap: "MCP event triggers and per-trigger conditions can be edited. The Email trigger can claim the bot's address in the editor. The editor accepts a password or emailed code to confirm identity. Mac and iPhone can confirm with a fresh sign-in and then retry the original action. The Exact browser build still uses Rakazo web for that confirmation.",
       },
       {
         id: "routine-runs",
@@ -863,7 +862,7 @@ export const areas = [
         mobile: ["+native-intent"],
         exact: ["route:linkHome", "route:linkBot", "route:linkGroup"],
         status: "partial",
-        gap: "The web's chat and settings addresses open through the zeyluna-exact scheme. The web's own https links still open the browser, and pinned links are web only.",
+        gap: "The web's chat and settings addresses open through the rakazo-exact scheme. The web's own https links still open the browser, and pinned links are web only.",
       },
       {
         id: "client-updates",

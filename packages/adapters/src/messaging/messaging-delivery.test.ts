@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type {
   AdapterContext,
   BackgroundJob,
@@ -8,23 +7,23 @@ import type {
   MessagingSendRequest,
   MessagingSendResult,
   MessagingSurface,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   MESSAGING_SEND_MAX_ATTEMPTS,
   messagingReplyJob,
   messagingReplyJobKey,
   messagingSendJobKey,
   RetryJobLaterError,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   BOT_MESSAGE_MAX_HOPS,
   CHAT_APP_ASK_NOTE,
   CHAT_APP_TAKEOVER_NOTE,
   TAKEOVER_COMPUTER_PENDING_STATE,
-} from "@zeyluna/core";
-import { deferred } from "@zeyluna/core/test-async";
-import type { Prisma, PrismaClient } from "@zeyluna/db";
-import { SpaceDeletionInProgressError } from "@zeyluna/db";
+} from "@rakazo/core";
+import { deferred } from "@rakazo/core/test-async";
+import type { Prisma, PrismaClient } from "@rakazo/db";
+import { SpaceDeletionInProgressError } from "@rakazo/db";
 import type { Adapter } from "chat";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SlackInstallProvider } from "../providers/messaging/slack/slack-install-provider.js";
@@ -2405,7 +2404,7 @@ describe("deliverRun for team chat", () => {
     expect(t.world.externalMessages[0]!.status).toBe("running");
   });
 
-  const failure = "Assistant could not complete that request. Open Zeyluna AI for details.";
+  const failure = "Assistant could not complete that request. Open Rakazo for details.";
   it.each([
     ["a run that failed", "direct", "failed", [["external-message:em-1:failure", failure]]],
     [
@@ -2721,7 +2720,7 @@ describe("delegated team-chat replies", () => {
       [
         "team-chat-run:run-c",
         "slack:C1:1700.1",
-        "Assistant could not complete the delegated request. Open Zeyluna AI for details.",
+        "Assistant could not complete the delegated request. Open Rakazo for details.",
         "sent",
       ],
     ]);
@@ -3796,7 +3795,7 @@ describe("reply-only, window, eligibility, paused sends and early receipts", () 
     ]);
     expect(await t.delivery.allowsUnsolicitedDirect("sendblue")).toBe(false);
 
-    // Unsolicited bot_message stays in Zeyluna AI.
+    // Unsolicited bot_message stays in Rakazo.
     addRun(t.world, {
       id: "run-bot",
       trigger: "bot_message",

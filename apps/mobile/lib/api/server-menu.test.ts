@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 import { defaultApiBase, displaySavedServer } from "./endpoint";
 import type { SavedServer } from "./saved-servers";
 import {
-  ACCOUNT_ACTION_PREFIX,
-  accountFromAction,
-  accountSwitchActions,
+  accountTitle,
   accountToDropForNew,
   otherAccounts,
   serverMenuActions,
@@ -17,14 +15,14 @@ import type { ParkedAccount } from "./server-sessions";
 describe("server menu", () => {
   const titles = { addServer: "Add server…" };
   const saved: SavedServer[] = [
-    { apiBase: "https://zeyluna.example.com", headers: {} },
+    { apiBase: "https://rakazo.example.com", headers: {} },
     { apiBase: "https://other.example.net", headers: { "x-a": "1" } },
   ];
 
   it("puts the current server first and lists the rest once", () => {
     expect(serverMenuEntries("https://other.example.net", saved).map((s) => s.apiBase)).toEqual([
       "https://other.example.net",
-      "https://zeyluna.example.com",
+      "https://rakazo.example.com",
       defaultApiBase(),
     ]);
   });
@@ -39,14 +37,14 @@ describe("server menu", () => {
     const current = defaultApiBase();
     expect(showsServerRow(current, serverMenuEntries(current, []))).toBe(false);
     expect(showsServerRow(current, serverMenuEntries(current, saved))).toBe(true);
-    expect(showsServerRow("https://zeyluna.example.com", [])).toBe(true);
+    expect(showsServerRow("https://rakazo.example.com", [])).toBe(true);
   });
 
   it("checks the current server and ends with Add server", () => {
-    const entries = serverMenuEntries("https://zeyluna.example.com", saved);
-    const actions = serverMenuActions("https://zeyluna.example.com", entries, titles);
+    const entries = serverMenuEntries("https://rakazo.example.com", saved);
+    const actions = serverMenuActions("https://rakazo.example.com", entries, titles);
     expect(actions[0]?.subactions?.map((a) => [a.title, a.state])).toEqual([
-      ["zeyluna.example.com", "on"],
+      ["rakazo.example.com", "on"],
       ["other.example.net", "off"],
       [displaySavedServer(defaultApiBase()), "off"],
     ]);
@@ -57,7 +55,7 @@ describe("server menu", () => {
   const parked: ParkedAccount[] = [
     { apiBase: defaultApiBase(), userId: "u2", email: "work@example.com", headers: {}, leftAt: 2 },
     {
-      apiBase: "https://zeyluna.example.com",
+      apiBase: "https://rakazo.example.com",
       userId: "u3",
       email: "home@example.com",
       headers: {},
@@ -65,16 +63,11 @@ describe("server menu", () => {
     },
   ];
 
-  it("lists parked accounts with their server when not the default", () => {
-    const others = otherAccounts(defaultApiBase(), me, parked);
-    const actions = accountSwitchActions(others);
-    expect(actions.map((a) => [a.title, a.state])).toEqual([
-      ["work@example.com", "off"],
-      ["home@example.com on zeyluna.example.com", "off"],
+  it("names an account by its server only when not the default", () => {
+    expect(parked.map(accountTitle)).toEqual([
+      "work@example.com",
+      "home@example.com on rakazo.example.com",
     ]);
-    const id = actions[1]?.id ?? "";
-    expect(id.startsWith(ACCOUNT_ACTION_PREFIX)).toBe(true);
-    expect(accountFromAction(id, parked)).toBe(parked[1]);
   });
 
   it("does not count a parked copy of the account in use as another account", () => {

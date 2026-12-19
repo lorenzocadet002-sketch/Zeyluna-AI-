@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
+import { navLinkSandbox } from "@rakazo/contracts";
+import { buttonVariants } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
-import { navLinkSandbox } from "@zeyluna/contracts";
-import { buttonVariants } from "@zeyluna/ui-web";
 import { ChevronLeft } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { PageLoading } from "../components/PageLoading";

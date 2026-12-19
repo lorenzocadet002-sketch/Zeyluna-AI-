@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { EventEmitter } from "node:events";
 import { once } from "node:events";
-import { bestEffort } from "@zeyluna/logging";
+import { bestEffort } from "@rakazo/logging";
 import type { ScreenPermissionApi } from "./host-screen.js";
 
 type SetupAction = "settings" | "restart" | "later";
@@ -55,7 +54,7 @@ export function createComputerPermissionSetup(deps: {
         deps.restart();
         return;
       }
-      // Resolves only when the person returns to Zeyluna AI.
+      // Resolves only when the person returns to Rakazo.
       await deps.openSettings();
     }
   }

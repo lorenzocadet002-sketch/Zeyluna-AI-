@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { BrowserProvider, ComputerObservation, SandboxProvider } from "@zeyluna/adapter-kit";
-import { SandboxCwdMissingError } from "@zeyluna/adapter-kit";
-import type { ComputerCommand } from "@zeyluna/contracts";
-import { COMPUTER_COMMAND_OUTPUT_MAX_CHARS } from "@zeyluna/contracts";
-import { redactSecrets } from "@zeyluna/core";
-import { sandboxCommandTimeoutMs } from "@zeyluna/core/node/sandbox-command";
-import { RunHistoryWriteError, releasePayment } from "@zeyluna/db";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+import type { BrowserProvider, ComputerObservation, SandboxProvider } from "@rakazo/adapter-kit";
+import { SandboxCwdMissingError } from "@rakazo/adapter-kit";
+import type { ComputerCommand } from "@rakazo/contracts";
+import { COMPUTER_COMMAND_OUTPUT_MAX_CHARS } from "@rakazo/contracts";
+import { redactSecrets } from "@rakazo/core";
+import { sandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
+import { RunHistoryWriteError, releasePayment } from "@rakazo/db";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import { recordPagePayment } from "../../billing/spending-gate.js";
 import { getActiveTeachingSession } from "../../bots/teaching-session.js";
 import {
@@ -639,9 +639,14 @@ export const computerTools: ToolHandlers = {
           ? await deps.sandbox.environment?.(computer, context)
           : undefined);
       // Only a Linux shell goes through the credential proxy, never a person's own desktop.
-      const proxied = shellEnvironment
+      const proxied: Awaited<ReturnType<typeof credentialProxyEnvironment>> = shellEnvironment
         ? { env: commandEnvironment.env }
-        : await credentialProxyEnvironment(ctx, computer, commandEnvironment.env);
+        : await credentialProxyEnvironment(
+            ctx,
+            computer,
+            commandEnvironment.env,
+            commandEnvironment.unsetEnv,
+          );
       // The computer is sent the command with its variables here, so each is a use from then on,
       // recorded once the command answers, fails or runs on. One stopped before this got none.
       const observed = await observeShellCommand(
@@ -654,13 +659,14 @@ export const computerTools: ToolHandlers = {
                   "bash",
                   "-c",
                   BACKGROUND_WORK_LAUNCH,
-                  "zeyluna-background-launch",
+                  "rakazo-background-launch",
                   // Marker id must match sleepComputerIfIdle's probe (DB id), not ComputerRef.id
                   // (providerRef via toComputerRef). Scope launches to this run for cancel teardown.
                   ctx.computer.stored.id,
                   runId,
                   randomUUID(),
-                  command,
+                  // The login shell runs the proxy's prelude after its startup files.
+                  proxied.prelude === undefined ? command : `${proxied.prelude}\n${command}`,
                 ],
             cwd,
             env: Object.keys(proxied.env).length > 0 ? proxied.env : undefined,

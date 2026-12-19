@@ -1,8 +1,8 @@
-import type { AdapterContext, SecretStore } from "@zeyluna/adapter-kit";
-import { ClientError, retry } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { Prisma, withTransactionRetry } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+import type { AdapterContext, SecretStore } from "@rakazo/adapter-kit";
+import { ClientError, retry } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { Prisma, withTransactionRetry } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { credentialDigest } from "../secrets/credential-digest.js";
 import type { SecretCleanup, SecretCleanupDeps } from "../secrets/secret-cleanup.js";
 import {

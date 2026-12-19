@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { RpcOutput } from "@zeyluna/contracts";
-import { isLocalhostOrLoopbackIp } from "@zeyluna/contracts";
+import type { RpcOutput } from "@rakazo/contracts";
+import { isLocalhostOrLoopbackIp } from "@rakazo/contracts";
 import * as z from "zod";
 import type { Sources, Store } from "../../app.contract.d.ts";
 import { KEPT, Refusal, reply, rpc, serverBase } from "../api/client.ts";
@@ -145,14 +144,14 @@ export const mcpSignInSources: Pick<
         !state ||
         ["state", "code", "error"].some((key) => params.getAll(key).length > 1)
       )
-        throw new Refusal("Start MCP sign-in again in Zeyluna AI.");
+        throw new Refusal("Start MCP sign-in again in Rakazo.");
       const tokenHash = await signInHash(token);
       if (!sameSession(store, request)) return;
       const entries = pendingSignIns(store);
       const pending = entries.find(
         (entry) => entry.state === state && entry.base === base && entry.tokenHash === tokenHash,
       );
-      if (!pending) throw new Refusal("Start MCP sign-in again in Zeyluna AI.");
+      if (!pending) throw new Refusal("Start MCP sign-in again in Rakazo.");
       saveSignIns(
         store,
         entries.filter((entry) => entry !== pending),
@@ -162,12 +161,13 @@ export const mcpSignInSources: Pick<
       const code = params.get("code");
       if (!code && params.get("error") === "access_denied") return;
       if (!code || params.has("error")) throw new Refusal("MCP sign-in did not complete.");
-      await rpc(
+      const result = await rpc(
         store,
         "mcp/oauth/complete",
         { sessionId: state, code, state },
         { ...request, space, timeout: 40_000 },
       );
+      if (result.cardError) throw new Refusal(result.cardError);
       if (chat && sameSession(store, request)) openThread(chat.kind, chat.id).stale = true;
     });
     return sameSession(store, request)

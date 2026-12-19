@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { RemoteRelease } from "@zeyluna/core";
+import type { RemoteRelease } from "@rakazo/core";
 import {
   commitImageTag,
   IMAGE_TAG_ENV,
@@ -8,8 +8,8 @@ import {
   isValidImageTag,
   PREVIOUS_IMAGE_TAG_ENV,
   selectLatestRelease,
-} from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging";
 import type { UpdaterCommandRunner } from "./index.js";
 import type { UpdaterConfig } from "./updater-logic.js";
 import {
@@ -19,8 +19,8 @@ import {
   UpdateRefused,
 } from "./updater-logic.js";
 
-export const COMPUTER_TAG_ENV = "ZEYLUNA_COMPUTER_IMAGE_TAG";
-export const PREVIOUS_COMPUTER_TAG_ENV = "ZEYLUNA_COMPUTER_IMAGE_TAG_PREVIOUS";
+export const COMPUTER_TAG_ENV = "RAKAZO_COMPUTER_IMAGE_TAG";
+export const PREVIOUS_COMPUTER_TAG_ENV = "RAKAZO_COMPUTER_IMAGE_TAG_PREVIOUS";
 const READ_TIMEOUT_MS = 120_000;
 function computerCachePrefix(config: UpdaterConfig): string {
   return `cached-${createHash("sha256").update(config.projectName).digest("hex").slice(0, 16)}-`;
@@ -173,6 +173,45 @@ export async function cacheRuntimeBaseline(
     );
 }
 
+export const DEPLOYED_MIGRATIONS_ENV = "RAKAZO_DEPLOYED_MIGRATIONS";
+const LIST_MIGRATIONS = `const fs=require("node:fs");process.stdout.write(fs.readdirSync("/app/packages/db/prisma/migrations",{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name).sort().join(","))`;
+
+/**
+ * The migrations every running release shipped, read from their local images, so the migration
+ * run holds back a `-- deferred` drop any of them still needs. Undefined when one cannot be read.
+ */
+export async function readDeployedMigrations(
+  config: UpdaterConfig,
+  images: readonly string[],
+  run: UpdaterCommandRunner,
+): Promise<string | undefined> {
+  let shared: string[] | undefined;
+  for (const image of images) {
+    const listed = await run(
+      "docker",
+      [
+        "run",
+        "--rm",
+        "--pull",
+        "never",
+        "--network",
+        "none",
+        "--entrypoint",
+        "node",
+        image,
+        "-e",
+        LIST_MIGRATIONS,
+      ],
+      { cwd: config.deployDir, timeoutMs: READ_TIMEOUT_MS },
+    );
+    const names = listed.stdout.trim();
+    if (!listed.ok || !/^[\w.-]+(?:,[\w.-]+)*$/.test(names)) return undefined;
+    const set = new Set(names.split(","));
+    shared = (shared ?? [...set]).filter((name) => set.has(name));
+  }
+  return shared?.length ? shared.join(",") : undefined;
+}
+
 /** Preserve local image bytes independently of mutable source tags and later pulls. */
 export async function cacheComputerImage(
   config: UpdaterConfig,
@@ -209,7 +248,7 @@ export async function pruneUpdateImages(
       "ps",
       "-a",
       "--format",
-      '{{.Label "com.docker.compose.project"}}\t{{.Label "zeyluna.managed"}}',
+      '{{.Label "com.docker.compose.project"}}\t{{.Label "rakazo.managed"}}',
     ],
     options,
   );
@@ -420,7 +459,7 @@ async function readComputerSelection(
 ): Promise<ComputerState> {
   if (!config.updateServices.includes("supervisor"))
     throw new UpdateRefused(
-      "Managing computer updates also requires supervisor in ZEYLUNA_UPDATE_SERVICES.",
+      "Managing computer updates also requires supervisor in RAKAZO_UPDATE_SERVICES.",
     );
   const image = readEnvAssignment(env, COMPUTER_IMAGE_ENV) || OFFICIAL_COMPUTER_IMAGE;
   const envTag = readEnvAssignment(env, COMPUTER_TAG_ENV) || "latest";

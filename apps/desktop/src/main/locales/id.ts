@@ -1,11 +1,10 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 export const ID_MESSAGES: Record<string, string> = {
   // Menus
   "About {name}": "Tentang {name}",
   "Check for Updates…": "Periksa Pembaruan…",
   "Computer Access…": "Akses Komputer…",
   "Revoke Local Computer Access": "Cabut Akses Komputer Lokal",
-  "Change Zeyluna AI Server…": "Ubah Server Zeyluna AI…",
+  "Change Rakazo Server…": "Ubah Server Rakazo…",
   "Switch Server": "Ganti Server",
   "Open Server in New Window": "Buka server di jendela baru",
   "Add Server…": "Tambah Server…",
@@ -13,7 +12,7 @@ export const ID_MESSAGES: Record<string, string> = {
   "Hide Others": "Sembunyikan Lainnya",
   "Show All": "Tampilkan Semua",
   "Quick Ask": "Tanya Cepat",
-  "Open Zeyluna AI": "Buka Zeyluna AI",
+  "Open Rakazo": "Buka Rakazo",
   "Recent Bots": "Bot Terbaru",
   "{name}, unread": "{name}, belum dibaca",
   "1 unread chat": "1 obrolan belum dibaca",
@@ -52,13 +51,13 @@ export const ID_MESSAGES: Record<string, string> = {
   "Checking for Updates…": "Memeriksa Pembaruan…",
   "Downloading Update…": "Mengunduh Pembaruan…",
   "Restart to Update…": "Mulai Ulang untuk Memperbarui…",
-  "Downloading Zeyluna AI {version}…": "Mengunduh Zeyluna AI {version}…",
-  "Zeyluna AI {version} is ready to install.": "Zeyluna AI {version} siap dipasang.",
+  "Downloading Rakazo {version}…": "Mengunduh Rakazo {version}…",
+  "Rakazo {version} is ready to install.": "Rakazo {version} siap dipasang.",
   Restart: "Mulai ulang",
   Later: "Nanti",
   "Could not install the update.": "Tidak dapat memasang pembaruan.",
   "Could not check for updates.": "Tidak dapat memeriksa pembaruan.",
-  "Zeyluna AI is up to date.": "Zeyluna AI sudah versi terbaru.",
+  "Rakazo is up to date.": "Rakazo sudah versi terbaru.",
   "Version {version}": "Versi {version}",
   "Automatic updates are turned off for this install.":
     "Pembaruan otomatis dimatikan untuk pemasangan ini.",
@@ -66,16 +65,21 @@ export const ID_MESSAGES: Record<string, string> = {
     "Pembaruan otomatis hanya berjalan pada versi terpasang.",
   "No desktop releases are published for this build yet.":
     "Belum ada rilis desktop yang diterbitkan untuk build ini.",
-  "Move Zeyluna AI to Applications to install updates.":
-    "Pindahkan Zeyluna AI ke Applications untuk memasang pembaruan.",
+  "Move Rakazo to Applications to install updates.":
+    "Pindahkan Rakazo ke Applications untuk memasang pembaruan.",
   "Free up disk space to install updates.": "Kosongkan ruang penyimpanan untuk memasang pembaruan.",
-  "This update could not be verified. Reinstall Zeyluna AI from a trusted download.":
-    "Pembaruan ini tidak dapat diverifikasi. Pasang ulang Zeyluna AI dari unduhan tepercaya.",
+  "This update could not be verified. Reinstall Rakazo from a trusted download.":
+    "Pembaruan ini tidak dapat diverifikasi. Pasang ulang Rakazo dari unduhan tepercaya.",
   "The update could not be completed. Try again later.":
     "Pembaruan tidak dapat diselesaikan. Coba lagi nanti.",
   "Could not reach the update server.": "Tidak dapat menjangkau server pembaruan.",
 
   // Computer access
+  "Let your voice provider read and control {app} while you talk?":
+    "Izinkan penyedia layanan suara Anda membaca isi {app} dan mengontrol aplikasi saat Anda berbicara?",
+  "It will receive your audio and window text, and may see images of the whole app window.":
+    "Penyedia akan menerima audio Anda dan teks di jendela, serta mungkin melihat gambar seluruh jendela aplikasi.",
+  "Start live control": "Mulai kontrol langsung",
   "Allow local computer access?": "Izinkan akses komputer lokal?",
   "Allow bots to use this computer?": "Izinkan bot menggunakan komputer ini?",
   "Let a bot browse through this computer?": "Izinkan bot menjelajah web melalui komputer ini?",
@@ -95,16 +99,16 @@ export const ID_MESSAGES: Record<string, string> = {
     "Upaya masuk sudah berlangsung. Batalkan lalu coba lagi.",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "Tidak dapat membuka masuk lewat browser. Tutup upaya masuk lainnya lalu coba lagi.",
-  "Sign-in callback rejected. Return to Zeyluna AI to retry.":
-    "Callback masuk ditolak. Kembali ke Zeyluna AI untuk mencoba lagi.",
-  "You can close this tab and return to Zeyluna AI.":
-    "Anda dapat menutup tab ini dan kembali ke Zeyluna AI.",
+  "Sign-in callback rejected. Return to Rakazo to retry.":
+    "Callback masuk ditolak. Kembali ke Rakazo untuk mencoba lagi.",
+  "You can close this tab and return to Rakazo.":
+    "Anda dapat menutup tab ini dan kembali ke Rakazo.",
 
   // Setup window
-  "Set up Zeyluna AI": "Siapkan Zeyluna AI",
-  "Quit Zeyluna AI": "Keluar dari Zeyluna AI",
-  "Welcome to Zeyluna AI": "Selamat datang di Zeyluna AI",
-  "Choose where Zeyluna AI runs.": "Pilih tempat Zeyluna AI berjalan.",
+  "Set up Rakazo": "Siapkan Rakazo",
+  "Quit Rakazo": "Keluar dari Rakazo",
+  "Welcome to Rakazo": "Selamat datang di Rakazo",
+  "Choose where Rakazo runs.": "Pilih tempat Rakazo berjalan.",
   Instance: "Instans",
   "This computer": "Komputer ini",
   "Existing instance": "Instans yang sudah ada",
@@ -117,15 +121,15 @@ export const ID_MESSAGES: Record<string, string> = {
   Continue: "Lanjutkan",
   Retry: "Coba lagi",
   "Getting ready…": "Menyiapkan…",
-  "Downloading Zeyluna AI…": "Mengunduh Zeyluna AI…",
-  "Starting Zeyluna AI…": "Memulai Zeyluna AI…",
+  "Downloading Rakazo…": "Mengunduh Rakazo…",
+  "Starting Rakazo…": "Memulai Rakazo…",
   "Almost ready…": "Hampir siap…",
-  "Zeyluna AI is ready.": "Zeyluna AI siap digunakan.",
+  "Rakazo is ready.": "Rakazo siap digunakan.",
   "{size} downloaded": "{size} diunduh",
   "{done} of {total}": "{done} dari {total}",
   "Connecting…": "Menghubungkan…",
   "Checking…": "Memeriksa…",
-  "Zeyluna AI answered at {url}.": "Zeyluna AI merespons di {url}.",
+  "Rakazo answered at {url}.": "Rakazo merespons di {url}.",
   "Enter a server address first.": "Masukkan alamat server terlebih dahulu.",
   "Could not save that address.": "Tidak dapat menyimpan alamat tersebut.",
   "Could not save that address. Try again.": "Tidak dapat menyimpan alamat tersebut. Coba lagi.",
@@ -134,8 +138,8 @@ export const ID_MESSAGES: Record<string, string> = {
   "Could not run the connection check. Try again.":
     "Tidak dapat menjalankan pemeriksaan koneksi. Coba lagi.",
   "Setup bridge unavailable.": "Bridge penyiapan tidak tersedia.",
-  "Setup could not start. Quit Zeyluna AI and try again.":
-    "Penyiapan tidak dapat dimulai. Keluar dari Zeyluna AI lalu coba lagi.",
+  "Setup could not start. Quit Rakazo and try again.":
+    "Penyiapan tidak dapat dimulai. Keluar dari Rakazo lalu coba lagi.",
 
   // Connecting to a server
   "Enter a server address.": "Masukkan alamat server.",
@@ -143,10 +147,10 @@ export const ID_MESSAGES: Record<string, string> = {
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "Masukkan alamat server yang valid. Server publik memerlukan HTTPS; instans lokal baru harus menggunakan localhost.",
   "Invalid custom headers": "Header kustom tidak valid",
-  "That address redirects elsewhere. Enter the final Zeyluna AI server address.":
-    "Alamat tersebut dialihkan ke tempat lain. Masukkan alamat akhir server Zeyluna AI.",
-  "That address did not respond like a Zeyluna AI server.":
-    "Alamat tersebut tidak merespons seperti server Zeyluna AI.",
+  "That address redirects elsewhere. Enter the final Rakazo server address.":
+    "Alamat tersebut dialihkan ke tempat lain. Masukkan alamat akhir server Rakazo.",
+  "That address did not respond like a Rakazo server.":
+    "Alamat tersebut tidak merespons seperti server Rakazo.",
   "The server answered with HTTP {status}.": "Server merespons dengan HTTP {status}.",
   "Timed out reaching that address.": "Waktu habis saat menjangkau alamat tersebut.",
   "Nothing is listening at that address yet.": "Belum ada layanan yang aktif di alamat tersebut.",
@@ -155,8 +159,6 @@ export const ID_MESSAGES: Record<string, string> = {
   "Could not reach that address.": "Tidak dapat menjangkau alamat tersebut.",
   "A connection attempt is already running.": "Upaya koneksi sudah berjalan.",
   "Could not open that server. {detail}": "Tidak dapat membuka server tersebut. {detail}",
-  "Could not reconnect to the saved server. {detail}":
-    "Tidak dapat menyambung ulang ke server tersimpan. {detail}",
   "The server page did not become ready.": "Halaman server tidak kunjung siap.",
   "Page failed to load.": "Halaman gagal dimuat.",
   "Renderer stopped ({reason}).": "Renderer berhenti ({reason}).",
@@ -171,8 +173,8 @@ export const ID_MESSAGES: Record<string, string> = {
     "Tidak dapat menyimpan penyiapan. Instans sebelumnya dipulihkan.",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "Terhubung, tetapi tidak dapat menyimpan penyiapan untuk peluncuran berikutnya. Coba klik Lanjutkan lagi.",
-  "The app-managed Zeyluna AI services are not ready. Retry setup.":
-    "Layanan Zeyluna AI yang dikelola aplikasi belum siap. Coba ulangi penyiapan.",
+  "The app-managed Rakazo services are not ready. Retry setup.":
+    "Layanan Rakazo yang dikelola aplikasi belum siap. Coba ulangi penyiapan.",
 
   // Docker
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
@@ -195,10 +197,10 @@ export const ID_MESSAGES: Record<string, string> = {
     "Docker berhenti merespons. Jalankan Docker, lalu coba lagi.",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Docker Compose tidak ditemukan. Pasang Docker Desktop atau docker-compose-plugin, lalu coba lagi.",
-  "Downloading Zeyluna AI images failed. Check the output below, then retry.":
-    "Gagal mengunduh image Zeyluna AI. Periksa output di bawah, lalu coba lagi.",
-  "Zeyluna AI services did not start. Check the output below, then retry.":
-    "Layanan Zeyluna AI tidak dapat dimulai. Periksa output di bawah, lalu coba lagi.",
+  "Downloading Rakazo images failed. Check the output below, then retry.":
+    "Gagal mengunduh image Rakazo. Periksa output di bawah, lalu coba lagi.",
+  "Rakazo services did not start. Check the output below, then retry.":
+    "Layanan Rakazo tidak dapat dimulai. Periksa output di bawah, lalu coba lagi.",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "Stack sudah dimulai tetapi aplikasi web tidak merespons. Coba lagi dan periksa output di bawah.",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -223,15 +225,15 @@ export const ID_MESSAGES: Record<string, string> = {
   "Chat Details": "Detail Obrolan",
   Help: "Bantuan",
   "Keyboard Shortcuts": "Pintasan Keyboard",
-  "Downloading Zeyluna AI failed. Check the internet connection, then retry.":
-    "Gagal mengunduh Zeyluna AI. Periksa koneksi internet, lalu coba lagi.",
+  "Downloading Rakazo failed. Check the internet connection, then retry.":
+    "Gagal mengunduh Rakazo. Periksa koneksi internet, lalu coba lagi.",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Tidak dapat memindahkan data Anda dari Docker. Periksa output di bawah, lalu coba lagi.",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "Runtime komputer yang sedang berjalan terlalu lama. Perbarui atau tutup, lalu coba lagi.",
-  "Your Zeyluna AI data is in a different computer runtime. Quit the one running, then retry.":
-    "Data Zeyluna AI Anda berada di runtime komputer lain. Tutup yang sedang berjalan, lalu coba lagi.",
-  "Run Zeyluna AI without Docker?": "Jalankan Zeyluna AI tanpa Docker?",
+  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
+    "Data Rakazo Anda berada di runtime komputer lain. Tutup yang sedang berjalan, lalu coba lagi.",
+  "Run Rakazo without Docker?": "Jalankan Rakazo tanpa Docker?",
   "Your bots and data move over. Docker is stopped, not removed.":
     "Bot dan data Anda akan dipindahkan. Docker dihentikan, bukan dihapus.",
   Move: "Pindahkan",
@@ -240,12 +242,12 @@ export const ID_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "Data Anda tetap berada di komputer ini.",
   "Connect to a server you or your team already run.":
     "Hubungkan ke server yang sudah dijalankan oleh Anda atau tim Anda.",
-  "Zeyluna AI needs Docker Desktop to run on this computer.":
-    "Zeyluna AI memerlukan Docker Desktop untuk berjalan di komputer ini.",
-  "Zeyluna AI needs Docker to run on this computer.":
-    "Zeyluna AI memerlukan Docker untuk berjalan di komputer ini.",
-  "Docker Desktop is a free app that runs Zeyluna AI in the background. Install it and open it once.":
-    "Docker Desktop adalah aplikasi gratis yang menjalankan Zeyluna AI di latar belakang. Pasang lalu buka sekali.",
+  "Rakazo needs Docker Desktop to run on this computer.":
+    "Rakazo memerlukan Docker Desktop untuk berjalan di komputer ini.",
+  "Rakazo needs Docker to run on this computer.":
+    "Rakazo memerlukan Docker untuk berjalan di komputer ini.",
+  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
+    "Docker Desktop adalah aplikasi gratis yang menjalankan Rakazo di latar belakang. Pasang lalu buka sekali.",
   "Install Docker Engine and start it.": "Pasang Docker Engine lalu jalankan.",
   "Download Docker Desktop": "Unduh Docker Desktop",
   "Install Docker": "Pasang Docker",
@@ -254,19 +256,19 @@ export const ID_MESSAGES: Record<string, string> = {
   "Starting {app}…": "Memulai {app}…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Docker sudah terpasang tetapi tidak berjalan. Jalankan layanan Docker untuk melanjutkan.",
-  "Zeyluna AI stopped unexpectedly.": "Zeyluna AI berhenti secara tidak terduga.",
+  "Rakazo stopped unexpectedly.": "Rakazo berhenti secara tidak terduga.",
   Reload: "Muat ulang",
   "Mac app control": "Kontrol aplikasi Mac",
   "Set up Mac app control": "Siapkan kontrol aplikasi Mac",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Zeyluna AI in System Settings, then restart Zeyluna AI.":
-    "Perintah sudah berfungsi. Untuk menggunakan aplikasi, izinkan Aksesibilitas dan Perekaman Layar untuk Zeyluna AI di Pengaturan Sistem, lalu mulai ulang Zeyluna AI.",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
+    "Perintah sudah berfungsi. Untuk menggunakan aplikasi, izinkan Aksesibilitas dan Perekaman Layar untuk Rakazo di Pengaturan Sistem, lalu mulai ulang Rakazo.",
   "Open System Settings": "Buka Pengaturan Sistem",
-  "Restart Zeyluna AI": "Mulai Ulang Zeyluna AI",
+  "Restart Rakazo": "Mulai Ulang Rakazo",
   "Not Now": "Nanti Saja",
-  "Restart Zeyluna AI to finish setup": "Mulai ulang Zeyluna AI untuk menyelesaikan penyiapan",
+  "Restart Rakazo to finish setup": "Mulai ulang Rakazo untuk menyelesaikan penyiapan",
   // Page apps
   "Keep on Top": "Tetap di Atas",
-  "Open in Zeyluna AI": "Buka di Zeyluna AI",
+  "Open in Rakazo": "Buka di Rakazo",
   "Uninstall…": "Copot Pemasangan…",
   "Uninstall {name}?": "Copot pemasangan {name}?",
   Uninstall: "Copot Pemasangan",
@@ -274,4 +276,64 @@ export const ID_MESSAGES: Record<string, string> = {
   "Allow {name} to show notifications?": "Izinkan {name} menampilkan notifikasi?",
   "{name} was removed.": "{name} telah dihapus.",
   "Move to Trash": "Pindahkan ke Sampah",
+  Add: "Tambah",
+  "Add calendar event?": "Tambahkan acara kalender?",
+  "Add note?": "Tambahkan catatan?",
+  "Add reminder?": "Tambahkan pengingat?",
+  "All conversations": "Semua percakapan",
+  "All day": "Sepanjang hari",
+  Complete: "Selesaikan",
+  "Complete reminder?": "Selesaikan pengingat?",
+  Create: "Buat",
+  "To: {addresses}": "Kepada: {addresses}",
+  "Cc: {addresses}": "Cc: {addresses}",
+  "Create email draft?": "Buat draf email?",
+  "Read calendar events?": "Baca acara kalender?",
+  Inbox: "Kotak Masuk",
+  Sent: "Terkirim",
+  "Read email?": "Baca email?",
+  "Read note?": "Baca catatan?",
+  "Read reminders?": "Baca pengingat?",
+  "Read your messages?": "Baca pesan Anda?",
+  "Repeats every {interval} day(s)": "Berulang setiap {interval} hari",
+  "Repeats every {interval} week(s)": "Berulang setiap {interval} minggu",
+  "Search Mail?": "Cari di Mail?",
+  "Search contacts?": "Cari kontak?",
+  "Search notes?": "Cari catatan?",
+  Send: "Kirim",
+  "Send this message?": "Kirim pesan ini?",
+  Share: "Bagikan",
+  "Share calendar names?": "Bagikan nama kalender?",
+  "Share reminder list names?": "Bagikan nama daftar pengingat?",
+  "Share your location?": "Bagikan lokasi Anda?",
+  "{count} occurrences": "{count} kali",
+  "Can't read this part of the screen.": "Tidak dapat membaca bagian layar ini.",
+  "Click something to ask about it, or drag to select an area.":
+    "Klik sesuatu untuk menanyakannya, atau seret untuk memilih area.",
+  "Drag the app into the list and turn it on.": "Seret app ke daftar lalu aktifkan.",
+  "Return to Rakazo": "Kembali ke Rakazo",
+  "Point and Ask works in other apps. Move Rakazo out of the way.":
+    "Tunjuk dan Tanya berfungsi di aplikasi lain. Geser jendela Rakazo ke samping.",
+  "Can't tell which window is on top here.":
+    "Tidak dapat mengetahui jendela mana yang paling atas di sini.",
+  "Password fields can't be picked.": "Kolom kata sandi tidak dapat dipilih.",
+  "Picking isn't available on this desktop. Press Enter to ask without picking.":
+    "Memilih tidak tersedia di desktop ini. Tekan Enter untuk bertanya tanpa memilih.",
+  "Point and Ask": "Tunjuk dan Tanya",
+  "Region of {app}": "Area {app}",
+  Screen: "Layar",
+  "Screen region": "Area layar",
+  "This looks like a password or key, so it can't be picked.":
+    "Ini tampak seperti kata sandi atau kunci, jadi tidak dapat dipilih.",
+  "This window is private, so it can't be picked.":
+    "Jendela ini pribadi, jadi tidak dapat dipilih.",
+  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
+    "Untuk memilih area, izinkan Rakazo di Pengaturan Sistem > Privasi & Keamanan > Perekaman Layar.",
+  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
+    "Untuk memilih, izinkan Rakazo di Pengaturan Sistem > Privasi & Keamanan > Aksesibilitas.",
+  "Turn on accessibility support to pick.": "Aktifkan dukungan aksesibilitas untuk memilih.",
+  "Can’t reach Rakazo Cloud": "Tidak dapat menjangkau Rakazo Cloud",
+  "Can’t reach {host}": "Tidak dapat menjangkau {host}",
+  "Reconnecting…": "Menyambungkan kembali…",
+  "Switch server": "Ganti server",
 };

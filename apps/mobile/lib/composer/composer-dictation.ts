@@ -4,7 +4,7 @@ import {
   recognitionLocaleTag,
   requestDeadline,
   VOICE_RESPONSE_TIMEOUT_MS,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { useNavigation, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AppState } from "react-native";
@@ -287,9 +287,9 @@ export function useComposerDictation({
   function finish(then: () => void) {
     const mine = session.current;
     if (!mine) return;
-    if (mine.live) {
+    if (mine.live || mine.transcribing) {
       mine.afterWords = then;
-      mine.finish();
+      if (mine.live) mine.finish();
       return;
     }
     // Before the mic opens there are no words to wait for: drop the setup and go on.

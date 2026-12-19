@@ -1,4 +1,4 @@
-import { jitterMs } from "@zeyluna/core";
+import { jitterMs } from "@rakazo/core";
 
 export interface SessionGateInput {
   data: { user?: unknown } | null | undefined;

@@ -1,4 +1,4 @@
-import type { AppBootstrap } from "@zeyluna/contracts";
+import type { AppBootstrap } from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
 import { initialBootstrapTarget, linkedBotRoute, linkedGroupRoute } from "./bootstrap-target";
 

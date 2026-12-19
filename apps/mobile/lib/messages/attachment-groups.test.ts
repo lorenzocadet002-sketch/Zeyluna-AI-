@@ -1,4 +1,4 @@
-import type { MessageBlock } from "@zeyluna/contracts";
+import type { MessageBlock } from "@rakazo/contracts";
 import { expect, it } from "vitest";
 import { attachmentGroups } from "./attachment-groups";
 

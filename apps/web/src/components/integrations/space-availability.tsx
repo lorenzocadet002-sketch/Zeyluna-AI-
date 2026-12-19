@@ -1,6 +1,5 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import type { AvailabilityKind, SpaceAvailability } from "@zeyluna/contracts";
+import type { AvailabilityKind, SpaceAvailability } from "@rakazo/contracts";
 import {
   Button,
   DropdownMenu,
@@ -8,12 +7,13 @@ import {
   DropdownMenuContent,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
 
-export { reachesOtherSpaces } from "@zeyluna/core";
+export { reachesOtherSpaces } from "@rakazo/core";
 
 /** The user's spaces; choosing where something is available only matters with two or more. */
 export function useOwnSpaces(): Array<{ id: string; name: string }> {

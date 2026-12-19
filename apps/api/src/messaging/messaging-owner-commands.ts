@@ -1,7 +1,13 @@
-import type { MessagingInboundMessage } from "@zeyluna/adapter-kit";
-import { linkedChatThread, ownerStopKey } from "@zeyluna/adapters";
-import type { MessagingCommand } from "@zeyluna/core";
-import type { Prisma } from "@zeyluna/db";
+import type { MessagingInboundMessage } from "@rakazo/adapter-kit";
+import {
+  cancelThreadRuns,
+  finishThreadStop,
+  linkedChatThread,
+  ownerStopKey,
+  STOPPED_BY_MESSAGE_NOTE,
+} from "@rakazo/adapters";
+import type { MessagingCommand } from "@rakazo/core";
+import type { Prisma } from "@rakazo/db";
 import {
   accountPreferencesChangesScope,
   crossSpaceCommunicationAllowed,
@@ -9,12 +15,7 @@ import {
   redeemMessagingLinkCode,
   sharedBotMessagingIdentity,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@zeyluna/db";
-import {
-  cancelThreadRuns,
-  finishThreadStop,
-  STOPPED_BY_MESSAGE_NOTE,
-} from "../threads/thread-stop.js";
+} from "@rakazo/db";
 import type { IdentityRow, MessagingInboundDeps } from "./messaging-inbound.js";
 import { senderName } from "./messaging-routine-wakes.js";
 
@@ -45,6 +46,7 @@ export async function tryRedeemLinkCode(
       inboundAt,
       spaceId: event.installationSpaceId,
       installationId: event.installationId,
+      userId: event.installationUserId,
     },
     async (tx, linked) => {
       const bot = await tx.bot.findUnique({
@@ -95,7 +97,7 @@ export async function stopOwnerWork(
     const stop = await cancelThreadRuns(identity, target, { botId: identity.botId })(tx);
     if (stop.runIds.length) {
       await tx.messagingOutbound.update({
-        where: { idempotencyKey: key },
+        where: { id: receipt[0]! },
         data: { body: STOPPED_BY_MESSAGE_NOTE },
       });
     }

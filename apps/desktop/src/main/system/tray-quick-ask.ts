@@ -1,10 +1,9 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { release } from "node:os";
 import path from "node:path";
-import type { DesktopRecentBot } from "@zeyluna/contracts";
-import { DESKTOP_RECENT_BOTS_LIMIT } from "@zeyluna/contracts";
-import { isBotChatRouteId, isReservedAppSegment } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging";
+import type { DesktopRecentBot } from "@rakazo/contracts";
+import { DESKTOP_RECENT_BOTS_LIMIT } from "@rakazo/contracts";
+import { isBotChatRouteId, isReservedAppSegment } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging";
 import type { BrowserWindow, MenuItemConstructorOptions, WebContents } from "electron";
 import { app, Menu, nativeImage, Tray } from "electron";
 import { desktop } from "../desktop-state.js";
@@ -53,7 +52,20 @@ export function focusDesktopComposer(win: BrowserWindow | null): void {
 
 export function registerDesktopTrayQuickAsk(
   reopen: (focusComposer: boolean, afterOpen?: (win: BrowserWindow) => void) => void,
-  { platform = process.platform, systemRelease = release() } = {},
+  {
+    platform = process.platform,
+    systemRelease = release(),
+    pointAsk,
+  }: {
+    platform?: NodeJS.Platform;
+    systemRelease?: string;
+    pointAsk?: {
+      activate: () => void;
+      accelerator: () => string | undefined;
+      inTray: () => boolean;
+      onChange: (refresh: () => void) => void;
+    };
+  } = {},
 ) {
   const isMac = platform === "darwin";
   // NSMenuItem badges began with macOS 14 (Darwin 23).
@@ -91,8 +103,7 @@ export function registerDesktopTrayQuickAsk(
   function sendSettingsWhenLoaded(win: BrowserWindow) {
     const contents = win.webContents;
     if (openingSettings.has(contents)) return;
-    const send = () => {
-      openingSettings.delete(contents);
+    const deliver = () => {
       if (win === desktop.mainWindow && !contents.isDestroyed() && settingsAvailable())
         contents.send("desktop.settings.open");
     };
@@ -100,9 +111,32 @@ export function registerDesktopTrayQuickAsk(
     // The preload buffers settings until the Shell subscribes, but must exist before sending.
     if (contents.isLoadingMainFrame()) {
       openingSettings.add(contents);
-      contents.once("did-finish-load", send);
+      const cleanup = () => {
+        openingSettings.delete(contents);
+        contents.removeListener("did-finish-load", onLoad);
+        contents.removeListener("did-fail-load", onFail);
+        contents.removeListener("render-process-gone", cleanup);
+        contents.removeListener("destroyed", cleanup);
+      };
+      const onFail = (
+        _event: Electron.Event,
+        _errorCode: number,
+        _errorDescription: string,
+        _validatedURL: string,
+        isMainFrame: boolean,
+      ) => {
+        if (isMainFrame) cleanup();
+      };
+      const onLoad = () => {
+        cleanup();
+        deliver();
+      };
+      contents.once("did-finish-load", onLoad);
+      contents.on("did-fail-load", onFail);
+      contents.once("render-process-gone", cleanup);
+      contents.once("destroyed", cleanup);
     } else {
-      send();
+      deliver();
     }
   }
 
@@ -130,7 +164,17 @@ export function registerDesktopTrayQuickAsk(
     if (!tray) return;
     const menu: MenuItemConstructorOptions[] = [
       { label: t("Quick Ask"), click: () => reveal(true) },
-      { label: t("Open Zeyluna AI"), click: () => reveal(false) },
+      ...(pointAsk?.inTray()
+        ? [
+            {
+              label: t("Point and Ask"),
+              accelerator: pointAsk.accelerator(),
+              registerAccelerator: false,
+              click: () => pointAsk.activate(),
+            },
+          ]
+        : []),
+      { label: t("Open Rakazo"), click: () => reveal(false) },
       ...(isMac
         ? [
             {
@@ -191,6 +235,8 @@ export function registerDesktopTrayQuickAsk(
     tray.setContextMenu(contextMenu);
   }
 
+  pointAsk?.onChange(refreshMenu);
+
   handleIpc(
     "desktop.badge.set",
     createBadgeHandler((count) => {
@@ -246,7 +292,7 @@ export function registerDesktopTrayQuickAsk(
           tray?.destroy();
           tray = undefined;
         });
-        tray.setToolTip("Zeyluna AI");
+        tray.setToolTip("Rakazo");
         if (isMac) updateUnreadTitle();
         refreshMenu();
       })(),
@@ -255,28 +301,34 @@ export function registerDesktopTrayQuickAsk(
   return { startTray, refreshMenu };
 }
 
+export function desktopBot(value: unknown) {
+  if (!value || typeof value !== "object") return;
+  const { id, name } = value as Record<string, unknown>;
+  if (
+    typeof id !== "string" ||
+    !isBotChatRouteId(id) ||
+    isReservedAppSegment(id.toLowerCase()) ||
+    typeof name !== "string"
+  )
+    return;
+  const clean = Array.from(
+    name
+      .slice(0, 160)
+      .replace(/[\p{Cc}\p{Bidi_Control}]/gu, " ")
+      .trim(),
+  )
+    .slice(0, 80)
+    .join("");
+  if (clean) return { id, name: clean };
+}
+
 function parseRecentBots(value: unknown): DesktopRecentBot[] | undefined {
   if (!Array.isArray(value) || value.length > DESKTOP_RECENT_BOTS_LIMIT) return;
   const bots: DesktopRecentBot[] = [];
   for (const bot of value) {
-    if (
-      !bot ||
-      typeof bot.id !== "string" ||
-      !isBotChatRouteId(bot.id) ||
-      isReservedAppSegment(bot.id.toLowerCase()) ||
-      typeof bot.name !== "string" ||
-      typeof bot.unread !== "boolean"
-    )
-      continue;
-    const name = Array.from(
-      bot.name
-        .slice(0, 160)
-        .replace(/[\p{Cc}\p{Bidi_Control}]/gu, " ")
-        .trim(),
-    )
-      .slice(0, 80)
-      .join("");
-    if (name) bots.push({ id: bot.id, name, unread: bot.unread, icon: validMenuPng(bot.icon) });
+    const identity = desktopBot(bot);
+    if (identity && typeof bot.unread === "boolean")
+      bots.push({ ...identity, unread: bot.unread, icon: validMenuPng(bot.icon) });
   }
   return bots;
 }

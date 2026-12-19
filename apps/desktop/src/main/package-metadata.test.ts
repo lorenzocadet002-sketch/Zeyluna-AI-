@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -19,14 +18,14 @@ const packageJson = JSON.parse(
 
 describe("desktop package metadata", () => {
   it("shares the customer-facing name between Electron and electron-builder", () => {
-    expect(packageJson.productName).toBe("Zeyluna AI");
+    expect(packageJson.productName).toBe("Rakazo");
     expect(packageJson.build?.productName).toBeUndefined();
   });
 
-  it("registers the zeyluna:// protocol scheme for packaged installers", () => {
+  it("registers the rakazo:// protocol scheme for packaged installers", () => {
     expect(packageJson.build?.protocols).toContainEqual({
-      name: "Zeyluna AI",
-      schemes: ["zeyluna"],
+      name: "Rakazo",
+      schemes: ["rakazo"],
     });
   });
 

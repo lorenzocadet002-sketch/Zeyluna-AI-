@@ -1,5 +1,5 @@
-import { escapePromptData } from "@zeyluna/core";
-import type { readRoutineItems } from "@zeyluna/db";
+import { escapePromptData } from "@rakazo/core";
+import type { readRoutineItems } from "@rakazo/db";
 
 const PREVIEW_BYTES = 2_048;
 

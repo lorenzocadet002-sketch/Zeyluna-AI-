@@ -1,5 +1,5 @@
-import type { Actor, MessageBlock, SearchHit } from "@zeyluna/contracts";
-import { GROUP_MEMBER_MIN } from "@zeyluna/contracts";
+import type { Actor, MessageBlock, SearchHit } from "@rakazo/contracts";
+import { GROUP_MEMBER_MIN } from "@rakazo/contracts";
 import {
   displayName,
   escapeJsonSearchWildcards,
@@ -7,8 +7,8 @@ import {
   extractLinksFromText,
   matchesSearchQuery,
   snippetAroundMatch,
-} from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import {
   contentEncryptionOf,
   INDEXED_MESSAGE,
@@ -21,7 +21,7 @@ import {
   UNINDEXED_MESSAGE,
   visibleBotSql,
   visibleBotWhere,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 
 const SEARCH_LIMIT = 25;
 /** Cap name matches so content hits (messages/files/links/routines) keep most of the budget. */

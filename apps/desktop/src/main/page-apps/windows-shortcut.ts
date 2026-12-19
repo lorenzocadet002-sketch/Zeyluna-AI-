@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import path from "node:path";
 import type { ShortcutDetails } from "electron";
 import { pageAppBundleId } from "./bundle-name.js";
@@ -6,7 +5,7 @@ import { pageAppArgument } from "./page-app-launch.js";
 
 /** The Start Menu folder that holds every app's shortcut, inside Electron's `appData`. */
 export function startMenuFolder(appData: string): string {
-  return path.join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Zeyluna AI Apps");
+  return path.join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Rakazo Apps");
 }
 
 /** Device names Windows reserves, alone or before any extension. */
@@ -18,7 +17,7 @@ export function windowsFileName(name: string): string {
   return RESERVED.test(safe) ? `${safe}_` : safe;
 }
 
-/** Starts Zeyluna AI as the app, under the app's own taskbar identity and icon. */
+/** Starts Rakazo as the app, under the app's own taskbar identity and icon. */
 export function pageAppShortcut(input: {
   executable: string;
   appId: string;

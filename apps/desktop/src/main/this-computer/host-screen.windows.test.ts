@@ -1,10 +1,9 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { HostScreen } from "@zeyluna/adapters/host-screen";
+import type { HostScreen } from "@rakazo/adapters/host-screen";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createDesktopHostScreen,
@@ -21,7 +20,7 @@ describe.runIf(process.platform === "win32" && process.env.CI)("Windows screen c
   let notepad: ReturnType<typeof spawn>;
 
   beforeAll(async () => {
-    dir = await mkdtemp(path.join(tmpdir(), "zeyluna-screen-"));
+    dir = await mkdtemp(path.join(tmpdir(), "rakazo-screen-"));
     screen = createDesktopHostScreen({
       platform: "win32",
       driver: screenDriverInstaller({
@@ -55,19 +54,19 @@ describe.runIf(process.platform === "win32" && process.env.CI)("Windows screen c
     const editor = /\[(\d+)\] (?:textfield|document)/.exec(before.tree);
     expect(editor, before.tree).not.toBeNull();
     const written = await screen.act(scope, "notepad", [
-      { kind: "set", element: Number(editor![1]), value: "Hello from Zeyluna AI" },
+      { kind: "set", element: Number(editor![1]), value: "Hello from Rakazo" },
     ]);
     console.log(JSON.stringify({ ...written, observation: written.observation?.tree }));
     expect(written).toMatchObject({ completed: 1 });
-    expect(written.observation?.tree).toContain("Hello from Zeyluna AI");
+    expect(written.observation?.tree).toContain("Hello from Rakazo");
     const selected = await screen.act(scope, "notepad", [
       { kind: "menu", path: ["Edit", "Select All"] },
     ]);
     console.log(JSON.stringify({ completed: selected.completed, error: selected.error }));
     expect(selected).toMatchObject({ completed: 1 });
     expect(selected.error).toBeUndefined();
-    await expect(screen.observe(scope, "zeyluna-missing-app")).rejects.toThrow(
-      'No app named "zeyluna-missing-app" is open.',
+    await expect(screen.observe(scope, "rakazo-missing-app")).rejects.toThrow(
+      'No app named "rakazo-missing-app" is open.',
     );
   }, 120_000);
 });

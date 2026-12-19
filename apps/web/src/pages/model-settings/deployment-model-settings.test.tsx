@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { i18n } from "@lingui/core";
+import type { DeploymentModelSettings as Settings } from "@rakazo/contracts";
+import { deferred, flush } from "@rakazo/core/test-async";
+import type * as UiWeb from "@rakazo/ui-web";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { DeploymentModelSettings as Settings } from "@zeyluna/contracts";
-import { deferred, flush } from "@zeyluna/core/test-async";
-import type * as UiWeb from "@zeyluna/ui-web";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -11,7 +11,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DeploymentModelSettings } from "./deployment-model-settings";
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock("@zeyluna/ui-web", async (importOriginal) => ({
+vi.mock("@rakazo/ui-web", async (importOriginal) => ({
   toast,
   Button: ({ size: _size, ...props }: ComponentProps<"button"> & { size?: string }) => (
     <button {...props} />

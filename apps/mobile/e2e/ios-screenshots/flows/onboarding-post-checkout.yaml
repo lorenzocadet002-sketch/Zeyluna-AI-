@@ -1,4 +1,4 @@
-appId: com.zeyluna.app
+appId: com.rakazo.app
 name: Onboarding post-checkout
 ---
 # Relaunch into the now-subscribed account (no model connected yet).
@@ -37,7 +37,7 @@ name: Onboarding post-checkout
 - takeScreenshot: 10-inbox
 
 # Open first-time model connect screen (shows top 6 popular providers directly + More providers).
-- openLink: "zeyluna:///models"
+- openLink: "rakazo:///models"
 - extendedWaitUntil:
     visible: "ChatGPT subscription|Claude subscription|Connect a model"
     timeout: 15000

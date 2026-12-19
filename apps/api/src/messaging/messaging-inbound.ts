@@ -3,15 +3,15 @@ import type {
   JobQueueOrder,
   MessagingInboundMessage,
   SandboxProvider,
-} from "@zeyluna/adapter-kit";
-import type { MessagingDelivery } from "@zeyluna/adapters";
-import { abortableDelay } from "@zeyluna/core";
+} from "@rakazo/adapter-kit";
+import type { MessagingDelivery } from "@rakazo/adapters";
+import { abortableDelay } from "@rakazo/core";
 import type {
   MessagingIdentityRequest,
   PrismaClient,
   ProvisionedMessagingIdentity,
   ThreadEvents,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import type {
   InboundAttachmentStore,
   InboundVoiceTranscriber,

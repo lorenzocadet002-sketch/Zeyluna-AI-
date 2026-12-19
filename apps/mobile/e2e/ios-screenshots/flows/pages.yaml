@@ -1,11 +1,11 @@
-appId: com.zeyluna.app
+appId: com.rakazo.app
 name: Pages
 ---
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
-      ZEYLUNA_ACTIVE_EMAIL: ${ZEYLUNA_SCREENSHOT_EMAIL}
-- openLink: "zeyluna:///thread?botId=${ZEYLUNA_SCREENSHOT_BOT_ID}&name=Researcher"
+      RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
+- openLink: "rakazo:///thread?botId=${RAKAZO_SCREENSHOT_BOT_ID}&name=Researcher"
 - extendedWaitUntil:
     visible: "Open Launch dashboard"
     timeout: 20000
@@ -52,7 +52,7 @@ name: Pages
     timeout: 10000
 - takeScreenshot: 04-page-review-sections
 - tapOn: "Launch dashboard"
-- openLink: "zeyluna:///pages?botId=${ZEYLUNA_SCREENSHOT_BOT_ID}"
+- openLink: "rakazo:///pages?botId=${RAKAZO_SCREENSHOT_BOT_ID}"
 - extendedWaitUntil:
     visible: "Launch dashboard"
     timeout: 20000
@@ -62,7 +62,7 @@ name: Pages
     visible: "Pin"
     timeout: 10000
 - takeScreenshot: 06-pages-menu
-- openLink: "zeyluna:///shared-pages"
+- openLink: "rakazo:///shared-pages"
 - extendedWaitUntil:
     visible: "No pages shared with you yet."
     timeout: 20000

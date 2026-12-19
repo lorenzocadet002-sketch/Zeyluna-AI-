@@ -4,8 +4,8 @@ import {
   messageTextFits,
   REPLY_QUOTE_COMMENT_MAX_LENGTH,
   truncateReplyQuote,
-} from "@zeyluna/contracts";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+} from "@rakazo/contracts";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import type { Result, Sources, Storage } from "../../app.contract.d.ts";
 import { KEPT, Refusal, reply, rethrowBake, serverBase } from "../api/client.ts";
 import type { SharedAttachment } from "./shared-attachments.ts";

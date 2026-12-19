@@ -1,4 +1,4 @@
-import { pageTileBars } from "@zeyluna/ui-tokens";
+import { pageTileBars } from "@rakazo/ui-tokens";
 
 /** The page tile shown in a page card's footer. */
 export function PageTileIcon() {

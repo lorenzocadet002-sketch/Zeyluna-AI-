@@ -1,5 +1,4 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { MeetingCalendarEvent } from "@zeyluna/adapter-kit";
+import type { MeetingCalendarEvent } from "@rakazo/adapter-kit";
 import { describe, expect, it } from "vitest";
 import { RecallCalendarEmulator } from "./calendar-emulator.js";
 
@@ -7,7 +6,7 @@ const now = new Date("2026-11-18T10:00:00Z");
 const signal = new AbortController().signal;
 
 async function connect(emulator: RecallCalendarEmulator, connectionId: string) {
-  const redirectUri = "https://zeyluna.example.test/api/meetings/calendar/oauth/callback";
+  const redirectUri = "https://rakazo.example.test/api/meetings/calendar/oauth/callback";
   const { provider } = emulator;
   const authorizationUrl = new URL(
     provider.authorizationUrl({
@@ -45,7 +44,7 @@ function schedule(emulator: RecallCalendarEmulator, event: MeetingCalendarEvent,
     event.startsAt,
     {
       sessionId: "fixture-session",
-      botName: "Atlas · Zeyluna AI",
+      botName: "Atlas · Rakazo",
       meetingUrl: event.meetingUrl,
       platform,
       expiresAt: event.endsAt,

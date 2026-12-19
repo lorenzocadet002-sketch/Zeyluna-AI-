@@ -1,14 +1,14 @@
-import type { MailProvider } from "@zeyluna/adapter-kit";
-import { BotMailProvider } from "@zeyluna/adapters";
-import { ClientError } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging";
+import type { MailProvider } from "@rakazo/adapter-kit";
+import { BotMailProvider } from "@rakazo/adapters";
+import { ClientError } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging";
 import type { RouterContext } from "./context.js";
 
 export function mailRoutes(ctx: RouterContext) {
   const { deps, mailEnabled } = ctx;
   const provider: MailProvider = new BotMailProvider({
     prisma: deps.prisma,
-    email: deps.email,
+    email: deps.botEmail,
     inboundEmailDomain: deps.env?.inboundEmailDomain,
   });
 

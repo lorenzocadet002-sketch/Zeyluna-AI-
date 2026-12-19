@@ -1,4 +1,4 @@
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { beforeEach, describe, expect, it } from "vitest";
 import { assertSafeRemoteUrl, createSafeLookup } from "../mcp/remote-mcp.js";
 import { egressRefused, isEgressRefused } from "../network/network-address.js";
@@ -8,7 +8,7 @@ let sink: ReturnType<typeof createTestSink>;
 
 beforeEach(() => {
   sink = createTestSink();
-  installLogger(createLogger({ service: "zeyluna-worker", sinks: [sink] }));
+  installLogger(createLogger({ service: "rakazo-worker", sinks: [sink] }));
 });
 
 const refusals = () =>
@@ -25,6 +25,16 @@ describe("egress refusals", () => {
     expect(refusals()).toEqual([
       { host: "intranet.example.test", reason: "URL resolves to a private address" },
     ]);
+  });
+
+  it("explains a Fake-IP proxy's synthetic answer while still refusing it", async () => {
+    const resolve = async () => [{ address: "198.18.0.7", family: 4 }];
+    await expect(assertSafeWebUrl("https://public.example.test/", resolve)).rejects.toThrow(
+      /^URL resolves to a private address\..*Fake-IP DNS/,
+    );
+    await expect(assertSafeRemoteUrl("https://mcp.example.test/", resolve)).rejects.toThrow(
+      /^Connector URL resolves to a private address\..*Fake-IP DNS/,
+    );
   });
 
   it("records a connector URL aimed at the cloud metadata endpoint", async () => {

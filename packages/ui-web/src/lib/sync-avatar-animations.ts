@@ -1,4 +1,4 @@
-import { avatarSharedTimeMs } from "@zeyluna/core";
+import { avatarSharedTimeMs } from "@rakazo/core";
 
 /**
  * Sets every looping CSS animation under `element` to the shared avatar clock, so every

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
+import type { McpServer } from "@rakazo/contracts";
+import { MCP_OAUTH_CLIENT_REQUIRED } from "@rakazo/contracts";
+import { deferred } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { McpServer } from "@zeyluna/contracts";
-import { MCP_OAUTH_CLIENT_REQUIRED } from "@zeyluna/contracts";
-import { deferred } from "@zeyluna/core/test-async";
 import type { ReactElement, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   createForOrganization: vi.fn(),
   test: vi.fn(),
   tools: vi.fn(),
+  organizationTools: vi.fn(),
   update: vi.fn(),
   agents: vi.fn(),
   addAccount: vi.fn(),
@@ -67,11 +68,12 @@ vi.mock("../../lib/integrations/mcp-connect", () => ({
 vi.mock("../../lib/copy-text", () => ({
   useCopyText: () => [false, vi.fn()] as const,
 }));
-vi.mock("@zeyluna/ui-web", async () => {
+vi.mock("@rakazo/ui-web", async () => {
   const { cloneElement, createElement } = await import("react");
   const container = ({ children }: { children: ReactNode }) => createElement("div", null, children);
   return Object.fromEntries([
     ["BotAvatar", () => null],
+    ["cn", (...classes: unknown[]) => classes.filter(Boolean).join(" ")],
     ...[
       "AlertDialog",
       "AlertDialogContent",
@@ -94,6 +96,7 @@ vi.mock("@zeyluna/ui-web", async () => {
       "FieldGroup",
       "FieldLabel",
       "FieldTitle",
+      "FormActions",
       "SectionHeading",
       "Spinner",
       "Tabs",
@@ -264,12 +267,97 @@ function oauthServer(id: string) {
   } as unknown as McpServer;
 }
 
+async function clickToolButton(host: HTMLElement, label: string) {
+  const button = await vi.waitFor(() => {
+    const found = [...host.querySelectorAll("button")].find((item) => item.textContent === label);
+    expect(found).toBeDefined();
+    return found!;
+  });
+  await act(async () => button.click());
+}
+
+it("keeps newly listed tools off when editing organization access", async () => {
+  mocks.list.mockReset().mockResolvedValue([
+    {
+      ...oauthServer("tracker"),
+      slug: "tracker",
+      organization: true,
+      manageable: true,
+      organizationTools: ["resume"],
+      revision: 3,
+      health: { status: "ok", toolCount: 2 },
+    },
+  ]);
+  mocks.tools.mockResolvedValue([
+    { name: "resume", description: "Resume" },
+    { name: "new_action", description: "New action", approvalKey: "mcp__tracker__new_action" },
+  ]);
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  try {
+    await act(async () => root.render(overlay()));
+    await clickToolButton(host, "Tool permissions");
+    await clickToolButton(host, "Edit organization access");
+    expect(host.querySelector("#organization-tool-1")?.getAttribute("aria-pressed")).toBe("false");
+    expect(host.querySelector("#organization-tool-0")?.getAttribute("aria-pressed")).toBe("true");
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+it("refreshes a stale revision and can deny every tool while the shared server is offline", async () => {
+  const shared = {
+    ...oauthServer("tracker"),
+    slug: "tracker",
+    organization: true,
+    manageable: true,
+    organizationTools: null,
+    revision: 3,
+    health: { status: "error", toolCount: null },
+  };
+  mocks.list
+    .mockReset()
+    .mockResolvedValueOnce([shared])
+    .mockResolvedValue([{ ...shared, revision: 4 }]);
+  mocks.tools.mockClear();
+  mocks.organizationTools
+    .mockReset()
+    .mockRejectedValueOnce(Object.assign(new Error("Changed"), { code: "CONFLICT" }))
+    .mockResolvedValue({ ok: true });
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  try {
+    await act(async () => root.render(overlay()));
+    await clickToolButton(host, "Tool permissions");
+    for (const retry of [false, true]) {
+      if (retry) {
+        await vi.waitFor(() => expect(host.querySelector('[role="status"]')).not.toBeNull());
+        expect(host.querySelector("#organization-all-tools")?.getAttribute("aria-pressed")).toBe(
+          "false",
+        );
+        await clickToolButton(host, "Save organization access");
+        expect(mocks.organizationTools).toHaveBeenCalledOnce();
+        await clickToolButton(host, "Cancel");
+      }
+      await clickToolButton(host, "Edit organization access");
+      await act(async () =>
+        host.querySelector<HTMLButtonElement>("#organization-all-tools")!.click(),
+      );
+      await clickToolButton(host, "Save organization access");
+    }
+    await vi.waitFor(() => expect(host.querySelector("#organization-all-tools")).toBeNull());
+    expect(mocks.tools).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
 it("disconnecting also empties the server's own sign-in browser", async () => {
   const clear = vi.fn().mockResolvedValue(undefined);
-  window.zeylunaDesktop = {
+  window.rakazoDesktop = {
     platform: "darwin",
     mcpBrowser: { clear, onOAuthCallback: () => () => {} },
-  } as unknown as NonNullable<Window["zeylunaDesktop"]>;
+  } as unknown as NonNullable<Window["rakazoDesktop"]>;
   mocks.list.mockReset().mockResolvedValue([oauthServer("Mobbin")]);
   api.mcp.oauth.disconnect.mockReset().mockResolvedValue({ ok: true });
   const host = document.createElement("div");
@@ -285,7 +373,7 @@ it("disconnecting also empties the server's own sign-in browser", async () => {
     expect(api.mcp.oauth.disconnect).toHaveBeenCalledWith({ serverId: "Mobbin" });
   } finally {
     await act(async () => root.unmount());
-    delete window.zeylunaDesktop;
+    delete window.rakazoDesktop;
   }
 });
 
@@ -956,7 +1044,7 @@ it("links callback mismatches in MCP settings to the shared recovery guide", asy
     await vi.waitFor(() => expect(connectButton()).toBeDefined());
     await act(async () => connectButton()?.click());
     expect(host.querySelector('[role="alert"] a')?.getAttribute("href")).toBe(
-      "https://zeyluna.com/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
+      "https://rakazo.com/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
     );
     expect(connectButton()?.disabled).toBe(false);
   } finally {

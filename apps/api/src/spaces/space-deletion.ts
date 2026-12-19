@@ -5,18 +5,18 @@ import type {
   JobPublisher,
   SandboxProvider,
   SecretStore,
-} from "@zeyluna/adapter-kit";
-import { devSandboxTemplateDeleteJob } from "@zeyluna/adapter-kit";
-import type { MeetingCalendarService, MemoryProviderResolver } from "@zeyluna/adapters";
+} from "@rakazo/adapter-kit";
+import { devSandboxTemplateDeleteJob } from "@rakazo/adapter-kit";
+import type { MeetingCalendarService, MemoryProviderResolver } from "@rakazo/adapters";
 import {
   destroyBot,
   forgetPageShareSecrets,
   removeAgentHome,
   toComputerRef,
-} from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { ClientError, stoppedComputer } from "@zeyluna/core";
-import type { HeldLease, PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { ClientError, stoppedComputer } from "@rakazo/core";
+import type { HeldLease, PrismaClient } from "@rakazo/db";
 import {
   assertLeaseHeld,
   assertSpaceDeletable,
@@ -33,8 +33,8 @@ import {
   SPACE_DELETION_CLAIM_TIMEOUT_MS,
   SpaceDeletionInProgressError,
   withLease,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { rehomeItemsLeaving } from "./name-claims.js";
 import type { afterSpaceDeparture } from "./space-departure.js";
 
@@ -60,7 +60,7 @@ export type SpaceDeletionDeps = {
     Parameters<typeof afterSpaceDeparture>[0]["meetings"];
   meetingCalendar?: Pick<
     MeetingCalendarService,
-    "disconnectSpace" | "disconnectOwner" | "disconnectUser"
+    "disconnectSpace" | "disconnectOwner" | "disconnectUser" | "prepareCalendarCleanup"
   >;
   /** Removes deleted page links' tokens from a remote secret store. */
   secrets?: Pick<SecretStore, "delete">;

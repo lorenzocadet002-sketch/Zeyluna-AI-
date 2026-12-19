@@ -1,6 +1,6 @@
-import { runContinueJob } from "@zeyluna/adapter-kit";
-import { IsolationError } from "@zeyluna/db";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+import { runContinueJob } from "@rakazo/adapter-kit";
+import { IsolationError } from "@rakazo/db";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, expect, it, vi } from "vitest";
 import type { TaughtSkillsDeps } from "./taught-skills.js";
 import { createTaughtSkillsService } from "./taught-skills.js";
@@ -12,7 +12,7 @@ afterEach(() => {
 const actor = {
   spaceId: "space-1",
   userId: "user-1",
-  email: "user@zeyluna.test",
+  email: "user@rakazo.test",
   isDeploymentOwner: false,
 };
 

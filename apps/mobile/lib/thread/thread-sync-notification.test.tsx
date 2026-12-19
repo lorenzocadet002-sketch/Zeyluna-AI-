@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import type { ThreadScrollState } from "@zeyluna/core";
-import { deferred } from "@zeyluna/core/test-async";
+import type { ThreadScrollState } from "@rakazo/core";
+import { deferred } from "@rakazo/core/test-async";
 import { act, createElement, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,6 +16,7 @@ import { useThreadSnapshot } from "./thread-history";
 import { useThreadSync } from "./thread-sync";
 
 vi.mock("../api/api", () => ({
+  captureApiRequestContext: async (spaceId: string) => ({ spaceId }),
   rpc: vi.fn(),
   selectedSpaceId: () => "space-1",
 }));

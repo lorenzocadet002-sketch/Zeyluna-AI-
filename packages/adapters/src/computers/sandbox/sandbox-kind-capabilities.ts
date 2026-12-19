@@ -1,5 +1,5 @@
-import type { SandboxKindCapabilities } from "@zeyluna/adapter-kit";
-import { DEFAULT_COMPUTER_SCREEN } from "@zeyluna/core";
+import type { SandboxKindCapabilities } from "@rakazo/adapter-kit";
+import { DEFAULT_COMPUTER_SCREEN } from "@rakazo/core";
 import { computerProviders, isKnownSandboxKind, knownSandboxKinds } from "../computer-providers.js";
 
 export type { KnownSandboxKind } from "../computer-providers.js";
@@ -32,3 +32,8 @@ export function sandboxKindsWhere(
 ): string[] {
   return knownSandboxKinds.filter((kind) => matches(computerProviders[kind].capabilities));
 }
+
+/** Providers operators can use for disposable workspaces, excluding the test double. */
+export const supportedDevSandboxProviders = knownSandboxKinds
+  .filter((kind) => kind !== "fake" && computerProviders[kind].capabilities.devSandboxes)
+  .map((kind) => computerProviders[kind].settings?.displayName ?? kind);

@@ -1,11 +1,11 @@
-import { bestEffort } from "@zeyluna/logging/best-effort";
-import type { AppearancePreference, ResolvedAppearance } from "@zeyluna/ui-tokens";
+import { bestEffort } from "@rakazo/logging/best-effort";
+import type { AppearancePreference, ResolvedAppearance } from "@rakazo/ui-tokens";
 import {
   normalizeAppearancePreference,
   resolveAppearance,
   UI_APPEARANCE_STORAGE_KEY,
   webTokensForAppearance,
-} from "@zeyluna/ui-tokens";
+} from "@rakazo/ui-tokens";
 import { createStoredPreference } from "./stored-preference";
 
 export type { AppearancePreference, ResolvedAppearance };
@@ -46,7 +46,7 @@ export function applyResolvedAppearance(
 
 function syncDesktopAppearance(preference: AppearancePreference): void {
   if (typeof window === "undefined") return;
-  const set = window.zeylunaDesktop?.appearance?.set;
+  const set = window.rakazoDesktop?.appearance?.set;
   if (!set) return;
   void bestEffort("sync desktop window appearance", set(preference));
 }

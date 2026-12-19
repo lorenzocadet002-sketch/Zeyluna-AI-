@@ -1,4 +1,4 @@
-import { toolRequiresApproval } from "@zeyluna/core";
+import { toolRequiresApproval } from "@rakazo/core";
 import { describe, expect, it } from "vitest";
 import { builtinAgentTools } from "../tools/builtin.tool-definition.js";
 import { validCloudAgentArgs } from "./cloud-agent-tools.js";
@@ -20,6 +20,22 @@ describe("cloud agent tool boundary", () => {
         .map((tool) => tool.name)
         .sort(),
     ).toEqual(["cloud_agent_cancel", "cloud_agent_status"]);
+  });
+  it("offers follow-ups without offering new launches on a reply-only connection", () => {
+    expect(
+      selectCloudAgentTools(builtinAgentTools, "reply")
+        .filter((tool) => CLOUD_AGENT_TOOL_NAMES.has(tool.name))
+        .map((tool) => tool.name)
+        .sort(),
+    ).toEqual(["cloud_agent_cancel", "cloud_agent_reply", "cloud_agent_status"]);
+  });
+  it("does not offer follow-ups when only launch and tracking are allowed", () => {
+    expect(
+      selectCloudAgentTools(builtinAgentTools, "launch")
+        .filter((tool) => CLOUD_AGENT_TOOL_NAMES.has(tool.name))
+        .map((tool) => tool.name)
+        .sort(),
+    ).toEqual(["cloud_agent_cancel", "cloud_agent_launch", "cloud_agent_status"]);
   });
   it("classifies every mutation as consequential", () => {
     for (const name of ["cloud_agent_launch", "cloud_agent_reply", "cloud_agent_cancel"])

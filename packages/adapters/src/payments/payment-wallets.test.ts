@@ -1,13 +1,12 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type {
   PaymentWalletConnectResult,
   PaymentWalletCredential,
   PaymentWalletProvider,
   SecretStore,
-} from "@zeyluna/adapter-kit";
-import { PaymentWalletDisconnected } from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
-import type { PaymentWallet, PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import { PaymentWalletDisconnected } from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
+import type { PaymentWallet, PrismaClient } from "@rakazo/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeCleanupJobs } from "../secrets/secret-cleanup.test-support.js";
 import type { PaymentWalletDeps } from "./payment-wallets.js";
@@ -232,7 +231,7 @@ describe("payment wallet connection", () => {
       expiresAt: new Date(NOW.getTime() + 15 * 60_000).toISOString(),
     });
     expect(env.provider?.beginConnect).toHaveBeenCalledWith(
-      { clientName: "Zeyluna AI" },
+      { clientName: "Rakazo" },
       expect.objectContaining({ userId: actor.userId }),
     );
     const [row] = env.rows;

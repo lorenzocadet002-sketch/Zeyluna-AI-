@@ -2,10 +2,10 @@ import type {
   BackgroundJobHandlers,
   SandboxProvider,
   UnreferencedMachine,
-} from "@zeyluna/adapter-kit";
-import { machineCleanupJobKey } from "@zeyluna/adapter-kit";
-import type { PrismaClient } from "@zeyluna/db";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { machineCleanupJobKey } from "@rakazo/adapter-kit";
+import type { PrismaClient } from "@rakazo/db";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { InMemoryJobQueue } from "../runs/wakeups/wakeup.js";
 import { machineCleanupRecords, retryMachineCleanup } from "./machine-cleanup.js";

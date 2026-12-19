@@ -1,15 +1,26 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
-# Self-hosting Zeyluna AI
+# Self-hosting Rakazo
 
 Run the API, worker, web app, database and bot computers on a machine you control.
+Other self-hosted AI agents are compared on the [self-hosted AI agent](https://rakazo.com/self-hosted-ai-agent/#other-agents) page.
+
 The signed-in product is a long-running API, a Graphile Worker, Postgres, and a computer provider (Docker supervisor, E2B, Daytona, CreateOS, or Boat). It is not a static site. The marketing site in `apps/www` can be hosted separately.
 
 English | [简体中文](./zh-CN/self-host.md)
 
+Already running Rakazo? [Find setup instructions for optional features](#configure-and-operate).
+
+## Hosting platforms
+
+Choose a one-click deployment option.
+
+- [Deploy on DigitalOcean](https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7&action=deploy) (referral link) to create a Droplet with Rakazo preinstalled.
+- [Deploy on Railway](https://railway.com/new/template/rakazo-template) ([setup guide](../infra/railway/README.md))
+- [Deploy on Render](https://render.com/deploy?repo=https://github.com/elie222/rakazo) ([setup guide](../infra/render/README.md))
+
 ## What you need
 
-- A server with 2 vCPUs and 4 GB of RAM. Zeyluna AI itself uses about 1 GB; each running bot computer
-  can use up to 2 GB (`ZEYLUNA_COMPUTER_MEMORY`), so add memory for several busy bots or use a
+- A server with 2 vCPUs and 4 GB of RAM. Rakazo itself uses about 1 GB; each running bot computer
+  can use up to 2 GB (`RAKAZO_COMPUTER_MEMORY`), so add memory for several busy bots or use a
   remote computer provider.
 - Docker Engine 26 or newer with the Compose plugin, curl and OpenSSL. On Linux, running the
   installer as root installs Docker for you. Nothing else is needed for the published images.
@@ -19,26 +30,27 @@ English | [简体中文](./zh-CN/self-host.md)
 
 ## Published images (no checkout)
 
-Pull Postgres and `ghcr.io/lorenzocadet002-sketch/zeyluna-ai/app` into any empty folder. No clone or image build.
+Pull Postgres and `ghcr.io/elie222/rakazo/app` into any empty folder. No clone or image build.
 Requires Docker Engine 26+ (API 1.45+ for bot home volume subpaths), the Compose plugin, curl, and OpenSSL.
 
 ```bash
-mkdir -p zeyluna-ai && cd zeyluna-ai &&
-curl -fsSLO https://raw.githubusercontent.com/lorenzocadet002-sketch/Zeyluna-AI-/main/infra/compose/zeyluna-install.sh &&
-bash zeyluna-install.sh
+mkdir -p rakazo && cd rakazo &&
+curl -fsSLO https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose/install-images.sh &&
+bash install-images.sh
 ```
 
 The installer downloads `docker-compose.images.yml` and `.env.images.example`, creates `.env` with
 random secrets, then pulls and starts the images. It preserves an existing `.env` when rerun. For
 the installer secret list, non-reuse rules, and recovery, see
 [Self-host secrets checklist](./self-host-secrets.md). To customize the public URL, image tag, or
-optional providers before startup, run `bash zeyluna-install.sh --prepare-only`, edit `.env`, then
-run `bash zeyluna-install.sh`. Flags may be combined in either order: `--prepare-only`, `--local`.
-When `ZEYLUNA_IMAGE_TAG` is a release such as `v0.8.0`, the installer downloads the Compose files
-from that release instead of `main`.
+optional providers before startup, run `bash install-images.sh --prepare-only`, edit `.env`, then
+run `bash install-images.sh`. Flags may be combined in either order: `--prepare-only`, `--local`.
+The installer downloads the Compose files from the release the images run: the pinned release
+when `RAKAZO_IMAGE_TAG` is one such as `v0.8.0`, the same commit for a `sha-<full-commit>` tag, or
+the newest stable release for `latest`. Other tags, such as `edge`, use `main`.
 
 `SANDBOX_PROVIDER` defaults to `docker`. The images Compose file runs a sandbox supervisor
-(from the app image, on the internal network only) and pulls `ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer`.
+(from the app image, on the internal network only) and pulls `ghcr.io/elie222/rakazo/computer`.
 Signup and local Docker computers work without an E2B account. Optional remote providers: set
 `SANDBOX_PROVIDER` to `e2b`, `novita`, `daytona`, `createos`, `boat`, or `digitalocean` and add the matching API key. The published-images
 Compose stack requires `SANDBOX_SUPERVISOR_TOKEN` for every provider; leave it empty and `compose up` fails closed.
@@ -53,22 +65,18 @@ The example defaults to `latest`, which follows stable releases only. Every publ
 falls back to a main build. Automatic updates are disabled by default; opt in to
 [scheduled stable updates](./self-host-upgrading.md#scheduled-stable-updates) if desired.
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Signup never grants server-administration permissions. Put TLS in front of `:5173` for a public host and set the three public origins to
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Signup never grants server-administration permissions. Open **Settings → General** for [server admin setup](./self-host-accounts.md#server-admin-setup). Put TLS in front of `:5173` for a public host and set the three public origins to
 that HTTPS URL.
 
 Images Compose binds web to loopback (`127.0.0.1:5173`). Terminate TLS on the host and proxy
 there. Vite preview same-origin-proxies `/api` and `/rpc`, so do not expose `:3100`. Set
 `BETTER_AUTH_URL`, `WEB_ORIGIN`, and `API_URL` to that same HTTPS origin, and set
-`ZEYLUNA_HOST` to its hostname (for example, `app.example.com`). Cookies and CORS follow those
+`RAKAZO_HOST` to its hostname (for example, `app.example.com`). Cookies and CORS follow those
 origins.
 
 To also reach the web app by other hostnames (a LAN IP or a tailnet name, for example), list
-them comma-separated in `ZEYLUNA_ALLOWED_HOSTS`. Vite preview rejects any other `Host` header, and
-the computer screen then stays blank. The `https://` origin of `ZEYLUNA_HOST` and of each
-`ZEYLUNA_ALLOWED_HOSTS` entry is also trusted for sign-in, so account creation behind that proxy
-is not refused as an invalid origin. In GitHub Codespaces the installer detects the forwarded
-port address and writes it into `.env` itself; open that `https://…-5173.…` address and create
-the account there.
+them comma-separated in `RAKAZO_ALLOWED_HOSTS`. Vite preview rejects any other `Host` header, and
+the computer screen then stays blank.
 
 ```Caddyfile
 app.example.com {
@@ -87,7 +95,7 @@ Server panels that deploy a Compose file from a URL (Hostinger's Docker Manager,
 and similar) need no shell, installer or `.env`. Paste:
 
 ```text
-https://github.com/lorenzocadet002-sketch/Zeyluna-AI-/issues/new/choose
+https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose/docker-compose.standalone.yml
 ```
 
 It is the images Compose file with one addition: on first start, a one-shot `secrets` service
@@ -97,22 +105,22 @@ the secrets it uses. A value you set as an environment variable in the panel alw
 generated one, so set it before the first start or not at all: a changed database password or
 `ENCRYPTION_KEY` breaks an existing install.
 
-Set `ZEYLUNA_PUBLIC_URL` to the address people open, such as `https://app.example.com`, whenever
-they reach Zeyluna AI by anything but `127.0.0.1`: it sets `BETTER_AUTH_URL`, `WEB_ORIGIN` and `API_URL`
+Set `RAKAZO_PUBLIC_URL` to the address people open, such as `https://app.example.com`, whenever
+they reach Rakazo by anything but `127.0.0.1`: it sets `BETTER_AUTH_URL`, `WEB_ORIGIN` and `API_URL`
 and allows its host, and without it the app refuses that address. Optional variables:
 
 - `OPENROUTER_API_KEY`, or add a model in the app after signup.
-- `ZEYLUNA_WEB_BIND`: the web port stays on `127.0.0.1:5173`, so nothing is public until you choose.
+- `RAKAZO_WEB_BIND`: the web port stays on `127.0.0.1:5173`, so nothing is public until you choose.
   When the panel's proxy reaches the `web` service on port 5173 over Docker's network, leave it.
-  To open the app directly at the server's address, set `ZEYLUNA_WEB_BIND=0.0.0.0` and
-  `ZEYLUNA_PUBLIC_URL=http://<server-address>:5173`. That serves sign-in over plain HTTP, so use it
-  only to try Zeyluna AI and put TLS in front before real use.
+  To open the app directly at the server's address, set `RAKAZO_WEB_BIND=0.0.0.0` and
+  `RAKAZO_PUBLIC_URL=http://<server-address>:5173`. That serves sign-in over plain HTTP, so use it
+  only to try Rakazo and put TLS in front before real use.
 
 The `secrets` volume holds `ENCRYPTION_KEY`, so back it up with the database: encrypted content
 cannot be read without it. Removing the stack's volumes deletes both.
 
 [Admin commands](#admin-commands) run through the same start step, which reads the generated
-secrets: `docker compose exec api sh /run/zeyluna-secrets/start node dist/cli/admin.js …`.
+secrets: `docker compose exec api sh /run/rakazo-secrets/start node dist/cli/admin.js …`.
 
 ### Restricted networks / mirror downloads
 
@@ -124,26 +132,26 @@ If the installer, Compose downloads, or image pulls are blocked, use the
 Hosts such as DigitalOcean, Vultr, Akamai (Linode), Hetzner and Hostinger take a cloud-init
 "user data" script when you create a server. Create an Ubuntu 22.04 or newer server of the
 [size above](#what-you-need), paste [`infra/cloud-init/user-data.yaml`](../infra/cloud-init/user-data.yaml)
-into that field, and Zeyluna AI installs itself into `/opt/zeyluna` on first boot with no SSH.
+into that field, and Rakazo installs itself into `/opt/rakazo` on first boot with no SSH.
 `/var/log/cloud-init-output.log` shows progress.
 
 Its two settings are optional. `OPENROUTER_API_KEY` gives everyone a model; user data stays readable
 from the host's metadata service, so you may prefer to connect a model in the app instead. Without
-`ZEYLUNA_DOMAIN`, Zeyluna AI listens only on the server's loopback: open an SSH tunnel with
+`RAKAZO_DOMAIN`, Rakazo listens only on the server's loopback: open an SSH tunnel with
 `ssh -N -L 5173:127.0.0.1:5173 root@SERVER_IP` and browse to `http://127.0.0.1:5173`.
 
 To serve it publicly, point a domain's DNS at the server and run:
 
 ```bash
-sudo bash /opt/zeyluna/setup-server.sh --domain app.example.com
+sudo bash /opt/rakazo/setup-server.sh --domain app.example.com
 ```
 
 This sets the public origins in `.env`, restarts the stack and starts Caddy, which serves the
-domain with an automatic HTTPS certificate. Setting `ZEYLUNA_DOMAIN` in the user data does the same
+domain with an automatic HTTPS certificate. Setting `RAKAZO_DOMAIN` in the user data does the same
 on first boot. Signup is open, so once your account exists, close it:
 
 ```bash
-sudo bash /opt/zeyluna/setup-server.sh --close-signup
+sudo bash /opt/rakazo/setup-server.sh --close-signup
 ```
 
 The script is safe to rerun, and the login message repeats the next step.
@@ -153,12 +161,13 @@ The script is safe to rerun, and the login message repeats the next step.
 1. Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD` and `POSTGRES_APP_PASSWORD` (`openssl rand -hex 16` each), plus `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`, and `SCREEN_PROXY_SECRET` to independent long random strings (32+ characters; 64 hex for `ENCRYPTION_KEY`). Docker sandboxes also need a dedicated `SANDBOX_SUPERVISOR_TOKEN`. Keep existing `ENCRYPTION_KEY` values so stored credentials stay decryptable.
 2. Optional: set `OPENROUTER_API_KEY` for a deployment-wide model connection, or add a model connection in the app after signup. Set `COMPOSIO_API_KEY` only if you want Plugins.
 3. Build the computer image: `pnpm sandbox:build` (Compose also builds it via the `computer` service).
-4. `docker compose --env-file .env -f infra/compose/docker-compose.yml up --build`
-5. Open the web origin (`http://127.0.0.1:5173` by default). Signup never grants server-administration permissions.
+4. `docker compose --env-file .env -f infra/compose/docker-compose.yml up --build -d`. The services
+   then come back after a crash or reboot; follow them with `logs -f` in place of `up --build -d`.
+5. Open the web origin (`http://127.0.0.1:5173` by default). Signup never grants server-administration permissions. Open **Settings → General** for [server admin setup](./self-host-accounts.md#server-admin-setup).
 
 On Windows, if an older clone with `core.autocrlf=true` leaves the computer pane hung on boot (`bash\r` in sandbox logs): from a clean worktree, set `git config core.autocrlf false`, run `git add --renormalize . && git checkout -- .`, then rebuild with `pnpm sandbox:build`.
 
-Compose runs Postgres, the sandbox supervisor (Docker socket), API, worker, and a Vite preview of the web app. Bot computers are sibling containers (`zeyluna/computer:local`) on separate per-bot networks; only the supervisor and screen proxy join each one. The API process does not get an unrestricted Docker socket; the supervisor owns the lifecycle.
+Compose runs Postgres, the sandbox supervisor (Docker socket), API, worker, and a Vite preview of the web app. Bot computers are sibling containers (`rakazo/computer:local`) on separate per-bot networks; only the supervisor and screen proxy join each one. The API process does not get an unrestricted Docker socket; the supervisor owns the lifecycle.
 
 Postgres stays on the Compose network only (not published on the host), matching the images
 compose. Credentials come from `.env` (`POSTGRES_PASSWORD` is required). Prefer a URI-safe value
@@ -175,7 +184,7 @@ Do not publish Postgres on a public interface.
 
 ## Local (source checkout)
 
-Same as the README quick start: `.env` from `.env.example`, `pnpm sandbox:build`, `pnpm dev`, then the URL it prints ([http://127.0.0.1:5173](http://127.0.0.1:5173) by default, or `http://localhost:5173` — both loopback hosts are trusted). Electron: `pnpm --filter ./apps/desktop dev` while that stack is up, choosing **Existing instance** with that address. The desktop app's **This computer** option manages a separate local stack, using port 45173 by default so it can run alongside `pnpm dev`. If that port is occupied, the app selects and remembers another loopback port. All desktop traffic uses the web origin. That server is only reachable from the same computer, so phones can't connect to it; see [Desktop "This computer" servers](./self-host-clients.md#desktop-this-computer-servers).
+Same as the README quick start: `.env` from `.env.example`, `pnpm sandbox:build`, `pnpm dev`, then the URL it prints ([http://127.0.0.1:5173](http://127.0.0.1:5173) by default, or `http://localhost:5173` — both loopback hosts are trusted). Electron: `pnpm --filter @rakazo/desktop dev` while that stack is up, choosing **Existing instance** with that address. The desktop app's **This computer** option manages a separate local stack, using port 45173 by default so it can run alongside `pnpm dev`. If that port is occupied, the app selects and remembers another loopback port. All desktop traffic uses the web origin. That server is only reachable from the same computer, so phones can't connect to it; see [Desktop "This computer" servers](./self-host-clients.md#desktop-this-computer-servers).
 
 On Apple silicon Macs with macOS 26 or later, builds that include a server bundle can run this stack without Docker. Fresh setups use this path, downloading the server and computer runtime as needed. Existing Docker setups are offered a move while Docker is running; **Keep Docker** preserves the Docker path. Moving copies the bots and data and stops the old Docker stack without removing it. The Docker-free server stops when the desktop app quits.
 
@@ -183,7 +192,7 @@ Other builds and platforms use Docker Compose and the published images (see [Pub
 
 On headless Linux hosts running the API and worker directly, install Fontconfig and a Latin font for PNG chart labels. On Debian and Ubuntu, install `fontconfig` and `fonts-dejavu-core`.
 
-For source development in WSL, keep the checkout and `data` directory in the Linux filesystem (for example, `~/zeyluna`), and run `pnpm dev` as your normal user. The host-run supervisor matches bot container UID/GID to that user. If Docker Desktop container IPs are unreachable, set `SANDBOX_CONTROL_VIA_LOOPBACK=true` in `.env`; this publishes the token-protected control service on a random loopback port. Leave this unset for the Compose-hosted supervisor.
+For source development in WSL, keep the checkout and `data` directory in the Linux filesystem (for example, `~/rakazo`), and run `pnpm dev` as your normal user. The host-run supervisor matches bot container UID/GID to that user. If Docker Desktop container IPs are unreachable, set `SANDBOX_CONTROL_VIA_LOOPBACK=true` in `.env`; this publishes the token-protected control service on a random loopback port. Leave this unset for the Compose-hosted supervisor.
 
 Compose bot homes mount only their own subdirectory of the application volume using Docker volume semantics. Docker's internal volume paths are never used as host bind mounts.
 
@@ -198,6 +207,7 @@ Compose bot homes mount only their own subdirectory of the application volume us
   [voice / live calls](./self-host-models.md#voice).
 - [Deployment speech](./deployment-voice.md): supply a shared server-wide default voice provider
   (`DEPLOYMENT_VOICE`) for users without their own voice key.
+- [Meeting links](./self-host-meetings.md#configure-a-deployment) and [calendar auto-join](./self-host-meetings.md#schedule-calendar-meetings) let bots attend online meetings. [In-person recording](./meetings.md#transcribe-an-in-person-meeting) uses your microphone and a voice provider for captions.
 - [Phone calls](./self-host-phone-calls.md): outbound PSTN business phone calls via Twilio
   (`TELEPHONY_*`).
 - [Tools and integrations](./self-host-integrations.md): web search, memory, MCP servers,
@@ -304,7 +314,7 @@ node dist/cli/admin.js billing refund person@example.test EXAMPLE-0001 --confirm
 
 ## Reporting a problem
 
-Attach a diagnostics report to a [self-host issue](https://github.com/lorenzocadet002-sketch/Zeyluna-AI-/issues/new/choose):
+Attach a diagnostics report to a [self-host issue](https://github.com/elie222/rakazo/issues/new?template=self-host.yml):
 
 ```bash
 docker compose -f docker-compose.images.yml exec api node dist/cli/diagnostics.js
@@ -324,4 +334,4 @@ paths or message content; servers, bots and runs appear only as short hashes.
 
 When a user asks their bot to report a bug or send feedback, the report is saved on your server
 in the `feedback_reports` table, with the chat, bot and run it came from. Nothing is sent to the
-Zeyluna AI project.
+Rakazo project.

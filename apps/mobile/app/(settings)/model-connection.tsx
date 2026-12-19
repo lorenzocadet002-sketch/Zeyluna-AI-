@@ -1,9 +1,8 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useListSearch } from "@zeyluna/chat-ui/hooks";
-import { useCompatibleModelDiscovery } from "@zeyluna/chat-ui/model-discovery";
-import type { ModelApiProtocol, ModelHeaderRow, ThinkingLevel } from "@zeyluna/contracts";
+import { useListSearch } from "@rakazo/chat-ui/hooks";
+import { useCompatibleModelDiscovery } from "@rakazo/chat-ui/model-discovery";
+import type { ModelApiProtocol, ModelHeaderRow, ThinkingLevel } from "@rakazo/contracts";
 import {
   compatibleEndpointPresets,
   matchCompatibleEndpointPreset,
@@ -13,7 +12,7 @@ import {
   OPENAI_COMPATIBLE_PROVIDER_ID,
   providerDisplayName,
   savedCompatibleEndpointMatches,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   compatibleConnectionReady,
   compatibleModelRows,
@@ -27,8 +26,8 @@ import {
   sameCompatibleModelEndpoint,
   sanitizeModelConnectionError,
   savedCompatibleModelIds,
-} from "@zeyluna/core";
-import { localizeModelEntry, modelApiKeyAdvice } from "@zeyluna/i18n/model-provider";
+} from "@rakazo/core";
+import { localizeModelEntry, modelApiKeyAdvice } from "@rakazo/i18n/model-provider";
 import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -617,7 +616,7 @@ export default function ModelConnection() {
   ) : null;
 
   const signInHost = oauth?.mode === "auth-url" ? new URL(oauth.verificationUri).hostname : "";
-  const deviceCodeInstructions = t`In your browser, sign in and paste this code when asked. Then return to Zeyluna AI.`;
+  const deviceCodeInstructions = t`In your browser, sign in and paste this code when asked. Then return to Rakazo.`;
   const catalogConnectionControls =
     !isOpenAiCompatible && selected ? (
       <>
@@ -854,7 +853,7 @@ export default function ModelConnection() {
         ) : null}
         {selected.auth === "oauth" && !subscriptionSignIn ? (
           <Text style={styles.secondary}>
-            {t`This subscription sign-in is not available in Zeyluna AI yet. Use a deployment credential or choose another provider.`}
+            {t`This subscription sign-in is not available in Rakazo yet. Use a deployment credential or choose another provider.`}
           </Text>
         ) : null}
       </>

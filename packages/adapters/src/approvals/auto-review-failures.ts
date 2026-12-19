@@ -2,8 +2,8 @@ import {
   DecisionProviderError,
   SecretNotFoundError,
   SecretStoreUnavailableError,
-} from "@zeyluna/adapter-kit";
-import { ContentDecryptionError } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import { ContentDecryptionError } from "@rakazo/db";
 import { ModelCreditConnectionUnavailableError } from "../model-credits/routing.js";
 import {
   HostedModelCreditsRequiredError,

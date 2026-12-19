@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { CronFreq, CronPreset, CronUnit } from "@zeyluna/core";
+import type { CronFreq, CronPreset, CronUnit } from "@rakazo/core";
 import {
   CRON_FREQS,
   clampIntervalAmount,
@@ -9,9 +9,9 @@ import {
   ROUTINE_SCHEDULE_TIMES,
   routineScheduleUsesTime,
   russianIntervalUnit,
-} from "@zeyluna/core";
-import { cronUnitLabel } from "@zeyluna/i18n/cron";
-import { Button, Input, OptionSelect } from "@zeyluna/ui-web";
+} from "@rakazo/core";
+import { cronUnitLabel } from "@rakazo/i18n/cron";
+import { Button, Input, OptionSelect } from "@rakazo/ui-web";
 import { Clock, X } from "lucide-react";
 import { cronFreqLabel } from "../../lib/routines/cron";
 

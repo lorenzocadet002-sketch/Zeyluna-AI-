@@ -1,9 +1,9 @@
-import type { MessagingInboundMessage } from "@zeyluna/adapter-kit";
+import type { MessagingInboundMessage } from "@rakazo/adapter-kit";
 import {
   MESSAGING_INBOUND_SETTLE_MAX_ATTACHMENTS,
   messagingInboundSettleJobKey,
   messagingInboundSettleQueue,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   filesNotReceivedReply,
   inboundArrivalTime,
@@ -16,21 +16,21 @@ import {
   sealSettleText,
   stoppedSince,
   wakeRun,
-} from "@zeyluna/adapters";
-import { ATTACHMENT_MAX_COUNT } from "@zeyluna/contracts";
+} from "@rakazo/adapters";
+import { ATTACHMENT_MAX_COUNT } from "@rakazo/contracts";
 import {
   messageBlockForArtifact,
   parseMessagingCommand,
   promptTextForAttachments,
-} from "@zeyluna/core";
-import type { ProvisionedMessagingIdentity } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { ProvisionedMessagingIdentity } from "@rakazo/db";
 import {
   accountDeactivated,
   advanceLastInboundAt,
   SpaceDeletionInProgressError,
   spacePaused,
-} from "@zeyluna/db";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import { storeInboundAttachments, transcribeStoredAttachments } from "../inbound-attachments.js";
 import type { MessagingInboundDeps } from "../messaging-inbound.js";
 import {
@@ -237,6 +237,8 @@ async function prepareDirectEvent(
   const where = { provider_address: { provider: event.provider, address: event.from } } as const;
   const existing = await deps.prisma.messagingIdentity.findUnique({ where });
   if (existing && event.installationSpaceId && existing.spaceId !== event.installationSpaceId)
+    return null;
+  if (existing && event.installationUserId && existing.userId !== event.installationUserId)
     return null;
   // A deactivated person's chat apps act for nobody: no commands, messages or links. A paused
   // Space drops what reaches it, so nothing waits to replay when it resumes.

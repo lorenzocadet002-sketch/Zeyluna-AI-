@@ -1,6 +1,6 @@
-import type { ProductEvent } from "@zeyluna/contracts";
-import type { LogoAvatarActivitySnapshot } from "@zeyluna/core";
-import { createLogoAvatarActivityStore } from "@zeyluna/core";
+import type { ProductEvent } from "@rakazo/contracts";
+import type { LogoAvatarActivitySnapshot } from "@rakazo/core";
+import { createLogoAvatarActivityStore } from "@rakazo/core";
 
 /** Client-owned projection; clear when the authenticated identity changes. */
 const projection = createLogoAvatarActivityStore();
@@ -40,6 +40,9 @@ export async function openLogoAvatarActivityFeed(
   connect: () => Promise<AsyncIterable<ProductEvent>>,
 ): Promise<AsyncIterable<ProductEvent>> {
   webLogoAvatarActivity.resetSource(source);
+  if (signal.aborted) {
+    return (async function* () {})();
+  }
   if (snapshot)
     webLogoAvatarActivity.hydrate(source, {
       ...snapshot,
@@ -54,6 +57,11 @@ export async function openLogoAvatarActivityFeed(
     signal.removeEventListener("abort", clear);
     clear();
     throw error;
+  }
+  if (signal.aborted) {
+    signal.removeEventListener("abort", clear);
+    clear();
+    return (async function* () {})();
   }
   return (async function* () {
     try {

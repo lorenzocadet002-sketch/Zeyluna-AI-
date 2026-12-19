@@ -1,10 +1,6 @@
-import type { AttachmentMimeType } from "@zeyluna/contracts";
-import {
-  ATTACHMENT_MAX_BYTES,
-  ATTACHMENT_MAX_COUNT,
-  attachmentSizeLabel,
-} from "@zeyluna/contracts";
-import { newClientId } from "@zeyluna/core";
+import type { AttachmentMimeType } from "@rakazo/contracts";
+import { ATTACHMENT_MAX_BYTES, ATTACHMENT_MAX_COUNT, attachmentSizeLabel } from "@rakazo/contracts";
+import { newClientId } from "@rakazo/core";
 
 export type PickedAttachment = {
   id: string;
@@ -12,6 +8,8 @@ export type PickedAttachment = {
   mimeType: AttachmentMimeType;
   contentBase64: string;
   previewUri?: string;
+  width?: number;
+  height?: number;
 };
 
 export type PickSkip = { name: string; reason: string };
@@ -51,6 +49,8 @@ export function filterPickedAttachments(
     size: number;
     contentBase64: string;
     previewUri?: string;
+    width?: number;
+    height?: number;
   }>,
   maxBytes = ATTACHMENT_MAX_BYTES,
   maxCount = ATTACHMENT_MAX_COUNT,
@@ -83,5 +83,8 @@ export function pickedAttachment(
     mimeType: candidate.mimeType as AttachmentMimeType,
     contentBase64: candidate.contentBase64,
     previewUri: candidate.previewUri,
+    ...(candidate.width && candidate.height
+      ? { width: candidate.width, height: candidate.height }
+      : {}),
   };
 }

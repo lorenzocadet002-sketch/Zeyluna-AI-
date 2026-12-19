@@ -1,21 +1,21 @@
-import { ObjectStorageUnavailableError } from "@zeyluna/adapters";
-import type { AccountExportRecord } from "@zeyluna/contracts";
+import { ObjectStorageUnavailableError } from "@rakazo/adapters";
+import type { AccountExportRecord } from "@rakazo/contracts";
 import {
   ACCOUNT_EXPORT_MAX_HOME_FILE_BYTES,
   AccountExportManifestSchema,
   AccountExportRecordSchema,
   accountExportPaths,
-} from "@zeyluna/contracts";
-import { deferred, flush } from "@zeyluna/core/test-async";
-import type { AccountExportSource } from "@zeyluna/db";
-import { currentDbContext } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/contracts";
+import { deferred, flush } from "@rakazo/core/test-async";
+import type { AccountExportSource } from "@rakazo/db";
+import { currentDbContext } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { Unzip, UnzipInflate } from "fflate";
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
 import type { AccountExportStores } from "./account-export.js";
 import { accountArchiveFiles, mountAccountExportRoute, zipStream } from "./account-export.js";
-import { parseEntryName } from "./account-import.js";
+import { parseEntryName } from "./account-import-archive.js";
 
 const decoder = new TextDecoder();
 
@@ -49,7 +49,7 @@ const botRecord = (id: string): Extract<AccountExportRecord, { type: "bot" }> =>
   description: "",
   instructions: "Be brief",
   color: "blue",
-  avatarSet: "zeyluna",
+  avatarSet: "rakazo",
   notifyOnFinish: true,
   pinned: false,
   position: 0,

@@ -1,9 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import type { Routine, RoutineEventTrigger } from "@zeyluna/contracts";
-import { ROUTINE_NAME_MAX_LENGTH } from "@zeyluna/contracts";
-import { cronFromPreset, isOneShotRoutineCrons, routineCanEnd, wallClock } from "@zeyluna/core";
-import { eventContainsText } from "@zeyluna/core/routine-presets";
+import type { Routine, RoutineEventTrigger } from "@rakazo/contracts";
+import { ROUTINE_NAME_MAX_LENGTH } from "@rakazo/contracts";
+import { cronFromPreset, isOneShotRoutineCrons, routineCanEnd, wallClock } from "@rakazo/core";
+import { eventContainsText } from "@rakazo/core/routine-presets";
 import {
   Button,
   Field,
@@ -15,7 +14,8 @@ import {
   InputGroupInput,
   Switch,
   Textarea,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, X } from "lucide-react";
 import { useId, useState } from "react";
 import { useIdentityConfirmation } from "../../components/account/ConfirmIdentityDialog";

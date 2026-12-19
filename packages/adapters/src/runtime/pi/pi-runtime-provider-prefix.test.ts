@@ -1,12 +1,12 @@
 import { once } from "node:events";
 import { createServer } from "node:http";
-import type { ConnectorTool } from "@zeyluna/adapter-kit";
+import type { ConnectorTool } from "@rakazo/adapter-kit";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import {
   currentTurnDataPrompt,
+  RAKAZO_PLATFORM_INSTRUCTION,
   userTurnInstructions,
-  ZEYLUNA_PLATFORM_INSTRUCTION,
 } from "../../runs/assembly/run-instructions.prompt.js";
 import { PiAgentRuntime } from "./pi-runtime.js";
 import { resolveRuntimeModel } from "./pi-runtime-models.js";
@@ -281,10 +281,15 @@ describe("Pi outgoing provider prefixes", () => {
       { role: "assistant" as const, content: "Ready." },
     ];
     const turnData = [
+      [undefined, undefined],
       ["Memory: initial", "Scratchpad: initial"],
       ["Memory: updated", "Scratchpad: initial"],
       ["Memory: updated", "Scratchpad: updated"],
     ] as const;
+    const prompt = (memory?: string, scratchpad?: string) => {
+      const data = currentTurnDataPrompt(memory, scratchpad);
+      return data ? `Continue.\n\n${data}` : "Continue.";
+    };
     try {
       for (const [index, [memory, scratchpad]] of turnData.entries()) {
         const tools = ["fixture read", "fixture.read", "fixture_read"].map((name) =>
@@ -296,7 +301,7 @@ describe("Pi outgoing provider prefixes", () => {
             botId: "bot-fixture",
             threadId: "thread-fixture",
             runId: `run-fixture-${index}`,
-            prompt: `Continue.\n\n${currentTurnDataPrompt(memory, scratchpad)}`,
+            prompt: prompt(memory, scratchpad),
             instructions: userTurnInstructions({
               botInstructions: "Stable guidance.\nStable constraints.",
               computerInstruction: "Stable computer tools.",
@@ -305,8 +310,6 @@ describe("Pi outgoing provider prefixes", () => {
               replyGuidance: "Stable reply guidance.",
               groupContext: "Group context.",
               messagingContext: "Messaging context.",
-              redactedMemoryContext: memory,
-              redactedScratchpadContext: scratchpad,
               currentTurnDataInPrompt: true,
               hasHistoricalContext: true,
               agentEnvironmentInstruction: undefined,
@@ -350,7 +353,7 @@ describe("Pi outgoing provider prefixes", () => {
         expect(request.messages[0]?.role).toBe("system");
         expect(
           String(request.messages[0]?.content).startsWith(
-            `${ZEYLUNA_PLATFORM_INSTRUCTION}\n\nStable guidance.\nStable constraints.`,
+            `${RAKAZO_PLATFORM_INSTRUCTION}\n\nStable guidance.\nStable constraints.`,
           ),
         ).toBe(true);
       }
@@ -365,7 +368,7 @@ describe("Pi outgoing provider prefixes", () => {
         expect(JSON.stringify(request.messages.slice(0, -1))).toBe(JSON.stringify(first));
         expect(request.messages.at(-1)).toEqual({
           role: "user",
-          content: `Continue.\n\n${currentTurnDataPrompt(...turnData[index]!)}`,
+          content: prompt(...turnData[index]!),
         });
       }
     } finally {

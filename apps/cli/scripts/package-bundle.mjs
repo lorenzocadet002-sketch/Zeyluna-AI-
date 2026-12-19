@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 
 const { name, version, description, license, type, repository, engines, publishConfig, bin } =
@@ -14,8 +13,8 @@ const manifest = {
   repository,
   engines,
   publishConfig,
-  bin: { zeyluna: bin.zeyluna.replace("./dist/", "./") },
-  files: ["zeyluna.js"],
+  bin: { rakazo: bin.rakazo.replace("./dist/", "./") },
+  files: ["rakazo.js"],
 };
 writeFileSync(
   new URL("../dist/package.json", import.meta.url),

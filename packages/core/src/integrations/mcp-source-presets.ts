@@ -1,5 +1,4 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { McpSourcePreset } from "@zeyluna/contracts";
+import type { McpSourcePreset } from "@rakazo/contracts";
 import { mcpAppLogo } from "./mcp-app-logos.js";
 
 type SourcePreset = McpSourcePreset & {
@@ -550,7 +549,7 @@ export const MCP_SOURCE_PRESETS: SourcePreset[] = [
     url: "https://api.githubcopilot.com/mcp/",
     featured: true,
     credentialHelpUrl:
-      "https://github.com/settings/personal-access-tokens/new?name=Zeyluna AI&description=Manage+repositories%2C+issues%2C+and+pull+requests&expires_in=90&contents=write&issues=write&pull_requests=write",
+      "https://github.com/settings/personal-access-tokens/new?name=Rakazo&description=Manage+repositories%2C+issues%2C+and+pull+requests&expires_in=90&contents=write&issues=write&pull_requests=write",
     deviceFlow: {
       authorizationEndpoint: "https://github.com/login/device/code",
       tokenEndpoint: "https://github.com/login/oauth/access_token",
@@ -655,27 +654,34 @@ function normalizedPresetUrl(raw: string): string | null {
   }
 }
 
-const presetSiteByEndpoint = new Map<string, string>();
-const presetLogoByEndpoint = new Map<string, string>();
+const presetByEndpoint = new Map<string, SourcePreset>();
 for (const preset of MCP_SOURCE_PRESETS) {
   for (const candidate of [preset.url, preset.defaultUrl]) {
     const key = candidate ? normalizedPresetUrl(candidate) : null;
-    if (!key) continue;
-    if (preset.site && !presetSiteByEndpoint.has(key)) presetSiteByEndpoint.set(key, preset.site);
-    if (preset.logo && !presetLogoByEndpoint.has(key)) presetLogoByEndpoint.set(key, preset.logo);
+    if (key && !presetByEndpoint.has(key)) presetByEndpoint.set(key, preset);
   }
+}
+
+/** Built-in MCP preset whose URL matches `endpoint`. */
+export function mcpPresetForEndpoint(endpoint?: string | null): McpSourcePreset | undefined {
+  if (!endpoint) return undefined;
+  const key = normalizedPresetUrl(endpoint);
+  const preset = key ? presetByEndpoint.get(key) : undefined;
+  if (!preset) return undefined;
+  const { signInOrigins: _, replacedBy: __, ...publicPreset } = preset;
+  return publicPreset;
 }
 
 /** Homepage URL for a known MCP preset endpoint, so icons fall back to the brand's favicon. */
 export function mcpPresetSite(endpoint?: string | null): string | undefined {
   if (!endpoint) return undefined;
   const key = normalizedPresetUrl(endpoint);
-  return key ? presetSiteByEndpoint.get(key) : undefined;
+  return key ? presetByEndpoint.get(key)?.site : undefined;
 }
 
 /** Bundled artwork for a known MCP preset endpoint, when one ships with the app. */
 export function mcpPresetLogo(endpoint?: string | null): string | undefined {
   if (!endpoint) return undefined;
   const key = normalizedPresetUrl(endpoint);
-  return key ? presetLogoByEndpoint.get(key) : undefined;
+  return key ? presetByEndpoint.get(key)?.logo : undefined;
 }

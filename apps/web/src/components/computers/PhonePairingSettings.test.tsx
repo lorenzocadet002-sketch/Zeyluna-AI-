@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
+import type { DesktopPhoneAccessState, RakazoDesktop } from "@rakazo/contracts";
+import { flush } from "@rakazo/core/test-async";
 import { QueryClient } from "@tanstack/react-query";
-import type { DesktopPhoneAccessState, ZeylunaDesktop } from "@zeyluna/contracts";
-import { flush } from "@zeyluna/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,7 +16,7 @@ const copyText = vi.hoisted(() => vi.fn(async () => true));
 
 let currentToggleChange: ((next: string[]) => void) | undefined;
 
-vi.mock("@zeyluna/ui-web", () => ({
+vi.mock("@rakazo/ui-web", () => ({
   SectionHeading: ({ children }: { children?: ReactNode }) => <h3>{children}</h3>,
   toast: { success: toastSuccess, error: toastError },
   useCopyText: () => [false, copyText],
@@ -85,8 +85,8 @@ vi.mock("../../lib/auth/phone-pairing", () => ({
   revokeAllPairedPhones,
 }));
 
-function setDesktop(phoneAccess: ZeylunaDesktop["phoneAccess"]) {
-  (window as { zeylunaDesktop?: Partial<ZeylunaDesktop> }).zeylunaDesktop = phoneAccess
+function setDesktop(phoneAccess: RakazoDesktop["phoneAccess"]) {
+  (window as { rakazoDesktop?: Partial<RakazoDesktop> }).rakazoDesktop = phoneAccess
     ? { phoneAccess }
     : undefined;
 }

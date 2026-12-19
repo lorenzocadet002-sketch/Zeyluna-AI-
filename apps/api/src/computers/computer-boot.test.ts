@@ -1,18 +1,18 @@
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { SandboxDamagedError, SandboxRateLimitError } from "@zeyluna/adapter-kit";
-import type * as Adapters from "@zeyluna/adapters";
+import { SandboxDamagedError, SandboxRateLimitError } from "@rakazo/adapter-kit";
+import type * as Adapters from "@rakazo/adapters";
 import {
   ComputerBusyError,
   ComputerRecoveryRequiredError,
   RemoteDiskAgentHomeStore,
   SandboxPausedError,
   screenLeaseIdForRun,
-} from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { deferred } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
-import { PRIVATE_CHAT_COMPUTER_OFF, Prisma } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { deferred } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
+import { PRIVATE_CHAT_COMPUTER_OFF, Prisma } from "@rakazo/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";
@@ -26,7 +26,7 @@ const lifecycle = vi.hoisted(() => ({
   releaseComputerExecutionLease: vi.fn(),
 }));
 
-vi.mock("@zeyluna/adapters", async (original) => {
+vi.mock("@rakazo/adapters", async (original) => {
   const adapters = await original<typeof Adapters>();
   lifecycle.realAcquire = adapters.acquireComputerExecutionLease;
   return {
@@ -59,7 +59,7 @@ function routerDeps(prisma: PrismaClient, publishSpaceChange: PublishSpaceChange
       screenProxySecret: "fake-test-secret",
       sandboxProvider: "fake",
     },
-    dataDir: "/tmp/zeyluna-router-test",
+    dataDir: "/tmp/rakazo-router-test",
   } as unknown as RouterDeps;
 }
 
@@ -206,7 +206,7 @@ describe("computer boot", () => {
       $executeRaw: end,
     } as unknown as PrismaClient);
     const home = new RemoteDiskAgentHomeStore(
-      "/tmp/zeyluna-router-test",
+      "/tmp/rakazo-router-test",
       { describe: () => ({ id: "test" }) } as never,
       { load: async () => ({ provider: "test", mountTokenId: "active" }) } as never,
     );

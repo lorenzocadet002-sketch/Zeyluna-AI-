@@ -1,11 +1,10 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type {
   PageAbility,
   PageAppView,
   PageAskEvent,
   PageSourceTick,
   PageState,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   knownPageAbilities,
   PAGE_APP_API_PATH,
@@ -15,19 +14,19 @@ import {
   PageIconColorSchema,
   PageImageSourceSchema,
   PageSourceTickSchema,
-} from "@zeyluna/contracts";
-import { deadlineSignal, PAGE_RUNTIME_PATH } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { deadlineSignal, PAGE_RUNTIME_PATH } from "@rakazo/core";
 
 const REVOKE_DEADLINE_MS = 15_000;
 const CHANGES_SILENCE_MS = 60_000;
 
-import { getLogger } from "@zeyluna/logging";
+import { getLogger } from "@rakazo/logging";
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 
 /**
- * The view as this app reads it. An app is a copy of the Zeyluna AI that made it and can trail the
+ * The view as this app reads it. An app is a copy of the Rakazo that made it and can trail the
  * server, so what a newer server adds (a field, an ability, an icon color) is left out, not refused.
  */
 export function readPageAppView(value: unknown): PageAppView {
@@ -136,7 +135,13 @@ export function createPageAppApi(
           clearTimeout(timer);
           timer = setTimeout(() => silent.abort(), CHANGES_SILENCE_MS);
           if (!line.startsWith("data:")) continue;
-          const tick = PageSourceTickSchema.safeParse(JSON.parse(line.slice(5)));
+          let raw: unknown;
+          try {
+            raw = JSON.parse(line.slice(5));
+          } catch {
+            continue;
+          }
+          const tick = PageSourceTickSchema.safeParse(raw);
           if (tick.success) yield tick.data;
         }
       } finally {

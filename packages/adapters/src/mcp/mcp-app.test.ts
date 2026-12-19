@@ -1,4 +1,4 @@
-import { MCP_APP_MIME_TYPE } from "@zeyluna/contracts";
+import { MCP_APP_MIME_TYPE } from "@rakazo/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { InstalledConnectorProvider } from "../integrations/installed-connectors.js";
 import {
@@ -215,6 +215,11 @@ describe("installed MCP server with an app", () => {
     const provider = new InstalledConnectorProvider(
       {
         spacePolicy: { findUnique: async () => null },
+        space: {
+          findUniqueOrThrow: async () => ({
+            organization: { allowPersonalMcp: true, allowCustomApis: true },
+          }),
+        },
         capabilityInstall: {
           findFirst: vi.fn().mockResolvedValue(install),
           findMany: vi.fn().mockResolvedValue([install]),

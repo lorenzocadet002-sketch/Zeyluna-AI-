@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
+import type { Bot } from "@rakazo/contracts";
+import { BOT_COLORS } from "@rakazo/contracts";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import { notifyManager } from "@tanstack/react-query";
-import type { Bot } from "@zeyluna/contracts";
-import { BOT_COLORS } from "@zeyluna/contracts";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
 import type { ReactNode } from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
@@ -41,7 +41,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async (spaceId: string | null = selected.spaceId) => ({
     apiBase: "http://api.test",
     sessionGeneration: 1,
-    headers: spaceId ? { "x-zeyluna-space-id": spaceId } : {},
+    headers: spaceId ? { "x-rakazo-space-id": spaceId } : {},
   }),
 }));
 vi.mock("../api/session", () => ({ currentSessionGeneration: () => 1 }));
@@ -195,8 +195,25 @@ it("offers the account's spaces and creates in the chosen one", async () => {
   expect(createInboxBot.mock.calls[0]?.[0]).toMatchObject({ spaceId: "space-b" });
 });
 
+it("does not substitute the active Space when an explicit creation target disappears", async () => {
+  params.current = { spaceId: "removed" };
+  rpc.mockImplementation(async (path) =>
+    path === "spaces/list"
+      ? { current: { id: "space-1" }, spaces: [{ id: "space-1", name: "Home" }] }
+      : answer(path),
+  );
+  await start();
+  expect(button("Create")?.disabled).toBe(true);
+  expect(askForModelBeforeFirstBot).not.toHaveBeenCalled();
+});
+
 it("creates once on a double tap, through the save's send, and holds the form meanwhile", async () => {
   params.current = { spaceId: "space-work" };
+  rpc.mockImplementation(async (path, _input, options) => {
+    if (path !== "spaces/list") return answer(path);
+    const id = options.requestContext.headers["x-rakazo-space-id"];
+    return { current: { id }, spaces: [{ id, name: "Work" }] };
+  });
   await start();
   await act(async () => {
     button("Create")!.click();
@@ -214,7 +231,7 @@ it("creates once on a double tap, through the save's send, and holds the form me
   rpc.mockClear().mockResolvedValue([]);
   await send("bots/list", undefined);
   expect(rpc).toHaveBeenCalledWith("bots/list", undefined, {
-    requestContext: expect.objectContaining({ headers: { "x-zeyluna-space-id": "space-work" } }),
+    requestContext: expect.objectContaining({ headers: { "x-rakazo-space-id": "space-work" } }),
   });
   await act(async () => creating.resolve("created"));
   expect(router.back).not.toHaveBeenCalled();
@@ -240,7 +257,7 @@ it("keeps sending the new bot's onboarding to its Space after another is selecte
     "onboarding/start",
     { botId: "bot-1" },
     {
-      requestContext: expect.objectContaining({ headers: { "x-zeyluna-space-id": "space-1" } }),
+      requestContext: expect.objectContaining({ headers: { "x-rakazo-space-id": "space-1" } }),
     },
   );
 });

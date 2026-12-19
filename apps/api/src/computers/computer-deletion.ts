@@ -1,7 +1,7 @@
-import type { AdapterContext, AgentHomeStore, SandboxProvider } from "@zeyluna/adapter-kit";
-import { removeAgentHome, toComputerRef } from "@zeyluna/adapters";
-import type { HeldLease, PrismaClient } from "@zeyluna/db";
-import { assertLeaseHeld, recordComputerRunEnd } from "@zeyluna/db";
+import type { AdapterContext, AgentHomeStore, SandboxProvider } from "@rakazo/adapter-kit";
+import { removeAgentHome, toComputerRef } from "@rakazo/adapters";
+import type { HeldLease, PrismaClient } from "@rakazo/db";
+import { assertLeaseHeld, recordComputerRunEnd } from "@rakazo/db";
 
 export const DELETABLE_COMPUTER_SELECT = {
   id: true,

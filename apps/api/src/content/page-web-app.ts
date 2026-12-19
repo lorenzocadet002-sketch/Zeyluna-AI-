@@ -1,15 +1,15 @@
-import { renderPageAppIconPng } from "@zeyluna/adapters";
-import type { Actor, PageSummary, PageWebAppIcon } from "@zeyluna/contracts";
+import { renderPageAppIconPng } from "@rakazo/adapters";
+import type { Actor, PageSummary, PageWebAppIcon } from "@rakazo/contracts";
 import {
   PAGE_WEB_APP_ICONS,
   PAGE_WEB_APP_SPACE_PARAM,
   pageWebAppIconUrl,
   pageWebAppPath,
   pageWebAppUrl,
-} from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
-import { IsolationError, runAsTenant } from "@zeyluna/db";
-import { webDarkTokens } from "@zeyluna/ui-tokens";
+} from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import { IsolationError, runAsTenant } from "@rakazo/db";
+import { webDarkTokens } from "@rakazo/ui-tokens";
 import type { Context, Hono } from "hono";
 import { windowCounter } from "../http/window-counter.js";
 import { getPageSummary } from "./pages.js";

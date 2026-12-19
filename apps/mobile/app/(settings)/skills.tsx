@@ -1,8 +1,7 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@zeyluna/chat-ui/hooks";
-import type { CapabilityInstall, SkillDirectoryEntry } from "@zeyluna/contracts";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
+import type { CapabilityInstall, SkillDirectoryEntry } from "@rakazo/contracts";
 import {
   BUILD_A_PLUGIN_DOCS_URL,
   browseSkillPacks,
@@ -11,7 +10,7 @@ import {
   SKILL_DIRECTORY_DEBOUNCE_MS,
   skillDirectoryQuery,
   sortOwnSkills,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -296,7 +295,7 @@ export default function SkillsScreen() {
         <View testID="skill-directory-results" style={styles.list}>
           <Text style={styles.section}>skills.sh</Text>
           <Text style={styles.secondary}>
-            {t`Not reviewed by Zeyluna AI. Review the source before adding.`}
+            {t`Not reviewed by Rakazo. Review the source before adding.`}
           </Text>
           {directoryResults.map((entry) => {
             const existing = skillSets.find(

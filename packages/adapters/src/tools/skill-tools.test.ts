@@ -1,4 +1,4 @@
-import { buildSkillMd, formatSkillsCatalogInstruction, parseSkillMd } from "@zeyluna/core";
+import { buildSkillMd, formatSkillsCatalogInstruction, parseSkillMd } from "@rakazo/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { builtinAgentTools } from "./builtin.tool-definition.js";
 import { BUILTIN_AGENT_SKILLS } from "./builtin-skills.prompt.js";
@@ -46,7 +46,12 @@ function makePrisma(
 ) {
   const store = [...rows];
   const client = {
-    space: { findFirst: vi.fn(async () => ({ organizationId: "org-1" })) },
+    space: {
+      findFirst: vi.fn(async () => ({
+        organizationId: "org-1",
+        organization: { allowPersonalPlugins: true, members: [{ id: "member" }] },
+      })),
+    },
     agentSkill: {
       findMany: vi.fn(async ({ where }: { where?: Scope } = {}) =>
         store.filter((row) => !where || inScope(row, where)).map((row) => ({ ...row })),

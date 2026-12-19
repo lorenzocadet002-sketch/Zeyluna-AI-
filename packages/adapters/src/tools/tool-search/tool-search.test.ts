@@ -5,7 +5,7 @@ import type {
   ConnectorTool,
   ManagedConnectorProvider,
   PaidService,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import { describe, expect, it, vi } from "vitest";
 import { FakePaidServiceProvider } from "../../payments/paid-services-factory.js";
 import { selectBuiltinToolsForRun } from "../../runs/tools/run-tool-selection.js";

@@ -1,8 +1,8 @@
 import { setImmediate } from "node:timers/promises";
-import type { ProcessEvent } from "@zeyluna/adapter-kit";
-import { SandboxCwdMissingError } from "@zeyluna/adapter-kit";
-import { redactedRanges, redactSecrets } from "@zeyluna/core";
-import { BoundedCommandOutput, COMMAND_OUTPUT_OMITTED } from "@zeyluna/core/node/sandbox-command";
+import type { ProcessEvent } from "@rakazo/adapter-kit";
+import { SandboxCwdMissingError } from "@rakazo/adapter-kit";
+import { redactedRanges, redactSecrets } from "@rakazo/core";
+import { BoundedCommandOutput, COMMAND_OUTPUT_OMITTED } from "@rakazo/core/node/sandbox-command";
 import { automated } from "../../messaging/automated-messages.prompt.js";
 import { shortenPlainText } from "../../runtime/context/context-selection.js";
 import { TOOL_RESULT_TEXT_LIMIT } from "../../runtime/pi/pi-runtime-limits.js";
@@ -155,6 +155,7 @@ async function finishOrAbort(
     }),
   );
   if (!signal) return settled;
+  let onAbort: (() => void) | undefined;
   return Promise.race([
     settled,
     new Promise<undefined>((resolve) => {
@@ -162,9 +163,12 @@ async function finishOrAbort(
         resolve(undefined);
         return;
       }
-      signal.addEventListener("abort", () => resolve(undefined), { once: true });
+      onAbort = () => resolve(undefined);
+      signal.addEventListener("abort", onAbort, { once: true });
     }),
-  ]);
+  ]).finally(() => {
+    if (onAbort) signal.removeEventListener("abort", onAbort);
+  });
 }
 
 function redactCommandWindows(

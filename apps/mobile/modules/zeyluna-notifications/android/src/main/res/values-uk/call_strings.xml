@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-  <string name="zeyluna_call_channel">Виклик</string>
-  <string name="zeyluna_call_title">Виклик у Zeyluna</string>
-  <string name="zeyluna_call_text">Мікрофон увімкнено</string>
-  <string name="zeyluna_call_answer">Відповісти</string>
-  <string name="zeyluna_call_decline">Відхилити</string>
-</resources>

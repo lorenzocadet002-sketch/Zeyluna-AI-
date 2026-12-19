@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
 import type {
   Bot,
   BotAvatarSet,
@@ -8,10 +7,10 @@ import type {
   ModelCatalogEntry,
   ReplyMode,
   ThinkingLevel,
-} from "@zeyluna/contracts";
-import { BOT_NAME_MAX_LENGTH, isBuiltinToolName, resolveBotAvatarSet } from "@zeyluna/contracts";
-import { botModelKey, botModelState, composerDraftKey } from "@zeyluna/core";
-import { localizeModelEntry } from "@zeyluna/i18n/model-provider";
+} from "@rakazo/contracts";
+import { BOT_NAME_MAX_LENGTH, isBuiltinToolName, resolveBotAvatarSet } from "@rakazo/contracts";
+import { botModelKey, botModelState, composerDraftKey } from "@rakazo/core";
+import { localizeModelEntry } from "@rakazo/i18n/model-provider";
 import {
   Button,
   DropdownMenu,
@@ -20,7 +19,8 @@ import {
   DropdownMenuTrigger,
   Input,
   SectionHeading,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal, Plus, X } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
@@ -634,6 +634,7 @@ export function BotSettings({
           <div className="flex justify-center pb-4">
             <AvatarStudioPopover
               value={color}
+              name={name}
               identity={bot.id}
               status={bot.status}
               size={76}

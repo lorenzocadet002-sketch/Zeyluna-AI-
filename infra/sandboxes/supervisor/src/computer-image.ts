@@ -1,8 +1,7 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { constants } from "node:fs";
 import { access } from "node:fs/promises";
 import path from "node:path";
-import { getLogger } from "@zeyluna/logging";
+import { getLogger } from "@rakazo/logging";
 import type Docker from "dockerode";
 import { COMPUTER_IMAGE_CONTEXT_FILES, isRegistryQualifiedImage } from "./computer-spec.js";
 
@@ -47,10 +46,10 @@ async function provideComputerImage(docker: Docker, image: string, context: stri
     );
     return;
   }
-  // Every Zeyluna AI build path tags the stock image zeyluna/computer. Any other name may be a custom
+  // Every Rakazo build path tags the stock image rakazo/computer. Any other name may be a custom
   // build, such as a Brave image, which a stock build must not replace. dockerode's tar packer
   // crashes the process on a context file it cannot read.
-  if (!/^zeyluna\/computer(:[\w][\w.-]*)?$/.test(image) || !(await contextReadable(context))) {
+  if (!/^rakazo\/computer(:[\w][\w.-]*)?$/.test(image) || !(await contextReadable(context))) {
     throw new Error(
       `Missing ${image}. Build it with: docker build -t ${image} infra/sandboxes/computer`,
     );

@@ -1,12 +1,12 @@
-import type { PrismaClient } from "@zeyluna/db";
+import type { PrismaClient } from "@rakazo/db";
 import {
   auditEventDto,
   auditEventRetentionDays,
   createRetentionPruner,
   pruneAuditEvents,
   runAsSystem,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 
 /**
  * Rows are written outside transactions, but instances commit a moment apart. Forwarding only

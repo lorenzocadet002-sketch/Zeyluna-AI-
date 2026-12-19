@@ -1,8 +1,8 @@
 import { Trans } from "@lingui/react/macro";
-import { useExternalLinkOpener } from "@zeyluna/chat-ui/web";
-import type { MessageBlock } from "@zeyluna/contracts";
-import { cloudAgentHttpsUrl } from "@zeyluna/core";
-import { Badge } from "@zeyluna/ui-web";
+import { useExternalLinkOpener } from "@rakazo/chat-ui/web";
+import type { MessageBlock } from "@rakazo/contracts";
+import { cloudAgentHttpsUrl } from "@rakazo/core";
+import { Badge } from "@rakazo/ui-web";
 import type { MouseEvent } from "react";
 import { BuiCard } from "../ai/primitives";
 

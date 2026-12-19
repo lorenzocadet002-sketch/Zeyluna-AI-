@@ -1,24 +1,24 @@
 import { randomBytes } from "node:crypto";
-import type { BackgroundJob, QueuedAhead } from "@zeyluna/adapter-kit";
+import type { BackgroundJob, QueuedAhead } from "@rakazo/adapter-kit";
 import {
   MESSAGING_INBOUND_SETTLE_MAX_ATTACHMENTS,
   MESSAGING_INBOUND_SETTLE_MAX_ATTEMPTS,
   messagingInboundSettleJobKey,
-} from "@zeyluna/adapter-kit";
-import type { OutboundLane, OutboundRow } from "@zeyluna/adapters";
+} from "@rakazo/adapter-kit";
+import type { OutboundLane, OutboundRow } from "@rakazo/adapters";
 import {
   inboundDeliveryClientNonce,
   MESSAGING_DM_OUTBOUND_CAP,
   messagingWakeIdempotencyKey,
-} from "@zeyluna/adapters";
-import { ATTACHMENT_MAX_COUNT } from "@zeyluna/contracts";
-import { deferred, flush } from "@zeyluna/core/test-async";
+} from "@rakazo/adapters";
+import { ATTACHMENT_MAX_COUNT } from "@rakazo/contracts";
+import { deferred, flush } from "@rakazo/core/test-async";
 import {
   ChatMovedError,
   decryptText,
   SendClaimLostError,
   SpaceDeletionInProgressError,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import type { Mock } from "vitest";
 import { describe, expect, it, vi } from "vitest";
 import { storeInboundAttachment } from "../content/artifacts.js";

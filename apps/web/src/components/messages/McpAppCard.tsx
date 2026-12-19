@@ -1,17 +1,17 @@
 import { useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import { useTimeout } from "@zeyluna/chat-ui/hooks";
-import { useExternalLinkOpener } from "@zeyluna/chat-ui/web";
-import type { MessageBlock } from "@zeyluna/contracts";
-import { MCP_APP_VIEWER_PATH } from "@zeyluna/contracts/content-security-policy";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
+import { useExternalLinkOpener } from "@rakazo/chat-ui/web";
+import type { MessageBlock } from "@rakazo/contracts";
+import { MCP_APP_VIEWER_PATH } from "@rakazo/contracts/content-security-policy";
 import {
   composerDraftKey,
   createMcpAppHost,
   mcpAppCardHeight,
   mcpAppCsp,
   mcpAppDocument,
-} from "@zeyluna/core";
-import { cn } from "@zeyluna/ui-web";
+} from "@rakazo/core";
+import { cn } from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { offerComposerText } from "../../lib/composer/composer-draft";
 import type { ArtifactTarget } from "../../lib/pages/artifact-open";
@@ -116,7 +116,7 @@ export function McpAppCard({ block, target }: { block: AppBlock; target: Artifac
       hostContext: contextRef.current,
       csp,
       send: (message) =>
-        frame.current?.contentWindow?.postMessage({ type: "zeyluna-app:host", message }, "*"),
+        frame.current?.contentWindow?.postMessage({ type: "rakazo-app:host", message }, "*"),
       // One action per click or key, and only while this frame still holds the focus.
       allowAction: () => {
         const gesture = usedGesture.latest;
@@ -141,7 +141,7 @@ export function McpAppCard({ block, target }: { block: AppBlock; target: Artifac
   useEventListener(host ? window : null, "message", (event) => {
     if (!host || event.source !== frame.current?.contentWindow) return;
     const data = event.data as { type?: unknown; message?: unknown; gesture?: unknown };
-    if (data?.type !== "zeyluna-app:view") return;
+    if (data?.type !== "rakazo-app:view") return;
     host.usedGesture.latest = typeof data.gesture === "string" ? data.gesture : null;
     const message = data.message as { method?: unknown };
     if (message?.method === "ui/initialize") setStarted(true);
@@ -189,7 +189,7 @@ export function McpAppCard({ block, target }: { block: AppBlock; target: Artifac
             referrerPolicy="no-referrer"
             onLoad={() =>
               frame.current?.contentWindow?.postMessage(
-                { type: "zeyluna-app:load", ...appDocument },
+                { type: "rakazo-app:load", ...appDocument },
                 "*",
               )
             }

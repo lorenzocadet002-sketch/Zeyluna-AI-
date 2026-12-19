@@ -1,4 +1,4 @@
-import { BotEmailRecipientSchema } from "@zeyluna/contracts";
+import { BotEmailRecipientSchema } from "@rakazo/contracts";
 import type { PrismaClient } from "../database/client.js";
 import { runAsSystem } from "../database/row-security.js";
 

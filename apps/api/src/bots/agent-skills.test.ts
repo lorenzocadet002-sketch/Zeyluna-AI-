@@ -1,8 +1,8 @@
-import { skillReadFromTool } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { buildSkillMd, parseSkillMd } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { Prisma } from "@zeyluna/db";
+import { skillReadFromTool } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { buildSkillMd, parseSkillMd } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { Prisma } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { appHandler, handle } from "../router-test-support.js";
@@ -11,7 +11,7 @@ import { createAgentSkillsService, resolveSkillContent } from "./agent-skills.js
 const actor: Actor = {
   spaceId: "space-1",
   userId: "user-1",
-  email: "user@zeyluna.test",
+  email: "user@rakazo.test",
   isDeploymentOwner: true,
 };
 
@@ -94,7 +94,14 @@ function setup(rows: SavedSkillRow[] = []) {
       return { hiddenBuiltinSkills };
     }),
   };
+  const space = {
+    findFirst: vi.fn(async () => ({
+      organizationId: "org",
+      organization: { allowPersonalPlugins: true, members: [] },
+    })),
+  };
   const tx = {
+    space,
     agentSkill,
     routine,
     user,
@@ -102,7 +109,6 @@ function setup(rows: SavedSkillRow[] = []) {
     $queryRaw: vi.fn(async () => []),
   };
   const $transaction = vi.fn(async (run: (client: typeof tx) => unknown) => run(tx));
-  const space = { findFirst: vi.fn(async () => null) };
   const prisma = { agentSkill, space, user, $transaction } as unknown as PrismaClient;
   const publishSpaceChange = vi.fn(async () => undefined);
   return {

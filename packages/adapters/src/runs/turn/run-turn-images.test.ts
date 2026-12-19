@@ -1,5 +1,5 @@
-import type { MessageBlock } from "@zeyluna/contracts";
-import { blocksToAgentHistoryText } from "@zeyluna/core";
+import type { MessageBlock } from "@rakazo/contracts";
+import { blocksToAgentHistoryText } from "@rakazo/core";
 import sharp from "sharp";
 import { expect, it, vi } from "vitest";
 import {

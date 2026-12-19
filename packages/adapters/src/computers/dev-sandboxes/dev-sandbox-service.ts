@@ -5,7 +5,7 @@ import type {
   DevSandboxRef,
   JobPublisher,
   SandboxProvider,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   devSandboxCleanupJob,
   devSandboxCleanupJobKey,
@@ -13,19 +13,19 @@ import {
   devSandboxTemplateDeleteJob,
   devSandboxTemplateDeleteJobKey,
   machineCleanupJobKey,
-} from "@zeyluna/adapter-kit";
-import type { DevSandboxSize } from "@zeyluna/contracts";
+} from "@rakazo/adapter-kit";
+import type { DevSandboxSize } from "@rakazo/contracts";
 import {
   COMPUTER_COMMAND_OUTPUT_MAX_CHARS,
   DevSandboxSizeSchema,
   devSandboxSizesUpTo,
-} from "@zeyluna/contracts";
-import { ClientError, redactSecrets } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { ClientError, redactSecrets } from "@rakazo/core";
 import {
   boundedSandboxCommandTimeoutMs,
   sandboxCommandTimeoutMs,
-} from "@zeyluna/core/node/sandbox-command";
-import type { Prisma, PrismaClient } from "@zeyluna/db";
+} from "@rakazo/core/node/sandbox-command";
+import type { Prisma, PrismaClient } from "@rakazo/db";
 import {
   allowedComputerSizes,
   COMPUTER_SIZE_PLAN_SELECT,
@@ -34,8 +34,8 @@ import {
   recordComputerRunStart,
   runAsSystem,
   withTransactionRetry,
-} from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import { sandboxAllowanceUsedUp } from "../sandbox/sandbox-allowance.js";
 import { observeShellCommand } from "../sandbox/shell-command-stream.js";
 

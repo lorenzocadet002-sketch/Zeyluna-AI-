@@ -1,6 +1,6 @@
 import { ph, t } from "@lingui/core/macro";
-import type { SpendingLimit } from "@zeyluna/contracts";
-import { formatMinorAmount } from "@zeyluna/core";
+import type { SpendingLimit } from "@rakazo/contracts";
+import { formatMinorAmount } from "@rakazo/core";
 import { dateLocaleForUi } from "../i18n/i18n";
 import type { UiLocale } from "../i18n/ui-locale";
 

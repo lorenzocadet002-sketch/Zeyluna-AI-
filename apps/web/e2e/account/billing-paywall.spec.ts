@@ -1,12 +1,11 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import type { BillingStatus } from "@zeyluna/contracts";
+import type { BillingStatus } from "@rakazo/contracts";
 import {
   BYOK_TIERS,
   SANDBOX_SIZE_HOURLY_COST_MICROS,
   sandboxAllowanceHours,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   captureScreenshot,
   completeOnboarding,
@@ -82,50 +81,84 @@ async function enableBilling(
   await route.fulfill({ response, json: body });
 }
 
-test("survey-first signup keeps the trial behind the existing questions", async ({
-  page,
-}, testInfo) => {
-  let surveyed = false;
-  const accountState = () => ({
-    needsSignupSurvey: !surveyed,
-    signupSurveyBeforePayment: !surveyed,
-  });
+test("an own-key trial can start a bot with starter credits", async ({ page }, testInfo) => {
   await page.route("**/api/auth/capabilities", async (route) => {
     const response = await route.fetch();
     await route.fulfill({ response, json: { ...(await response.json()), billing: true } });
   });
-  await page.route("**/rpc/me", (route) => enableBilling(route, "me", accountState()));
-  await page.route("**/rpc/bootstrap", (route) =>
-    enableBilling(route, "bootstrap", accountState()),
-  );
-  await page.route("**/rpc/billing/status", (route) =>
-    route.fulfill({ json: { json: billingStatus({ funding: null }) } }),
-  );
-  await page.route("**/rpc/onboarding/signupSurvey", async (route) => {
-    expect(route.request().postDataJSON().json).toMatchObject({ use: "personal" });
-    surveyed = true;
-    await route.fulfill({ json: { json: { ok: true } } });
+  const account = { needsModel: false, starterCredits: true, needsSignupSurvey: false };
+  await page.route("**/rpc/me", (route) => enableBilling(route, "me", account));
+  await page.route("**/rpc/bootstrap", (route) => enableBilling(route, "bootstrap", account));
+  const status = billingStatus({
+    access: true,
+    state: "trialing",
+    funding: "byok",
+    balanceUsd: 2,
+    trialAvailable: false,
+    hasCustomer: true,
+    creditPurchasesEnabled: true,
+    byokPriceCents: 1500,
   });
-
-  await signup(page, `survey-first-${Date.now()}@zeyluna.test`, "password12", "Demo Customer");
-  await expect(page.getByRole("heading", { name: "Welcome to Zeyluna AI" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Choose how to use Zeyluna AI" })).toHaveCount(0);
-  await captureScreenshot(page, testInfo, "signup-survey-before-payment");
-
-  await page.getByRole("button", { name: "Personal", exact: true }).click();
+  await page.route("**/rpc/billing/status", (route) => route.fulfill({ json: { json: status } }));
+  await signup(page, `starter-${Date.now()}@rakazo.test`, "password12", "Starter");
+  await page.getByRole("button", { name: "Rakazo credits", exact: true }).click();
+  await captureScreenshot(page, testInfo, "onboarding-starter-credits");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Choose how to use Zeyluna AI" })).toBeVisible();
-  await expect.poll(() => surveyed).toBe(true);
+  await expect(page).toHaveURL(/\/app\//, { timeout: 20_000 });
+});
 
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Choose how to use Zeyluna AI" })).toBeVisible();
+test("an own-key trial can choose monthly credits after using its starter balance", async ({
+  page,
+}, testInfo) => {
+  await page.route("**/api/auth/capabilities", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), billing: true } });
+  });
+  const account = { needsModel: true, needsSignupSurvey: false };
+  await page.route("**/rpc/me", (route) => enableBilling(route, "me", account));
+  await page.route("**/rpc/bootstrap", (route) => enableBilling(route, "bootstrap", account));
+  const status = billingStatus({
+    access: true,
+    state: "trialing",
+    funding: "byok",
+    balanceUsd: 0,
+    trialAvailable: false,
+    hasCustomer: true,
+    creditPurchasesEnabled: true,
+    byokPriceCents: 1500,
+  });
+  await page.route("**/rpc/billing/status", (route) => route.fulfill({ json: { json: status } }));
+  await page.route("**/rpc/billing/selectFunding", (route) =>
+    route.fulfill({ json: { json: { ok: true } } }),
+  );
+  await page.route("**/rpc/billing/purchaseCredits", async (route) => {
+    expect(route.request().postDataJSON().json).toEqual({ amountCents: 5000, monthly: true });
+    // Another tab changes the shared selection while this tab waits for the checkout URL.
+    await page.evaluate(() => localStorage.setItem("rakazo:space-id", "another-space"));
+    await route.fulfill({ json: { json: { url: new URL("/checkout-test", page.url()).href } } });
+  });
+  await page.route("**/checkout-test", (route) => route.fulfill({ body: "Checkout" }));
+  await signup(page, `credits-${Date.now()}@rakazo.test`, "password12", "Credits");
+  const credits = page.getByRole("button", { name: "Rakazo credits", exact: true });
+  await expect(credits).toBeVisible({ timeout: 20_000 });
+  await captureScreenshot(page, testInfo, "onboarding-provider-choices");
+  await credits.click();
+  await expect(page.getByRole("combobox", { name: "Model", exact: true })).toHaveCount(0);
+  await expect(page.getByLabel(/API key/)).toHaveCount(0);
+  const plan = page.getByRole("combobox", { name: "Monthly plan" });
+  await expect(plan).toBeVisible();
+  await captureScreenshot(page, testInfo, "onboarding-rakazo-credits");
+  await plan.click();
+  await page.getByRole("option", { name: /\$50 \/ month/ }).click();
+  await page.getByRole("button", { name: "Subscribe", exact: true }).click();
+  await expect(page).toHaveURL(/\/checkout-test$/);
 });
 
 test("choose your own key or monthly credits, then add a one-time top-up", async ({
   page,
 }, testInfo) => {
   const stamp = Date.now();
-  await signup(page, `credit-choice-${stamp}@zeyluna.test`, "password12", "Demo Customer");
+  await signup(page, `credit-choice-${stamp}@rakazo.test`, "password12", "Demo Customer");
   await completeOnboarding(page);
   await page.route("**/api/auth/capabilities", async (route) => {
     const response = await route.fetch();
@@ -144,7 +177,7 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
   });
   await page.route("**/rpc/billing/status", (route) => route.fulfill({ json: { json: status } }));
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Choose how to use Zeyluna AI" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Choose how to use Rakazo" })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Plan", exact: true })).toContainText(
     "$12 / month",
   );
@@ -296,16 +329,19 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
     monthlyAmountCents: null,
   });
   await page.reload();
-  await expect(page.getByText("Free plan ends Jan 15, 2030", { exact: true })).toBeVisible();
-  await captureScreenshot(page, testInfo, "sidebar-free-plan-ends");
-  await page.getByRole("button", { name: "Upgrade", exact: true }).click();
-  const plans = page.getByRole("dialog", { name: "Choose how to use Zeyluna AI" });
+  await expect(page.getByText("Chief").first()).toBeVisible();
+  await expect(page.getByText("Free plan ends Jan 15, 2030")).toHaveCount(0);
+
+  await page.goto("/app?plans");
+  // The bare route redirects to the first chat and keeps the link's `plans` param.
+  await expect(page).toHaveURL(/\/app\/[^/?]+\?plans$/);
+  const plans = page.getByRole("dialog", { name: "Choose how to use Rakazo" });
+  await expect(plans).toBeVisible();
   await expect(plans.getByText("$10 / month", { exact: true })).toBeVisible();
   await expect(
     plans.getByRole("button", { name: "Subscribe with your own AI", exact: true }),
   ).toBeVisible();
   await expect(plans.getByRole("button", { name: "Account", exact: true })).toHaveCount(0);
-  await expect(page).toHaveURL(/[?&]plans/);
   await captureScreenshot(page, testInfo, "billing-upgrade-plans");
   await page.keyboard.press("Escape");
   await expect(plans).toHaveCount(0);
@@ -313,7 +349,6 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
   await expect(page.getByText("Chief").first()).toBeVisible();
 
   await page.goto("/app?plans");
-  // The bare route redirects to the first chat and keeps the link's `plans` param.
   await expect(page).toHaveURL(/\/app\/[^/?]+\?plans$/);
   await expect(plans).toBeVisible();
   let selectedFunding = false;
@@ -357,20 +392,18 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
   });
   await captureScreenshot(page, testInfo, "billing-use-existing-credits");
   // Switching reloads the page; the URL keeps Billing open to show the result.
-  await existingCredits
-    .getByRole("button", { name: "Use Zeyluna AI credits", exact: true })
-    .click();
+  await existingCredits.getByRole("button", { name: "Use Rakazo credits", exact: true }).click();
   const reactivated = page.getByTestId("user-settings");
   await expect(reactivated).toHaveAttribute("data-settings-section", "billing");
   await expect(reactivated.getByText("$12.00", { exact: true })).toBeVisible();
   await expect(
-    reactivated.getByRole("button", { name: "Use Zeyluna AI credits", exact: true }),
+    reactivated.getByRole("button", { name: "Use Rakazo credits", exact: true }),
   ).toHaveCount(0);
   expect(purchase).toEqual({ amountCents: 5000, monthly: false });
 });
 
 test("only the owner can open billing from a canceled plan", async ({ page }, testInfo) => {
-  await signup(page, `billing-portal-${Date.now()}@zeyluna.test`, "password12", "Test Owner");
+  await signup(page, `billing-portal-${Date.now()}@rakazo.test`, "password12", "Test Owner");
   await completeOnboarding(page);
   await page.route("**/api/auth/capabilities", async (route) => {
     const response = await route.fetch();
@@ -392,7 +425,7 @@ test("only the owner can open billing from a canceled plan", async ({ page }, te
   );
   await page.reload();
 
-  const plans = page.getByRole("heading", { name: "Choose how to use Zeyluna AI" });
+  const plans = page.getByRole("heading", { name: "Choose how to use Rakazo" });
   const manage = page.getByRole("button", { name: "Manage billing", exact: true });
   await expect(plans).toBeVisible();
   await expect(manage).toBeVisible();
@@ -411,7 +444,7 @@ test("only the owner can open billing from a canceled plan", async ({ page }, te
 });
 
 test("delete an unpaid organization from the plan choice", async ({ page }, testInfo) => {
-  await signup(page, `org-paywall-${Date.now()}@zeyluna.test`, "password12", "Demo Customer");
+  await signup(page, `org-paywall-${Date.now()}@rakazo.test`, "password12", "Demo Customer");
   await completeOnboarding(page);
   const work = await rpc<{ id: string; defaultSpaceId: string }>(page, "organizations/create", {
     name: "Work",
@@ -424,13 +457,13 @@ test("delete an unpaid organization from the plan choice", async ({ page }, test
   await page.route("**/rpc/bootstrap", (route) => enableBilling(route, "bootstrap"));
   // Only the new organization is unpaid.
   await page.route("**/rpc/billing/status", async (route) => {
-    const unpaid = route.request().headers()["x-zeyluna-space-id"] === work.defaultSpaceId;
+    const unpaid = route.request().headers()["x-rakazo-space-id"] === work.defaultSpaceId;
     await route.fulfill({
       json: { json: billingStatus(unpaid ? {} : { access: true, state: "active" }) },
     });
   });
   await page.evaluate(
-    (spaceId) => window.localStorage.setItem("zeyluna:space-id", spaceId),
+    (spaceId) => window.localStorage.setItem("rakazo:space-id", spaceId),
     work.defaultSpaceId,
   );
   await page.reload();
@@ -453,7 +486,7 @@ test("delete an unpaid organization from the plan choice", async ({ page }, test
 
 test("start a bigger own-key plan billed yearly", async ({ page }, testInfo) => {
   const stamp = Date.now();
-  await signup(page, `byok-yearly-${stamp}@zeyluna.test`, "password12", "Demo Customer");
+  await signup(page, `byok-yearly-${stamp}@rakazo.test`, "password12", "Demo Customer");
   await completeOnboarding(page);
   await page.route("**/api/auth/capabilities", async (route) => {
     const response = await route.fetch();
@@ -501,7 +534,7 @@ test("start a bigger own-key plan billed yearly", async ({ page }, testInfo) => 
     page.getByRole("button", { name: "Start 7-day free trial", exact: true }).click(),
   ]);
   // The checkout is mocked, so the paywall returns; waiting lets the reload's requests settle.
-  await expect(page.getByRole("heading", { name: "Choose how to use Zeyluna AI" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Choose how to use Rakazo" })).toBeVisible();
   expect(selected).toEqual({ funding: "byok", interval: "year", tier: "pro" });
 });
 
@@ -528,9 +561,7 @@ test("start a trial with the tier and billing period chosen before sign-up", asy
   await page.goto("/app?plans=pro&interval=month");
   await openEmailSignIn(page);
   await page.getByPlaceholder("Your name").fill("Demo Customer");
-  await page
-    .getByPlaceholder("Your email address")
-    .fill(`pricing-trial-${Date.now()}@zeyluna.test`);
+  await page.getByPlaceholder("Your email address").fill(`pricing-trial-${Date.now()}@rakazo.test`);
   await page.getByPlaceholder("Password").fill("password12");
   await page.getByRole("button", { name: "Create account" }).click();
 
@@ -546,7 +577,7 @@ test("start a trial with the tier and billing period chosen before sign-up", asy
 });
 
 test("an early user whose free period ended can still self-host", async ({ page }, testInfo) => {
-  await signup(page, `free-ended-${Date.now()}@zeyluna.test`, "password12", "Demo Customer");
+  await signup(page, `free-ended-${Date.now()}@rakazo.test`, "password12", "Demo Customer");
   await completeOnboarding(page);
   await page.route("**/api/auth/capabilities", async (route) => {
     const response = await route.fetch();
@@ -568,13 +599,13 @@ test("an early user whose free period ended can still self-host", async ({ page 
   await page.reload();
   await expect(page.getByRole("link", { name: "self-host" })).toHaveAttribute(
     "href",
-    "https://zeyluna.com/docs/self-host",
+    "https://rakazo.com/docs/self-host",
   );
   await captureScreenshot(page, testInfo, "billing-free-period-ended");
 });
 
 test("end an own-key trial early to get full computer hours", async ({ page }, testInfo) => {
-  await signup(page, `trial-end-${Date.now()}@zeyluna.test`, "password12", "Demo Customer");
+  await signup(page, `trial-end-${Date.now()}@rakazo.test`, "password12", "Demo Customer");
   await completeOnboarding(page);
   await page.route("**/api/auth/capabilities", async (route) => {
     const response = await route.fetch();
@@ -619,7 +650,7 @@ test("end an own-key trial early to get full computer hours", async ({ page }, t
 });
 
 test("a cancelled yearly trial renews on a monthly plan", async ({ page }, testInfo) => {
-  await signup(page, `trial-cancelled-${Date.now()}@zeyluna.test`, "password12", "Demo Customer");
+  await signup(page, `trial-cancelled-${Date.now()}@rakazo.test`, "password12", "Demo Customer");
   await completeOnboarding(page);
   await page.route("**/api/auth/capabilities", async (route) => {
     const response = await route.fetch();
@@ -679,7 +710,7 @@ test("a cancelled yearly trial renews on a monthly plan", async ({ page }, testI
 });
 
 test("switch a monthly own-key plan to yearly", async ({ page }, testInfo) => {
-  await signup(page, `byok-switch-${Date.now()}@zeyluna.test`, "password12", "Demo Customer");
+  await signup(page, `byok-switch-${Date.now()}@rakazo.test`, "password12", "Demo Customer");
   await completeOnboarding(page);
   await page.route("**/api/auth/capabilities", async (route) => {
     const response = await route.fetch();
@@ -724,7 +755,7 @@ test("switch a monthly own-key plan to yearly", async ({ page }, testInfo) => {
 });
 
 test("move an own-key plan to a bigger tier", async ({ page }, testInfo) => {
-  await signup(page, `byok-tier-${Date.now()}@zeyluna.test`, "password12", "Demo Customer");
+  await signup(page, `byok-tier-${Date.now()}@rakazo.test`, "password12", "Demo Customer");
   await completeOnboarding(page);
   await page.route("**/api/auth/capabilities", async (route) => {
     const response = await route.fetch();
@@ -810,7 +841,7 @@ test("move an own-key plan to a bigger tier", async ({ page }, testInfo) => {
 test("computers settings set the account's computer size, and a Space can set its own", async ({
   page,
 }, testInfo) => {
-  await signup(page, `computer-size-${Date.now()}@zeyluna.test`, "password12", "Demo Customer");
+  await signup(page, `computer-size-${Date.now()}@rakazo.test`, "password12", "Demo Customer");
   await completeOnboarding(page);
   await rpc(page, "spaces/create", { name: "Work" });
   await page.route("**/api/auth/capabilities", async (route) => {
@@ -894,7 +925,7 @@ test("computers settings set the account's computer size, and a Space can set it
 test("yearly billing shows the monthly computer reset separately from renewal", async ({
   page,
 }, testInfo) => {
-  await signup(page, `annual-hours-${Date.now()}@zeyluna.test`, "password12", "Demo Customer");
+  await signup(page, `annual-hours-${Date.now()}@rakazo.test`, "password12", "Demo Customer");
   await completeOnboarding(page);
   await page.route("**/api/auth/capabilities", async (route) => {
     const response = await route.fetch();

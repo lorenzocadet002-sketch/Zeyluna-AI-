@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import type { BackgroundJob } from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
-import type { Prisma, PrismaClient } from "@zeyluna/db";
+import type { BackgroundJob } from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
+import type { Prisma, PrismaClient } from "@rakazo/db";
 import {
   appendEvent,
   asSystem,
@@ -11,10 +11,10 @@ import {
   runAsSystem,
   SpaceDeletionInProgressError,
   sendUserMessage,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { McpEventClient } from "../../mcp/events/event-client.js";
-import { McpOAuthBroker } from "../../mcp/mcp-oauth.js";
+import { McpOAuthBroker } from "../../mcp/oauth/mcp-oauth.js";
 import { deleteSpentRoutine } from "../../routines/routine-end.js";
 import { routineGroupThreadId } from "../../routines/routine-thread.js";
 import { createRunExecutor } from "../executor/executor.js";
@@ -27,7 +27,7 @@ describePostgres("routine tick prompt and model consistency (PostgreSQL)", () =>
   let db: ReturnType<typeof createDb>;
   let system: PrismaClient;
   let identity: { userId: string; spaceId: string; botId: string; threadId: string };
-  const address = `routine-prompt-${randomUUID()}@zeyluna.test`;
+  const address = `routine-prompt-${randomUUID()}@rakazo.test`;
   beforeAll(async () => {
     db = createDb(url!);
     system = asSystem(db.prisma);
@@ -132,6 +132,7 @@ describePostgres("routine tick prompt and model consistency (PostgreSQL)", () =>
     const run = await system.run.findFirstOrThrow({ where: { routineId: routine.id } });
     const task = await system.task.findUniqueOrThrow({ where: { id: run.taskId } });
     expect(task.prompt).toContain("CORRECTED");
+    expect(task.routinePromptPluginFree).toBe(true);
     expect(run).toMatchObject({ modelProvider: "prov-b", modelId: "model-B", modelPinned: true });
   });
 
@@ -271,7 +272,7 @@ describePostgres("routine tick prompt and model consistency (PostgreSQL)", () =>
     const { organizationId } = await system.space.findUniqueOrThrow({ where: { id: spaceId } });
     const userId = randomUUID();
     await system.user.create({
-      data: { id: userId, name: "Routine owner", email: `${userId}@zeyluna.test` },
+      data: { id: userId, name: "Routine owner", email: `${userId}@rakazo.test` },
     });
     try {
       const createdAt = new Date();

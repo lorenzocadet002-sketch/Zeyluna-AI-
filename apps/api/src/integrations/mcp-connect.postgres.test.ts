@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { createRouterClient } from "@orpc/server";
-import { EncryptedSecretStore, McpOAuthBroker, withSecretPersistence } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
-import { createDb, runAsSystem, runAsTenant } from "@zeyluna/db";
+import { EncryptedSecretStore, McpOAuthBroker, withSecretPersistence } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import { createDb, runAsSystem, runAsTenant } from "@rakazo/db";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";
@@ -67,6 +67,9 @@ describe.skipIf(!enabled)("MCP catalog connect (PostgreSQL, offline providers)",
           createdAt: new Date(),
         },
       });
+      await prisma.member.create({
+        data: { id: randomUUID(), userId, organizationId, role: "member", createdAt: new Date() },
+      });
       await prisma.space.create({
         data: {
           id: spaceId,
@@ -97,6 +100,36 @@ describe.skipIf(!enabled)("MCP catalog connect (PostgreSQL, offline providers)",
         await db.pool.end();
       }
       await secrets.close();
+    }),
+  );
+
+  it(
+    "skips an older blocked personal server at the shared endpoint",
+    asActor(async () => {
+      const endpoint = "https://shared.example.test/mcp";
+      const config = { name: "Shared", slug: "shared", transport: "streamable_http", endpoint };
+      await prisma.mcpServer.create({
+        data: { ...config, userId: actor.userId, spaceId: actor.spaceId, createdAt: new Date(0) },
+      });
+      const shared = await runAsSystem("share the same endpoint", async () => {
+        await prisma.organization.update({
+          where: { id: organizationId },
+          data: { allowPersonalMcp: false },
+        });
+        return prisma.mcpServer.create({ data: { ...config, organizationId } });
+      });
+      try {
+        const result = await client().mcp.servers.connect({ name: config.name, endpoint });
+        expect(result.server.id).toBe(shared.id);
+      } finally {
+        await runAsSystem("restore connection policy", async () => {
+          await prisma.mcpServer.delete({ where: { id: shared.id } });
+          await prisma.organization.update({
+            where: { id: organizationId },
+            data: { allowPersonalMcp: true },
+          });
+        });
+      }
     }),
   );
 

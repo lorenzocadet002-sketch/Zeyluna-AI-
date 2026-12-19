@@ -1,11 +1,11 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
+import type { Bot } from "@rakazo/contracts";
+import { canCreateAvatarDesigner } from "@rakazo/contracts";
+import { avatarDesignerRequest } from "@rakazo/core";
+import { avatarRequestText } from "@rakazo/i18n/avatar-label";
+import { toast } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
-import type { Bot } from "@zeyluna/contracts";
-import { canCreateAvatarDesigner } from "@zeyluna/contracts";
-import { avatarDesignerRequest } from "@zeyluna/core";
-import { avatarRequestText } from "@zeyluna/i18n/avatar-label";
-import { toast } from "@zeyluna/ui-web";
 import { readComposerDraft, replaceComposerDraft } from "../../../lib/composer/composer-draft";
 import { useSave, useSpaceQueries } from "../../../lib/query/query";
 import { selectedSpaceId } from "../../../lib/query/rpc";
@@ -45,7 +45,7 @@ function CustomAvatarsItem({ onOpenBot }: { onOpenBot: (bot: Bot) => void }) {
   if (!canCreateAvatarDesigner(generation.data)) return null;
   return (
     <CustomAvatarAction disabled={request.pending} onClick={() => request.run()}>
-      <Trans>Generate a matching set</Trans>
+      <Trans>Generate a set</Trans>
     </CustomAvatarAction>
   );
 }

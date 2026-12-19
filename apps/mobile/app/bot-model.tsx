@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { botModelState } from "@zeyluna/core";
-import { localizeModelEntry } from "@zeyluna/i18n/model-provider";
+import { botModelState } from "@rakazo/core";
+import { localizeModelEntry } from "@rakazo/i18n/model-provider";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ModelPickerList } from "../components/models/model-picker-list";
 import { errorText } from "../lib/api/user-error";
@@ -41,7 +41,7 @@ export default function BotModelScreen() {
       error={error}
       onSelect={(item) => {
         const href = connectableCliHref(item, {
-          needsModel: me.data?.needsModel,
+          needsModel: me.data?.needsModel || me.data?.starterCredits,
           credentialCount: credentials.data?.length ?? 0,
         });
         if (href) {

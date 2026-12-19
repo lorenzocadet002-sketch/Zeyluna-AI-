@@ -1,5 +1,5 @@
-import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
-import { RunHistoryWriteError } from "@zeyluna/db";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+import { RunHistoryWriteError } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   callRequestRefusal,
@@ -480,6 +480,7 @@ describe("requestUserCall security", () => {
       botId: run.botId,
       botName: "Caller",
       expiresAt: block.expiresAt,
+      spaceId: run.spaceId,
     });
     incomingCall.mockClear();
     await requestUserCall({ ...deps, notifications }, run, input);

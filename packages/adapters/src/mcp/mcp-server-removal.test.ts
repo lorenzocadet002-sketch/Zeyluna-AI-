@@ -1,9 +1,9 @@
-import type * as db from "@zeyluna/db";
-import type { Prisma } from "@zeyluna/db";
+import type * as db from "@rakazo/db";
+import type { Prisma } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { removeMcpServersInTransaction } from "./mcp-server-removal.js";
 
-vi.mock("@zeyluna/db", async (original) => ({
+vi.mock("@rakazo/db", async (original) => ({
   ...(await original<typeof db>()),
   appendEventInTransaction: vi.fn(async () => ({ seq: 7 })),
 }));

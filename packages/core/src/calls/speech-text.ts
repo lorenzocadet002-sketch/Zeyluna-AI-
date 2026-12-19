@@ -1,4 +1,4 @@
-import type { MessageBlock } from "@zeyluna/contracts";
+import type { MessageBlock } from "@rakazo/contracts";
 import { feedbackReceiptText } from "../messages/message-text.js";
 import { productTextLines } from "../messages/product-text.js";
 import { isToolActivityBlock } from "../runs/tool-activity.js";
@@ -305,6 +305,7 @@ export function narrateTool(toolName: string): string | null {
     [/^list_bots$/, "checking who's around"],
     [/^ask_bot$/, "asking a teammate"],
     [/^run_subagent$/, "starting a subagent"],
+    [/^stop_subagent$/, "stopping a subagent"],
     [/^spawn_bot$/, "creating a bot"],
     [/^create_space$/, "creating a space"],
     [/^list_fleet$/, "checking your bots"],

@@ -1,10 +1,10 @@
-import type { SearchHit } from "@zeyluna/contracts";
+import type { SearchHit } from "@rakazo/contracts";
 import {
   dedupeSearchHits,
   normalizeSpaceSearchQuery,
   searchHitListKey,
   searchHitRowPreview,
-} from "@zeyluna/core/search";
+} from "@rakazo/core/search";
 import type { Result, Sources } from "../../app.contract.d.ts";
 import { reply, rpc } from "../api/client.ts";
 

@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import path from "node:path";
-import type { AdapterContext, ComputerRef } from "@zeyluna/adapter-kit";
-import { SandboxFileTooLargeError } from "@zeyluna/adapter-kit";
-import { ClientError } from "@zeyluna/core";
+import type { AdapterContext, ComputerRef } from "@rakazo/adapter-kit";
+import { SandboxFileTooLargeError } from "@rakazo/adapter-kit";
+import { ClientError } from "@rakazo/core";
 import { DesktopSandboxProvider } from "../../providers/computer/desktop/desktop-sandbox.js";
 import { WorkspacePathError } from "../screens/computer-support.js";
 import type { HostScreen } from "../screens/host-screen.js";
@@ -98,13 +98,34 @@ export function createHostComputerRunner(options: {
         if (!options.browserEgress) throw new Error("Browser routing is unavailable");
         await options.browserEgress(input, context.signal);
         break;
+      case "screenCheck":
+        yield screen().hasLiveGrant?.(input.liveGrant, input.app) === true;
+        break;
+      case "screenWatch": {
+        const frames = screen().watch?.(
+          { ...scope, snapshot: input.snapshot, liveGrant: input.liveGrant },
+          input.app,
+        );
+        if (frames) yield* frames;
+        break;
+      }
       case "screenObserve":
-        yield await screen().observe(scope, input.app, { query: input.query });
+        yield await screen().observe(
+          input.liveGrant ? { ...scope, live: true, liveGrant: input.liveGrant } : scope,
+          input.app,
+          {
+            query: input.query,
+          },
+        );
         break;
       case "screenAct": {
         const error = screenTargetError(input.actions);
         if (error) throw new InvalidScreenTargetError(error);
-        yield await screen().act(scope, input.app, input.actions);
+        yield await screen().act(
+          { ...scope, snapshot: input.snapshot, liveGrant: input.liveGrant },
+          input.app,
+          input.actions,
+        );
         break;
       }
       case "environment":

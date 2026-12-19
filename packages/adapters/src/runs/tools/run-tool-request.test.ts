@@ -1,5 +1,5 @@
-import { ROUTINE_NAME_MAX_LENGTH } from "@zeyluna/contracts";
-import { REDACTED_MARKER } from "@zeyluna/core";
+import { ROUTINE_NAME_MAX_LENGTH } from "@rakazo/contracts";
+import { REDACTED_MARKER } from "@rakazo/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApprovalAskBlock } from "../../approvals/approval-ask.js";
 import { relabelVaultItem, resolveLoginFill, storeBotSecret } from "../../secrets/bot-secrets.js";
@@ -874,6 +874,7 @@ describe("the user's phone after a routine or webhook joined the run", () => {
         },
       },
       run: { trigger: ownerComputerRoutine ? "routine" : "user", routineId: "routine-1" },
+      task: { prompt: "Check phone usage" },
       bot: {},
       state: {},
       runId: "run-1",

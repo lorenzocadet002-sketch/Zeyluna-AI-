@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { execFile, execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import type { Dirent } from "node:fs";
@@ -19,10 +18,10 @@ import {
   listPiCatalog,
   MessagingTeamChatEmulator,
   ThirdPartyConnectorEmulator,
-} from "@zeyluna/adapters";
-import { EXPERIMENTS } from "@zeyluna/contracts";
-import { createDb } from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/adapters";
+import { EXPERIMENTS } from "@rakazo/contracts";
+import { createDb } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import { disposableDatabaseEnv } from "../cli/postgres.js";
 import { runProcess } from "../cli/process.js";
 import { createModelConnectionFixtureFetch } from "../model-connection-fixture.js";
@@ -33,11 +32,11 @@ import { renderOnboardingGallery } from "./render-onboarding-gallery.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const CATALOG_DIR = path.join(ROOT, "apps", "mobile", "e2e", "ios-screenshots");
-const APP_ID = "com.zeyluna.app";
+const APP_ID = "com.rakazo.app";
 const API_PORT = 3112;
 const WEB_PORT = 5182;
 const DEFAULT_METRO_PORT = 8081;
-const DATABASE = "zeyluna_onboarding_gallery";
+const DATABASE = "rakazo_onboarding_gallery";
 const PASSWORD = "onboarding-capture-password-1234";
 
 type Surface = "mobile" | "web";
@@ -53,7 +52,7 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const serverUrl =
-    process.env.DATABASE_URL?.trim() || "postgres://zeyluna:zeyluna@127.0.0.1:54318/postgres";
+    process.env.DATABASE_URL?.trim() || "postgres://rakazo:rakazo@127.0.0.1:54318/postgres";
   const outDir = path.resolve(args.out || path.join(ROOT, "test-report", "onboarding-gallery"));
   await mkdir(outDir, { recursive: true });
   const existingManifestPath = path.join(outDir, "manifest.json");
@@ -154,7 +153,7 @@ async function main() {
 
 /**
  * Isolated production-like API: billing enabled, `AGENT_RUNTIME=pi` so `needsModel` is true
- * until the user connects a model, and `EXPERIMENTS=signup-survey-order` enabled.
+ * until the user connects a model, and `EXPERIMENTS=onboarding-walkthrough` enabled.
  */
 async function startOnboardingBackend(input: {
   root: string;
@@ -173,7 +172,7 @@ async function startOnboardingBackend(input: {
     SANDBOX_PROVIDER: "fake",
     AGENT_RUNTIME: "pi",
     CLOUD_AGENT_PROVIDER: "emulator",
-    ZEYLUNA_LIVE_MODEL_CATALOG: "off",
+    RAKAZO_LIVE_MODEL_CATALOG: "off",
     COMPOSIO_API_KEY: "",
     POSTHOG_API_KEY: "",
     POSTHOG_HOST: "",
@@ -187,7 +186,7 @@ async function startOnboardingBackend(input: {
     DATA_DIR: input.dataDir,
     SIGNUPS_ENABLED: "true",
     SIGNUP_ALLOWLIST: "",
-    EXPERIMENTS: "signup-survey-order,onboarding-walkthrough",
+    EXPERIMENTS: "onboarding-walkthrough",
     PAYMENT_WALLET_PROVIDER: "emulator",
     LOG_LEVEL: "warn",
     CI: "1",
@@ -195,7 +194,7 @@ async function startOnboardingBackend(input: {
 
   execFileSync("pnpm", ["db:migrate"], { cwd: input.root, env: process.env, stdio: "inherit" });
 
-  const { createApp } = await import("@zeyluna/api/app");
+  const { createApp } = await import("@rakazo/api/app");
   const thirdParties = new ThirdPartyConnectorEmulator();
   const marketplace = new PluginMarketplaceFixture(thirdParties.fetch);
   const billing = new BillingEmulator({ modelCredits: true });
@@ -258,10 +257,7 @@ async function captureWebWalkthroughVariant(input: {
   const user = await createUserInExperimentBuckets(
     input.apiUrl,
     input.databaseUrl,
-    {
-      "signup-survey-order": "survey-first",
-      "onboarding-walkthrough": input.walkthroughVariant,
-    },
+    { "onboarding-walkthrough": input.walkthroughVariant },
     "web",
   );
 
@@ -296,57 +292,57 @@ async function captureWebWalkthroughVariant(input: {
       await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
       await page.getByRole("button", { name: /^Sign in$/i }).click();
 
+      await page.getByTestId("billing-paywall").waitFor({ timeout: 20_000 });
+      await snap(page, "02-paywall");
+
+      await completeUserPlan(input.apiUrl, input.databaseUrl, user, input.completeCheckout);
+      await page.goto(`${input.webUrl}/app`, { waitUntil: "networkidle" });
+
       if (input.walkthroughVariant === "walkthrough") {
         await page.getByRole("heading", { name: "Meet your AI team" }).waitFor({ timeout: 20_000 });
-        await snap(page, "02-intro-team");
+        await snap(page, "03-intro-team");
         await page.getByRole("button", { name: "Next", exact: true }).click();
 
         await page
           .getByRole("heading", { name: "Set routines, stay in flow" })
           .waitFor({ timeout: 10_000 });
-        await snap(page, "03-intro-routines");
+        await snap(page, "04-intro-routines");
         await page.getByRole("button", { name: "Next", exact: true }).click();
 
         await page
           .getByRole("heading", { name: "Use your own AI or ours" })
           .waitFor({ timeout: 10_000 });
-        await snap(page, "04-intro-models");
+        await snap(page, "05-intro-models");
         await page.getByRole("button", { name: "Get started", exact: true }).click();
 
         await page
-          .getByRole("heading", { name: "How will you use Zeyluna AI?" })
+          .getByRole("heading", { name: "How will you use Rakazo?" })
           .waitFor({ timeout: 10_000 });
-        await snap(page, "05-survey-use");
+        await snap(page, "06-survey-use");
         await page.getByRole("button", { name: "Work", exact: true }).click();
 
         await page
           .getByRole("heading", { name: "How big is your team?" })
           .waitFor({ timeout: 10_000 });
-        await snap(page, "06-survey-team-size");
+        await snap(page, "07-survey-team-size");
         await page.getByRole("button", { name: "2–10", exact: true }).click();
 
         await page.getByLabel("How did you hear about us?").waitFor({ timeout: 10_000 });
-        await snap(page, "07-survey-source");
+        await snap(page, "08-survey-source");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
 
         await page
-          .getByLabel("What do you most want Zeyluna AI to help with?")
+          .getByLabel("What do you most want Rakazo to help with?")
           .waitFor({ timeout: 10_000 });
-        await snap(page, "08-survey-reason");
+        await snap(page, "09-survey-reason");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
       } else {
         await page
-          .getByRole("heading", { name: /Welcome to Zeyluna AI/i })
+          .getByRole("heading", { name: /Welcome to Rakazo/i })
           .waitFor({ timeout: 20_000 });
-        await snap(page, "02-classic-survey");
+        await snap(page, "03-classic-survey");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
       }
-
-      await page.getByTestId("billing-paywall").waitFor({ timeout: 20_000 });
-      await snap(page, "09-paywall");
-
-      await completeUserPlan(input.apiUrl, input.databaseUrl, user, input.completeCheckout);
-      await page.goto(`${input.webUrl}/app`, { waitUntil: "networkidle" });
 
       await page.getByRole("heading", { name: /Connect a model/i }).waitFor({ timeout: 20_000 });
       await snap(page, "10-connect-model");
@@ -418,9 +414,9 @@ async function captureIosOnboarding(input: {
         "--test-output-dir",
         path.join(workPre, "out"),
         "-e",
-        `ZEYLUNA_ONBOARDING_EMAIL=${email}`,
+        `RAKAZO_ONBOARDING_EMAIL=${email}`,
         "-e",
-        `ZEYLUNA_ONBOARDING_PASSWORD=${PASSWORD}`,
+        `RAKAZO_ONBOARDING_PASSWORD=${PASSWORD}`,
         path.join(CATALOG_DIR, "flows", "onboarding-pre-checkout.yaml"),
       ],
       process.env,
@@ -668,13 +664,13 @@ async function waitForHealth(url: string, timeoutMs = 30_000) {
 function startWebServer(apiUrl: string, outDir: string) {
   return startServer({
     name: "Web dev server",
-    args: ["--filter", "@zeyluna/web", "exec", "vite"],
+    args: ["--filter", "@rakazo/web", "exec", "vite"],
     port: WEB_PORT,
     log: path.join(outDir, "web.log"),
     env: {
       API_PROXY_TARGET: apiUrl,
       WEB_PORT: String(WEB_PORT),
-      ZEYLUNA_DEV_HOST: "127.0.0.1",
+      RAKAZO_DEV_HOST: "127.0.0.1",
       SCREEN_PROXY_SECRET: process.env.SCREEN_PROXY_SECRET ?? "",
       BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? "",
     },
@@ -691,7 +687,7 @@ function startMetro(apiUrl: string, outDir: string, port: number) {
     name: "Metro",
     args: [
       "--filter",
-      "@zeyluna/mobile",
+      "@rakazo/mobile",
       "exec",
       "expo",
       "start",
@@ -746,7 +742,7 @@ async function simulatorUdid() {
   if (booted.length === 1 && booted[0]) return booted[0].udid;
   throw new Error(
     booted.length === 0
-      ? "Boot an iPhone simulator with Zeyluna AI installed, or set SIM_UDID."
+      ? "Boot an iPhone simulator with Rakazo installed, or set SIM_UDID."
       : `Several simulators are booted; set SIM_UDID to one of: ${booted.map((d) => `${d.name} ${d.udid}`).join(", ")}`,
   );
 }

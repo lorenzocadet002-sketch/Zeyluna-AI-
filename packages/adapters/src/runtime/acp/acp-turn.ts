@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { AgentInputImage, AgentRunRequest } from "@zeyluna/adapter-kit";
+import type { AgentInputImage, AgentRunRequest } from "@rakazo/adapter-kit";
 import type { AgentSession } from "./acp-sessions.js";
 import {
   conversationClose,

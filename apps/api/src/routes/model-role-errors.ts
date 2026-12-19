@@ -1,4 +1,4 @@
-import { ClientError } from "@zeyluna/core";
+import { ClientError } from "@rakazo/core";
 
 export class ModelCreditOfferingUnavailableError extends ClientError {
   constructor() {

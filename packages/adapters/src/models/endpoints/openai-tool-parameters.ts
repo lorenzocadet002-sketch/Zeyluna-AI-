@@ -1,4 +1,4 @@
-import { isRecord } from "@zeyluna/core";
+import { isRecord } from "@rakazo/core";
 /**
  * OpenAI chat-completions `tools[].function.parameters` must be a JSON Schema
  * object. Hosted proxies (OpenRouter) are lenient; local OpenAI-compatible

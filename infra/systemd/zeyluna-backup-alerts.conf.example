@@ -1,9 +1,0 @@
-# Optional drop-in: /etc/systemd/system/zeyluna-backup.service.d/alerts.conf
-[Unit]
-OnFailure=zeyluna-backup-alert.service
-
-[Service]
-ExecStartPost=-/usr/local/sbin/zeyluna-host-alert backup-failure ""
-ReadWritePaths=/var/lib/zeyluna/alerts
-StateDirectory=zeyluna/alerts
-StateDirectoryMode=0700

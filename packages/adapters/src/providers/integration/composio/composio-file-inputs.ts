@@ -1,4 +1,4 @@
-import type { AdapterContext } from "@zeyluna/adapter-kit";
+import type { AdapterContext } from "@rakazo/adapter-kit";
 import { computerFileInputSchema } from "../../../integrations/computer-file-input.tool-definition.js";
 import { COMPOSIO_MULTI_EXECUTE_TOOL } from "./composio-batch.js";
 

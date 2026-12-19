@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { JobPublisher, NotificationProvider } from "@zeyluna/adapter-kit";
-import { callExpireJob, callPickupBackupKey } from "@zeyluna/adapter-kit";
-import type { IncomingBotCall, MessageBlock } from "@zeyluna/contracts";
-import { resolveBotAvatarSet } from "@zeyluna/contracts";
-import type { CallRequestBlock } from "@zeyluna/core";
+import type { JobPublisher, NotificationProvider } from "@rakazo/adapter-kit";
+import { callExpireJob, callPickupBackupKey } from "@rakazo/adapter-kit";
+import type { IncomingBotCall, MessageBlock } from "@rakazo/contracts";
+import { resolveBotAvatarSet } from "@rakazo/contracts";
+import type { CallRequestBlock } from "@rakazo/core";
 import {
   CALL_CLIENT_NONCE_PREFIX,
   callIdFromClientNonce,
@@ -13,8 +13,8 @@ import {
   phoneCallSettings,
   ringingCall,
   sliceWellFormed,
-} from "@zeyluna/core";
-import type { Prisma, PrismaClient, ThreadEvents } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   appendEventInTransaction,
   changeMessageBlocks,
@@ -23,8 +23,8 @@ import {
   runAsSystem,
   storedMessageBlocks,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { advisoryLock } from "../locks/advisory-lock.js";
 import { publishMessage, runLeaseFor } from "../runs/assembly/run-messages.js";
 import type { ExecutorDeps } from "../runs/executor/executor-deps.js";
@@ -348,6 +348,7 @@ export async function requestUserCall(
         botId: run.botId,
         botName: result.botName,
         expiresAt: request.expiresAt.toISOString(),
+        spaceId: run.spaceId,
       })
       .catch((error: unknown) => getLogger().warn("call.push_failed", { error }));
   return { ok: true, status: "ringing" };
@@ -360,13 +361,13 @@ export function incomingCallThreadWhere(userId: string): Prisma.ThreadWhereInput
     userId,
     groupId: null,
     externalConversationId: null,
+    // Account-wide calls depend on the ringing Space, not the current landing Space.
+    space: { pausedAt: null, deletingAt: null, memberships: { some: { userId } } },
     OR: [
       { bot: { userId, archivedAt: null, conversationMode: "shared" } },
-      // Only while they are still in the bot's Space: a removed member's call stops reaching them.
       {
         memberUserId: userId,
         memberBot: { archivedAt: null, conversationMode: "private" },
-        space: { memberships: { some: { userId } } },
       },
     ],
   };

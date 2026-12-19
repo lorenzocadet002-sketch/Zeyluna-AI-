@@ -1,6 +1,6 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { MAX_SIGNED_IN_ACCOUNTS } from "@zeyluna/contracts";
+import { MAX_SIGNED_IN_ACCOUNTS } from "@rakazo/contracts";
 import { useNavigation } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
@@ -10,9 +10,6 @@ import { probeApiBase } from "../../lib/api/endpoint";
 import { savedServers } from "../../lib/api/saved-servers";
 import { serverHeaders } from "../../lib/api/server-headers";
 import {
-  ACCOUNT_ACTION_PREFIX,
-  ADD_ACCOUNT,
-  accountFromAction,
   accountTitle,
   accountToDropForNew,
   otherAccounts,
@@ -41,7 +38,7 @@ function confirmDrop(account: ParkedAccount, t: ReturnType<typeof useLingui>["t"
 }
 
 /**
- * Switching to another signed-in account or adding one, from any menu that lists them.
+ * Switching to another signed-in account or adding one.
  * `onSwitched` runs after a switch lands, for a screen that showed the previous account.
  */
 export function useAccountSwitching(
@@ -127,16 +124,7 @@ export function useAccountSwitching(
     run,
     /** Whether a menu action may start now: no switch running, and this session still shown. */
     canAct: () => !busy.current && navigation.isFocused() && currentApiBase() === current,
-    /** Handles "Add account…" and a listed account; false for any other action. */
-    onAccountAction(action: string): boolean {
-      if (action === ADD_ACCOUNT) {
-        void addAccount();
-        return true;
-      }
-      if (!action.startsWith(ACCOUNT_ACTION_PREFIX)) return false;
-      const target = accountFromAction(action, parkedAccounts());
-      if (target) void switchToAccount(target);
-      return true;
-    },
+    switchToAccount,
+    addAccount,
   };
 }

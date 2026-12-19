@@ -1,5 +1,5 @@
-import { canSwipeToReply, createReplySwipe, REPLY_OFFSET } from "@zeyluna/chat-ui/reply-swipe";
-import type { ThreadMessage } from "@zeyluna/contracts";
+import { canSwipeToReply, createReplySwipe, REPLY_OFFSET } from "@rakazo/chat-ui/reply-swipe";
+import type { ThreadMessage } from "@rakazo/contracts";
 import type { RefObject, TouchEvent } from "react";
 import { useMemo, useRef } from "react";
 import { isPendingSendMessage } from "../../../lib/composer/pending-send";

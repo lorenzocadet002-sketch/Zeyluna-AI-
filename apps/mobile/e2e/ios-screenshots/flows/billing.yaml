@@ -1,11 +1,11 @@
-appId: com.zeyluna.app
+appId: com.rakazo.app
 name: Billing
 ---
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
-      ZEYLUNA_ACTIVE_EMAIL: ${ZEYLUNA_SCREENSHOT_EMAIL}
-- openLink: "zeyluna:///billing"
+      RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
+- openLink: "rakazo:///billing"
 - extendedWaitUntil:
     visible: ".*Renews.*|.*Plan.*"
     timeout: 15000
@@ -19,14 +19,14 @@ name: Billing
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 02-billing-tiers
-- openLink: "zeyluna:///wallet"
+- openLink: "rakazo:///wallet"
 - extendedWaitUntil:
     visible: "Disconnect"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 03-wallet
-- openLink: "zeyluna:///spending-limit"
+- openLink: "rakazo:///spending-limit"
 - extendedWaitUntil:
     visible: "Amount.*"
     timeout: 15000

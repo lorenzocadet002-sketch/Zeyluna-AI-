@@ -1,4 +1,3 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Conversation context and model eval tasks
 
 Generated JSON reports are preserved locally under ignored `test-report/evals/archive/`, with a second backup outside the disposable worktree. They are not tracked documentation or repository downloads; maintained findings and synthetic fixtures remain in source control. Report references below identify local archived evidence, including every original failed and partial run.
@@ -232,7 +231,7 @@ Summaries are capped at 20,000 characters and new transcripts at 40,000 characte
 Compaction currently uses counts and character caps rather than a model context budget.
 
 Before the partial work, the Pi runtime exposed cache read and write usage,
-reasoning usage, total tokens, and estimated cost. Zeyluna AI forwarded and persisted
+reasoning usage, total tokens, and estimated cost. Rakazo forwarded and persisted
 only input and output counts. The eval runner measured tokens, tool calls, and
 latency but always reported cost as null. General text and tool-result compaction
 within a running agent loop was not implemented; screenshot context had separate

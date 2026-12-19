@@ -1,11 +1,11 @@
-import type { BotSecretDestination } from "@zeyluna/contracts";
-import { BOT_SECRET_ORIGIN_MISSING_MESSAGE, encodeLoginSecret } from "@zeyluna/contracts";
-import { redactSecrets } from "@zeyluna/core";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred, flush } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
-import { installAuditEventStore, TransactionConflictError } from "@zeyluna/db";
-import * as Logging from "@zeyluna/logging";
+import type { BotSecretDestination } from "@rakazo/contracts";
+import { BOT_SECRET_ORIGIN_MISSING_MESSAGE, encodeLoginSecret } from "@rakazo/contracts";
+import { redactSecrets } from "@rakazo/core";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred, flush } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
+import { installAuditEventStore, TransactionConflictError } from "@rakazo/db";
+import * as Logging from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { recordVaultUse } from "../runs/assembly/run-context.js";
 import { secretTools } from "../runs/tools/run-tools-secrets.js";
@@ -480,14 +480,56 @@ describe("authenticated secret requests", () => {
     expect(JSON.stringify(result).toLowerCase()).not.toContain(lowerEscaped);
   });
 
-  it("redacts before truncating and bounds the response body", async () => {
+  it("pages the redacted body so a secret across a page boundary never shows", async () => {
     const { input, fetch } = await fixture();
-    fetch.mockResolvedValueOnce(new Response("x".repeat(19_990) + secret));
-    const result = await requestWithBotSecret(input);
-    expect(result).toMatchObject({ truncated: true });
-    expect(JSON.stringify(result)).not.toContain("fake-key");
+    const response = "x".repeat(7_990) + secret + "y".repeat(9_000);
+    fetch.mockImplementation(async () => new Response(response));
+    const parts: string[] = [];
+    let offset: number | undefined = 0;
+    while (offset !== undefined) {
+      const result = (await requestWithBotSecret({
+        ...input,
+        request: { ...input.request, offset },
+      })) as { body: string; nextOffset?: number };
+      expect(JSON.stringify(result)).not.toContain("fake-key");
+      parts.push(result.body);
+      offset = result.nextOffset;
+    }
+    expect(parts).toHaveLength(3);
+    expect(parts.join("")).toBe(response.replace(secret, "[redacted]"));
+    // A JSON body's escapes count toward the result limit, and the next page starts where it stops.
+    const json = JSON.stringify({ items: Array.from({ length: 2_000 }, (_, i) => `"${i}"`) });
+    fetch.mockImplementation(async () => new Response(json));
+    const first = (await requestWithBotSecret(input)) as { body: string; nextOffset: number };
+    expect(JSON.stringify(first).length).toBeLessThanOrEqual(12_000);
+    expect(first.nextOffset).toBe(first.body.length);
     fetch.mockResolvedValueOnce(new Response("x".repeat(1_000_001)));
     expect(await requestWithBotSecret(input)).toMatchObject({ error: expect.any(String) });
+  });
+
+  it("saves the whole redacted body to a file instead of returning it", async () => {
+    const { input, fetch } = await fixture();
+    const response = "x".repeat(30_000) + secret + "y".repeat(30_000);
+    fetch.mockImplementation(async () => new Response(response));
+    const request = { ...input.request, saveTo: "docs/page.md" };
+    expect(await requestWithBotSecret({ ...input, request })).toHaveProperty("error");
+    expect(fetch).not.toHaveBeenCalled();
+    const saveFile = vi.fn(async () => {});
+    const result = await requestWithBotSecret({ ...input, request, saveFile });
+    const saved = response.replace(secret, "[redacted]");
+    expect(saveFile).toHaveBeenCalledWith("docs/page.md", saved);
+    expect(result).toEqual({ status: 200, savedTo: "docs/page.md", totalChars: saved.length });
+  });
+
+  it("reads on only by repeating a GET", async () => {
+    const { input, fetch } = await fixture();
+    fetch.mockResolvedValueOnce(new Response("x".repeat(9_000)));
+    const request = { ...input.request, method: "POST", body: "{}" };
+    expect(await requestWithBotSecret({ ...input, request })).not.toHaveProperty("nextOffset");
+    expect(
+      await requestWithBotSecret({ ...input, request: { ...request, offset: 8_000 } }),
+    ).toHaveProperty("error");
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it("cancels a stalled response body", async () => {
@@ -548,7 +590,7 @@ describe("authenticated secret requests", () => {
     expect(recordUse).toHaveBeenCalledTimes(2);
     // An owner's private destination: a redirect is its answer; one resolving publicly is
     // refused before anything is sent.
-    vi.stubEnv("ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP", "1");
+    vi.stubEnv("RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP", "1");
     const encrypted = await secretStore.put(
       secret,
       { ...scope, operationId: "test", traceId: "test", signal: new AbortController().signal },
@@ -618,7 +660,7 @@ describe("authenticated secret requests", () => {
   });
 
   it("delivers plain-HTTP private destination requests directly when the owner opts in", async () => {
-    vi.stubEnv("ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP", "1");
+    vi.stubEnv("RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP", "1");
     const encrypted = await secretStore.put(
       secret,
       { ...scope, operationId: "test", traceId: "test", signal: new AbortController().signal },
@@ -665,7 +707,7 @@ describe("authenticated secret requests", () => {
   });
 
   it("refuses an opted-in private destination that resolves publicly", async () => {
-    vi.stubEnv("ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP", "1");
+    vi.stubEnv("RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP", "1");
     const encrypted = await secretStore.put(
       secret,
       { ...scope, operationId: "test", traceId: "test", signal: new AbortController().signal },
@@ -1205,7 +1247,7 @@ describe("normalizeSecretDestination", () => {
   });
 
   it("accepts plain-HTTP private origins when the owner opts in", () => {
-    vi.stubEnv("ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP", "1");
+    vi.stubEnv("RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP", "1");
     expect(normalizeSecretDestination(lanDestination)).toMatchObject({
       name: "hive_api_token",
       origin: "http://192.168.2.10:8080",
@@ -1213,7 +1255,7 @@ describe("normalizeSecretDestination", () => {
   });
 
   it("still rejects public HTTP origins when the owner opts in", () => {
-    vi.stubEnv("ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP", "1");
+    vi.stubEnv("RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP", "1");
     expect(() =>
       normalizeSecretDestination({ ...lanDestination, origin: "http://api.example.test" }),
     ).toThrow();
@@ -1226,7 +1268,7 @@ describe("normalizeSecretDestination", () => {
   });
 
   it("names the failing field instead of a generic instruction", () => {
-    vi.stubEnv("ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP", "1");
+    vi.stubEnv("RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP", "1");
     expect(() =>
       normalizeSecretDestination({
         name: "Feishu Creds",
@@ -1300,7 +1342,7 @@ describe("normalizeSecretDestination", () => {
       expect(error).toMatch(/^Invalid credential destination — origin: /);
       expect(error).not.toContain("example.test/");
     }
-    vi.stubEnv("ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP", "1");
+    vi.stubEnv("RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP", "1");
     expect(requestedOrigin("http://192.168.2.10:8080/api/v1", { type: "bearer" })).toBe(
       "http://192.168.2.10:8080",
     );
@@ -1310,7 +1352,7 @@ describe("normalizeSecretDestination", () => {
   });
 
   it("reports login-over-plain-HTTP as an origin problem", () => {
-    vi.stubEnv("ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP", "1");
+    vi.stubEnv("RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP", "1");
     expect(() =>
       normalizeSecretDestination({
         name: "feishu_app_credentials",
@@ -1635,7 +1677,7 @@ describe("saved website logins", () => {
   });
 
   it("refuses to fill a login saved on plain HTTP, including a private LAN origin", async () => {
-    vi.stubEnv("ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP", "1");
+    vi.stubEnv("RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP", "1");
     const { prisma } = await loginFixture(
       "fake-user@example.test",
       login.auth,
@@ -1814,7 +1856,7 @@ describe("a one-time code request", () => {
   );
 
   it("refuses a private-LAN HTTP origin even when the owner allows it for credentials", () => {
-    vi.stubEnv("ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP", "1");
+    vi.stubEnv("RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP", "1");
     expect(
       resolveRequestSecretDestination({
         oneTimeCode: oneTimeCodeArgument({ origin: "http://192.168.1.20" }),
@@ -2357,7 +2399,7 @@ describe("replacing a saved login's site", () => {
   });
 
   it("moves only a login, only to another HTTPS login", async () => {
-    vi.stubEnv("ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP", "1");
+    vi.stubEnv("RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP", "1");
     const db = fakeDatabase();
     const token = await save(db, { name: "api", origin: WWW, auth: { type: "bearer" } });
     const saved = await save(db);

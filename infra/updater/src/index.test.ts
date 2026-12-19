@@ -1,9 +1,9 @@
 import { chmod, lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { ServerUpdateRun } from "@zeyluna/contracts";
-import { pollUntil } from "@zeyluna/core";
-import { deferred } from "@zeyluna/core/test-async";
+import type { ServerUpdateRun } from "@rakazo/contracts";
+import { pollUntil } from "@rakazo/core";
+import { deferred } from "@rakazo/core/test-async";
 import { afterEach, describe, expect, it } from "vitest";
 import type { UpdaterCommandRunner } from "./index.js";
 import {
@@ -18,8 +18,8 @@ import { resolveUpdaterConfig } from "./updater-logic.js";
 const token = "fake-review-updater-token-000000000000";
 const app = createUpdaterApp(
   resolveUpdaterConfig({
-    ZEYLUNA_DEPLOY_DIR: "/zeyluna-updater-tests-no-such-directory",
-    ZEYLUNA_UPDATER_TOKEN: token,
+    RAKAZO_DEPLOY_DIR: "/rakazo-updater-tests-no-such-directory",
+    RAKAZO_UPDATER_TOKEN: token,
   }),
 );
 const authorized = { authorization: `Bearer ${token}`, "content-type": "application/json" };
@@ -33,13 +33,13 @@ afterEach(async () => {
   );
 });
 
-async function deployment(env = "ZEYLUNA_IMAGE_TAG=v1.0.0\nZEYLUNA_IMAGE_TAG_PREVIOUS=v0.9.0\n") {
-  const deployDir = await mkdtemp(path.join(os.tmpdir(), "zeyluna-updater-test-"));
+async function deployment(env = "RAKAZO_IMAGE_TAG=v1.0.0\nRAKAZO_IMAGE_TAG_PREVIOUS=v0.9.0\n") {
+  const deployDir = await mkdtemp(path.join(os.tmpdir(), "rakazo-updater-test-"));
   temporaryDirectories.push(deployDir);
   await writeFile(path.join(deployDir, ".env"), env);
   return {
     deployDir,
-    config: resolveUpdaterConfig({ ZEYLUNA_DEPLOY_DIR: deployDir, ZEYLUNA_UPDATER_TOKEN: token }),
+    config: resolveUpdaterConfig({ RAKAZO_DEPLOY_DIR: deployDir, RAKAZO_UPDATER_TOKEN: token }),
   };
 }
 
@@ -128,7 +128,7 @@ describe("updater HTTP surface", () => {
     const response = await createUpdaterApp(fixture.config).request("/apply", {
       method: "POST",
       headers: authorized,
-      body: JSON.stringify({ repoUrl: "https://github.com/someone/zeyluna", branch: "main" }),
+      body: JSON.stringify({ repoUrl: "https://github.com/someone/rakazo", branch: "main" }),
     });
     expect(response.status).toBe(400);
     const payload = (await response.json()) as { error: string };
@@ -140,7 +140,7 @@ describe("updater HTTP surface", () => {
     fixture.config.autoUpdateIntervalMs = 6 * 3_600_000;
     fixture.config.updateServices = ["api", "worker", "web", "supervisor", "computer"];
     let runningCommit = currentCommit;
-    let computerRef = "ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer:latest";
+    let computerRef = "ghcr.io/elie222/rakazo/computer:latest";
     const calls: Array<{ command: string; args: string[] }> = [];
     const run: UpdaterCommandRunner = async (command, args) => {
       calls.push({ command, args });
@@ -159,18 +159,18 @@ describe("updater HTTP surface", () => {
       if (command === "docker" && args[0] === "ps") return ok("a".repeat(12));
       if (command === "docker" && args[0] === "exec")
         return ok(
-          args.at(-1) === "process.env.ZEYLUNA_COMPUTER_IMAGE" ? computerRef : runningCommit,
+          args.at(-1) === "process.env.RAKAZO_COMPUTER_IMAGE" ? computerRef : runningCommit,
         );
       if (args.includes("up")) {
         runningCommit = targetCommit;
-        computerRef = `ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer:sha-${targetCommit}`;
+        computerRef = `ghcr.io/elie222/rakazo/computer:sha-${targetCommit}`;
       }
       return ok();
     };
     const subject = createUpdaterApp(fixture.config, { run });
     await applyStableUpdate(subject);
     expect(await readFile(fixture.config.envFile, "utf8")).toContain(
-      `ZEYLUNA_IMAGE_TAG=sha-${targetCommit}`,
+      `RAKAZO_IMAGE_TAG=sha-${targetCommit}`,
     );
     expect(calls.find(({ args }) => args.includes("ls-remote"))?.args).toContain("--tags");
     expect(calls.find(({ args }) => args.includes("pull"))?.args).toContain("computer");
@@ -185,7 +185,7 @@ describe("updater HTTP surface", () => {
   it.each(["worker", "web", "supervisor", "missing-worker"])(
     "reconciles %s even when the API and environment are already current",
     async (outdated) => {
-      const env = `ZEYLUNA_IMAGE_TAG=sha-${targetCommit}\nZEYLUNA_IMAGE_TAG_PREVIOUS=sha-${currentCommit}\n`;
+      const env = `RAKAZO_IMAGE_TAG=sha-${targetCommit}\nRAKAZO_IMAGE_TAG_PREVIOUS=sha-${currentCommit}\n`;
       const fixture = await deployment(env);
       fixture.config.updateServices = ["api", "worker", "web", "supervisor"];
       const ids = {
@@ -224,7 +224,7 @@ describe("updater HTTP surface", () => {
       expect(reconciled).toBe(true);
       expect(calls.filter((args) => args.includes("up"))).toHaveLength(1);
       expect(await readFile(fixture.config.envFile, "utf8")).toContain(
-        `ZEYLUNA_IMAGE_TAG_PREVIOUS=sha-${currentCommit}`,
+        `RAKAZO_IMAGE_TAG_PREVIOUS=sha-${currentCommit}`,
       );
       await applyStableUpdate(subject);
       expect(calls.filter((args) => args.includes("up"))).toHaveLength(1);
@@ -232,7 +232,7 @@ describe("updater HTTP surface", () => {
   );
 
   it.each(["latest", "local"])("accepts a current stable build stamped under %s", async (tag) => {
-    const fixture = await deployment(`ZEYLUNA_IMAGE_TAG=${tag}\n`);
+    const fixture = await deployment(`RAKAZO_IMAGE_TAG=${tag}\n`);
     fixture.config.autoUpdateIntervalMs = 6 * 3_600_000;
     const run: UpdaterCommandRunner = async (command, args) => {
       if (command === "git") return ok(`${targetCommit}\trefs/tags/v1.1.0\n`);
@@ -244,7 +244,7 @@ describe("updater HTTP surface", () => {
     };
     await applyStableUpdate(createUpdaterApp(fixture.config, { run }));
     expect(await readFile(fixture.config.envFile, "utf8")).toBe(
-      `ZEYLUNA_IMAGE_TAG=sha-${targetCommit}\n`,
+      `RAKAZO_IMAGE_TAG=sha-${targetCommit}\n`,
     );
   });
 
@@ -257,7 +257,7 @@ describe("updater HTTP surface", () => {
   ])(
     "refuses an unverified running build even when the environment pin is %s",
     async (tag, runningCommit) => {
-      const fixture = await deployment(`ZEYLUNA_IMAGE_TAG=${tag}\n`);
+      const fixture = await deployment(`RAKAZO_IMAGE_TAG=${tag}\n`);
       fixture.config.autoUpdateIntervalMs = 6 * 3_600_000;
       const run: UpdaterCommandRunner = async (command, args) => {
         if (command === "git") return ok(`${targetCommit}\trefs/tags/v1.1.0\n`);
@@ -270,12 +270,12 @@ describe("updater HTTP surface", () => {
       await expect(applyStableUpdate(createUpdaterApp(fixture.config, { run }))).rejects.toThrow(
         /avoid downgrading an edge or unknown build/,
       );
-      expect(await readFile(fixture.config.envFile, "utf8")).toBe(`ZEYLUNA_IMAGE_TAG=${tag}\n`);
+      expect(await readFile(fixture.config.envFile, "utf8")).toBe(`RAKAZO_IMAGE_TAG=${tag}\n`);
     },
   );
 
   it("keeps an operator's apply independent from scheduled source safeguards", async () => {
-    const fixture = await deployment("ZEYLUNA_IMAGE_TAG=edge\n");
+    const fixture = await deployment("RAKAZO_IMAGE_TAG=edge\n");
     fixture.config.autoUpdateIntervalMs = 6 * 3_600_000;
     const run: UpdaterCommandRunner = async (command, args) => {
       if (command === "git") return ok(`${targetCommit}\trefs/tags/v1.1.0\n`);
@@ -298,10 +298,10 @@ describe("updater HTTP surface", () => {
   it("leaves status, apply and rollback available when mirror scheduling is disabled", async () => {
     const fixture = await deployment();
     const config = resolveUpdaterConfig({
-      ZEYLUNA_DEPLOY_DIR: fixture.deployDir,
-      ZEYLUNA_UPDATER_TOKEN: token,
-      ZEYLUNA_IMAGE: "registry.example.com/mirror/app",
-      ZEYLUNA_AUTO_UPDATE_INTERVAL_HOURS: "6",
+      RAKAZO_DEPLOY_DIR: fixture.deployDir,
+      RAKAZO_UPDATER_TOKEN: token,
+      RAKAZO_IMAGE: "registry.example.com/mirror/app",
+      RAKAZO_AUTO_UPDATE_INTERVAL_HOURS: "6",
     });
     const run: UpdaterCommandRunner = async (command) =>
       command === "git" ? ok(`${targetCommit}\trefs/tags/v1.1.0\n`) : ok();
@@ -325,11 +325,11 @@ describe("updater HTTP surface", () => {
   it("reports a disabled schedule for a managed computer mirror", async () => {
     const fixture = await deployment();
     const config = resolveUpdaterConfig({
-      ZEYLUNA_DEPLOY_DIR: fixture.deployDir,
-      ZEYLUNA_UPDATER_TOKEN: token,
-      ZEYLUNA_COMPUTER_IMAGE: "registry.example.com/mirror/computer",
-      ZEYLUNA_UPDATE_SERVICES: "supervisor,computer",
-      ZEYLUNA_AUTO_UPDATE_INTERVAL_HOURS: "6",
+      RAKAZO_DEPLOY_DIR: fixture.deployDir,
+      RAKAZO_UPDATER_TOKEN: token,
+      RAKAZO_COMPUTER_IMAGE: "registry.example.com/mirror/computer",
+      RAKAZO_UPDATE_SERVICES: "supervisor,computer",
+      RAKAZO_AUTO_UPDATE_INTERVAL_HOURS: "6",
     });
     const subject = createUpdaterApp(config, { run: async () => ok() });
     const state = await subject.request("/state", { headers: authorized });
@@ -351,7 +351,7 @@ describe("updater HTTP surface", () => {
       if (args[0] === "ps") return ok("a".repeat(12));
       if (args[0] === "exec") return ok(currentCommit);
       if (args.includes("up")) {
-        if (options.env?.ZEYLUNA_IMAGE_TAG === `sha-${currentCommit}` && recovered) return ok();
+        if (options.env?.RAKAZO_IMAGE_TAG === `sha-${currentCommit}` && recovered) return ok();
         return failed("container health check failed");
       }
       return ok();
@@ -386,11 +386,11 @@ describe("updater HTTP surface", () => {
     await expect(applyStableUpdate(createUpdaterApp(fixture.config, { run }))).rejects.toThrow(
       /no published release tags/,
     );
-    expect(await readFile(fixture.config.envFile, "utf8")).toContain("ZEYLUNA_IMAGE_TAG=v1.0.0");
+    expect(await readFile(fixture.config.envFile, "utf8")).toContain("RAKAZO_IMAGE_TAG=v1.0.0");
   });
 
   it("refuses a rollback when no previous tag was recorded", async () => {
-    const fixture = await deployment("ZEYLUNA_IMAGE_TAG=v1.0.0\n");
+    const fixture = await deployment("RAKAZO_IMAGE_TAG=v1.0.0\n");
     const response = await createUpdaterApp(fixture.config).request("/rollback", {
       method: "POST",
       headers: authorized,
@@ -427,8 +427,8 @@ describe("updater HTTP surface", () => {
     try {
       const subject = createUpdaterApp(
         resolveUpdaterConfig({
-          ZEYLUNA_DEPLOY_DIR: "/zeyluna-updater-tests-no-such-directory",
-          ZEYLUNA_UPDATER_TOKEN: token,
+          RAKAZO_DEPLOY_DIR: "/rakazo-updater-tests-no-such-directory",
+          RAKAZO_UPDATER_TOKEN: token,
         }),
       );
       const input = { repoUrl: "https://github.com/elie222/rakazo", branch: "main" };
@@ -547,6 +547,7 @@ describe("updater orchestration", () => {
       calls.push({ command, args, env: options.env });
       if (command === "git") return ok(`${targetCommit}\trefs/tags/v1.1.0\n`);
       if (args.includes("pull")) return ok("pulled");
+      if (!args.includes("up")) return ok();
       upCalls += 1;
       return upCalls === 1 ? failed("api did not become healthy") : ok("restored");
     };
@@ -564,10 +565,10 @@ describe("updater orchestration", () => {
     expect(composeUp[0]?.args).toEqual(expect.arrayContaining(["--wait", "--pull", "never"]));
     expect(composeUp[0]?.args).toContain("--no-build");
     expect(composeUp[1]?.args).toContain("--no-build");
-    expect(composeUp[0]?.env?.ZEYLUNA_IMAGE_TAG).toBe(`sha-${targetCommit}`);
-    expect(composeUp[1]?.env?.ZEYLUNA_IMAGE_TAG).toBe("v1.0.0");
+    expect(composeUp[0]?.env?.RAKAZO_IMAGE_TAG).toBe(`sha-${targetCommit}`);
+    expect(composeUp[1]?.env?.RAKAZO_IMAGE_TAG).toBe("v1.0.0");
     expect(await readFile(path.join(fixture.deployDir, ".env"), "utf8")).toContain(
-      "ZEYLUNA_IMAGE_TAG=v1.0.0",
+      "RAKAZO_IMAGE_TAG=v1.0.0",
     );
 
     const state = await subject.request("/state", { method: "GET", headers: authorized });
@@ -578,8 +579,42 @@ describe("updater orchestration", () => {
     });
   });
 
+  it.each([
+    {
+      listed: ok("20260101000000_init,20260201000000_drop_column"),
+      expected: "20260101000000_init,20260201000000_drop_column",
+    },
+    { listed: failed("No such image: ghcr.io/elie222/rakazo/app:v1.0.0"), expected: undefined },
+  ])(
+    "passes the running release's migrations to the migration run: $expected",
+    async ({ listed, expected }) => {
+      const fixture = await deployment();
+      const listings: string[][] = [];
+      const composeEnv: Array<Record<string, string> | undefined> = [];
+      const run: UpdaterCommandRunner = async (command, args, options) => {
+        if (command === "git") return ok(`${targetCommit}\trefs/tags/v1.1.0\n`);
+        if (args[0] === "run") {
+          listings.push(args);
+          return listed;
+        }
+        if (args.includes("up")) composeEnv.push(options.env);
+        return ok();
+      };
+      const response = await request(createUpdaterApp(fixture.config, { run }), "/apply", {
+        repoUrl: "https://github.com/elie222/rakazo",
+        branch: "main",
+      });
+      expect(((await response.json()) as ServerUpdateRun).ok).toBe(true);
+      expect(listings).toEqual([
+        expect.arrayContaining(["--pull", "never", "ghcr.io/elie222/rakazo/app:v1.0.0"]),
+      ]);
+      expect(composeEnv).toHaveLength(1);
+      expect(composeEnv[0]?.RAKAZO_DEPLOYED_MIGRATIONS).toBe(expected);
+    },
+  );
+
   it("resets a fork checkout when recreate fails after the fast-forward", async () => {
-    const fixture = await deployment("ZEYLUNA_IMAGE_TAG=local\n");
+    const fixture = await deployment("RAKAZO_IMAGE_TAG=local\n");
     await mkdir(path.join(fixture.deployDir, ".git"));
     const calls: string[][] = [];
     let upCalls = 0;
@@ -617,12 +652,12 @@ describe("updater orchestration", () => {
     ]);
     expect(calls).toContainEqual(["checkout", "-B", "main", currentCommit]);
     expect(await readFile(path.join(fixture.deployDir, ".env"), "utf8")).toContain(
-      "ZEYLUNA_IMAGE_TAG=local",
+      "RAKAZO_IMAGE_TAG=local",
     );
   });
 
   it("restores the prior branch when merge fails after checkout switches", async () => {
-    const fixture = await deployment("ZEYLUNA_IMAGE_TAG=local\n");
+    const fixture = await deployment("RAKAZO_IMAGE_TAG=local\n");
     await mkdir(path.join(fixture.deployDir, ".git"));
     const calls: string[][] = [];
     const run: UpdaterCommandRunner = async (_command, args) => {
@@ -668,7 +703,7 @@ describe("updater orchestration", () => {
   });
 
   it("preserves the environment owner and surrounding values with mode 0600", async () => {
-    const fixture = await deployment("FAKE_SETTING=kept\nZEYLUNA_IMAGE_TAG=v1.0.0\n");
+    const fixture = await deployment("FAKE_SETTING=kept\nRAKAZO_IMAGE_TAG=v1.0.0\n");
     const envFile = path.join(fixture.deployDir, ".env");
     await chmod(envFile, 0o644);
     const before = await lstat(envFile);
@@ -690,7 +725,7 @@ describe("updater orchestration", () => {
   });
 
   it("adds a missing app database password before recreating, so newer Compose files start", async () => {
-    const fixture = await deployment("POSTGRES_PASSWORD=kept\nZEYLUNA_IMAGE_TAG=v1.0.0\n");
+    const fixture = await deployment("POSTGRES_PASSWORD=kept\nRAKAZO_IMAGE_TAG=v1.0.0\n");
     const envFile = path.join(fixture.deployDir, ".env");
     let envAtRecreate = "";
     const run: UpdaterCommandRunner = async (command, args) => {
@@ -711,7 +746,7 @@ describe("updater orchestration", () => {
     const fixture = await deployment();
     const envFile = path.join(fixture.deployDir, ".env");
     const target = path.join(fixture.deployDir, "fake-target");
-    await writeFile(target, "ZEYLUNA_IMAGE_TAG=v1.0.0\n");
+    await writeFile(target, "RAKAZO_IMAGE_TAG=v1.0.0\n");
     await rm(envFile);
     await symlink(target, envFile);
     const run: UpdaterCommandRunner = async (command) =>
@@ -725,7 +760,7 @@ describe("updater orchestration", () => {
       ok: false,
       error: expect.stringMatching(/persist/),
     });
-    expect(await readFile(target, "utf8")).toBe("ZEYLUNA_IMAGE_TAG=v1.0.0\n");
+    expect(await readFile(target, "utf8")).toBe("RAKAZO_IMAGE_TAG=v1.0.0\n");
   });
 
   it("fails closed when it cannot verify checkout cleanliness", async () => {
@@ -751,7 +786,7 @@ describe("updater orchestration", () => {
 
   it.each([
     [
-      `failed to resolve reference "ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer:sha-${targetCommit}": not found`,
+      `failed to resolve reference "ghcr.io/elie222/rakazo/computer:sha-${targetCommit}": not found`,
       true,
     ],
     ["manifest unknown", true],
@@ -759,10 +794,9 @@ describe("updater orchestration", () => {
   ] as const)(
     "reports a failed main image pull without recreating services: %s",
     async (output, missing) => {
-      const fixture = await deployment("ZEYLUNA_IMAGE_TAG=latest\n");
+      const fixture = await deployment("RAKAZO_IMAGE_TAG=latest\n");
       const run: UpdaterCommandRunner = async (command, args) => {
-        if (command === "git" && args.includes("--heads"))
-          return ok(`${targetCommit}\trefs/heads/main\n`);
+        if (command === "docker" && args.includes("imagetools")) return ok(targetCommit);
         if (args.includes("pull")) return failed(output);
         return ok();
       };
@@ -780,15 +814,35 @@ describe("updater orchestration", () => {
       expect(lastRun.restartAdvice).toContain("No service was recreated");
       expect(lastRun.restartAdvice.includes("main")).toBe(missing);
       expect(lastRun.restartAdvice.includes("Try again in a few minutes")).toBe(missing);
-      expect(await readFile(fixture.config.envFile, "utf8")).toContain("ZEYLUNA_IMAGE_TAG=latest");
+      expect(await readFile(fixture.config.envFile, "utf8")).toContain("RAKAZO_IMAGE_TAG=latest");
     },
   );
 
-  it("plans and applies the official main branch build when channel is main", async () => {
-    const fixture = await deployment("ZEYLUNA_IMAGE_TAG=v1.0.0\n");
+  it.each(["", "missing", `${targetCommit}\n${currentCommit}`])(
+    "refuses an unverifiable main snapshot before changing the pin: %s",
+    async (output) => {
+      const fixture = await deployment("RAKAZO_IMAGE_TAG=latest\n");
+      const run: UpdaterCommandRunner = async () => ok(output);
+      const response = await request(createUpdaterApp(fixture.config, { run }), "/apply", {
+        repoUrl: "https://github.com/elie222/rakazo",
+        branch: "main",
+        channel: "main",
+      });
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toMatchObject({
+        error: expect.stringMatching(/snapshot/),
+      });
+      expect(await readFile(fixture.config.envFile, "utf8")).toBe("RAKAZO_IMAGE_TAG=latest\n");
+    },
+  );
+
+  it("plans and applies the published main snapshot even when Git has advanced", async () => {
+    const fixture = await deployment("RAKAZO_IMAGE_TAG=v1.0.0\n");
     const run: UpdaterCommandRunner = async (command, args) => {
-      if (command === "git" && args.includes("ls-remote") && args.includes("--heads")) {
-        return ok(`${targetCommit}\trefs/heads/main\n`);
+      if (command === "git" && args.includes("--heads"))
+        return ok(`${"3".repeat(40)}\trefs/heads/main\n`);
+      if (command === "docker" && args.includes("ghcr.io/elie222/rakazo/app:edge")) {
+        return ok(`${targetCommit}\n${targetCommit}\n`);
       }
       return ok();
     };
@@ -849,18 +903,18 @@ describe("child process environment", () => {
     // The child environment is rebuilt from an allowlist, so GIT_CONFIG_* set on the Compose
     // service never reaches git. Without these three, every git call exits 128 with "detected
     // dubious ownership" on the layout docs/self-host-production.md recommends.
-    const env = commandEnvironment({ ZEYLUNA_DEPLOY_DIR: "/srv/zeyluna" });
+    const env = commandEnvironment({ RAKAZO_DEPLOY_DIR: "/srv/rakazo" });
     expect(env.GIT_CONFIG_COUNT).toBe("1");
     expect(env.GIT_CONFIG_KEY_0).toBe("safe.directory");
-    expect(env.GIT_CONFIG_VALUE_0).toBe("/srv/zeyluna");
+    expect(env.GIT_CONFIG_VALUE_0).toBe("/srv/rakazo");
   });
 
   it("keeps the exemption scoped to the deployment directory, whoever calls it", () => {
     const env = commandEnvironment(
-      { ZEYLUNA_DEPLOY_DIR: "/opt/zeyluna" },
+      { RAKAZO_DEPLOY_DIR: "/opt/rakazo" },
       { GIT_CONFIG_VALUE_0: "*", GIT_CONFIG_COUNT: "9" },
     );
-    expect(env.GIT_CONFIG_VALUE_0).toBe("/opt/zeyluna");
+    expect(env.GIT_CONFIG_VALUE_0).toBe("/opt/rakazo");
     expect(env.GIT_CONFIG_COUNT).toBe("1");
   });
 
@@ -881,12 +935,12 @@ describe("child process environment", () => {
         AXIOM_TOKEN: "fake-axiom-token",
         LOG_LEVEL: "debug",
       },
-      { ZEYLUNA_IMAGE_TAG: "sha-123" },
+      { RAKAZO_IMAGE_TAG: "sha-123" },
     );
     expect(env).toMatchObject({
       PATH: "/usr/bin",
       HTTPS_PROXY: "http://proxy.invalid",
-      ZEYLUNA_IMAGE_TAG: "sha-123",
+      RAKAZO_IMAGE_TAG: "sha-123",
       GIT_TERMINAL_PROMPT: "0",
     });
     expect(env.BETTER_AUTH_SECRET).toBeUndefined();
@@ -917,7 +971,7 @@ describe("child process environment", () => {
 
 describe("runHostCommand", () => {
   it("passes shell syntax to git as one argument and refuses any other program", async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "zeyluna-host-command-"));
+    const dir = await mkdtemp(path.join(os.tmpdir(), "rakazo-host-command-"));
     temporaryDirectories.push(dir);
     const bin = path.join(dir, "bin");
     await mkdir(bin);

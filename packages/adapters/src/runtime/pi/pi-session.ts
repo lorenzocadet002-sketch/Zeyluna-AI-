@@ -1,11 +1,10 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { randomUUID } from "node:crypto";
 import type { Dirent } from "node:fs";
 import { constants } from "node:fs";
 import { mkdir, open, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
-import { getLogger } from "@zeyluna/logging";
+import { getLogger } from "@rakazo/logging";
 
 const PI_SESSION_RETENTION_DAYS = 30;
 export const PI_SESSION_MAX_FILES_PER_BOT = 100;
@@ -153,7 +152,7 @@ export interface PiSessionRecorder {
 /**
  * Persists the low-level Agent transcript using Pi's format-4 JSONL records.
  * Pi 1.0 removed its session writer; keep the recording subset local.
- * This is deliberately a recorder only: Zeyluna AI remains responsible for running
+ * This is deliberately a recorder only: Rakazo remains responsible for running
  * the agent and for its product history in Postgres.
  */
 export class PiJsonlSessionRecorder implements PiSessionRecorder {
@@ -200,12 +199,12 @@ export class PiJsonlSessionRecorder implements PiSessionRecorder {
     }
     const handle = new BestEffortPiSession(file, input.runId);
 
-    await handle.appendCustomEntry("zeyluna_context", {
-      zeylunaUserId: input.userId,
-      zeylunaBotId: input.botId,
-      zeylunaRunId: input.runId,
-      zeylunaThreadId: input.threadId,
-      ...(input.traceId ? { zeylunaTraceId: input.traceId } : {}),
+    await handle.appendCustomEntry("rakazo_context", {
+      rakazoUserId: input.userId,
+      rakazoBotId: input.botId,
+      rakazoRunId: input.runId,
+      rakazoThreadId: input.threadId,
+      ...(input.traceId ? { rakazoTraceId: input.traceId } : {}),
       model: input.model,
       provider: input.provider,
       thinkingLevel: input.thinkingLevel,

@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@zeyluna/chat-ui/hooks";
-import type { MessageBlock } from "@zeyluna/contracts";
-import { isIdentityConfirmationRequired } from "@zeyluna/contracts";
-import { Button } from "@zeyluna/ui-web";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
+import type { MessageBlock } from "@rakazo/contracts";
+import { isIdentityConfirmationRequired } from "@rakazo/contracts";
+import { Button } from "@rakazo/ui-web";
 import { KeyRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -11,7 +11,7 @@ import { REVEAL_MS } from "../../../components/vault/VaultItemDetail";
 import type { createSpaceRpc } from "../../../lib/query/rpc";
 import { errorCode, errorText } from "../../../lib/query/user-error";
 import { appBotInboundUrl, useInboundOrigin } from "../../../lib/routines/inbound-url";
-import { InboundKeyRows } from "../../routines/routine-editor/trigger-cards";
+import { InboundKeyRows } from "../../routines/routine-editor/inbound-key-rows";
 
 type RoutineEventBlock = Extract<MessageBlock, { kind: "routine_event" }>;
 

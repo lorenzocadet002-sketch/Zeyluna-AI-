@@ -1,6 +1,6 @@
-import type { JobPublisher, SecretStore } from "@zeyluna/adapter-kit";
-import { SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
-import type { InboundSource } from "@zeyluna/adapters";
+import type { JobPublisher, SecretStore } from "@rakazo/adapter-kit";
+import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
+import type { InboundSource } from "@rakazo/adapters";
 import {
   inboundDeliveryClientNonce,
   inboundRoutineModelPin,
@@ -11,17 +11,17 @@ import {
   OwnerChatMovedError,
   ownerChatThreadId,
   wakeRun,
-} from "@zeyluna/adapters";
-import type { MessageBlock } from "@zeyluna/contracts";
-import type { RoutineEvent } from "@zeyluna/core";
-import { inboundRoutineBlock, jsonEventField } from "@zeyluna/core";
-import type { Prisma, PrismaClient, SendUserMessageInput } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { MessageBlock, RoutineEmailSenders } from "@rakazo/contracts";
+import type { RoutineEvent } from "@rakazo/core";
+import { inboundRoutineBlock, jsonEventField } from "@rakazo/core";
+import type { Prisma, PrismaClient, SendUserMessageInput } from "@rakazo/db";
 import {
   accountDeactivated,
   ChatMovedError,
   isPrivateBot,
   SpaceDeletionInProgressError,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import type { Context } from "hono";
 
 export const WEBHOOK_MAX_BODY_BYTES = 64 * 1024;
@@ -303,6 +303,38 @@ export async function webhookDeliveryResponse(
       return c.json({ error: "Space deletion in progress" }, 409);
     throw error;
   }
+}
+
+/** A delivery acts as the target user, so only their routines may run with it. */
+export function findInboundRoutines(
+  prisma: Pick<PrismaClient, "routine">,
+  { bot, threadId }: InboundTarget,
+  source:
+    | { webhookEnabled: true }
+    | { githubEnabled: true }
+    | { emailSenders: { in: RoutineEmailSenders[] } }
+    | { messageProvider: string },
+) {
+  return prisma.routine.findMany({
+    where: {
+      ...source,
+      botId: bot.id,
+      spaceId: bot.spaceId,
+      ...inboundRoutineOwnerWhere(bot.userId, threadId),
+      active: true,
+    },
+    select: {
+      id: true,
+      name: true,
+      prompt: true,
+      modelProvider: true,
+      modelId: true,
+      thinkingLevel: true,
+      eventFilters: true,
+      memberUserId: true,
+    },
+    orderBy: { updatedAt: "desc" },
+  });
 }
 
 export function inboundRoutineOwnerWhere(

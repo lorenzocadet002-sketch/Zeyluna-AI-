@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import type { SearchHit } from "@zeyluna/contracts";
-import { ContextMenuContent, ContextMenuItem } from "@zeyluna/ui-web";
+import type { SearchHit } from "@rakazo/contracts";
+import { ContextMenuContent, ContextMenuItem } from "@rakazo/ui-web";
 import { act, useState } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";

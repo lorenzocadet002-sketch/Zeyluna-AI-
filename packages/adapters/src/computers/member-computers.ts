@@ -3,9 +3,9 @@ import type {
   AgentHomeStore,
   JobPublisher,
   SandboxProvider,
-} from "@zeyluna/adapter-kit";
-import { memberComputerCleanupJob, memberComputerCleanupJobKey } from "@zeyluna/adapter-kit";
-import type { Computer, PrismaClient, RetiredMemberComputer } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import { memberComputerCleanupJob, memberComputerCleanupJobKey } from "@rakazo/adapter-kit";
+import type { Computer, PrismaClient, RetiredMemberComputer } from "@rakazo/db";
 import {
   ComputerLimitError,
   ensureComputerRecord,
@@ -16,8 +16,8 @@ import {
   recordComputerRunEnd,
   retiredComputerScopeKey,
   withTransactionRetry,
-} from "@zeyluna/db";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import { removeAgentHome } from "../storage/home.js";
 import { sandboxKindCapabilities } from "./sandbox/sandbox-kind-capabilities.js";
 import { toComputerRef } from "./screens/computer-support.js";

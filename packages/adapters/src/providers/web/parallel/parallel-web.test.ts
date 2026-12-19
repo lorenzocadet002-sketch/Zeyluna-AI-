@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { AdapterContext } from "@zeyluna/adapter-kit";
-import { WebProviderBusyError } from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
+import type { AdapterContext } from "@rakazo/adapter-kit";
+import { WebProviderBusyError } from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { callRemoteMcpTool } from "../../../mcp/remote-mcp.js";
 import { MAX_WEB_FETCH_OFFSET } from "../../../web/web-limits.js";
@@ -150,15 +149,34 @@ describe("optional Parallel web provider", () => {
         {
           url: "https://example.test/first",
           title: "First",
+          publish_date: "2026-07-28",
           excerpts: ["a".repeat(600_000), "b".repeat(600_000)],
         },
-        { url: "https://example.test/second", title: "Second", excerpts: ["second"] },
+        {
+          url: "https://example.test/second",
+          title: "Second",
+          publish_date: "last week",
+          excerpts: ["second"],
+        },
       ],
     };
     const peer = parallelMcpFixture({ result: { content: [], structuredContent: data } });
     const provider = createWebProvider("parallel", peer.network);
     expect(await webSearchFromTool(provider, context, { query: "q", maxResults: 1 })).toEqual({
-      results: [{ url: "https://example.test/first", title: "First", snippet: "a".repeat(8_000) }],
+      results: [
+        {
+          url: "https://example.test/first",
+          title: "First",
+          snippet: "a".repeat(8_000),
+          published: "2026-07-28",
+        },
+      ],
+    });
+    expect(await webSearchFromTool(provider, context, { query: "q", maxResults: 2 })).toEqual({
+      results: [
+        expect.objectContaining({ title: "First" }),
+        { url: "https://example.test/second", title: "Second", snippet: "second" },
+      ],
     });
     expect(
       await webFetchFromTool(provider, context, {
@@ -225,7 +243,7 @@ describe("optional Parallel web provider", () => {
       for (const request of peer.requests) {
         expect(request.url).toBe("https://mcp.parallel.ai/mcp");
         expect(request.headers.get("user-agent")).toBe(
-          "Zeyluna AI/0.1 (+https://github.com/elie222/rakazo; web tools)",
+          "Rakazo/0.1 (+https://github.com/elie222/rakazo; web tools)",
         );
         expect(request.headers.has("authorization")).toBe(false);
         expect(request.headers.has("x-parallel-mcp-config")).toBe(false);
@@ -250,7 +268,7 @@ describe("optional Parallel web provider", () => {
         web_search: { override: { mode: "fast", advanced_settings: { max_results: 5 } } },
       });
       expect(request.headers.get("user-agent")).toBe(
-        "Zeyluna AI/0.1 (+https://github.com/elie222/rakazo; web tools)",
+        "Rakazo/0.1 (+https://github.com/elie222/rakazo; web tools)",
       );
     }
   });

@@ -1,8 +1,8 @@
-import { SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
-import { storedRoutinesStartedBy } from "@zeyluna/adapters";
-import { INBOUND_ROUTINE_MAX } from "@zeyluna/core";
-import { hasValidBearerToken } from "@zeyluna/core/node/secrets-guard";
-import { spacePaused } from "@zeyluna/db";
+import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
+import { storedRoutinesStartedBy } from "@rakazo/adapters";
+import { INBOUND_ROUTINE_MAX } from "@rakazo/core";
+import { hasValidBearerToken } from "@rakazo/core/node/secrets-guard";
+import { spacePaused } from "@rakazo/db";
 import type { Hono } from "hono";
 import { readBoundedBytes } from "../http/http-body.js";
 import { formatWebhookPrompt } from "../messaging/inbound-delivery.prompt.js";
@@ -10,7 +10,7 @@ import { mountGithubWebhookRoute } from "./github-webhook.js";
 import type { WebhookDeps, WebhookSecretCache } from "./webhook-inbound.js";
 import {
   deliverWebhookEvent,
-  inboundRoutineOwnerWhere,
+  findInboundRoutines,
   loadWebhookTarget,
   parseWebhookPayload,
   WEBHOOK_MAX_BODY_BYTES,
@@ -85,27 +85,7 @@ export function mountWebhookHttpRoutes(app: Hono, deps: WebhookDeps) {
     }
     const raw = new TextDecoder().decode(bytes);
 
-    const candidates = await deps.prisma.routine.findMany({
-      where: {
-        botId: target.bot.id,
-        spaceId: target.bot.spaceId,
-        // The delivery runs as the bot's creator, so only their own routines may ride on it.
-        ...inboundRoutineOwnerWhere(target.bot.userId, target.threadId),
-        active: true,
-        webhookEnabled: true,
-      },
-      select: {
-        id: true,
-        name: true,
-        prompt: true,
-        modelProvider: true,
-        modelId: true,
-        thinkingLevel: true,
-        eventFilters: true,
-        memberUserId: true,
-      },
-      orderBy: { updatedAt: "desc" },
-    });
+    const candidates = await findInboundRoutines(deps.prisma, target, { webhookEnabled: true });
     if (candidates.length === 0) {
       return c.json({ ok: true, ignored: true });
     }

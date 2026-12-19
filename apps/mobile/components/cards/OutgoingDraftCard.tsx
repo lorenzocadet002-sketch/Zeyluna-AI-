@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import type { MessageBlock } from "@zeyluna/contracts";
+import type { MessageBlock } from "@rakazo/contracts";
 import {
   OutgoingDraftValues,
   outgoingDraftAnswer,
   outgoingDraftPresentation,
-} from "@zeyluna/contracts";
-import { typeScale } from "@zeyluna/ui-tokens";
+} from "@rakazo/contracts";
+import { typeScale } from "@rakazo/ui-tokens";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { errorText } from "../../lib/api/user-error";
@@ -144,6 +144,7 @@ export function OutgoingDraftCard({
         <ThreadCardActions>
           <NativeActionButton
             label={isPost ? t`Post` : t`Send`}
+            fill={false}
             busy={answer.pending && answer.input?.answer !== "deny"}
             disabled={answer.pending || !OutgoingDraftValues.safeParse(values).success}
             onPress={() => answer.run({ runId, answer: outgoingDraftAnswer(values) })}

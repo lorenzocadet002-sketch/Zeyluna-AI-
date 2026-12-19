@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { ModelHeaderRow } from "@zeyluna/contracts";
-import { Button, Input } from "@zeyluna/ui-web";
+import type { ModelHeaderRow } from "@rakazo/contracts";
+import { Button, Input } from "@rakazo/ui-web";
 import { X } from "lucide-react";
 import { useId } from "react";
 

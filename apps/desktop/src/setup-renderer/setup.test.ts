@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // @vitest-environment jsdom
 
 import { readFileSync } from "node:fs";
@@ -9,20 +8,20 @@ import type {
   DesktopReachability,
   DesktopSetup,
   DesktopSetupState,
-  ZeylunaSetup,
-} from "@zeyluna/contracts";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
+  RakazoSetup,
+} from "@rakazo/contracts";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ES_MESSAGES } from "../main/locales/es.js";
 import { HE_MESSAGES } from "../main/locales/he.js";
 import { PL_MESSAGES } from "../main/locales/pl.js";
 
-type DesktopSetupResult = Awaited<ReturnType<ZeylunaSetup["save"]>>;
+type DesktopSetupResult = Awaited<ReturnType<RakazoSetup["save"]>>;
 
 const DEFAULT_LOCAL_URL = "http://127.0.0.1:6130";
-const CLOUD_URL = "https://cloud.zeyluna.example";
-const ENGLISH: ZeylunaSetup["locale"] = { lang: "en", dir: "ltr", messages: {} };
+const CLOUD_URL = "https://cloud.rakazo.example";
+const ENGLISH: RakazoSetup["locale"] = { lang: "en", dir: "ltr", messages: {} };
 
 // The jsdom environment replaces the global URL, so resolve the sibling files via Node's.
 const srcDir = path.dirname(fileURLToPath(import.meta.url));
@@ -93,7 +92,7 @@ function mount(saved: DesktopSetup | null, locale = ENGLISH, platform = "linux")
   const links: string[] = [];
   let starts = 0;
 
-  const bridge: ZeylunaSetup = {
+  const bridge: RakazoSetup = {
     platform,
     thisComputer: true,
     locale,
@@ -133,7 +132,7 @@ function mount(saved: DesktopSetup | null, locale = ENGLISH, platform = "linux")
       },
     },
   };
-  (window as { zeylunaSetup?: ZeylunaSetup }).zeylunaSetup = bridge;
+  (window as { rakazoSetup?: RakazoSetup }).rakazoSetup = bridge;
   // Run the plain script the same way setup.html's script tag does.
   new Function(setupScript)();
 
@@ -181,7 +180,7 @@ describe("setup", () => {
   afterEach(() => {
     vi.useRealTimers();
     document.body.innerHTML = "";
-    delete (window as { zeylunaSetup?: ZeylunaSetup }).zeylunaSetup;
+    delete (window as { rakazoSetup?: RakazoSetup }).rakazoSetup;
   });
 
   it.each([
@@ -209,7 +208,7 @@ describe("setup", () => {
     check.click();
     ui.resolveCheck({ ok: true, url: "https://two.example" });
     await flush();
-    expect(status.textContent).toBe("Zeyluna AI answered at https://two.example.");
+    expect(status.textContent).toBe("Rakazo answered at https://two.example.");
   });
 
   it("keeps remote setup selected while a local server is ready", async () => {
@@ -293,7 +292,7 @@ describe("setup", () => {
     currentCheck.resolve({ ok: true, url: "https://two.example" });
     await flush();
     expect(field.value).toBe("https://two.example");
-    expect(element("status").textContent).toBe("Zeyluna AI answered at https://two.example.");
+    expect(element("status").textContent).toBe("Rakazo answered at https://two.example.");
     expect(element("status").getAttribute("data-tone")).toBe("ok");
     expect(element<HTMLButtonElement>("check").disabled).toBe(false);
     expect(element<HTMLButtonElement>("continue").disabled).toBe(false);
@@ -350,7 +349,7 @@ describe("setup", () => {
     await flush();
 
     expect(element("stack").hidden).toBe(false);
-    expect(element("stack-phase").textContent).toBe("Downloading Zeyluna AI…");
+    expect(element("stack-phase").textContent).toBe("Downloading Rakazo…");
   });
 
   it("locks the address while it is being saved and unlocks it when the save fails", async () => {
@@ -405,7 +404,7 @@ describe("setup", () => {
     await flush();
 
     expect(element<HTMLInputElement>("server-url").value).toBe("https://one.example");
-    expect(element("status").textContent).toBe("Zeyluna AI answered at https://one.example.");
+    expect(element("status").textContent).toBe("Rakazo answered at https://one.example.");
     expect(element("status").getAttribute("data-tone")).toBe("ok");
     expect(element<HTMLButtonElement>("check").disabled).toBe(false);
   });
@@ -456,7 +455,7 @@ describe("setup", () => {
     ui.startResult.resolve(stackState("pulling"));
     await flush();
     expect(element("stack").hidden).toBe(false);
-    expect(element("stack-phase").textContent).toBe("Downloading Zeyluna AI…");
+    expect(element("stack-phase").textContent).toBe("Downloading Rakazo…");
     expect(element<HTMLButtonElement>("continue").disabled).toBe(true);
 
     ui.resolveStackState(stackState("ready"));
@@ -466,7 +465,7 @@ describe("setup", () => {
     ui.resolveSave({ ok: true });
     await flush();
 
-    expect(element("stack-phase").textContent).toBe("Zeyluna AI is ready.");
+    expect(element("stack-phase").textContent).toBe("Rakazo is ready.");
     expect(element("stack-phase").getAttribute("data-tone")).toBe("ok");
     expect(ui.saves).toEqual([{ mode: "new", serverUrl: DEFAULT_LOCAL_URL }]);
     expect(element<HTMLButtonElement>("continue").disabled).toBe(false);
@@ -493,7 +492,7 @@ describe("setup", () => {
     submitForm();
     const missing = {
       ...stackState("docker-missing"),
-      message: "Zeyluna AI needs Docker Desktop to run on this computer.",
+      message: "Rakazo needs Docker Desktop to run on this computer.",
     };
     ui.startResult.resolve(missing);
     await flush();
@@ -517,10 +516,7 @@ describe("setup", () => {
     const ui = await boot(null, ENGLISH, "darwin");
     selectMode("new");
     submitForm();
-    const missing = {
-      ...stackState("docker-missing"),
-      message: "Zeyluna AI needs Docker Desktop.",
-    };
+    const missing = { ...stackState("docker-missing"), message: "Rakazo needs Docker Desktop." };
     ui.startResult.resolve(missing);
     await flush();
     ui.resolveStackState(missing);
@@ -551,10 +547,7 @@ describe("setup", () => {
     const ui = await boot(null, ENGLISH, "darwin");
     selectMode("new");
     submitForm();
-    const missing = {
-      ...stackState("docker-missing"),
-      message: "Zeyluna AI needs Docker Desktop.",
-    };
+    const missing = { ...stackState("docker-missing"), message: "Rakazo needs Docker Desktop." };
     ui.startResult.resolve(missing);
     await flush();
     ui.resolveStackState(missing);
@@ -580,7 +573,7 @@ describe("setup", () => {
       submitForm();
       ui.startResult.resolve(stackState("pulling"));
       await flush();
-      expect(element("stack-phase").textContent).toBe("Downloading Zeyluna AI…");
+      expect(element("stack-phase").textContent).toBe("Downloading Rakazo…");
 
       if (leaveAfterReady) {
         ui.resolveStackState(stackState("ready"));
@@ -613,7 +606,7 @@ describe("setup", () => {
     const ui = await boot(null, { lang: "es", dir: "ltr", messages: ES_MESSAGES });
     expect(document.documentElement.lang).toBe("es");
     expect(document.documentElement.dir).toBe("ltr");
-    expect(document.querySelector("h1")?.textContent).toBe("Te damos la bienvenida a Zeyluna AI");
+    expect(document.querySelector("h1")?.textContent).toBe("Te damos la bienvenida a Rakazo");
     expect(document.querySelector('label[for="mode-new"] .choice-title')?.textContent).toBe(
       "Esta computadora",
     );
@@ -621,10 +614,10 @@ describe("setup", () => {
       "Tus datos se quedan en esta computadora.",
     );
     expect(document.querySelector('label[for="mode-cloud"] .choice-title')?.textContent).toBe(
-      "Zeyluna AI Cloud",
+      "Rakazo Cloud",
     );
     expect(element("quit").textContent).toBe("Salir");
-    expect(element("quit").title).toBe("Salir de Zeyluna AI");
+    expect(element("quit").title).toBe("Salir de Rakazo");
     expect(element("stack-details").getAttribute("aria-label")).toBe("Detalles técnicos");
     expect(element<HTMLTextAreaElement>("server-headers").placeholder).toBe("Nombre: valor");
     expect(element("continue").textContent).toBe("Continuar");
@@ -637,13 +630,13 @@ describe("setup", () => {
     expect(element("status").textContent).toBe("Comprobando…");
     ui.resolveCheck({ ok: true, url: "https://one.example" });
     await flush();
-    expect(element("status").textContent).toBe("Zeyluna AI respondió en https://one.example.");
+    expect(element("status").textContent).toBe("Rakazo respondió en https://one.example.");
 
     selectMode("new");
     submitForm();
     ui.startResult.resolve({ ...stackState("pulling"), layerBytes: { layer: 2.5e6 } });
     await flush();
-    expect(element("stack-phase").textContent).toBe("Descargando Zeyluna AI…");
+    expect(element("stack-phase").textContent).toBe("Descargando Rakazo…");
     expect(element("stack-detail").textContent).toBe("3 MB descargados");
   });
 
@@ -651,7 +644,7 @@ describe("setup", () => {
     { language: "English", locale: ENGLISH, separator: ".", template: "{size} downloaded" },
     {
       language: "Polish",
-      locale: { lang: "pl", dir: "ltr", messages: PL_MESSAGES } satisfies ZeylunaSetup["locale"],
+      locale: { lang: "pl", dir: "ltr", messages: PL_MESSAGES } satisfies RakazoSetup["locale"],
       separator: ",",
       template: "Pobrano {size}",
     },
@@ -723,7 +716,7 @@ describe("setup", () => {
     const ui = await boot(null, { lang: "pl", dir: "ltr", messages: PL_MESSAGES });
     expect(document.documentElement.lang).toBe("pl");
     expect(document.documentElement.dir).toBe("ltr");
-    expect(document.querySelector("h1")?.textContent).toBe("Witaj w Zeyluna AI");
+    expect(document.querySelector("h1")?.textContent).toBe("Witaj w Rakazo");
     expect(element("continue").textContent).toBe(PL_MESSAGES.Continue);
     expect(element("stack-details").getAttribute("aria-label")).toBe(
       PL_MESSAGES["Technical details"],
@@ -741,14 +734,14 @@ describe("setup", () => {
     ui.resolveCheck({ ok: true, url: "https://one.example" });
     await flush();
     expect(element("status").textContent).toBe(
-      "Zeyluna AI odpowiedziało pod adresem https://one.example.",
+      "Rakazo odpowiedziało pod adresem https://one.example.",
     );
 
     selectMode("new");
     submitForm();
     ui.startResult.resolve({ ...stackState("pulling"), layerBytes: { layer: 2.5e6 } });
     await flush();
-    expect(element("stack-phase").textContent).toBe(PL_MESSAGES["Downloading Zeyluna AI…"]);
+    expect(element("stack-phase").textContent).toBe(PL_MESSAGES["Downloading Rakazo…"]);
     expect(element("stack-detail").textContent).toBe("Pobrano 3 MB");
   });
 });

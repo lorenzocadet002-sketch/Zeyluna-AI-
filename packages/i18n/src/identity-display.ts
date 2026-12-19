@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import type { IdentityLabels } from "@zeyluna/core";
+import type { IdentityLabels } from "@rakazo/core";
 
 export function identityLabels(): IdentityLabels {
   return {

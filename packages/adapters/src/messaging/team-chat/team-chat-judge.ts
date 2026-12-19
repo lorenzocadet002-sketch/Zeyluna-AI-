@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { AgentRunModel, AgentRuntime, SecretStore } from "@zeyluna/adapter-kit";
-import { redactSecrets, savedThinkingLevel } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { findModelCredential, findModelCredentialById, recordUsage } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+import type { AgentRunModel, AgentRuntime, SecretStore } from "@rakazo/adapter-kit";
+import { redactSecrets, savedThinkingLevel } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { findModelCredential, findModelCredentialById, recordUsage } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import {
   approvedModelCreditOffering,
   modelCreditOfferings,

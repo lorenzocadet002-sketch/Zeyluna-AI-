@@ -2,8 +2,8 @@ import type {
   RoutineEventFilters,
   RoutineEventTrigger,
   RoutineEventWhere,
-} from "@zeyluna/contracts";
-import { ROUTINE_EVENT_TRIGGERS, RoutineEventContainsSchema } from "@zeyluna/contracts";
+} from "@rakazo/contracts";
+import { ROUTINE_EVENT_TRIGGERS, RoutineEventContainsSchema } from "@rakazo/contracts";
 
 export function eventContainsText(filters: RoutineEventFilters, trigger: RoutineEventTrigger) {
   return filters[trigger]?.contains?.join(", ") ?? "";

@@ -1,6 +1,6 @@
-import { encodeLoginSecret, FULL_VAULT_ANSWER, VAULT_ITEM_LIMIT } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
-import { runLoginKind } from "@zeyluna/db";
+import { encodeLoginSecret, FULL_VAULT_ANSWER, VAULT_ITEM_LIMIT } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import { runLoginKind } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { storeBotSecret, VaultFullError } from "./bot-secrets.js";
 import { fakeDatabase } from "./bot-secrets.test-support.js";

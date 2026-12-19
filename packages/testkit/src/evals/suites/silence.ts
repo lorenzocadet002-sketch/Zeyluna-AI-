@@ -1,6 +1,6 @@
-import type { NotificationMessage } from "@zeyluna/adapter-kit";
-import type { MessageBlock } from "@zeyluna/contracts";
-import { isToolActivityBlock } from "@zeyluna/core";
+import type { NotificationMessage } from "@rakazo/adapter-kit";
+import type { MessageBlock } from "@rakazo/contracts";
+import { isToolActivityBlock } from "@rakazo/core";
 import type { Criterion, EvalCase, Evidence } from "../cases.js";
 import type { ServiceCall } from "../services.js";
 

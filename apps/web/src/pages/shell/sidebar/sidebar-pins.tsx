@@ -1,13 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import type { SidebarPin } from "@zeyluna/contracts";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+import type { SidebarPin } from "@rakazo/contracts";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { FileText, PinOff, Table2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { IconTooltip } from "../../../components/IconTooltip";

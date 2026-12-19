@@ -1,4 +1,4 @@
-import { cn } from "@zeyluna/ui-web";
+import { cn } from "@rakazo/ui-web";
 import type { ComponentProps, ReactNode } from "react";
 import { BuiCard } from "../ai/primitives";
 

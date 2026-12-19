@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-  <string name="zeyluna_call_channel">Devam eden arama</string>
-  <string name="zeyluna_call_title">Zeyluna araması</string>
-  <string name="zeyluna_call_text">Mikrofon açık</string>
-  <string name="zeyluna_call_answer">Yanıtla</string>
-  <string name="zeyluna_call_decline">Reddet</string>
-</resources>

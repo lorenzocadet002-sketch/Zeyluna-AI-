@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { i18n } from "@lingui/core";
-import { MCP_OAUTH_CLIENT_REQUIRED } from "@zeyluna/contracts";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred, flush } from "@zeyluna/core/test-async";
+import { MCP_OAUTH_CLIENT_REQUIRED } from "@rakazo/contracts";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred, flush } from "@rakazo/core/test-async";
 import type { ReactNode } from "react";
 import { act, createElement, useEffect, useSyncExternalStore } from "react";
 import type { Root } from "react-dom/client";
@@ -48,7 +48,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async (spaceId?: string) => ({
     apiBase: "https://app.example.test",
     sessionGeneration: 1,
-    headers: { "x-zeyluna-space-id": spaceId ?? state.space },
+    headers: { "x-rakazo-space-id": spaceId ?? state.space },
   }),
   rpc: (proc: string, ...args: unknown[]) =>
     proc === "marketplace/catalog" ? state.marketplace() : state.rpc(proc, ...args),
@@ -1216,6 +1216,27 @@ it("saves native MCP API key auth as a named encrypted header", async () => {
   );
 });
 
+it("opens the saved server for client setup when registration is restricted", async () => {
+  const fallback = state.rpc.getMockImplementation();
+  state.rpc.mockImplementation((proc: string, args: unknown) => {
+    if (proc === "mcp/servers/create") return Promise.resolve({ id: "restricted" });
+    if (proc === "mcp/oauth/begin")
+      return Promise.reject(
+        Object.assign(new Error("missing client"), { code: MCP_OAUTH_CLIENT_REQUIRED }),
+      );
+    return fallback?.(proc, args);
+  });
+  await openMcpSource();
+  await press("OAuth");
+  await press("Verify and add");
+  await settle();
+  expect(state.push).toHaveBeenCalledWith({
+    pathname: "/mcp-server",
+    params: { id: "restricted" },
+  });
+  expect(state.authSession).not.toHaveBeenCalled();
+});
+
 it("registers an OAuth MCP server and starts the existing browser callback flow", async () => {
   const fallback = state.rpc.getMockImplementation();
   let signedIn = false;
@@ -1271,7 +1292,7 @@ it("registers an OAuth MCP server and starts the existing browser callback flow"
   );
   expect(state.authSession).toHaveBeenCalledWith(
     "https://identity.example.test/authorize",
-    "zeyluna://mcp-oauth",
+    "rakazo://mcp-oauth",
   );
 
   const row = () => container.querySelector('[data-testid="registered-mcp-server"]');
@@ -1280,7 +1301,7 @@ it("registers an OAuth MCP server and starts the existing browser callback flow"
   await act(async () =>
     browser.resolve({
       type: "success",
-      url: "zeyluna://mcp-oauth?code=code-1&state=mobile-session",
+      url: "rakazo://mcp-oauth?code=code-1&state=mobile-session",
     }),
   );
   await settle();
@@ -1341,7 +1362,7 @@ it("saves a sign-in preset at its default address and signs in through the in-ap
   );
   expect(state.authSession).toHaveBeenCalledWith(
     "https://gateway.example.test/authorize",
-    "zeyluna://mcp-oauth",
+    "rakazo://mcp-oauth",
   );
 });
 
@@ -1424,7 +1445,7 @@ it("starts the browser sign-in for a new OAuth server when the following refresh
   expect(container.textContent).toContain("Could not load integrations");
   expect(state.authSession).toHaveBeenCalledWith(
     "https://identity.example.test/authorize-after-failed-refresh",
-    "zeyluna://mcp-oauth",
+    "rakazo://mcp-oauth",
   );
 });
 
@@ -1780,7 +1801,7 @@ it("auto-searches the public catalog when nothing matches locally, and signs in 
   );
   expect(state.authSession).toHaveBeenCalledWith(
     "https://identity.example.test/authorize",
-    "zeyluna://mcp-oauth",
+    "rakazo://mcp-oauth",
   );
   expect(state.rpc).not.toHaveBeenCalledWith(
     "mcp/oauth/complete",

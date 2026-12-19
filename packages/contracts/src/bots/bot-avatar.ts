@@ -1,7 +1,7 @@
 import * as z from "zod";
 
 /** Per-bot set. Missing values belong to the original renderer. */
-export const BotAvatarSetSchema = z.enum(["organic", "graphic", "matte", "birds", "zeyluna"]);
+export const BotAvatarSetSchema = z.enum(["organic", "graphic", "matte", "birds", "rakazo"]);
 export type BotAvatarSet = z.infer<typeof BotAvatarSetSchema>;
 export const DEFAULT_NEW_BOT_AVATAR_SET: BotAvatarSet = "organic";
 
@@ -100,7 +100,7 @@ export const BOT_COLOR_LIST: readonly BotColorDef[] = [
 
 export const BOT_COLORS: readonly string[] = BOT_COLOR_LIST.map((color) => color.hex);
 
-/** Matches the eight shipped mascot shapes in `@zeyluna/core`. */
+/** Matches the eight shipped mascot shapes in `@rakazo/core`. */
 export const BOT_AVATAR_SHAPE_COUNT = 8;
 
 /**
@@ -115,6 +115,9 @@ const DATA_IMAGE = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,
 
 export const BOT_AVATAR_FILE_PATH = "/api/v1/bot-avatars";
 const AVATAR_FILE_URL = new RegExp(`^${BOT_AVATAR_FILE_PATH}/[\\w-]+/[\\w-]+/[a-f0-9]{32}$`);
+
+/** In place of the version: any bot's picture, drawn ones too, small and for a watch's black page. */
+export const SMALL_BOT_AVATAR = "small";
 
 export function botAvatarFileUrl(spaceId: string, botId: string, version: string): string | null {
   const url = `${BOT_AVATAR_FILE_PATH}/${spaceId}/${botId}/${version}`;

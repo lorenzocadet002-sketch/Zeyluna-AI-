@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import type {
@@ -17,8 +16,8 @@ import type {
   ScreenSession,
   SnapshotRef,
   TerminalRequest,
-} from "@zeyluna/adapter-kit";
-import type { DesktopEnvironment } from "@zeyluna/core/node/desktop-runtime";
+} from "@rakazo/adapter-kit";
+import type { DesktopEnvironment } from "@rakazo/core/node/desktop-runtime";
 import {
   BROWSER_APPLICATIONS,
   BROWSER_EGRESS_PROXY_CONFIGURED_EXIT,
@@ -37,8 +36,8 @@ import {
   screenPorts,
   shellQuote,
   stopAllDesktopBrowsersCommand,
-} from "@zeyluna/core/node/desktop-runtime";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/core/node/desktop-runtime";
+import { getLogger } from "@rakazo/logging";
 import {
   BrowserStillRunningError,
   BrowserStoppedReleaseError,
@@ -121,7 +120,7 @@ export class LinuxDesktop {
     if (result.code === 75) throw new ComputerScreenUnavailableError();
     if (result.code === BROWSER_STILL_RUNNING_EXIT) throw new BrowserStillRunningError();
     // Logged before the exit is judged: the restarted browser can still fail to come up.
-    if (startsScreen && result.stdout.includes("ZEYLUNA_BROWSER_RESTARTED=unresponsive")) {
+    if (startsScreen && result.stdout.includes("RAKAZO_BROWSER_RESTARTED=unresponsive")) {
       getLogger().warn("computer.browser_restarted", {
         "sandbox.id": computer.id,
         provider: computer.kind,
@@ -157,7 +156,7 @@ export class LinuxDesktop {
       context,
       true,
     );
-    const match = output.match(/ZEYLUNA_DESKTOP=(\d+):([a-zA-Z0-9_-]+)/);
+    const match = output.match(/RAKAZO_DESKTOP=(\d+):([a-zA-Z0-9_-]+)/);
     if (!match) throw new ComputerScreenUnavailableError();
     const index = Number(match[1]);
     const ports = screenPorts(index, env);
@@ -300,14 +299,14 @@ export class LinuxDesktop {
         layout.displayNumber - env.displayStart,
         [
           `DISPLAY=${layout.display}`,
-          `ZEYLUNA_CDP_PORT=${layout.debugPort}`,
+          `RAKAZO_CDP_PORT=${layout.debugPort}`,
           // Uploads are confined to the bot's home, which is the workspace here.
           `HOME=${shellQuote(env.workspaceDir)}`,
-          "ZEYLUNA_BROWSER_ARGS_STDIN=1",
+          "RAKAZO_BROWSER_ARGS_STDIN=1",
           ...(request.command !== "purchase_check" && this.host.browserVmMemory
-            ? ["ZEYLUNA_BROWSER_VM_MEMORY=1"]
+            ? ["RAKAZO_BROWSER_VM_MEMORY=1"]
             : []),
-          "/usr/local/bin/zeyluna-page-browser",
+          "/usr/local/bin/rakazo-page-browser",
           request.command,
         ].join(" "),
       ),
@@ -389,7 +388,7 @@ export class LinuxDesktop {
       releaseDesktopCommand(key, context.screenLeaseId, env),
       context,
     );
-    if (result.stdout.includes("ZEYLUNA_DESKTOP_RELEASED=")) {
+    if (result.stdout.includes("RAKAZO_DESKTOP_RELEASED=")) {
       if (result.code !== 0 && result.code !== 75) throw new BrowserStoppedReleaseError();
       return;
     }
@@ -497,7 +496,7 @@ function browserActionCommand(
       file === undefined
         ? ""
         : `[ -e ${shellQuote(file)} ] || { echo ${shellQuote(`file '${file}' does not exist`)} >&2; exit 2; }\n`;
-    return `${exists}nohup ${browserLauncherPath(layout.displayNumber)} ${shellQuote(browser)} </dev/null >/tmp/zeyluna/browser-open-${layout.displayNumber}.log 2>&1 &`;
+    return `${exists}nohup ${browserLauncherPath(layout.displayNumber)} ${shellQuote(browser)} </dev/null >/tmp/rakazo/browser-open-${layout.displayNumber}.log 2>&1 &`;
   }
   return `cd ${shellQuote(workspace)}\n${extraDisplayActionCommand(layout, action)}`;
 }
@@ -512,7 +511,7 @@ function isChromiumBrowser(application: string) {
   return BROWSER_APPLICATIONS.has(application.toLowerCase());
 }
 
-// Same 0.2s quick-failure window as zeyluna-focus-or-launch. A GUI that stays
+// Same 0.2s quick-failure window as rakazo-focus-or-launch. A GUI that stays
 // up is success; an immediate non-zero exit fails the focus before the old
 // window is raised or a new one is awaited.
 const FOCUS_LAUNCH_PROBE = [
@@ -526,7 +525,7 @@ const FOCUS_LAUNCH_PROBE = [
 
 /**
  * Raise an app's existing window by WM_CLASS, else spawn it — the focus primitive
- * zeyluna-focus-or-launch provides inside the computer image, inline for provider desktops.
+ * rakazo-focus-or-launch provides inside the computer image, inline for provider desktops.
  * A URI still starts the launcher (Chrome forwards URLs into its live window) without
  * waiting for that process to exit before the match is raised.
  */
@@ -538,10 +537,10 @@ function focusOrLaunchActionCommand(
   const binary = (action.application.split("/").pop() ?? "").replaceAll(/[^A-Za-z0-9_-]/g, "");
   const quotedApp = shellQuote(action.application);
   const quotedArg = action.uri === undefined ? "" : ` ${shellQuote(action.uri)}`;
-  // Like zeyluna-focus-or-launch, the launch never adopts the app's lifetime: a GUI that stays
+  // Like rakazo-focus-or-launch, the launch never adopts the app's lifetime: a GUI that stays
   // up must not hold the command open, and one that exits at once with an error still fails.
   const launch = browser
-    ? `nohup ${browserLauncherPath(layout.displayNumber)} ${shellQuote(action.uri ?? "about:blank")} </dev/null >/tmp/zeyluna/browser-open-${layout.displayNumber}.log 2>&1 &`
+    ? `nohup ${browserLauncherPath(layout.displayNumber)} ${shellQuote(action.uri ?? "about:blank")} </dev/null >/tmp/rakazo/browser-open-${layout.displayNumber}.log 2>&1 &`
     : `DISPLAY=${layout.display} python3 -I -c ${shellQuote(FOCUS_LAUNCH_PROBE)} ${quotedApp}${quotedArg} || exit $?`;
   if (!browser && !binary) return launch;
   const classCase = browser ? CHROME_WM_CLASSES : binary.toLowerCase();
@@ -580,9 +579,9 @@ function focusOrLaunchActionCommand(
           "  fi",
         ]
       : ["  wid=$id", "  break"]),
-    "done <<ZEYLUNA_WINDOWS",
+    "done <<RAKAZO_WINDOWS",
     `$(DISPLAY=${layout.display} wmctrl -lxp 2>/dev/null || true)`,
-    "ZEYLUNA_WINDOWS",
+    "RAKAZO_WINDOWS",
     'if [ -z "$wid" ] && [ "$saw_profile" -eq 0 ]; then wid=$fallback; fi',
     'if [ -n "$wid" ]; then',
     ...(action.uri !== undefined ? [`  ${launch}`] : []),
@@ -603,7 +602,7 @@ const FIND_MISSING_DESKTOP_TOOLS = [
 ];
 
 /**
- * Same as infra/sandboxes/computer/browser-policy.json. Zeyluna AI keeps credentials itself, so
+ * Same as infra/sandboxes/computer/browser-policy.json. Rakazo keeps credentials itself, so
  * the browser's save-password, address, and card prompts only cover the page. Pop-ups open: a
  * page that opens a report once it has made it is past the click's user activation, and the
  * pop-up blocker would drop it without a sign the page tools can see. The --no-sandbox warning
@@ -659,7 +658,7 @@ export const PREPARE_LINUX_DESKTOP = [
   // Two processes can prepare the same computer at once, and their package installs would
   // collide on APT's locks. The second waits, within the command's own timeout, and then finds
   // the tools the first installed.
-  "if command -v flock >/dev/null 2>&1; then exec 9>/tmp/zeyluna-desktop-prepare.lock; flock 9; fi",
+  "if command -v flock >/dev/null 2>&1; then exec 9>/tmp/rakazo-desktop-prepare.lock; flock 9; fi",
   ...FIND_MISSING_DESKTOP_TOOLS,
   'if [ "$(id -u)" -eq 0 ]; then root=""; else root="sudo -n"; fi',
   // The lock timeout covers installs, not the package-list lock a refresh takes, so a refresh
@@ -702,14 +701,14 @@ export const PREPARE_LINUX_DESKTOP = [
   "fi",
   `policy=${shellQuote(BROWSER_POLICY)}`,
   `for dir in ${BROWSER_POLICY_DIRS.join(" ")}; do`,
-  '  [ "$(cat "$dir/zeyluna-browser.json" 2>/dev/null)" = "$policy" ] && continue',
+  '  [ "$(cat "$dir/rakazo-browser.json" 2>/dev/null)" = "$policy" ] && continue',
   // A sandbox without root keeps working; its browser just shows the prompts.
-  '  printf \'%s\\n\' "$policy" | $root sh -c \'mkdir -p "$1" && cat > "$1/zeyluna-browser.json"\' sh "$dir" || echo "could not set browser policy in $dir" >&2',
+  '  printf \'%s\\n\' "$policy" | $root sh -c \'mkdir -p "$1" && cat > "$1/rakazo-browser.json"\' sh "$dir" || echo "could not set browser policy in $dir" >&2',
   "done",
   `policy=${shellQuote(CHROMIUM_POLICY)}`,
   `for dir in ${CHROMIUM_POLICY_DIRS.join(" ")}; do`,
-  '  [ "$(cat "$dir/zeyluna-chromium.json" 2>/dev/null)" = "$policy" ] && continue',
-  '  printf \'%s\\n\' "$policy" | $root sh -c \'mkdir -p "$1" && cat > "$1/zeyluna-chromium.json"\' sh "$dir" || echo "could not set Chromium policy in $dir" >&2',
+  '  [ "$(cat "$dir/rakazo-chromium.json" 2>/dev/null)" = "$policy" ] && continue',
+  '  printf \'%s\\n\' "$policy" | $root sh -c \'mkdir -p "$1" && cat > "$1/rakazo-chromium.json"\' sh "$dir" || echo "could not set Chromium policy in $dir" >&2',
   "done",
 ].join("\n");
 
@@ -717,7 +716,7 @@ export const PREPARE_LINUX_DESKTOP = [
 export const INSTALL_LINUX_BROWSER = [
   "if ! command -v google-chrome >/dev/null && ! command -v chromium >/dev/null; then",
   '  if [ "$(id -u)" -eq 0 ]; then root=""; else root="sudo -n"; fi',
-  "  package=$(mktemp /tmp/zeyluna-chrome-XXXXXX.deb)",
+  "  package=$(mktemp /tmp/rakazo-chrome-XXXXXX.deb)",
   "  trap 'rm -f \"$package\"' EXIT",
   '  curl -fsSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o "$package"',
   `  $root env DEBIAN_FRONTEND=noninteractive ${APT} install -y -qq "$package"`,

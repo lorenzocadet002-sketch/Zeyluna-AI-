@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { MeetingJoinRequest, MeetingProvider } from "@zeyluna/adapter-kit";
-import { serializeError } from "@zeyluna/logging";
+import type { MeetingJoinRequest, MeetingProvider } from "@rakazo/adapter-kit";
+import { serializeError } from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MeetingEmulator } from "../providers/meeting/emulator/meeting-emulator.js";
 import { RecallMeetingProvider } from "../providers/meeting/recall/recall-meeting.js";
@@ -20,7 +19,7 @@ const input: MeetingJoinRequest = {
   sessionId: "meeting-session-123",
   platform: "google_meet",
   meetingUrl: "https://meet.google.com/abc-defg-hij",
-  botName: "Atlas · Zeyluna AI",
+  botName: "Atlas · Rakazo",
   expiresAt: new Date("2026-11-19T19:30:00.000Z"),
 };
 const signal = new AbortController().signal;
@@ -407,12 +406,12 @@ it("preserves Teams meeting context and rejects look-alike or non-meeting links"
 it.each([
   {
     voice: false,
-    notice: "Zeyluna AI is capturing audio to create a meeting transcript.",
+    notice: "Rakazo is capturing audio to create a meeting transcript.",
   },
   {
     voice: true,
     notice:
-      "Zeyluna AI is capturing audio to create a meeting transcript. It also processes speech in real time with AI services and may reply aloud when addressed by name.",
+      "Rakazo is capturing audio to create a meeting transcript. It also processes speech in real time with AI services and may reply aloud when addressed by name.",
   },
 ])("discloses whether the branded camera has live voice ($voice)", async ({ voice, notice }) => {
   const emulator = new RecallMeetingEmulator();

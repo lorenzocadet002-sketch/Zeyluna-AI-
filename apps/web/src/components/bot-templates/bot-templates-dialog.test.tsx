@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-
+import type { Bot, BotTemplateListing } from "@rakazo/contracts";
+import { BOT_TEMPLATE_CHANGED } from "@rakazo/contracts";
+import { deferred } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
-import type { Bot, BotTemplateListing } from "@zeyluna/contracts";
-import { BOT_TEMPLATE_CHANGED } from "@zeyluna/contracts";
-import { deferred } from "@zeyluna/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
@@ -20,7 +19,7 @@ vi.mock("../../lib/query/rpc", () => {
   const rpc = { bots, connections: { catalog: vi.fn(async () => []) } };
   return { rpc, rpcForSpace: () => rpc, createSpaceRpc: () => rpc, selectedSpaceId: () => null };
 });
-vi.mock("@zeyluna/chat-ui/web", async () => {
+vi.mock("@rakazo/chat-ui/web", async () => {
   const { createContext } = await import("react");
   return {
     LinkFaviconsContext: createContext<unknown>(null),
@@ -28,7 +27,7 @@ vi.mock("@zeyluna/chat-ui/web", async () => {
     ChatMarkdown: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   };
 });
-vi.mock("@zeyluna/ui-web", () => {
+vi.mock("@rakazo/ui-web", () => {
   const Box = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   return {
     Button: ({
@@ -45,6 +44,7 @@ vi.mock("@zeyluna/ui-web", () => {
     DialogTitle: Box,
     SectionHeading: Box,
     Spinner: () => <span role="status" />,
+    cn: (...classes: unknown[]) => classes.filter(Boolean).join(" "),
   };
 });
 vi.mock("../integrations/plugin-marketplace", () => ({ PluginLogo: () => null, ROW_HOVER: "" }));

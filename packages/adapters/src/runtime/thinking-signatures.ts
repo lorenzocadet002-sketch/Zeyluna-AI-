@@ -1,9 +1,8 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { TranscriptContext } from "@earendil-works/pi-ai";
 
 /**
  * Claude 5.5 binds each signed thinking block to the conversation prefix it was written in, and
- * Zeyluna AI rewrites earlier history between requests, so a replayed block can make the provider
+ * Rakazo rewrites earlier history between requests, so a replayed block can make the provider
  * reject the whole request. Anthropic can drop such blocks itself (thinking.block_binding), but
  * proxies like OpenCode reject that field, so the runtime retries without the earlier thinking.
  * Encrypted reasoning only decrypts on the upstream that wrote it, so a router that sends the next

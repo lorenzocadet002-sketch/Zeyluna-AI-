@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "Zeyluna AI",
-    "slug": "zeyluna-ai",
+    "name": "Rakazo",
+    "slug": "rakazo",
     "owner": "inbox-zero",
-    "scheme": ["zeyluna", "zeyluna"],
-    "version": "1.0.27",
+    "scheme": "rakazo",
+    "version": "1.0.32",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
@@ -26,29 +26,29 @@
         "expo-audio",
         {
           "enableBackgroundPlayback": false,
-          "microphonePermission": "Zeyluna AI uses the microphone for voice calls with your bots."
+          "microphonePermission": "Rakazo uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "speechRecognitionPermission": "Zeyluna AI turns your speech into messages during voice calls.",
-          "microphonePermission": "Zeyluna AI uses the microphone for voice calls with your bots."
+          "speechRecognitionPermission": "Rakazo turns your speech into messages during voice calls.",
+          "microphonePermission": "Rakazo uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
       "expo-localization",
       [
         "expo-media-library",
         {
-          "savePhotosPermission": "Zeyluna AI saves photos and videos you download from Artifacts to your photo library.",
+          "savePhotosPermission": "Rakazo saves photos and videos you download from Artifacts to your photo library.",
           "granularPermissions": []
         }
       ],
       [
         "expo-calendar",
         {
-          "calendarPermission": "Allow Zeyluna AI to read and add events in calendars you choose for your bots.",
-          "remindersPermission": "Allow Zeyluna AI to create and complete reminders in lists you choose for your bots."
+          "calendarPermission": "Allow Rakazo to read and add events in calendars you choose for your bots.",
+          "remindersPermission": "Allow Rakazo to create and complete reminders in lists you choose for your bots."
         }
       ],
       "@react-native-vector-icons/ionicons",
@@ -62,9 +62,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Zeyluna AI uses your photo library so you can attach images to a bot message.",
-          "cameraPermission": "Zeyluna AI uses the camera so you can attach photos to a bot message.",
-          "microphonePermission": "Zeyluna AI uses the microphone for voice calls with your bots."
+          "photosPermission": "Rakazo uses your photo library so you can attach images to a bot message.",
+          "cameraPermission": "Rakazo uses the camera so you can attach photos to a bot message.",
+          "microphonePermission": "Rakazo uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
       "./plugins/with-share-extension",
@@ -73,7 +73,7 @@
         {
           "ios": {
             "enabled": true,
-            "appGroupId": "group.com.zeyluna.app",
+            "appGroupId": "group.com.rakazo.app",
             "activationRule": {
               "supportsText": true,
               "supportsWebUrlWithMaxCount": 1,
@@ -103,6 +103,7 @@
           }
         }
       ],
+      "./plugins/with-ios-text-cache",
       "./plugins/with-worklets-headers",
       "./plugins/with-lan-cleartext",
       "./plugins/with-android-no-gwp-asan",
@@ -135,17 +136,17 @@
       "zh-Hant": "./locales/zh-Hant.json"
     },
     "ios": {
-      "bundleIdentifier": "com.zeyluna.app",
+      "bundleIdentifier": "com.rakazo.app",
       "buildNumber": "1",
       "supportsTablet": true,
-      "icon": "../../packages/ui-tokens/assets/Zeyluna AI.icon",
+      "icon": "../../packages/ui-tokens/assets/Rakazo.icon",
       "config": {
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSCameraUsageDescription": "Zeyluna AI uses the camera so you can attach photos to a bot message.",
-        "NSPhotoLibraryUsageDescription": "Zeyluna AI uses your photo library so you can attach images to a bot message.",
-        "NSLocalNetworkUsageDescription": "Zeyluna AI connects to a self-hosted Zeyluna AI server on your local network.",
+        "NSCameraUsageDescription": "Rakazo uses the camera so you can attach photos to a bot message.",
+        "NSPhotoLibraryUsageDescription": "Rakazo uses your photo library so you can attach images to a bot message.",
+        "NSLocalNetworkUsageDescription": "Rakazo connects to a self-hosted Rakazo server on your local network.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
@@ -159,7 +160,7 @@
     },
     "android": {
       "blockedPermissions": ["android.permission.READ_MEDIA_VISUAL_USER_SELECTED"],
-      "package": "com.zeyluna.app",
+      "package": "com.rakazo.app",
       "versionCode": 10,
       "softwareKeyboardLayoutMode": "resize",
       "icon": "./assets/icon.png",
@@ -182,33 +183,36 @@
             "ios": {
               "appExtensions": [
                 {
-                  "targetName": "ZeylunaWatch",
-                  "bundleIdentifier": "com.zeyluna.app.watchkitapp",
+                  "targetName": "RakazoWatch",
+                  "bundleIdentifier": "com.rakazo.app.watchkitapp",
                   "entitlements": {
-                    "com.apple.security.application-groups": ["group.com.zeyluna.app"]
+                    "com.apple.security.application-groups": ["group.com.rakazo.app"]
                   }
                 },
                 {
-                  "targetName": "ZeylunaWatchComplications",
-                  "bundleIdentifier": "com.zeyluna.app.watchkitapp.complications",
+                  "targetName": "RakazoWatchComplications",
+                  "bundleIdentifier": "com.rakazo.app.watchkitapp.complications",
                   "entitlements": {
-                    "com.apple.security.application-groups": ["group.com.zeyluna.app"]
+                    "com.apple.security.application-groups": ["group.com.rakazo.app"]
                   }
                 },
                 {
-                  "targetName": "ZeylunaWidgets",
-                  "bundleIdentifier": "com.zeyluna.app.widgets"
+                  "targetName": "RakazoWidgets",
+                  "bundleIdentifier": "com.rakazo.app.widgets",
+                  "entitlements": {
+                    "com.apple.security.application-groups": ["group.com.rakazo.app"]
+                  }
                 },
                 {
                   "targetName": "expo-sharing-extension",
-                  "bundleIdentifier": "com.zeyluna.app.expo-sharing-extension",
+                  "bundleIdentifier": "com.rakazo.app.expo-sharing-extension",
                   "entitlements": {
-                    "com.apple.security.application-groups": ["group.com.zeyluna.app"]
+                    "com.apple.security.application-groups": ["group.com.rakazo.app"]
                   }
                 },
                 {
                   "targetName": "AgentNotifications",
-                  "bundleIdentifier": "com.zeyluna.app.notifications",
+                  "bundleIdentifier": "com.rakazo.app.notifications",
                   "entitlements": {
                     "com.apple.developer.usernotifications.communication": true
                   }

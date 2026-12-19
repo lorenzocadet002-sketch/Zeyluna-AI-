@@ -39,8 +39,8 @@ export function createServiceLogger(options: {
 }
 
 export const SERVICE_NAMES = {
-  api: "zeyluna-api",
-  worker: "zeyluna-worker",
-  supervisor: "zeyluna-sandbox-supervisor",
-  updater: "zeyluna-updater",
+  api: "rakazo-api",
+  worker: "rakazo-worker",
+  supervisor: "rakazo-sandbox-supervisor",
+  updater: "rakazo-updater",
 } as const;

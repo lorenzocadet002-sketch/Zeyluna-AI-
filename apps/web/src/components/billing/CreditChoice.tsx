@@ -1,14 +1,14 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { BillingStatus, ByokInterval, ByokTier } from "@zeyluna/contracts";
+import { ORPCError } from "@orpc/client";
+import type { BillingStatus, ByokInterval, ByokTier } from "@rakazo/contracts";
 import {
   billingPortalOffered,
   DEFAULT_MONTHLY_CREDIT_AMOUNT,
   ModelCreditAmountSchema,
   SELF_HOST_URL,
-} from "@zeyluna/contracts";
-import { formatBillingAmount, formatMonthlyPrice } from "@zeyluna/i18n/billing";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+} from "@rakazo/contracts";
+import { formatBillingAmount, formatMonthlyPrice } from "@rakazo/i18n/billing";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import {
   Button,
   Card,
@@ -17,7 +17,7 @@ import {
   CardHeader,
   SectionHeading,
   toast,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -101,12 +101,14 @@ function MonthlyPrice({ cents }: { cents: number }) {
 export function CreditChoice({
   status,
   client,
+  openBilling = (url) => window.location.assign(url),
   dismissible = false,
   initialTier = "standard",
   initialInterval = "year",
 }: {
   status: BillingStatus;
   client: RpcClient;
+  openBilling?: (url: string) => void;
   dismissible?: boolean;
   initialTier?: ByokTier;
   initialInterval?: ByokInterval;
@@ -138,8 +140,9 @@ export function CreditChoice({
       closed.current = true;
     };
   }, []);
+  const target = desktopBridge() ? { client: "desktop" as const } : undefined;
   function go(url: string) {
-    if (!closed.current) window.location.assign(url);
+    if (!closed.current) openBilling(url);
   }
   // Reported once, as first shown, and only when required: opened from the app it is not a
   // first plan choice.
@@ -157,21 +160,35 @@ export function CreditChoice({
   }, []);
   async function choose(ownKey: boolean) {
     setPending(true);
-    const terms = { interval, ...(offer ? { tier } : {}) };
+    const terms = { ...target, interval, ...(offer ? { tier } : {}) };
     try {
       if (ownKey && status.byokFreeUntil) {
         go((await client.billing.checkout(terms)).url);
       } else if (ownKey) {
         const { url } = await client.billing.selectFunding({ funding: "byok", ...terms });
-        go(url ?? "/onboarding");
+        if (url) go(url);
+        else if (!closed.current) window.location.assign("/onboarding");
       } else {
         const { url } = await client.billing.purchaseCredits({
+          ...target,
           amountCents: amount,
           monthly: true,
         });
         go(url);
       }
-    } catch {
+    } catch (error) {
+      // A second attempt can discover that the first checkout already completed.
+      if (!dismissible && error instanceof ORPCError && error.code === "CONFLICT") {
+        const current = await bestEffort(
+          "check access after a checkout conflict",
+          client.billing.refresh(),
+        );
+        if (closed.current) return;
+        if (current?.access) {
+          window.location.assign("/onboarding");
+          return;
+        }
+      }
       toast.error(t`Could not open billing`);
     } finally {
       // Desktop opens the URL in the system browser and this page stays, so re-enable.
@@ -181,7 +198,7 @@ export function CreditChoice({
   async function openPortal() {
     setPending(true);
     try {
-      go((await client.billing.portal()).url);
+      go((await client.billing.portal(target)).url);
     } catch {
       toast.error(t`Could not open billing`);
     } finally {
@@ -198,13 +215,13 @@ export function CreditChoice({
       )}
       <div className="flex flex-col gap-2">
         <h1 className="text-heading1 font-medium">
-          <Trans>Choose how to use Zeyluna AI</Trans>
+          <Trans>Choose how to use Rakazo</Trans>
         </h1>
         {status.freePeriodEnded ? (
           <p className="text-body text-muted-foreground">
             <Trans>
-              Thanks for being an early user. Running Zeyluna AI in the cloud has real costs, so
-              it's now paid. It's still free if you{" "}
+              Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's
+              now paid. It's still free if you{" "}
               <a
                 className="whitespace-nowrap underline underline-offset-4 hover:text-foreground"
                 href={SELF_HOST_URL}

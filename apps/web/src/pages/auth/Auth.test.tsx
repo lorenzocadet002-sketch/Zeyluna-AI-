@@ -12,7 +12,7 @@ import { usePasskeysSupported } from "../../lib/auth/passkeys";
 import { clearSpaceSelection } from "../../lib/query/rpc";
 import { AuthPage } from "./Auth";
 
-vi.mock("@zeyluna/ui-web", () => ({
+vi.mock("@rakazo/ui-web", () => ({
   Button: ({
     children,
     variant,
@@ -23,6 +23,7 @@ vi.mock("@zeyluna/ui-web", () => ({
       {children}
     </button>
   ),
+  LogoAvatar: () => <svg aria-hidden="true" data-rakazo-logo="" />,
   Input: (props: React.ComponentProps<"input">) => <input {...props} />,
   InputOTP: ({
     maxLength,
@@ -90,7 +91,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
   vi.restoreAllMocks();
-  delete window.zeylunaDesktop;
+  delete window.rakazoDesktop;
   localStorage.clear();
 });
 async function render(mode: "in" | "up" | "forgot" = "in", entry = "/") {
@@ -183,9 +184,7 @@ it.each(["in", "up"] as const)("offers providers before the email form on %s", a
   expect(host.querySelector('input[name="email"]')).toBeNull();
   expect(provider.dataset.variant).toBe("outline");
   expect(emailChoice.dataset.variant).toBe("outline");
-  expect(host.querySelector('img[alt="Zeyluna AI"]')?.getAttribute("src")).toBe(
-    "/zeyluna-logo.svg",
-  );
+  expect(host.querySelector("[data-rakazo-logo]")).not.toBeNull();
   expect(
     provider.compareDocumentPosition(emailChoice) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
@@ -220,9 +219,7 @@ it("shows a configured provider beside the password form and hides the rest", as
   expect(apple.querySelector("svg")).not.toBeNull();
   expect(emailChoice.dataset.variant).toBe("outline");
   expect(host.textContent).toContain("Welcome back");
-  expect(host.querySelector('img[alt="Zeyluna AI"]')?.getAttribute("src")).toBe(
-    "/zeyluna-logo.svg",
-  );
+  expect(host.querySelector("[data-rakazo-logo]")).not.toBeNull();
   await act(async () => google.click());
   expect(authClient.signIn.social).toHaveBeenCalledWith(
     expect.objectContaining({ provider: "google" }),
@@ -267,9 +264,31 @@ it("hides SSO in password recovery", async () => {
   expect(host.textContent).not.toContain("Continue with Example");
 });
 
+it("cancels desktop browser sign-in when switching to email in the same window", async () => {
+  const cancel = vi.fn();
+  const unsubscribe = vi.fn();
+  window.rakazoDesktop = {
+    sso: {
+      prepare: async () => ({ nonce: "attempt", challenge: "challenge" }),
+      onComplete: () => unsubscribe,
+      cancel,
+    },
+  } as unknown as NonNullable<Window["rakazoDesktop"]>;
+  vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...capabilities, passwordAuth: true });
+  vi.mocked(authClient.signIn.social).mockReturnValue(new Promise(() => undefined));
+  await render("in", "/sign-in");
+  await act(async () => button("Continue with Example").click());
+  await act(async () => button("Continue with Example").click());
+  expect(authClient.signIn.social).toHaveBeenCalledOnce();
+  expect(cancel).not.toHaveBeenCalled();
+  await act(async () => button("Continue with email").click());
+  expect(cancel).toHaveBeenCalledExactlyOnceWith("attempt");
+  expect(unsubscribe).toHaveBeenCalledOnce();
+});
+
 it("selects a non-redirecting SSO request on desktop", async () => {
   vi.spyOn(window, "open").mockReturnValue({ close: vi.fn() } as unknown as Window);
-  window.zeylunaDesktop = {} as NonNullable<Window["zeylunaDesktop"]>;
+  window.rakazoDesktop = {} as NonNullable<Window["rakazoDesktop"]>;
   vi.mocked(fetchAuthCapabilities).mockResolvedValue(capabilities);
   vi.mocked(authClient.signIn.social).mockResolvedValue({
     data: null,
@@ -288,9 +307,7 @@ it("selects a non-redirecting SSO request on desktop", async () => {
 
 it("lets the desktop app change its server from sign in", async () => {
   const change = vi.fn(async () => undefined);
-  window.zeylunaDesktop = { server: { change } } as unknown as NonNullable<
-    Window["zeylunaDesktop"]
-  >;
+  window.rakazoDesktop = { server: { change } } as unknown as NonNullable<Window["rakazoDesktop"]>;
   vi.mocked(fetchAuthCapabilities).mockResolvedValue(capabilities);
   await render();
   const button = Array.from(host.querySelectorAll("button")).find(
@@ -363,7 +380,7 @@ it("waits for a click when storage cannot save that it started", async () => {
 });
 
 it("waits for a click on desktop, where sign-in opens a window", async () => {
-  window.zeylunaDesktop = {} as NonNullable<Window["zeylunaDesktop"]>;
+  window.rakazoDesktop = {} as NonNullable<Window["rakazoDesktop"]>;
   vi.mocked(fetchAuthCapabilities).mockResolvedValue(ssoOnly);
   await render();
   expect(authClient.signIn.social).not.toHaveBeenCalled();

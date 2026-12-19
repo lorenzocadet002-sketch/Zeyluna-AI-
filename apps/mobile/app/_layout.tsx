@@ -1,17 +1,16 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { I18nProvider } from "@lingui/react";
 import { useLingui } from "@lingui/react/macro";
-import { QueryClientProvider } from "@tanstack/react-query";
-import type { LinkFavicons } from "@zeyluna/chat-ui/native";
+import type { LinkFavicons } from "@rakazo/chat-ui/native";
 import {
   CodeCopyButtonContext,
   LinkFaviconsContext,
   MarkdownLinkPromptProvider,
   MermaidDiagramContext,
   RemoteImagesContext,
-} from "@zeyluna/chat-ui/native";
-import { analyticsScreen } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+} from "@rakazo/chat-ui/native";
+import { analyticsScreen } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   DarkTheme,
   Stack,
@@ -25,7 +24,15 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { I18nManager, LogBox, Platform, ScrollView, StyleSheet, View } from "react-native";
+import {
+  AppState,
+  I18nManager,
+  LogBox,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import type { SharedValue } from "react-native-reanimated";
@@ -57,7 +64,7 @@ import {
   subscribeSessionRejected,
   subscribeSpaceSelection,
 } from "../lib/api/api";
-import { loadApiBase } from "../lib/api/api-server";
+import { loadApiBase, subscribeConfirmedSpaceSwitch } from "../lib/api/api-server";
 import { installClientUpdates, watchForegroundUpdates } from "../lib/api/client-update";
 import {
   currentReadySessionGeneration,
@@ -65,8 +72,10 @@ import {
   loadSessionToken,
   registerSessionDiskCache,
   sessionOnlyInMemory,
+  snapshotSessionToken,
   subscribeSessionGeneration,
 } from "../lib/api/session";
+import { untilSessionReadable } from "../lib/api/session-readable";
 import { loadAppearancePreference, mobileTokens } from "../lib/appearance/appearance";
 import { capTextScaling } from "../lib/appearance/text-scale";
 import { replaceWithSignIn } from "../lib/auth/auth-routing";
@@ -80,6 +89,7 @@ import { loadComposerModelPickerPreference } from "../lib/composer/composer-mode
 import { useDeviceRuntime } from "../lib/devices/device-runtime";
 import { bootstrapI18n, i18n, refreshDeviceDateFormat } from "../lib/i18n/i18n";
 import { clearLastBot } from "../lib/inbox/last-bot";
+import { invalidateHomeBotsForSpace, publishHomeBots } from "../lib/inbox/publish-home-bots";
 import { clearSavedChats } from "../lib/inbox/saved-chats";
 import { ThreadDockHeightContext } from "../lib/layout/content-bottom-inset";
 import { InboxBesideContext } from "../lib/layout/side-insets";
@@ -103,6 +113,7 @@ import {
 import { useNotificationResponses } from "../lib/notifications/open-notification";
 import { invalidateWatchChat } from "../lib/notifications/watch-chat";
 import { startWorkActivities } from "../lib/notifications/work-activity";
+import { clearPageWidgets } from "../lib/pages/page-widget";
 import { subscribeAppState } from "../lib/platform/app-foreground";
 import { analyticsAppVersion } from "../lib/platform/app-version";
 import { setMobileMonitoringScreen } from "../lib/platform/monitoring";
@@ -136,6 +147,8 @@ import { InboxPane } from "./index";
 capTextScaling();
 configureForegroundNotifications();
 registerSessionDiskCache(clearSavedChats);
+registerSessionDiskCache(() => publishHomeBots(null));
+registerSessionDiskCache(clearPageWidgets);
 registerSessionDiskCache(clearQueries);
 keepSavedReads(queryClient);
 retryUnreachableQueries();
@@ -174,7 +187,8 @@ function SplitFrame({ children }: { children: ReactNode }) {
   useEffect(() => {
     paneSpace.current = pathname === "/" ? null : selectedSpaceId();
   }, [routeKey]);
-  const { split, inboxShown, inboxWidth, foldGap, foldActive, windowWidth } = useSplitView();
+  const { split, inboxShown, inboxWidth, foldGap, foldActive, windowWidth, edgeInset } =
+    useSplitView();
   const tokens = useMobileTokens();
   // iOS presents settings as a sheet over the window; Android pushes them as a page, which
   // takes the whole window rather than sitting beside the chat list.
@@ -212,6 +226,7 @@ function SplitFrame({ children }: { children: ReactNode }) {
         dragStart.current,
         event.translationX,
         rtl,
+        edgeInset,
       );
     })
     .onEnd((_event, success) => {
@@ -367,9 +382,17 @@ function LayoutContent() {
   useEffect(() => {
     if (Platform.OS !== "ios") return;
     let active = true;
-    const unsubscribeSpace = subscribeSpaceSelection(() =>
-      invalidateWatchChat("space", selectedSpaceId() ?? ""),
+    const unsubscribeSwitch = subscribeConfirmedSpaceSwitch(() =>
+      invalidateHomeBotsForSpace(selectedSpaceId()),
     );
+    let previousSpace = selectedSpaceId();
+    const unsubscribeSpace = subscribeSpaceSelection(() => {
+      const space = selectedSpaceId();
+      // Recovery can drop an inaccessible space without committing a replacement.
+      if (previousSpace && !space) publishHomeBots(null);
+      previousSpace = space;
+      invalidateWatchChat("space", space ?? "");
+    });
     const unsubscribe = subscribeSessionGeneration(() => {
       invalidateWatchChat("sessionUnavailable");
       const generation = currentSessionGeneration();
@@ -385,6 +408,7 @@ function LayoutContent() {
       active = false;
       unsubscribe();
       unsubscribeSpace();
+      unsubscribeSwitch();
     };
   }, []);
   const callSession = useSyncExternalStore(
@@ -396,6 +420,8 @@ function LayoutContent() {
     return startIncomingCalls();
   }, [ready, callSession]);
   const pathname = usePathname();
+  const floatingCall =
+    Platform.OS === "ios" && (pathname === "/thread" || pathname === "/group-thread");
   const screen = analyticsScreen(pathname);
   const monitoringScreen = pathname === "/share" ? "share" : screen;
   useEffect(() => setMobileMonitoringScreen(monitoringScreen), [monitoringScreen]);
@@ -484,24 +510,35 @@ function LayoutContent() {
         trackMobileStartup("modelPicker", loadComposerModelPickerPreference()),
       ]),
     );
-    void Promise.all([
-      Promise.all([
-        trackMobileStartup("server", loadApiBase()),
-        trackMobileStartup("appearance", loadAppearancePreference()).finally(() =>
-          setAppearanceReady(true),
-        ),
-        trackMobileStartup("inbox", loadInboxWidth()),
-      ]).catch(() => undefined),
-      trackMobileStartup("language", bootstrapI18n()).catch(() => undefined),
-    ])
+    void untilSessionReadable(
+      async () => (await snapshotSessionToken()).ok,
+      () => AppState.currentState,
+      subscribeAppState,
+    )
+      .then(() =>
+        Promise.all([
+          Promise.all([
+            trackMobileStartup("server", loadApiBase()),
+            trackMobileStartup("appearance", loadAppearancePreference()).finally(() =>
+              setAppearanceReady(true),
+            ),
+            trackMobileStartup("inbox", loadInboxWidth()),
+          ]).catch(() => undefined),
+          trackMobileStartup("language", bootstrapI18n()).catch(() => undefined),
+        ]),
+      )
       .then(() => {
         // The native poller stores the locale its notification copy uses, so the
         // restart waits for the language to load rather than saving the default.
         // Notification restoration must not keep the native splash visible.
+        const generation = currentSessionGeneration();
         void loadSessionToken()
-          .then((token) =>
-            resumeLiveNotifications(currentApiBase(), token, selectedSpaceId() ?? ""),
-          )
+          .then((token) => {
+            if (generation !== currentSessionGeneration()) return;
+            if (!token || sessionOnlyInMemory()) publishHomeBots(null);
+            if (token)
+              return resumeLiveNotifications(currentApiBase(), token, selectedSpaceId() ?? "");
+          })
           .catch(() => undefined);
       })
       .finally(() => setReady(true));
@@ -548,7 +585,7 @@ function LayoutContent() {
                     >
                       <Stack.Screen
                         name="index"
-                        options={{ headerShown: false, title: "Zeyluna AI" }}
+                        options={{ headerShown: false, title: "Rakazo" }}
                       />
                       <Stack.Screen
                         name="search"
@@ -673,7 +710,8 @@ function LayoutContent() {
                       <Stack.Screen
                         name="page"
                         options={{
-                          headerShown: false,
+                          headerShown: Platform.OS === "ios",
+                          title: "",
                           // An iPad shows a page as a sheet over the chat; a phone shows it whole.
                           presentation:
                             Platform.OS === "ios" && Platform.isPad
@@ -781,7 +819,7 @@ function LayoutContent() {
                         backgroundColor: navigationTheme.colors.background,
                       }}
                     >
-                      <CallCard />
+                      {!floatingCall ? <CallCard /> : null}
                       <VoicePlayerBar style={{ marginTop: 8, marginBottom: insets.bottom + 8 }} />
                     </ScrollView>
                   </CallKeyboardFrame>

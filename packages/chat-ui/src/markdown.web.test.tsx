@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import type { ReactNode } from "react";
 import { act, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -804,29 +804,76 @@ describe("web markdown direction", () => {
     const headings = Array.from({ length: 6 }, (_, index) => `${"#".repeat(index + 1)} عنوان`);
     const holder = renderDirection(["English intro.", "مرحبا API.", ...headings].join("\n\n"));
     const blocks = holder.querySelectorAll("p, h1, h2, h3, h4, h5, h6");
-    expect([...blocks].map((block) => block.getAttribute("dir"))).toEqual(Array(8).fill("auto"));
+    expect([...blocks].map((block) => block.getAttribute("dir"))).toEqual([
+      "auto",
+      "rtl",
+      ...Array(6).fill("rtl"),
+    ]);
+  });
+
+  it("follows the majority script when a Latin label opens an Arabic paragraph", () => {
+    const holder = renderDirection(
+      "worldranklist: لينك الليكدإن اللي بعته باسم OTG مش RiwaQ، والفورم طالب تحديداً. أعمل إيه؟",
+    );
+    expect(holder.querySelector("p")?.getAttribute("dir")).toBe("rtl");
+  });
+
+  it("counts the visible link label, including formatted words but excluding a hidden query", () => {
+    const href = "https://example.com/x?tracking=abcdefghijklmnopqrstuvwxyz";
+    const holder = renderDirection(
+      `API: هذه صفحة التعليمات الخاصة بالفريق بالكامل ${href}\n\nAPI: [**شرح مفصل**](${href})`,
+    );
+    const [bare, authored] = holder.querySelectorAll("p");
+    expect(bare?.querySelector("a")?.textContent).toBe("example.com/x");
+    expect(bare?.getAttribute("dir")).toBe("rtl");
+    expect(authored?.querySelector("a strong")?.textContent).toBe("شرح مفصل");
+    expect(authored?.getAttribute("dir")).toBe("rtl");
   });
 
   it("sets direction independently on tight and nested list items", () => {
-    const holder = renderDirection("- First item\n- عنصر عربي\n  1. Nested item");
+    const holder = renderDirection("- First item\n- عنصر عربي طويل جدا وواضح\n  1. Nested item");
     const items = holder.querySelectorAll("li");
-    expect([...items].map((item) => item.getAttribute("dir"))).toEqual(Array(3).fill("auto"));
+    expect([...items].map((item) => item.getAttribute("dir"))).toEqual(["auto", "rtl", "auto"]);
   });
 
-  it("sets direction independently on a loose list item and its paragraphs", () => {
+  it("keeps a nested list item's script out of its parent item's direction", () => {
+    const holder = renderDirection("- Setup\n  - OTG صفحة رواق موجودة على لينكدإن طويلة جدا");
+    const items = holder.querySelectorAll("li");
+    expect([...items].map((item) => item.getAttribute("dir"))).toEqual(["auto", "rtl"]);
+  });
+
+  it.each([
+    "> هذا اقتباس عربي طويل",
+    "# هذا عنوان عربي طويل",
+    "```js\n  // هذا تعليق عربي طويل\n  ```",
+  ])("keeps an English list label independent of a following block: %s", (block) => {
+    const holder = renderDirection(`- Setup\n  ${block}`);
+    const item = holder.querySelector("li");
+    expect(item?.textContent).toContain("عربي");
+    expect(item?.getAttribute("dir")).toBe("auto");
+  });
+
+  it("pins a tight item that opens with inline code by its majority script", () => {
+    const holder = renderDirection("- `API` صفحة رواق طويلة جدا وواضحة تماما");
+    expect(holder.querySelector("li")?.getAttribute("dir")).toBe("rtl");
+  });
+
+  it("directs a loose list item and its paragraphs independently", () => {
     const holder = renderDirection("1. English\n\n2. عنصر عربي\n\n   Another paragraph.");
     const item = holder.querySelectorAll("ol > li")[1];
+    // The item aggregates both paragraphs (Latin majority, so auto); each paragraph keeps its own.
     expect(item?.getAttribute("dir")).toBe("auto");
-    expect(item?.children[0]?.getAttribute("dir")).toBe("auto");
+    expect(item?.children[0]?.getAttribute("dir")).toBe("rtl");
     expect(item?.children[1]?.getAttribute("dir")).toBe("auto");
   });
 
   it("sets direction independently on each quoted paragraph", () => {
     const holder = renderDirection("> اقتباس\n>\n> A second paragraph.");
     const paragraphs = holder.querySelectorAll("blockquote > p");
-    expect([...paragraphs].map((paragraph) => paragraph.getAttribute("dir"))).toEqual(
-      Array(2).fill("auto"),
-    );
+    expect([...paragraphs].map((paragraph) => paragraph.getAttribute("dir"))).toEqual([
+      "rtl",
+      "auto",
+    ]);
   });
 
   it("isolates inline code and math while leaving code and prose fences to their own styles", () => {
@@ -890,7 +937,7 @@ describe("web markdown mentions", () => {
       <ChatMarkdown
         renderMention={(id, name) => (id === "bot-1" ? <b data-id={id}>{name}</b> : undefined)}
       >
-        {"[Planner](zeyluna-mention:bot-1) and [Other](zeyluna-mention:bot-2)"}
+        {"[Planner](rakazo-mention:bot-1) and [Other](rakazo-mention:bot-2)"}
       </ChatMarkdown>,
     );
     expect(html).toContain('<b data-id="bot-1">Planner</b>');
@@ -902,13 +949,13 @@ describe("web markdown mentions", () => {
     const renderMention = (_id: string, name: string) => <b>{name}</b>;
     const added = renderToStaticMarkup(
       <ChatMarkdown renderMention={renderMention}>
-        {"[Reporter](zeyluna-mention:bot-1#added) I set up the weekly report."}
+        {"[Reporter](rakazo-mention:bot-1#added) I set up the weekly report."}
       </ChatMarkdown>,
     );
     expect(added).toContain('<span class="select-none"><b>Reporter</b></span>');
     const named = renderToStaticMarkup(
       <ChatMarkdown renderMention={renderMention}>
-        {"[Reporter](zeyluna-mention:bot-1) is ready."}
+        {"[Reporter](rakazo-mention:bot-1) is ready."}
       </ChatMarkdown>,
     );
     expect(named).toContain("<b>Reporter</b>");
@@ -1022,7 +1069,7 @@ describe("web markdown page links", () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const openPage = vi.fn();
     const markdown =
-      "See [Duplex voice](page:page_1) and [x](javascript:alert(1)) and [y](zeyluna://settings) and [z](page:a/b)";
+      "See [Duplex voice](page:page_1) and [x](javascript:alert(1)) and [y](rakazo://settings) and [z](page:a/b)";
     const container = document.createElement("div");
     document.body.appendChild(container);
     const root = createRoot(container);

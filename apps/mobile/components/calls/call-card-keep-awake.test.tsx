@@ -118,7 +118,7 @@ vi.mock("../../lib/api/session", () => ({
   },
 }));
 vi.mock("../../lib/native/native", () => ({
-  useMobileTokens: () => ({}),
+  useMobileTokens: () => ({ foreground: "#000000" }),
   useThemedStyles: (create: () => unknown) => create(),
 }));
 vi.mock("../../lib/appearance/appearance", () => ({ mobileTokens: () => ({}) }));
@@ -161,6 +161,7 @@ const deps: CallDeps = {
   audio: async () => undefined,
   cue: async () => undefined,
   waitSound: vi.fn(),
+  showError: vi.fn(),
 };
 
 describe("CallCard background lifetime", () => {
@@ -294,7 +295,7 @@ describe("CallCard background lifetime", () => {
     });
 
     expect(startBackground).toHaveBeenCalledWith("Ada");
-    expect(activeTags.has("zeyluna-call")).toBe(true);
+    expect(activeTags.has("rakazo-call")).toBe(true);
   });
 
   it("releases the screen awake hold once the native service starts", async () => {
@@ -307,7 +308,7 @@ describe("CallCard background lifetime", () => {
     });
 
     expect(startBackground).toHaveBeenCalledWith("Ada");
-    expect(activeTags.has("zeyluna-call")).toBe(false);
+    expect(activeTags.has("rakazo-call")).toBe(false);
 
     await act(async () => endCall());
     expect(stopBackground).toHaveBeenCalled();
@@ -323,7 +324,7 @@ describe("CallCard background lifetime", () => {
     });
 
     expect(startBackground).not.toHaveBeenCalled();
-    expect(activeTags.has("zeyluna-call")).toBe(true);
+    expect(activeTags.has("rakazo-call")).toBe(true);
   });
 
   it("shows the signed-in account's initial after a session change", async () => {

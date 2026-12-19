@@ -1,4 +1,4 @@
-import { cancelResponseBody, deadlineSignal, readResponseWithin } from "@zeyluna/core";
+import { cancelResponseBody, deadlineSignal, readResponseWithin } from "@rakazo/core";
 
 export const MAX_MEMORY_RESPONSE_BYTES = 1024 * 1024;
 

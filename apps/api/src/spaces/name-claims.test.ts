@@ -1,12 +1,12 @@
-import type { Actor } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { Actor } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { chooseForSpace, listOwnItems } from "./name-claims.js";
 
 const actor: Actor = {
   userId: "user-1",
   spaceId: "space-a",
-  email: "user@zeyluna.test",
+  email: "user@rakazo.test",
   isDeploymentOwner: false,
 };
 

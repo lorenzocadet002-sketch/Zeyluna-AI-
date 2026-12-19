@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /**
  * An agent CLI that runs a bot over the Agent Client Protocol. Each provider describes its own CLI
  * here; the ACP runtime is the same for all of them.
@@ -21,7 +20,7 @@ export interface AcpAgentDescriptor {
   signIn?: string;
   /**
    * How one turn starts the CLI: with every one of its own tools, settings, instruction files and
-   * plugins off, the tool server's tools allowed, and Zeyluna AI's instructions as its system prompt.
+   * plugins off, the tool server's tools allowed, and Rakazo's instructions as its system prompt.
    * `files` is a private folder for this turn only.
    */
   launch(input: {
@@ -32,7 +31,7 @@ export interface AcpAgentDescriptor {
   }): Promise<{ args: string[]; env: Record<string, string> }>;
   /**
    * The `_meta` every session request carries, for a CLI that takes its settings (its own tools
-   * off, Zeyluna AI's instructions as its system prompt) per session instead of at launch.
+   * off, Rakazo's instructions as its system prompt) per session instead of at launch.
    */
   sessionMeta?(input: { instructions: string; toolServer?: string }): Record<string, unknown>;
   /** The name the CLI reports a call to one of the tool server's tools under. */

@@ -1,22 +1,23 @@
 // @vitest-environment jsdom
 
-import type { BillingStatus, Bot } from "@zeyluna/contracts";
-import { BOT_COLORS } from "@zeyluna/contracts";
-import type * as UiWeb from "@zeyluna/ui-web";
+import type { BillingStatus, Bot } from "@rakazo/contracts";
+import { BOT_COLORS } from "@rakazo/contracts";
+import type * as UiWeb from "@rakazo/ui-web";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const billing = vi.hoisted(() => ({ status: null as Partial<BillingStatus> | null }));
 const writeText = vi.hoisted(() => vi.fn(async () => undefined));
 
-vi.mock("@zeyluna/ui-web", async (importOriginal) => {
-  const { useCopyText } = await importOriginal<typeof UiWeb>();
+vi.mock("@rakazo/ui-web", async (importOriginal) => {
+  const actual = await importOriginal<typeof UiWeb>();
   const Plain = ({ children }: { children?: ReactNode }) => <>{children}</>;
   return {
-    useCopyText,
+    ...actual,
     BotAvatar: () => null,
     Input: (props: Record<string, unknown>) => <input {...props} />,
     GroupAvatar: () => null,
@@ -57,24 +58,26 @@ afterEach(() => {
   container.remove();
   billing.status = null;
   writeText.mockClear();
-  delete window.zeylunaDesktop;
+  delete window.rakazoDesktop;
   vi.unstubAllGlobals();
 });
 
 function renderHeader({ inGroup = false } = {}) {
   act(() =>
     root.render(
-      <ChatHeader
-        inGroup={inGroup}
-        active={
-          inGroup ? undefined : ({ id: "bot-1", name: "Helper", color: BOT_COLORS[0] } as Bot)
-        }
-        activeGroup={undefined}
-        activeSnapshot={null}
-        panelOpen={false}
-        onOpenNavigation={() => undefined}
-        onTogglePanel={() => undefined}
-      />,
+      <MemoryRouter>
+        <ChatHeader
+          inGroup={inGroup}
+          active={
+            inGroup ? undefined : ({ id: "bot-1", name: "Helper", color: BOT_COLORS[0] } as Bot)
+          }
+          activeGroup={undefined}
+          activeSnapshot={null}
+          panelOpen={false}
+          onOpenNavigation={() => undefined}
+          onTogglePanel={() => undefined}
+        />
+      </MemoryRouter>,
     ),
   );
 }
@@ -82,12 +85,12 @@ function renderHeader({ inGroup = false } = {}) {
 const gift = () => container.querySelector<HTMLButtonElement>('[aria-label="Invite a friend"]');
 
 it("clears the macOS traffic lights beside Open navigation on a narrow desktop window", () => {
-  window.zeylunaDesktop = { platform: "darwin" } as never;
+  window.rakazoDesktop = { platform: "darwin" } as never;
   renderHeader();
   const spacer = container.querySelector<HTMLElement>('[aria-hidden="true"].app-drag');
   expect(spacer?.style.width).toBe("72px");
 
-  delete window.zeylunaDesktop;
+  delete window.rakazoDesktop;
   renderHeader();
   expect(container.querySelector(".app-drag")).toBeNull();
 });
@@ -108,6 +111,7 @@ it("opens the invite with both rewards and copies the link", async () => {
   billing.status = { referral: { url: "https://example.test/sign-up?ref=abc", rewards: 2 } };
   renderHeader();
   act(() => gift()!.click());
+  await act(() => vi.dynamicImportSettled());
   const dialog = container.querySelector('[role="dialog"]')!;
   expect(dialog.textContent).toContain("Give a friend 2 weeks free");
   expect(dialog.textContent).toContain("They get 2 weeks free.");

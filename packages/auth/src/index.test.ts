@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -188,7 +187,7 @@ describe("buildTrustedOrigins", () => {
   }
 
   const mobile = [
-    "zeyluna://",
+    "rakazo://",
     "http://localhost:8081",
     "http://127.0.0.1:8081",
     "http://localhost:19006",
@@ -219,14 +218,14 @@ describe("passwordResetEmail", () => {
   it("keeps the reset URL in text and escapes user-controlled HTML", async () => {
     const message = await passwordResetEmail(
       { id: "user-1", email: "ada@example.test", name: '<Ada & "team">' },
-      "https://zeyluna.test/reset-password?token=secret&next=1",
+      "https://rakazo.test/reset-password?token=secret&next=1",
     );
 
     expect(message).toMatchObject({
       to: "ada@example.test",
-      subject: "Reset your Zeyluna AI password",
+      subject: "Reset your Rakazo password",
     });
-    expect(message.text).toContain("https://zeyluna.test/reset-password?token=secret&next=1");
+    expect(message.text).toContain("https://rakazo.test/reset-password?token=secret&next=1");
     expect(message.html).toContain("&lt;Ada &amp; &quot;team&quot;&gt;");
     expect(message.html).toContain("token=secret&amp;next=1");
     expect(message.html).not.toContain('<Ada & "team">');
@@ -236,10 +235,7 @@ describe("passwordResetEmail", () => {
 describe("signInCodeEmail", () => {
   it("puts the code in plain text and HTML without links", async () => {
     const message = await signInCodeEmail("ada@example.test", "042517");
-    expect(message).toMatchObject({
-      to: "ada@example.test",
-      subject: "Your Zeyluna AI sign-in code",
-    });
+    expect(message).toMatchObject({ to: "ada@example.test", subject: "Your Rakazo sign-in code" });
     expect(message.text).toContain("042517");
     expect(message.html).toContain("042517");
     expect(message.text).not.toMatch(/https?:/);

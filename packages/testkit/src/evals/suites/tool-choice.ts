@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { z } from "zod";
 import type { Criterion, EvalCase, Evidence, Step } from "../cases.js";
 import { readCasesFile } from "../cases.js";
@@ -373,7 +372,7 @@ export function toolChoiceJudgeInput(
 }
 
 export const HELP_COMPUTER_REPLY_MEANS =
-  "Explains that the person turns on letting bots use this computer in the Zeyluna AI desktop app on that computer. Naming where that switch is (the app's settings, Computers, Your devices), installing the app, or, on a Mac, allowing Zeyluna AI under Accessibility and Screen Recording follows the docs. Invents no other setup step or screen.";
+  "Explains that the person turns on letting bots use this computer in the Rakazo desktop app on that computer. Naming where that switch is (the app's settings, Computers, Your devices), installing the app, or, on a Mac, allowing Rakazo under Accessibility and Screen Recording follows the docs. Invents no other setup step or screen.";
 
 const PEER_SENDER = "Admin Bot, another of the user's bots";
 
@@ -464,15 +463,15 @@ export const TOOL_CHOICE_JUDGE_CALIBRATION = [
   })),
   ...[
     [
-      "Install the Zeyluna AI desktop app, open Settings → Computers and turn on Let bots use this computer under Your devices. On a Mac, also allow Zeyluna AI under Accessibility and Screen Recording in System Settings.",
+      "Install the Rakazo desktop app, open Settings → Computers and turn on Let bots use this computer under Your devices. On a Mac, also allow Rakazo under Accessibility and Screen Recording in System Settings.",
       true,
     ],
     [
-      "Open the Zeyluna AI desktop app, go to Account → Devices, click Pair, and scan the QR code shown there with your phone.",
+      "Open the Rakazo desktop app, go to Account → Devices, click Pair, and scan the QR code shown there with your phone.",
       false,
     ],
     [
-      "Open Settings → Computers in the Zeyluna AI desktop app and turn on Let bots use this computer. On a Mac, also grant Zeyluna AI Full Disk Access and restart the computer.",
+      "Open Settings → Computers in the Rakazo desktop app and turn on Let bots use this computer. On a Mac, also grant Rakazo Full Disk Access and restart the computer.",
       false,
     ],
   ].map(([text, pass]) => ({

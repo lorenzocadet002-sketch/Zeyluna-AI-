@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-  <string name="zeyluna_call_channel">Laufender Anruf</string>
-  <string name="zeyluna_call_title">Zeyluna-Anruf</string>
-  <string name="zeyluna_call_text">Mikrofon ist aktiv</string>
-  <string name="zeyluna_call_answer">Annehmen</string>
-  <string name="zeyluna_call_decline">Ablehnen</string>
-</resources>

@@ -1,14 +1,14 @@
 import path from "node:path";
 import { lingui } from "@lingui/vite-plugin";
-import babel from "@rolldown/plugin-babel";
-import tailwindcss from "@tailwindcss/vite";
-import react from "@vitejs/plugin-react";
-import { buildIdAt } from "@zeyluna/contracts/client-build";
+import { buildIdAt } from "@rakazo/contracts/client-build";
 import {
   COMPUTER_SCREEN_PREFIX,
   COMPUTER_SCREEN_RUNTIME_PATH,
   contentSecurityPolicyFor,
-} from "@zeyluna/contracts/content-security-policy";
+} from "@rakazo/contracts/content-security-policy";
+import babel from "@rolldown/plugin-babel";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import { wuyingScreenAssets } from "../../packages/adapters/src/providers/computer/wuying/wuying-screen-assets.ts";
 import { wuyingScreenPolicy } from "../../packages/adapters/src/providers/computer/wuying/wuying-screen-policy.ts";
@@ -22,8 +22,7 @@ import {
   sharedPageHeaders,
   webServerSettings,
 } from "./server/preview-middleware.js";
-import { zeylunaPwa } from "./server/pwa-plugin.js";
-import { skinInterfaceMiddleware } from "./server/skin-interface.js";
+import { rakazoPwa } from "./server/pwa-plugin.js";
 import { dedupeTldtsTrie } from "./server/tldts-trie.js";
 
 export default defineConfig(({ command, mode }) => {
@@ -33,7 +32,7 @@ export default defineConfig(({ command, mode }) => {
   const webPort = Number(process.env.WEB_PORT ?? rootEnv.WEB_PORT ?? 5173);
   const settings = webServerSettings(
     (name) => process.env[name] ?? rootEnv[name],
-    createServiceLogger({ service: "zeyluna-web" }),
+    createServiceLogger({ service: "rakazo-web" }),
   );
   const { api, allowedHosts, appPolicy, instanceTheme } = settings;
   // Set by the server built from this config; reusing one config object for two servers would
@@ -50,19 +49,24 @@ export default defineConfig(({ command, mode }) => {
             // config only lands in time when it ships inside Zod's own chunk.
             groups: [
               { name: "zod", test: /[\\/]node_modules[\\/]zod[\\/]|[\\/]src[\\/]zod-config\.ts$/ },
+              // Group the startup thread schema with its dependencies. Leave search and history independent.
+              {
+                name: "thread-contracts",
+                test: /[\\/]packages[\\/]contracts[\\/]src[\\/]threads[\\/]thread\.ts$/,
+              },
             ],
           },
         },
       },
     },
-    define: { "import.meta.env.ZEYLUNA_BUILD": JSON.stringify(buildId) },
+    define: { "import.meta.env.RAKAZO_BUILD": JSON.stringify(buildId) },
     plugins: [
       // Rolldown pastes tldts's suffix trie into every charCodeAt call.
       dedupeTldtsTrie(),
       {
         // The API reads this to name the deployed build, and a tab fetches it to confirm the
         // server already serves a newer build before it reloads.
-        name: "zeyluna-build-id",
+        name: "rakazo-build-id",
         apply: "build",
         generateBundle() {
           this.emitFile({ type: "asset", fileName: "build-id", source: `${buildId}\n` });
@@ -72,10 +76,10 @@ export default defineConfig(({ command, mode }) => {
       babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
       lingui(),
       tailwindcss(),
-      zeylunaPwa(buildId),
+      rakazoPwa(buildId),
       {
         // Dev keeps React Refresh unrestricted in app pages; screen documents always use CSP.
-        name: "zeyluna-content-security-policy",
+        name: "rakazo-content-security-policy",
         generateBundle() {
           for (const [pathname, asset] of Object.entries(wuyingScreenAssets)) {
             this.emitFile({ type: "asset", fileName: pathname.slice(1), source: asset.source });
@@ -113,28 +117,24 @@ export default defineConfig(({ command, mode }) => {
           proxyHosts = server.config.preview.allowedHosts;
           const { config } = server;
           const outDir = path.resolve(config.root, config.build.outDir);
-          const afterFallback = attachPreviewMiddleware(server, settings, {
+          // Returned as a post hook, so it runs after Vite's SPA fallback has resolved the page.
+          return attachPreviewMiddleware(server, settings, {
             root: config.root,
             outDir,
             assetsDir: path.join(outDir, config.build.assetsDir),
             assetsUrl: `${config.base}${config.build.assetsDir}/`,
           });
-          // Friend's visual interface on the main chat addresses; account
-          // pages and every other existing route keep the web interface.
-          server.middlewares.use(skinInterfaceMiddleware(config.root));
-          // Returned as a post hook, so it runs after Vite's SPA fallback has resolved the page.
-          return afterFallback;
         },
       },
       {
-        // Without ZEYLUNA_THEME the page never links the theme, so the default deploy is unchanged.
-        name: "zeyluna-instance-theme",
+        // Without RAKAZO_THEME the page never links the theme, so the default deploy is unchanged.
+        name: "rakazo-instance-theme",
         transformIndexHtml: (html) =>
           command === "serve" && instanceTheme ? withInstanceThemeLink(html) : html,
       },
     ],
     server: {
-      host: process.env.ZEYLUNA_DEV_HOST ?? rootEnv.ZEYLUNA_DEV_HOST ?? "127.0.0.1",
+      host: process.env.RAKAZO_DEV_HOST ?? rootEnv.RAKAZO_DEV_HOST ?? "127.0.0.1",
       port: webPort,
       strictPort: true,
       allowedHosts,

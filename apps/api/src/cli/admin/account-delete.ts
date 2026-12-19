@@ -14,7 +14,7 @@ import {
   SpaceMemoryProviderResolver,
   UserDevices,
   userDeviceForwardSecret,
-} from "@zeyluna/adapters";
+} from "@rakazo/adapters";
 import {
   assertNoOwnedOrganizationWithMembers,
   clearAccountIdentity,
@@ -24,8 +24,8 @@ import {
   personalOrganizationIds,
   recordAuditEvent,
   recordSecurityEvent,
-} from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import { accountDeletionHooks } from "../../auth/session-hooks.js";
 import { revokeUserDevices } from "../../auth/user-devices.js";
 import { createBillingService } from "../../billing/billing.js";
@@ -79,7 +79,10 @@ async function deleteAccount(
   const jobs = new RunJobPublisher(prisma, new GraphileJobPublisher(pool, prisma), starter);
   useJobs?.(jobs);
   try {
-    const home = createAgentHomeStore(env.dataDir, prisma, process.env, env.workspaceSaveLimits);
+    const home = createAgentHomeStore(env.dataDir, prisma, process.env, {
+      saveLimits: env.workspaceSaveLimits,
+      pool: pool,
+    });
     const sandbox = await createRunSandbox(env.sandboxProvider, {
       ...env.sandboxOptions,
       supervisorUrl: env.sandboxSupervisorUrl,
@@ -104,7 +107,7 @@ async function deleteAccount(
       prisma,
       jobs,
       events,
-      webOrigin: env.webOrigin,
+      env,
     });
     const { pushTokens, workActivities } = await createPushDelivery({
       prisma,

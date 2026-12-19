@@ -1,9 +1,8 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { DataTag, QueryFunction, QueryKey } from "@tanstack/react-query";
-import type { ModelSettings, ThinkingLevel } from "@zeyluna/contracts";
-import { MAX_MODEL_CONTEXT_WINDOW, MAX_MODEL_MAX_TOKENS } from "@zeyluna/contracts";
-import type { ModelSettingsFields } from "@zeyluna/core";
+import type { ModelSettings, ThinkingLevel } from "@rakazo/contracts";
+import { MAX_MODEL_CONTEXT_WINDOW, MAX_MODEL_MAX_TOKENS } from "@rakazo/contracts";
+import type { ModelSettingsFields } from "@rakazo/core";
 import {
   catalogEntryFor,
   connectionServesModel,
@@ -15,8 +14,9 @@ import {
   modelSettingsFields,
   modelSettingsRequest,
   modelSettingsThinkingLevels,
-} from "@zeyluna/core";
-import { thinkingLevelLabel } from "@zeyluna/i18n/thinking-level";
+} from "@rakazo/core";
+import { thinkingLevelLabel } from "@rakazo/i18n/thinking-level";
+import type { QueryFunction } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { AccessibilityInfo, Keyboard, Text } from "react-native";
@@ -32,7 +32,13 @@ import type { MobileModel, MobileModelCredential } from "../../lib/api/mobile-ty
 import { errorText } from "../../lib/api/user-error";
 import { useThemedStyles } from "../../lib/native/native";
 import { useScreenHeader } from "../../lib/navigation/screen-header";
-import { formRead, queryClient, targetRpcQuery, useSave } from "../../lib/query/query";
+import {
+  formRead,
+  queryClient,
+  taggedQueryKey,
+  targetRpcQuery,
+  useSave,
+} from "../../lib/query/query";
 import { useScreenQuery } from "../../lib/query/screen-query";
 import type { SettingsTarget } from "../../lib/query/settings-target";
 import { settingsTarget } from "../../lib/query/settings-target";
@@ -61,12 +67,12 @@ function modelRead(
     return { credential, entry: catalogEntryFor(catalog, credential.provider, modelId) };
   };
   return {
-    queryKey: [
+    queryKey: taggedQueryKey<ModelRead>([
       ...credentialsRead.queryKey,
       "models/list",
       credentialId,
       modelId,
-    ] as unknown as DataTag<QueryKey, ModelRead, Error>,
+    ]),
     queryFn,
   };
 }
@@ -159,7 +165,7 @@ function ModelSettingsForm(route: ModelRoute) {
 
   function settingsForm(shown: NonNullable<ModelRead>) {
     const { credential } = shown;
-    const thinkingLevels = modelSettingsThinkingLevels(credential, shown.entry);
+    const thinkingLevels = modelSettingsThinkingLevels(credential, shown.entry, modelId);
     const own = credentialModelSettings(credential, modelId);
     const saved = modelSettingsFields(own, shown.entry, {
       level: modelDefaultThinkingLevel(credential, modelId),

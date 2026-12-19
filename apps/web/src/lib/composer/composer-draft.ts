@@ -1,15 +1,15 @@
-import type { ComposerMentionBinding } from "@zeyluna/core";
+import type { ComposerMentionBinding } from "@rakazo/core";
 import {
   composerDraftKey,
   createKeyedListeners,
   legacyBotDraftKey,
   validateComposerMentionBindings,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 
-export const COMPOSER_DRAFT_STORAGE_PREFIX = "zeyluna.composerDraft.";
-const COMPOSER_BINDINGS_STORAGE_PREFIX = "zeyluna.composerBindings.";
-const COMPOSER_NONCE_STORAGE_PREFIX = "zeyluna.composerNonce.";
-const LEGACY_COMPOSER_SEND_STORAGE_PREFIX = "zeyluna.composerSend.";
+export const COMPOSER_DRAFT_STORAGE_PREFIX = "rakazo.composerDraft.";
+const COMPOSER_BINDINGS_STORAGE_PREFIX = "rakazo.composerBindings.";
+const COMPOSER_NONCE_STORAGE_PREFIX = "rakazo.composerNonce.";
+const LEGACY_COMPOSER_SEND_STORAGE_PREFIX = "rakazo.composerSend.";
 
 // Older releases saved full send payloads. Remove them on upgrade, including chats
 // that are never opened again; only retry nonces are stored by this release.
@@ -224,7 +224,7 @@ let deletions: BroadcastChannel | undefined;
 export function syncDraftDeletions(discardAttachments: (id: string) => void) {
   let channel: BroadcastChannel;
   try {
-    channel = new BroadcastChannel("zeyluna.deleted-chat");
+    channel = new BroadcastChannel("rakazo.deleted-chat");
   } catch {
     // A restricted browser still handles deletions in this tab.
     return;

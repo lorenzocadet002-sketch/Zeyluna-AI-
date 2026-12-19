@@ -5,8 +5,8 @@ import type {
   PortableFile,
   StreamedPortableFile,
   WorkspaceExportLimits,
-} from "@zeyluna/adapter-kit";
-import { WorkspaceTooLargeError } from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
+import { WorkspaceTooLargeError } from "@rakazo/adapter-kit";
 import { normalizeWorkspacePath } from "../computers/screens/computer-support.js";
 
 const BLOCK = 512;

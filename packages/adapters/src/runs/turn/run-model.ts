@@ -5,14 +5,14 @@ import type {
   ModelBilling,
   ModelCredentialFailedState,
   ModelCredentialRetireReason,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   canonicalPiProviderId,
   creditOfferingFromConnectionId,
   OPENAI_COMPATIBLE_PROVIDER_ID,
-} from "@zeyluna/contracts";
-import { MISSING_MODEL_RUN_ERROR, savedThinkingLevel } from "@zeyluna/core";
-import { readSpacePolicy } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import { MISSING_MODEL_RUN_ERROR, savedThinkingLevel } from "@rakazo/core";
+import { readSpacePolicy } from "@rakazo/db";
 import {
   approvedModelCreditOffering,
   modelCreditOfferings,

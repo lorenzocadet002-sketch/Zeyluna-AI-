@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import { cliSelfHostSetupAdvice } from "@zeyluna/i18n/model-provider";
+import { cliSelfHostSetupAdvice } from "@rakazo/i18n/model-provider";
 import {
   Button,
   Disclosure,
@@ -12,7 +11,7 @@ import {
   OptionSelect,
   Spinner,
   Switch,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { Check, Copy } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { SubscriptionSignInSteps } from "../../components/models/SubscriptionSignInSteps";
@@ -394,8 +393,8 @@ export function ConnectionControls({
       {selected?.auth === "oauth" && !subscriptionSignIn ? (
         <p className="mt-5 text-body-sm leading-[1.5] text-muted-foreground first:mt-0">
           <Trans>
-            This subscription sign-in is not available in Zeyluna AI yet. Use a deployment
-            credential or choose another provider.
+            This subscription sign-in is not available in Rakazo yet. Use a deployment credential or
+            choose another provider.
           </Trans>
         </p>
       ) : null}

@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { existsSync } from "node:fs";
 import { enableCompileCache, flushCompileCache } from "node:module";
 import path from "node:path";
@@ -7,8 +6,8 @@ import path from "node:path";
 // launch after the first skips most of the compile. It only covers modules loaded after
 // this call, so the bundle loads from here.
 enableCompileCache();
-// A page installed as its own app is a copy of Zeyluna AI carrying its page's config on macOS, and
-// Zeyluna AI started by the app's launcher with `--page-app=<id>` elsewhere (this file is not
+// A page installed as its own app is a copy of Rakazo carrying its page's config on macOS, and
+// Rakazo started by the app's launcher with `--page-app=<id>` elsewhere (this file is not
 // bundled, so page-app.ts checks the id).
 if (
   existsSync(path.join(process.resourcesPath, "page-app.json")) ||

@@ -1,11 +1,10 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 export const IT_MESSAGES: Record<string, string> = {
   // Menus
   "About {name}": "Informazioni su {name}",
   "Check for Updates…": "Verifica aggiornamenti…",
   "Computer Access…": "Accesso al computer…",
   "Revoke Local Computer Access": "Revoca accesso al computer locale",
-  "Change Zeyluna AI Server…": "Cambia server Zeyluna AI…",
+  "Change Rakazo Server…": "Cambia server Rakazo…",
   "Switch Server": "Cambia server",
   "Open Server in New Window": "Apri server in una nuova finestra",
   "Add Server…": "Aggiungi server…",
@@ -13,7 +12,7 @@ export const IT_MESSAGES: Record<string, string> = {
   "Hide Others": "Nascondi altre",
   "Show All": "Mostra tutte",
   "Quick Ask": "Richiesta rapida",
-  "Open Zeyluna AI": "Apri Zeyluna AI",
+  "Open Rakazo": "Apri Rakazo",
   "Recent Bots": "Bot recenti",
   "{name}, unread": "{name}, non letta",
   "1 unread chat": "1 chat non letta",
@@ -52,13 +51,13 @@ export const IT_MESSAGES: Record<string, string> = {
   "Checking for Updates…": "Verifica aggiornamenti…",
   "Downloading Update…": "Download aggiornamento…",
   "Restart to Update…": "Riavvia per aggiornare…",
-  "Downloading Zeyluna AI {version}…": "Download di Zeyluna AI {version}…",
-  "Zeyluna AI {version} is ready to install.": "Zeyluna AI {version} è pronto per l'installazione.",
+  "Downloading Rakazo {version}…": "Download di Rakazo {version}…",
+  "Rakazo {version} is ready to install.": "Rakazo {version} è pronto per l'installazione.",
   Restart: "Riavvia",
   Later: "Più tardi",
   "Could not install the update.": "Impossibile installare l'aggiornamento.",
   "Could not check for updates.": "Impossibile verificare gli aggiornamenti.",
-  "Zeyluna AI is up to date.": "Zeyluna AI è aggiornato.",
+  "Rakazo is up to date.": "Rakazo è aggiornato.",
   "Version {version}": "Versione {version}",
   "Automatic updates are turned off for this install.":
     "Gli aggiornamenti automatici sono disattivati per questa installazione.",
@@ -66,17 +65,22 @@ export const IT_MESSAGES: Record<string, string> = {
     "Gli aggiornamenti automatici funzionano solo in una build installata.",
   "No desktop releases are published for this build yet.":
     "Non ci sono ancora versioni desktop pubblicate per questa build.",
-  "Move Zeyluna AI to Applications to install updates.":
-    "Sposta Zeyluna AI in Applicazioni per installare gli aggiornamenti.",
+  "Move Rakazo to Applications to install updates.":
+    "Sposta Rakazo in Applicazioni per installare gli aggiornamenti.",
   "Free up disk space to install updates.":
     "Libera spazio su disco per installare gli aggiornamenti.",
-  "This update could not be verified. Reinstall Zeyluna AI from a trusted download.":
-    "Impossibile verificare questo aggiornamento. Reinstalla Zeyluna AI da una fonte attendibile.",
+  "This update could not be verified. Reinstall Rakazo from a trusted download.":
+    "Impossibile verificare questo aggiornamento. Reinstalla Rakazo da una fonte attendibile.",
   "The update could not be completed. Try again later.":
     "Impossibile completare l'aggiornamento. Riprova più tardi.",
   "Could not reach the update server.": "Impossibile raggiungere il server degli aggiornamenti.",
 
   // Computer access
+  "Let your voice provider read and control {app} while you talk?":
+    "Consentire al provider vocale di leggere i contenuti di {app} e controllare l’app mentre parli?",
+  "It will receive your audio and window text, and may see images of the whole app window.":
+    "Riceverà il tuo audio e il testo della finestra e potrà vedere immagini dell’intera finestra dell’app.",
+  "Start live control": "Avvia controllo in tempo reale",
   "Allow local computer access?": "Consentire l'accesso al computer locale?",
   "Allow bots to use this computer?": "Consentire ai bot di usare questo computer?",
   "Let a bot browse through this computer?":
@@ -97,16 +101,16 @@ export const IT_MESSAGES: Record<string, string> = {
     "Un tentativo di accesso è già in corso. Annullalo e riprova.",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "Impossibile aprire l'accesso nel browser. Chiudi gli altri tentativi di accesso e riprova.",
-  "Sign-in callback rejected. Return to Zeyluna AI to retry.":
-    "Callback di accesso rifiutato. Torna su Zeyluna AI per riprovare.",
-  "You can close this tab and return to Zeyluna AI.":
-    "Puoi chiudere questa scheda e tornare su Zeyluna AI.",
+  "Sign-in callback rejected. Return to Rakazo to retry.":
+    "Callback di accesso rifiutato. Torna su Rakazo per riprovare.",
+  "You can close this tab and return to Rakazo.":
+    "Puoi chiudere questa scheda e tornare su Rakazo.",
 
   // Setup window
-  "Set up Zeyluna AI": "Configura Zeyluna AI",
-  "Quit Zeyluna AI": "Esci da Zeyluna AI",
-  "Welcome to Zeyluna AI": "Benvenuto in Zeyluna AI",
-  "Choose where Zeyluna AI runs.": "Scegli dove eseguire Zeyluna AI.",
+  "Set up Rakazo": "Configura Rakazo",
+  "Quit Rakazo": "Esci da Rakazo",
+  "Welcome to Rakazo": "Benvenuto in Rakazo",
+  "Choose where Rakazo runs.": "Scegli dove eseguire Rakazo.",
   Instance: "Istanza",
   "This computer": "Questo computer",
   "Existing instance": "Istanza esistente",
@@ -119,15 +123,15 @@ export const IT_MESSAGES: Record<string, string> = {
   Continue: "Continua",
   Retry: "Riprova",
   "Getting ready…": "Preparazione…",
-  "Downloading Zeyluna AI…": "Download di Zeyluna AI…",
-  "Starting Zeyluna AI…": "Avvio di Zeyluna AI…",
+  "Downloading Rakazo…": "Download di Rakazo…",
+  "Starting Rakazo…": "Avvio di Rakazo…",
   "Almost ready…": "Quasi pronto…",
-  "Zeyluna AI is ready.": "Zeyluna AI è pronto.",
+  "Rakazo is ready.": "Rakazo è pronto.",
   "{size} downloaded": "{size} scaricati",
   "{done} of {total}": "{done} di {total}",
   "Connecting…": "Connessione…",
   "Checking…": "Verifica…",
-  "Zeyluna AI answered at {url}.": "Zeyluna AI ha risposto su {url}.",
+  "Rakazo answered at {url}.": "Rakazo ha risposto su {url}.",
   "Enter a server address first.": "Inserisci prima l'indirizzo di un server.",
   "Could not save that address.": "Impossibile salvare questo indirizzo.",
   "Could not save that address. Try again.": "Impossibile salvare questo indirizzo. Riprova.",
@@ -136,8 +140,8 @@ export const IT_MESSAGES: Record<string, string> = {
   "Could not run the connection check. Try again.":
     "Impossibile eseguire la verifica della connessione. Riprova.",
   "Setup bridge unavailable.": "Bridge di configurazione non disponibile.",
-  "Setup could not start. Quit Zeyluna AI and try again.":
-    "Impossibile avviare la configurazione. Esci da Zeyluna AI e riprova.",
+  "Setup could not start. Quit Rakazo and try again.":
+    "Impossibile avviare la configurazione. Esci da Rakazo e riprova.",
 
   // Connecting to a server
   "Enter a server address.": "Inserisci l'indirizzo di un server.",
@@ -145,10 +149,10 @@ export const IT_MESSAGES: Record<string, string> = {
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "Inserisci un indirizzo server valido. I server pubblici richiedono HTTPS; una nuova istanza locale deve usare localhost.",
   "Invalid custom headers": "Intestazioni personalizzate non valide",
-  "That address redirects elsewhere. Enter the final Zeyluna AI server address.":
-    "Questo indirizzo reindirizza altrove. Inserisci l'indirizzo finale del server Zeyluna AI.",
-  "That address did not respond like a Zeyluna AI server.":
-    "Questo indirizzo non ha risposto come un server Zeyluna AI.",
+  "That address redirects elsewhere. Enter the final Rakazo server address.":
+    "Questo indirizzo reindirizza altrove. Inserisci l'indirizzo finale del server Rakazo.",
+  "That address did not respond like a Rakazo server.":
+    "Questo indirizzo non ha risposto come un server Rakazo.",
   "The server answered with HTTP {status}.": "Il server ha risposto con HTTP {status}.",
   "Timed out reaching that address.": "Tempo scaduto nel raggiungere questo indirizzo.",
   "Nothing is listening at that address yet.":
@@ -159,8 +163,6 @@ export const IT_MESSAGES: Record<string, string> = {
   "Could not reach that address.": "Impossibile raggiungere questo indirizzo.",
   "A connection attempt is already running.": "Un tentativo di connessione è già in corso.",
   "Could not open that server. {detail}": "Impossibile aprire questo server. {detail}",
-  "Could not reconnect to the saved server. {detail}":
-    "Impossibile riconnettersi al server salvato. {detail}",
   "The server page did not become ready.": "La pagina del server non è diventata pronta.",
   "Page failed to load.": "Impossibile caricare la pagina.",
   "Renderer stopped ({reason}).": "Il renderer si è arrestato ({reason}).",
@@ -175,8 +177,8 @@ export const IT_MESSAGES: Record<string, string> = {
     "Impossibile salvare la configurazione. L'istanza precedente è stata ripristinata.",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "Connesso, ma impossibile salvare la configurazione per il prossimo avvio. Riprova con Continua.",
-  "The app-managed Zeyluna AI services are not ready. Retry setup.":
-    "I servizi Zeyluna AI gestiti dall'app non sono pronti. Riprova la configurazione.",
+  "The app-managed Rakazo services are not ready. Retry setup.":
+    "I servizi Rakazo gestiti dall'app non sono pronti. Riprova la configurazione.",
 
   // Docker
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
@@ -199,10 +201,10 @@ export const IT_MESSAGES: Record<string, string> = {
     "Docker ha smesso di rispondere. Avvia Docker e riprova.",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Manca Docker Compose. Installa Docker Desktop o docker-compose-plugin, quindi riprova.",
-  "Downloading Zeyluna AI images failed. Check the output below, then retry.":
-    "Download delle immagini di Zeyluna AI non riuscito. Controlla l'output qui sotto e riprova.",
-  "Zeyluna AI services did not start. Check the output below, then retry.":
-    "I servizi di Zeyluna AI non si sono avviati. Controlla l'output qui sotto e riprova.",
+  "Downloading Rakazo images failed. Check the output below, then retry.":
+    "Download delle immagini di Rakazo non riuscito. Controlla l'output qui sotto e riprova.",
+  "Rakazo services did not start. Check the output below, then retry.":
+    "I servizi di Rakazo non si sono avviati. Controlla l'output qui sotto e riprova.",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "Lo stack è stato avviato ma l'app web non ha risposto. Riprova e controlla l'output qui sotto.",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -228,15 +230,15 @@ export const IT_MESSAGES: Record<string, string> = {
   "Chat Details": "Dettagli chat",
   Help: "Aiuto",
   "Keyboard Shortcuts": "Scorciatoie da tastiera",
-  "Downloading Zeyluna AI failed. Check the internet connection, then retry.":
-    "Download di Zeyluna AI non riuscito. Controlla la connessione Internet e riprova.",
+  "Downloading Rakazo failed. Check the internet connection, then retry.":
+    "Download di Rakazo non riuscito. Controlla la connessione Internet e riprova.",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Impossibile spostare i tuoi dati da Docker. Controlla l'output qui sotto e riprova.",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "Il runtime del computer già in esecuzione è troppo vecchio. Aggiornalo o chiudilo, quindi riprova.",
-  "Your Zeyluna AI data is in a different computer runtime. Quit the one running, then retry.":
-    "I tuoi dati di Zeyluna AI si trovano in un altro runtime del computer. Chiudi quello in esecuzione e riprova.",
-  "Run Zeyluna AI without Docker?": "Eseguire Zeyluna AI senza Docker?",
+  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
+    "I tuoi dati di Rakazo si trovano in un altro runtime del computer. Chiudi quello in esecuzione e riprova.",
+  "Run Rakazo without Docker?": "Eseguire Rakazo senza Docker?",
   "Your bots and data move over. Docker is stopped, not removed.":
     "I tuoi bot e i tuoi dati verranno trasferiti. Docker verrà arrestato, non rimosso.",
   Move: "Sposta",
@@ -245,12 +247,12 @@ export const IT_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "I tuoi dati restano su questo computer.",
   "Connect to a server you or your team already run.":
     "Connettiti a un server già gestito da te o dal tuo team.",
-  "Zeyluna AI needs Docker Desktop to run on this computer.":
-    "Zeyluna AI richiede Docker Desktop per funzionare su questo computer.",
-  "Zeyluna AI needs Docker to run on this computer.":
-    "Zeyluna AI richiede Docker per funzionare su questo computer.",
-  "Docker Desktop is a free app that runs Zeyluna AI in the background. Install it and open it once.":
-    "Docker Desktop è un'app gratuita che esegue Zeyluna AI in background. Installala e aprila una volta.",
+  "Rakazo needs Docker Desktop to run on this computer.":
+    "Rakazo richiede Docker Desktop per funzionare su questo computer.",
+  "Rakazo needs Docker to run on this computer.":
+    "Rakazo richiede Docker per funzionare su questo computer.",
+  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
+    "Docker Desktop è un'app gratuita che esegue Rakazo in background. Installala e aprila una volta.",
   "Install Docker Engine and start it.": "Installa Docker Engine e avvialo.",
   "Download Docker Desktop": "Scarica Docker Desktop",
   "Install Docker": "Installa Docker",
@@ -259,19 +261,19 @@ export const IT_MESSAGES: Record<string, string> = {
   "Starting {app}…": "Avvio di {app}…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Docker è installato ma non è in esecuzione. Avvia il servizio Docker per continuare.",
-  "Zeyluna AI stopped unexpectedly.": "Zeyluna AI si è arrestato in modo imprevisto.",
+  "Rakazo stopped unexpectedly.": "Rakazo si è arrestato in modo imprevisto.",
   Reload: "Ricarica",
   "Mac app control": "Controllo app Mac",
   "Set up Mac app control": "Configura controllo app Mac",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Zeyluna AI in System Settings, then restart Zeyluna AI.":
-    "I comandi funzionano già. Per usare le app, consenti Accessibilità e Registrazione schermo per Zeyluna AI in Impostazioni di Sistema, poi riavvia Zeyluna AI.",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
+    "I comandi funzionano già. Per usare le app, consenti Accessibilità e Registrazione schermo per Rakazo in Impostazioni di Sistema, poi riavvia Rakazo.",
   "Open System Settings": "Apri Impostazioni di Sistema",
-  "Restart Zeyluna AI": "Riavvia Zeyluna AI",
+  "Restart Rakazo": "Riavvia Rakazo",
   "Not Now": "Non ora",
-  "Restart Zeyluna AI to finish setup": "Riavvia Zeyluna AI per completare la configurazione",
+  "Restart Rakazo to finish setup": "Riavvia Rakazo per completare la configurazione",
   // Page apps
   "Keep on Top": "Mantieni in primo piano",
-  "Open in Zeyluna AI": "Apri in Zeyluna AI",
+  "Open in Rakazo": "Apri in Rakazo",
   "Uninstall…": "Disinstalla…",
   "Uninstall {name}?": "Disinstallare {name}?",
   Uninstall: "Disinstalla",
@@ -279,4 +281,64 @@ export const IT_MESSAGES: Record<string, string> = {
   "Allow {name} to show notifications?": "Consentire a {name} di mostrare notifiche?",
   "{name} was removed.": "{name} è stato rimosso.",
   "Move to Trash": "Sposta nel Cestino",
+  Add: "Aggiungi",
+  "Add calendar event?": "Aggiungere un evento al calendario?",
+  "Add note?": "Aggiungere una nota?",
+  "Add reminder?": "Aggiungere un promemoria?",
+  "All conversations": "Tutte le conversazioni",
+  "All day": "Tutto il giorno",
+  Complete: "Completa",
+  "Complete reminder?": "Completare il promemoria?",
+  Create: "Crea",
+  "To: {addresses}": "A: {addresses}",
+  "Cc: {addresses}": "Cc: {addresses}",
+  "Create email draft?": "Creare una bozza di email?",
+  "Read calendar events?": "Leggere gli eventi del calendario?",
+  Inbox: "Posta in arrivo",
+  Sent: "Posta inviata",
+  "Read email?": "Leggere l’email?",
+  "Read note?": "Leggere la nota?",
+  "Read reminders?": "Leggere i promemoria?",
+  "Read your messages?": "Leggere i tuoi messaggi?",
+  "Repeats every {interval} day(s)": "Si ripete ogni {interval} giorni",
+  "Repeats every {interval} week(s)": "Si ripete ogni {interval} settimane",
+  "Search Mail?": "Cercare in Mail?",
+  "Search contacts?": "Cercare nei contatti?",
+  "Search notes?": "Cercare nelle note?",
+  Send: "Invia",
+  "Send this message?": "Inviare questo messaggio?",
+  Share: "Condividi",
+  "Share calendar names?": "Condividere i nomi dei calendari?",
+  "Share reminder list names?": "Condividere i nomi degli elenchi di promemoria?",
+  "Share your location?": "Condividere la tua posizione?",
+  "{count} occurrences": "{count} occorrenze",
+  "Can't read this part of the screen.": "Impossibile leggere questa parte dello schermo.",
+  "Click something to ask about it, or drag to select an area.":
+    "Fai clic su un elemento per fare una domanda al riguardo o trascina per selezionare un’area.",
+  "Drag the app into the list and turn it on.": "Trascina l’app nell’elenco e attivala.",
+  "Return to Rakazo": "Torna a Rakazo",
+  "Point and Ask works in other apps. Move Rakazo out of the way.":
+    "«Indica e chiedi» funziona nelle altre app. Sposta di lato la finestra di Rakazo.",
+  "Can't tell which window is on top here.":
+    "Impossibile capire quale finestra è in primo piano qui.",
+  "Password fields can't be picked.": "I campi password non possono essere selezionati.",
+  "Picking isn't available on this desktop. Press Enter to ask without picking.":
+    "La selezione non è disponibile su questo desktop. Premi Invio per chiedere senza selezionare.",
+  "Point and Ask": "Indica e chiedi",
+  "Region of {app}": "Area di {app}",
+  Screen: "Schermo",
+  "Screen region": "Area dello schermo",
+  "This looks like a password or key, so it can't be picked.":
+    "Sembra una password o una chiave, quindi non può essere selezionata.",
+  "This window is private, so it can't be picked.":
+    "Questa finestra è privata, quindi non può essere selezionata.",
+  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
+    "Per selezionare un'area, consenti Rakazo in Impostazioni di Sistema > Privacy e sicurezza > Registrazione schermo.",
+  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
+    "Per selezionare, consenti Rakazo in Impostazioni di Sistema > Privacy e sicurezza > Accessibilità.",
+  "Turn on accessibility support to pick.": "Attiva il supporto all'accessibilità per selezionare.",
+  "Can’t reach Rakazo Cloud": "Impossibile raggiungere Rakazo Cloud",
+  "Can’t reach {host}": "Impossibile raggiungere {host}",
+  "Reconnecting…": "Riconnessione in corso…",
+  "Switch server": "Cambia server",
 };

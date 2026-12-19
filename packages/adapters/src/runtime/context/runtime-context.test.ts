@@ -1,8 +1,7 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { Api, Context, Message, Model } from "@earendil-works/pi-ai";
-import type { AgentRunRequest } from "@zeyluna/adapter-kit";
-import { DEFAULT_CONTEXT_STRATEGY } from "@zeyluna/adapter-kit";
-import { getLogger } from "@zeyluna/logging";
+import type { AgentRunRequest } from "@rakazo/adapter-kit";
+import { DEFAULT_CONTEXT_STRATEGY } from "@rakazo/adapter-kit";
+import { getLogger } from "@rakazo/logging";
 import { describe, expect, it, vi } from "vitest";
 import { toHistory } from "../pi/pi-runtime-history.js";
 import {
@@ -43,8 +42,8 @@ function fixture(count = 30) {
     role: "user",
     content: item.content,
     timestamp: 0,
-    zeylunaHistory: true,
-    zeylunaMessageId: item.id,
+    rakazoHistory: true,
+    rakazoMessageId: item.id,
   }));
   messages.push({ role: "user", content: request.prompt, timestamp: 100 });
   const context: Context = { systemPrompt: request.instructions, tools: [], messages };
@@ -819,8 +818,8 @@ describe("runtime context policy", () => {
     context.messages[11] = {
       role: "assistant",
       content: [{ type: "text", text: request.history[11]!.content }],
-      zeylunaHistory: true,
-      zeylunaMessageId: "message-11",
+      rakazoHistory: true,
+      rakazoMessageId: "message-11",
     } as unknown as Message;
     const prepared = createRuntimeContextPolicy({
       ...request,
@@ -870,7 +869,7 @@ describe("runtime context policy", () => {
     }).prepareContext(context, model);
     const reply = prepared.messages.filter(
       (message) =>
-        (message as Message & { zeylunaMessageId?: string }).zeylunaMessageId === "message-22",
+        (message as Message & { rakazoMessageId?: string }).rakazoMessageId === "message-22",
     );
     expect(reply.map((message) => message.role)).toEqual([
       "assistant",
@@ -904,7 +903,7 @@ describe("runtime context policy", () => {
       role: "user",
       content: `Assistant: ${request.history[3]!.content}`,
       timestamp: 0,
-      zeylunaHistory: true,
+      rakazoHistory: true,
     } as Message;
     const prepared = createRuntimeContextPolicy({
       ...request,
@@ -1000,13 +999,13 @@ describe("runtime context policy", () => {
   it("preserves an existing rolling summary when it fits", () => {
     const { request, context } = fixture();
     const summary =
-      "Zeyluna AI-owned compacted context through message sequence 10.\n<compacted_thread_summary>Durable approval constraint</compacted_thread_summary>";
+      "Rakazo-owned compacted context through message sequence 10.\n<compacted_thread_summary>Durable approval constraint</compacted_thread_summary>";
     request.history.unshift({ role: "user", content: summary });
     context.messages.unshift({
       role: "user",
       content: summary,
       timestamp: 0,
-      zeylunaHistory: true,
+      rakazoHistory: true,
     } as Message);
     const prepared = createRuntimeContextPolicy({
       ...request,
@@ -1018,13 +1017,13 @@ describe("runtime context policy", () => {
     const { request, context } = fixture();
     const system = { role: "system", content: "System guidance", timestamp: 0 } as Message;
     const summary =
-      "Zeyluna AI-owned compacted context through message sequence 10.\n<compacted_thread_summary>Durable approval constraint</compacted_thread_summary>";
+      "Rakazo-owned compacted context through message sequence 10.\n<compacted_thread_summary>Durable approval constraint</compacted_thread_summary>";
     request.history.unshift({ role: "user", content: summary });
     context.messages.unshift({
       role: "user",
       content: summary,
       timestamp: 0,
-      zeylunaHistory: true,
+      rakazoHistory: true,
     } as Message);
     context.messages.unshift(system);
     context.systemPrompt = undefined;

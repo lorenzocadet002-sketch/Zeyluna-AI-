@@ -1,4 +1,4 @@
-import type { TicketStatus } from "@zeyluna/contracts";
+import type { TicketStatus } from "@rakazo/contracts";
 import {
   CommentTicketInput,
   CreateTicketInput,
@@ -6,9 +6,9 @@ import {
   TICKET_TITLE_MAX_LENGTH,
   TicketStatusSchema,
   UpdateTicketInput,
-} from "@zeyluna/contracts";
-import { sliceWellFormed } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import { sliceWellFormed } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import {
   allocateTicketNumber,
   ensureBoard,
@@ -16,7 +16,7 @@ import {
   listTicketComments,
   toTicketCommentDto,
   toTicketDto,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { TOOL_RESULT_TEXT_LIMIT } from "../runtime/pi/pi-runtime-limits.js";
 import type { TicketChangeNotifier } from "./ticket-changes.js";
 

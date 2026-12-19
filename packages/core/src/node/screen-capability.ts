@@ -3,8 +3,8 @@ import {
   ipVersion,
   isLocalhostOrLoopbackIp,
   isPrivateNetworkAddress,
-} from "@zeyluna/contracts/network-host";
-import { AES_GCM_NONCE_BYTES, openAesGcm, sealAesGcm } from "@zeyluna/core/node/aes-gcm";
+} from "@rakazo/contracts/network-host";
+import { AES_GCM_NONCE_BYTES, openAesGcm, sealAesGcm } from "@rakazo/core/node/aes-gcm";
 
 export const SCREEN_PROXY_TTL_MS = 60 * 60_000;
 export const SCREEN_TARGET_ENDPOINT = "/api/internal/screen-target";
@@ -283,6 +283,6 @@ function isAllowedTargetName(hostname: string) {
   return (
     hostname === "localhost" ||
     (ipVersion(hostname) !== 0 && isPrivateNetworkAddress(hostname)) ||
-    /^zeyluna-bot-[a-zA-Z0-9_.-]+$/.test(hostname)
+    /^rakazo-bot-[a-zA-Z0-9_.-]+$/.test(hostname)
   );
 }

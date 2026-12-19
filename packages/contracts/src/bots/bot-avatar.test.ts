@@ -66,11 +66,11 @@ describe("per-bot avatar sets", () => {
     expect(resolveBotAvatarSet(null)).toBe("organic");
     expect(resolveBotAvatarSet("future-set")).toBe("organic");
     expect(resolveBotAvatarSet("organic")).toBe("organic");
-    expect(resolveBotAvatarSet("zeyluna")).toBe("zeyluna");
+    expect(resolveBotAvatarSet("rakazo")).toBe("rakazo");
   });
 
   it("accepts an explicit set on create/update and rejects unrecognised writes", () => {
-    for (const avatarSet of ["organic", "zeyluna"] as const) {
+    for (const avatarSet of ["organic", "rakazo"] as const) {
       expect(CreateBotInput.parse({ name: "Scout", avatarSet }).avatarSet).toBe(avatarSet);
       expect(UpdateBotInput.parse({ botId: "bot-1", avatarSet }).avatarSet).toBe(avatarSet);
     }
@@ -101,7 +101,7 @@ describe("per-bot avatar sets", () => {
     for (const color of ["#8B5CF6::shape_3", "data:image/png;base64,aGVsbG8="]) {
       const exported = ExportManifestSchema.parse({
         ...base,
-        bot: { ...base.bot, avatarSet: "zeyluna", color },
+        bot: { ...base.bot, avatarSet: "rakazo", color },
       });
       const imported = AgentImportCreateInput.parse({
         name: "Scout",
@@ -110,7 +110,7 @@ describe("per-bot avatar sets", () => {
         files: [{ path: "SOUL.md", content: "Be helpful." }],
         selection: { instructions: [], memory: [], skills: [] },
       });
-      expect(imported.avatarSet).toBe("zeyluna");
+      expect(imported.avatarSet).toBe("rakazo");
       expect(imported.color).toBe(color);
     }
   });

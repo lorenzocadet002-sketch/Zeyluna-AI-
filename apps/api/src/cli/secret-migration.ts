@@ -1,7 +1,7 @@
-import type { SecretMigrationRepository, SecretMigrationRow } from "@zeyluna/adapters";
-import { openSealedVaultValue } from "@zeyluna/adapters";
-import type { PrismaClient } from "@zeyluna/db";
-import { isCiphertext, Prisma } from "@zeyluna/db";
+import type { SecretMigrationRepository, SecretMigrationRow } from "@rakazo/adapters";
+import { openSealedVaultValue } from "@rakazo/adapters";
+import type { PrismaClient } from "@rakazo/db";
+import { isCiphertext, Prisma } from "@rakazo/db";
 
 const tables = ["secret", "botSecret", "vaultCredential", "integrationProviderConfig"] as const;
 

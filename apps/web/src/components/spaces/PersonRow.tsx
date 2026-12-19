@@ -1,4 +1,4 @@
-import { accountDisplay } from "@zeyluna/core";
+import { accountDisplay } from "@rakazo/core";
 import type { ReactNode } from "react";
 import { useState } from "react";
 

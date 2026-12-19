@@ -1,7 +1,7 @@
 import { createHash, createHmac, generateKeyPairSync, sign } from "node:crypto";
-import { DESKTOP_SSO_RETURN_URL, EXACT_SIGN_IN_CALLBACK_URL } from "@zeyluna/contracts";
-import type * as Db from "@zeyluna/db";
-import { recordSecurityEvent } from "@zeyluna/db";
+import { DESKTOP_SSO_RETURN_URL, EXACT_SIGN_IN_CALLBACK_URL } from "@rakazo/contracts";
+import type * as Db from "@rakazo/db";
+import { recordSecurityEvent } from "@rakazo/db";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Auth, AuthEnv } from "./index.js";
@@ -11,14 +11,14 @@ import { encryptStoredOAuthTokens, openIdToken, sealIdToken } from "./token-stor
 
 const state = vi.hoisted(() => ({ db: {} as Record<string, Record<string, unknown>[]> }));
 vi.mock("better-auth/adapters/prisma", () => ({ prismaAdapter: () => memoryAdapter(state.db) }));
-vi.mock("@zeyluna/db", async (original) => ({
+vi.mock("@rakazo/db", async (original) => ({
   ...(await original<typeof Db>()),
-  bootstrapUserSpace: vi.fn(),
+  bootstrapSessionSpace: vi.fn(),
   recordSecurityEvent: vi.fn(),
 }));
 
 const issuer = "https://identity.example.test";
-const origin = "https://zeyluna.example.test";
+const origin = "https://rakazo.example.test";
 const secret = "offline-test-secret-with-at-least-32-characters";
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: "jwk" }), kid: "test-key", alg: "RS256", use: "sig" };
@@ -410,17 +410,17 @@ describe("OIDC callbacks", () => {
       const callback = await start(
         undefined,
         false,
-        "zeyluna://sign-in",
+        "rakazo://sign-in",
         false,
         {
           serverContext: { signupAttribution: { surface: "desktop" } },
         },
-        { "x-zeyluna-signup-surface": surface },
+        { "x-rakazo-signup-surface": surface },
       );
       // The callback's browser has an unrelated web attribution cookie and no native header.
-      cookies += `; zeyluna_signup_attribution=${encodeURIComponent(JSON.stringify({ surface: "web", utmSource: "unrelated" }))}`;
+      cookies += `; rakazo_signup_attribution=${encodeURIComponent(JSON.stringify({ surface: "web", utmSource: "unrelated" }))}`;
       const returned = await request(callback);
-      expect(new URL(returned.headers.get("location")!).protocol).toBe("zeyluna:");
+      expect(new URL(returned.headers.get("location")!).protocol).toBe("rakazo:");
       expect(rows("user")[0]).toMatchObject({ signupSurface: surface });
       expect(rows("user")[0]?.signupUtmSource).toBeUndefined();
     },
@@ -461,7 +461,8 @@ describe("OIDC callbacks", () => {
   it.each([true, false, undefined])(
     "preserves email_verified=%s through the real callback",
     async (verified) => {
-      setup();
+      const enrollMember = vi.fn();
+      setup({ enrollMember }, false);
       const response = await signIn({
         sub: "subject-1",
         email: "sso@example.test",
@@ -470,6 +471,13 @@ describe("OIDC callbacks", () => {
       expect(response.headers.get("location")).toBe(`${origin}/app`);
       expect(rows("user")).toHaveLength(1);
       expect(rows("user")[0]?.emailVerified).toBe(verified === true);
+      expect(enrollMember).toHaveBeenCalledTimes(verified === true ? 1 : 0);
+      if (verified)
+        expect(enrollMember).toHaveBeenCalledWith({
+          userId: rows("user")[0]?.id,
+          email: "sso@example.test",
+          source: "oidc",
+        });
       expect(rows("account")).toHaveLength(1);
     },
   );
@@ -749,13 +757,13 @@ describe("OIDC callbacks", () => {
       name: "Local",
     });
     rows("user")[0]!.emailVerified = true;
-    const callback = await start(undefined, true, "zeyluna://account");
+    const callback = await start(undefined, true, "rakazo://account");
     const authorize = `${issuer}/authorize?state=${new URL(`${origin}${callback}`).searchParams.get("state")}`;
     cookies = "";
     await request(
       `/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: authorize })}`,
     );
-    expect(new URL((await request(callback)).headers.get("location")!).protocol).toBe("zeyluna:");
+    expect(new URL((await request(callback)).headers.get("location")!).protocol).toBe("rakazo:");
     expect(rows("account").filter((account) => account.providerId === "oidc")).toHaveLength(1);
   });
   it("drops an unverified account's SSO links when its mailbox owner resets the password", async () => {
@@ -800,7 +808,7 @@ describe("OIDC callbacks", () => {
         return createVerificationValue.call(context.internalAdapter, input);
       },
     );
-    const callback = await start(undefined, false, "zeyluna://sign-in");
+    const callback = await start(undefined, false, "rakazo://sign-in");
     const authorize = `${issuer}/authorize?state=${new URL(`${origin}${callback}`).searchParams.get("state")}`;
     const callbackMarkers = rows("verification").filter((row) =>
       String(row.identifier).startsWith("oidc-callback-"),
@@ -814,7 +822,7 @@ describe("OIDC callbacks", () => {
     ).toHaveLength(callbackMarkers);
     const returned = await request(callback);
     const destination = new URL(returned.headers.get("location")!);
-    expect(destination.protocol).toBe("zeyluna:");
+    expect(destination.protocol).toBe("rakazo:");
     const signed = destination.searchParams
       .get("cookie")!
       .match(/(?:__Secure-)?better-auth\.session_token=([^;]+)/)![1]!;
@@ -843,7 +851,7 @@ describe("OIDC callbacks", () => {
 
     it("returns only an attempt and a code, which its verifier exchanges once", async () => {
       const returned = await exactReturn();
-      expect(returned.protocol).toBe("zeyluna-exact:");
+      expect(returned.protocol).toBe("rakazo-exact:");
       expect([...returned.searchParams.keys()].sort()).toEqual(["attempt", "code"]);
       expect(returned.searchParams.get("attempt")).toBe("a1");
       const code = returned.searchParams.get("code");
@@ -862,7 +870,7 @@ describe("OIDC callbacks", () => {
       const callback = await start(
         undefined,
         false,
-        `zeyluna-exact://vault-confirm?${new URLSearchParams({ attempt: "a1", challenge })}`,
+        `rakazo-exact://vault-confirm?${new URLSearchParams({ attempt: "a1", challenge })}`,
         true,
         {},
         { authorization: `Bearer ${signedBearer(original)}`, "x-skip-oauth-proxy": "true" },
@@ -908,7 +916,7 @@ describe("OIDC callbacks", () => {
 
     it("returns the attempt and a code in place of the session cookie, which the verifier exchanges", async () => {
       const returned = await desktopReturn();
-      expect(returned.protocol).toBe("zeyluna:");
+      expect(returned.protocol).toBe("rakazo:");
       expect(returned.host).toBe("sso");
       expect([...returned.searchParams.keys()].sort()).toEqual(["code", "nonce", "returnTo"]);
       expect(returned.searchParams.get("returnTo")).toBe(`${origin}/app`);
@@ -967,6 +975,16 @@ describe("OIDC callbacks", () => {
     expect((await signIn()).headers.get("location")).toContain("error=EMAIL_NOT_ALLOWED");
     expect(rows("user")).toHaveLength(0);
     expect(rows("account")).toHaveLength(0);
+  });
+  it("rejects new disposable identities even with a verified provider email", async () => {
+    setup({ blockDisposableEmails: true });
+    const response = await signIn({
+      sub: "subject-1",
+      email: "signup@mailinator.com",
+      email_verified: true,
+    });
+    expect(response.headers.get("location")).toContain("error=EMAIL_NOT_ALLOWED");
+    expect(rows("user")).toHaveLength(0);
   });
   it("admits allowlisted verified identities", async () => {
     setup({ signupAllowlist: "sso@example.test" });
@@ -1470,7 +1488,7 @@ describe("SSO-only account deletion", () => {
       "/sign-in/social",
       {
         provider: "oidc",
-        callbackURL: "zeyluna://sign-in",
+        callbackURL: "rakazo://sign-in",
         additionalData: { reauthenticate: true },
       },
       token,
@@ -1497,7 +1515,7 @@ describe("SSO-only account deletion", () => {
       `/callback/oidc?state=${url.searchParams.get("state")}&code=native-reauth`,
     );
     const destination = new URL(returned.headers.get("location")!);
-    expect(destination.protocol).toBe("zeyluna:");
+    expect(destination.protocol).toBe("rakazo:");
     const signed = destination.searchParams
       .get("cookie")!
       .match(/(?:__Secure-)?better-auth\.session_token=([^;]+)/)![1]!;
@@ -2500,8 +2518,8 @@ it.each([
       },
       undefined,
       {
-        "x-zeyluna-signup-surface": surface,
-        cookie: `zeyluna_signup_attribution=${originalAttribution}`,
+        "x-rakazo-signup-surface": surface,
+        cookie: `rakazo_signup_attribution=${originalAttribution}`,
       },
     );
     const authorization = new URL(((await initiation.json()) as { url: string }).url);

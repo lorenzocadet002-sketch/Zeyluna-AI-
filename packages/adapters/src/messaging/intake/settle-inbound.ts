@@ -1,18 +1,18 @@
-import type { BackgroundJobPayloads, JobPublisher, JobQueueOrder } from "@zeyluna/adapter-kit";
-import { messagingInboundSettleJobKey, messagingInboundSettleQueue } from "@zeyluna/adapter-kit";
+import type { BackgroundJobPayloads, JobPublisher, JobQueueOrder } from "@rakazo/adapter-kit";
+import { messagingInboundSettleJobKey, messagingInboundSettleQueue } from "@rakazo/adapter-kit";
 import {
   ARTIFACT_NAME_MAX_LENGTH,
   ATTACHMENT_MAX_BYTES,
   ATTACHMENT_MAX_COUNT,
   isAllowedAttachmentMimeType,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   inferAttachmentMimeType,
   messageBlockForArtifact,
   promptTextForAttachments,
   sanitizeMessagingLabel,
-} from "@zeyluna/core";
-import type { ContentLocation, PrismaClient, ThreadEvents } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { ContentLocation, PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   accountDeactivated,
   ContentDecryptionError,
@@ -22,8 +22,8 @@ import {
   encryptText,
   Prisma,
   SpaceDeletionInProgressError,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { wakeRun } from "../../runs/wakeups/wake-run.js";
 import {
   isLinkedChat,

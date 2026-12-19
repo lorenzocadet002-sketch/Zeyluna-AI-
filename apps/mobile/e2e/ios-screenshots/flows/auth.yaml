@@ -1,22 +1,21 @@
-# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
-appId: com.zeyluna.app
+appId: com.rakazo.app
 name: Auth
 ---
 - runFlow: ../subflows/launch-app.yaml
 - runFlow:
     when:
-      visible: "Sign in to Zeyluna AI"
+      visible: "Sign in to Rakazo"
     commands:
       - tapOn: "Sign up"
 - extendedWaitUntil:
-    visible: "Sign up for Zeyluna AI"
+    visible: "Sign up for Rakazo"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 01-welcome
 - tapOn: "Sign in"
 - extendedWaitUntil:
-    visible: "Sign in to Zeyluna AI"
+    visible: "Sign in to Rakazo"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
@@ -35,7 +34,7 @@ name: Auth
           timeout: 3000
 - takeScreenshot: 02-email-sign-in
 - tapOn: "Email"
-- inputText: ${ZEYLUNA_SCREENSHOT_EMAIL}
+- inputText: ${RAKAZO_SCREENSHOT_EMAIL}
 - tapOn: "Password"
 - inputText: "wrong-password"
 - hideKeyboard
@@ -60,7 +59,7 @@ name: Auth
 - inputText: "::::"
 - tapOn: "Save"
 - extendedWaitUntil:
-    visible: "That doesn.*look like a URL|Could not reach that server|That URL did not look like a Zeyluna AI server|Enter a server URL"
+    visible: "That doesn.*look like a URL|Could not reach that server|That URL did not look like a Rakazo server|Enter a server URL"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000

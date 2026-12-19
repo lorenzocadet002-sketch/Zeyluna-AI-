@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createServer } from "node:http";
 import type { CommandResult, EntryInfo } from "@e2b/desktop";
 import {
@@ -14,9 +13,9 @@ import {
   SandboxUnreachableError,
   TimeoutError,
 } from "@e2b/desktop";
-import type { CommandRequest, ComputerRef, ProcessEvent } from "@zeyluna/adapter-kit";
-import { SandboxRateLimitError } from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
+import type { CommandRequest, ComputerRef, ProcessEvent } from "@rakazo/adapter-kit";
+import { SandboxRateLimitError } from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
 import { describe, expect, it, vi } from "vitest";
 import { sandboxIdleMs, sleepDeferReason } from "../../../computers/computer-idle.js";
 import { shouldSkipPortableWorkspaceFile } from "../../../computers/computer-workspace.js";
@@ -64,10 +63,10 @@ describe("E2B computer backend", () => {
 
   it("revokes an extra display's control without starting or waiting for its view", async () => {
     const command = vi.fn(async (value: string) => {
-      if (value.includes("ZEYLUNA_SCREEN_INDEX=")) {
-        return { stdout: "ZEYLUNA_SCREEN_INDEX=1\n", stderr: "", exitCode: 0 };
+      if (value.includes("RAKAZO_SCREEN_INDEX=")) {
+        return { stdout: "RAKAZO_SCREEN_INDEX=1\n", stderr: "", exitCode: 0 };
       }
-      if (value.includes("ZEYLUNA_SCREEN_PASSWORD=") || value.includes("flock 8")) {
+      if (value.includes("RAKAZO_SCREEN_PASSWORD=") || value.includes("flock 8")) {
         throw new Error("extra view is unavailable");
       }
       return { stdout: "", stderr: "", exitCode: 0 };
@@ -97,7 +96,7 @@ describe("E2B computer backend", () => {
 
   it("reconnects concurrent primary viewers without using the SDK's global VNC lifecycle", async () => {
     const command = vi.fn(async (_value: string) => ({
-      stdout: "ZEYLUNA_DESKTOP=0:savedkey\n",
+      stdout: "RAKAZO_DESKTOP=0:savedkey\n",
       stderr: "",
       exitCode: 0,
     }));
@@ -152,7 +151,7 @@ describe("E2B computer backend", () => {
         setTimeout: async () => undefined,
         commands: {
           run: async () => ({
-            stdout: "ZEYLUNA_DESKTOP=0:savedkey\n",
+            stdout: "RAKAZO_DESKTOP=0:savedkey\n",
             stderr: "",
             exitCode: 0,
           }),
@@ -297,7 +296,7 @@ describe("E2B computer backend", () => {
     }
   });
 
-  it("creates new computers from the Zeyluna AI computer template", async () => {
+  it("creates new computers from the Rakazo computer template", async () => {
     const sdk: E2BSandboxSdk = {
       create: vi.fn().mockResolvedValue({ sandboxId: "fresh" }),
       connect: vi.fn(),
@@ -317,7 +316,7 @@ describe("E2B computer backend", () => {
   });
 
   it("falls back to the stock desktop template when this account has not built it", async () => {
-    const missing = Object.assign(new SandboxError("404: template 'zeyluna-computer' not found"), {
+    const missing = Object.assign(new SandboxError("404: template 'rakazo-computer' not found"), {
       statusCode: 404,
     });
     const sdk: E2BSandboxSdk = {
@@ -582,7 +581,7 @@ describe("E2B computer backend", () => {
       context,
     );
     expect(command).toHaveBeenLastCalledWith(
-      expect.stringContaining("/home/user/zeyluna-home/notes/readme.md"),
+      expect.stringContaining("/home/user/rakazo-home/notes/readme.md"),
       expect.anything(),
     );
   });
@@ -612,7 +611,7 @@ describe("E2B computer backend", () => {
 
     const root = await provider.connectTerminal(computer, { controlToken: "lease-1" }, context);
     expect(command).toHaveBeenLastCalledWith(
-      expect.stringContaining("/home/user/zeyluna-home"),
+      expect.stringContaining("/home/user/rakazo-home"),
       expect.anything(),
     );
     const socket = new URL(root.url).searchParams.get("path");
@@ -625,7 +624,7 @@ describe("E2B computer backend", () => {
       context,
     );
     expect(command).toHaveBeenLastCalledWith(
-      expect.stringContaining("/home/user/zeyluna-home/bots/bot-1"),
+      expect.stringContaining("/home/user/rakazo-home/bots/bot-1"),
       expect.anything(),
     );
   });
@@ -954,7 +953,7 @@ describe("sandbox-gone detection", () => {
       "stream reset: The sandbox was killed or reached its end of life while the request was in flight.",
     ),
     new Error("bash: x11vnc: command not found"),
-    new Error("Path /home/user/zeyluna-home/notes.md not found"),
+    new Error("Path /home/user/rakazo-home/notes.md not found"),
     new Error("tar: /home/user/x: No such file or directory"),
     new TimeoutError(
       "canceled: This error is likely due to exceeding 'requestTimeoutMs'. You can pass the request timeout value as an option when making the request.",
@@ -1166,7 +1165,7 @@ describe("E2B sandbox lifecycle", () => {
     const computer = await provider.provision({ botId: "bot-1", homePath: "/unused" }, context);
     return { fake, provider, computer };
   }
-  const notes = "/home/user/zeyluna-home/notes.txt";
+  const notes = "/home/user/rakazo-home/notes.txt";
 
   it.each([
     ["listFiles", (p: E2BSandboxProvider, c: ComputerRef) => p.listFiles(c, "", context)],

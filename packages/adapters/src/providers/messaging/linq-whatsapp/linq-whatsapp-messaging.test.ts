@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHmac } from "node:crypto";
-import type { AdapterContext, MessagingInboundEvent, SecretStore } from "@zeyluna/adapter-kit";
+import type { AdapterContext, MessagingInboundEvent, SecretStore } from "@rakazo/adapter-kit";
 import { describe, expect, it, vi } from "vitest";
 import {
   ChatSdkMessagingSurface,
@@ -109,7 +108,7 @@ function inboundWhatsAppEvent(
         ...(overrides.from !== undefined ? { from: overrides.from } : { from: SHARED_LINE }),
         status: "received",
         created_at: createdAt,
-        parts: overrides.parts ?? [{ type: "text", body: "Bonjour Zeyluna AI" }],
+        parts: overrides.parts ?? [{ type: "text", body: "Bonjour Rakazo" }],
       },
     },
   };
@@ -371,7 +370,7 @@ describe("Linq WhatsApp webhook verification, rotation & intake", () => {
       threadId: "linq-whatsapp:wchat-1",
       handle: "m-fr",
       from: FRENCH_USER,
-      content: "Bonjour Zeyluna AI",
+      content: "Bonjour Rakazo",
       isDirect: true,
       sentAt: new Date("2026-11-05T10:00:00.000Z"),
     });

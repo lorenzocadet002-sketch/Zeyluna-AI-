@@ -1,11 +1,16 @@
-import { taskCallbackRootKey } from "@zeyluna/adapters";
-import type { Auth } from "@zeyluna/auth";
-import { mcpOAuthConfig } from "@zeyluna/auth/mcp-oauth-config";
-import type { PublicTask } from "@zeyluna/contracts";
-import { BOT_MCP_PATH, CreateTaskInputSchema, TaskMessageInputSchema } from "@zeyluna/contracts";
-import { ClientError } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+import { taskCallbackRootKey } from "@rakazo/adapters";
+import type { Auth } from "@rakazo/auth";
+import { mcpOAuthConfig } from "@rakazo/auth/mcp-oauth-config";
+import type { PublicTask } from "@rakazo/contracts";
+import {
+  BOT_MCP_PATH,
+  CreateTaskInputSchema,
+  TaskMessageInputSchema,
+  taskSettled,
+} from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import type { Context, Hono } from "hono";
 import type * as z from "zod";
 import { noStore } from "../http/no-store.js";
@@ -69,7 +74,7 @@ function withCaller(
       };
     }
     return c.json(answer.body, answer.status as 400, {
-      ...(answer.status === 401 ? { "www-authenticate": 'Bearer realm="zeyluna"' } : {}),
+      ...(answer.status === 401 ? { "www-authenticate": 'Bearer realm="rakazo"' } : {}),
       ...(answer.retryAfterSeconds ? { "retry-after": String(answer.retryAfterSeconds) } : {}),
     });
   };
@@ -174,7 +179,7 @@ export function mountPublicApiRoutes(
       access.assertCanFollow(caller);
       const started = await access.createTask(caller, { bot: request.model, text });
       const created = Math.floor(Date.now() / 1000);
-      const headers = { "x-zeyluna-task-id": started.task.id };
+      const headers = { "x-rakazo-task-id": started.task.id };
       if (!request.stream) {
         // Past this, the answer so far is returned; the task goes on and the chat shows the rest.
         const task = await access.waitForTask(
@@ -252,6 +257,7 @@ export function mountPublicApiRoutes(
     "/api/v1/tasks/:id/events",
     withCaller(access, taskError, async (c, caller) => {
       const started = await access.getTask(caller, taskIdParam(c));
+      if (!taskSettled(started.task.status)) access.assertCanFollow(caller);
       return eventStream(
         c.req.raw.signal,
         async (signal, send, ping) => {
@@ -284,7 +290,7 @@ export async function prepareMcpAuthorization(
 ) {
   const config = mcpOAuthConfig(webOrigin, authUrl);
   if (!config) return undefined;
-  const { mcpOAuthAccess, mcpOAuthPlugins } = await import("@zeyluna/auth/mcp-oauth");
+  const { mcpOAuthAccess, mcpOAuthPlugins } = await import("@rakazo/auth/mcp-oauth");
   return {
     plugins: mcpOAuthPlugins(config, prisma),
     access: (auth: Auth) => mcpOAuthAccess(auth, prisma, config, apiKeyRequestsPerMinute),

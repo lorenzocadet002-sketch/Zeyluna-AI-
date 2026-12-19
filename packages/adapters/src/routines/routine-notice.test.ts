@@ -1,12 +1,12 @@
-import { blocksToAgentHistoryText } from "@zeyluna/core";
+import { blocksToAgentHistoryText } from "@rakazo/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
   createThreadMessageInTransaction: vi.fn(),
   appendEventInTransaction: vi.fn(),
 }));
-vi.mock("@zeyluna/db", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@zeyluna/db")>()),
+vi.mock("@rakazo/db", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@rakazo/db")>()),
   ...db,
 }));
 

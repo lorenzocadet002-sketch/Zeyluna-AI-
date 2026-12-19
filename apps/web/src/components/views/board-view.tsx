@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { CollectionField, CollectionRecord } from "@zeyluna/contracts";
+import type { CollectionField, CollectionRecord } from "@rakazo/contracts";
 import {
   Empty,
   EmptyDescription,
@@ -7,12 +7,12 @@ import {
   EmptyMedia,
   EmptyTitle,
   useColumnDrag,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { SquareKanban } from "lucide-react";
 import { useId } from "react";
 import { collectionRecordTitle, formatFieldValue } from "./record-format";
 
-const RECORD_DRAG_TYPE = "application/x-zeyluna-collection-record";
+const RECORD_DRAG_TYPE = "application/x-rakazo-collection-record";
 const UNASSIGNED_COLUMN = "__none__";
 
 export function CollectionBoardView({

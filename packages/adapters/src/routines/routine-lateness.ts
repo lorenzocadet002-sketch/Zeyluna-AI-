@@ -1,4 +1,4 @@
-import { nextRoutineRunDateAcross } from "@zeyluna/core";
+import { nextRoutineRunDateAcross } from "@rakazo/core";
 import { routineTimerScheduledFor } from "./routine-coalescing.js";
 
 /**

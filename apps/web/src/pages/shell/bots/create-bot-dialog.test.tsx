@@ -1,11 +1,10 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // @vitest-environment jsdom
 
+import type { BotAvatarSet, Space } from "@rakazo/contracts";
+import { BOT_COLORS } from "@rakazo/contracts";
+import type { ExistingBotLook } from "@rakazo/core";
+import { ORGANIC_AVATAR_LOOKS } from "@rakazo/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { BotAvatarSet, Space } from "@zeyluna/contracts";
-import { BOT_COLORS } from "@zeyluna/contracts";
-import type { ExistingBotLook } from "@zeyluna/core";
-import { ORGANIC_AVATAR_LOOKS } from "@zeyluna/core";
 import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot as createReactRoot } from "react-dom/client";
@@ -112,7 +111,7 @@ describe("CreateBotDialog", () => {
     await render(onCreate);
     expect(document.querySelector('[role="tablist"]')).toBeNull();
     const family = Number(
-      document.querySelector(".zeyluna-organic-avatar")?.getAttribute("data-shape-family"),
+      document.querySelector(".rakazo-organic-avatar")?.getAttribute("data-shape-family"),
     );
     await typeName("Scout");
     await click(button("Create"));
@@ -121,24 +120,24 @@ describe("CreateBotDialog", () => {
     expect(onCreate.mock.lastCall?.[0]).not.toHaveProperty("id");
   });
 
-  it("sends the Zeyluna AI preview id without an organic family", async () => {
+  it("sends the Rakazo preview id without an organic family", async () => {
     const onCreate = vi.fn(async (_input: CreateBotDialogInput) => undefined);
-    await render(onCreate, "zeyluna");
+    await render(onCreate, "rakazo");
     await typeName("Scout");
     await click(button("Create"));
     const input = onCreate.mock.lastCall![0];
-    const preview = document.querySelector(".zeyluna-logo-avatar")!;
+    const preview = document.querySelector(".rakazo-logo-avatar")!;
     expect(input).toMatchObject({ name: "Scout" });
     expect(input).not.toHaveProperty("avatarFamily");
     expect(input.id).toMatch(/^c[a-z0-9]{24}$/);
     expect(input.color?.toUpperCase()).toBe(preview.getAttribute("data-color")?.toUpperCase());
   });
 
-  it("preserves an explicitly chosen Zeyluna AI colour through a failed create and retry", async () => {
+  it("preserves an explicitly chosen Rakazo colour through a failed create and retry", async () => {
     const onCreate = vi
       .fn(async (_input: CreateBotDialogInput) => undefined)
       .mockRejectedValueOnce(new Error("Try again"));
-    await render(onCreate, "zeyluna");
+    await render(onCreate, "rakazo");
     await click(button("Color #00C972"));
     await typeName("Scout");
     await click(button("Create"));
@@ -152,7 +151,7 @@ describe("CreateBotDialog", () => {
     await render(onCreate);
     await click(button("Shape 2"));
     await click(button("Color #00C972"));
-    const preview = document.querySelector(".zeyluna-organic-avatar");
+    const preview = document.querySelector(".rakazo-organic-avatar");
     const family = Number(preview?.getAttribute("data-shape-family"));
     await typeName("Scout");
     await click(button("Create"));
@@ -253,11 +252,11 @@ it("retains the preview identity and colour through rerenders and a retry", asyn
   const onCreate = vi
     .fn(async (_input: CreateBotDialogInput) => undefined)
     .mockRejectedValueOnce(new Error("Try again"));
-  await render(onCreate, "zeyluna");
-  const colour = document.querySelector(".zeyluna-logo-avatar")!.getAttribute("data-color");
+  await render(onCreate, "rakazo");
+  const colour = document.querySelector(".rakazo-logo-avatar")!.getAttribute("data-color");
   await typeName("First name");
-  await render(onCreate, "zeyluna");
-  expect(document.querySelector(".zeyluna-logo-avatar")!.getAttribute("data-color")).toBe(colour);
+  await render(onCreate, "rakazo");
+  expect(document.querySelector(".rakazo-logo-avatar")!.getAttribute("data-color")).toBe(colour);
   await click(button("Create"));
   const first = onCreate.mock.lastCall![0];
   await typeName("Retry name");

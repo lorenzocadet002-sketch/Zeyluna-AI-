@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHash } from "node:crypto";
 import type { AppEnv } from "../env.js";
 
@@ -92,7 +91,7 @@ export type DiagnosticsInput = {
 export function renderDiagnostics(input: DiagnosticsInput): string {
   const { env } = input;
   const lines = [
-    "## Zeyluna AI diagnostics",
+    "## Rakazo diagnostics",
     "",
     `- Revision: ${token(env.gitSha, /^[0-9a-f]{7,40}$/) ?? "unknown"}`,
     `- Node: ${token(input.nodeVersion, /^v\d+\.\d+\.\d+$/) ?? "unknown"}`,

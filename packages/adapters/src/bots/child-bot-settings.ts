@@ -1,9 +1,9 @@
-import type { AdapterContext } from "@zeyluna/adapter-kit";
-import type { VoiceInfo } from "@zeyluna/contracts";
-import { ComputerModeSchema } from "@zeyluna/contracts";
-import { ClientError, redactSecrets } from "@zeyluna/core";
-import type { ThreadEvents } from "@zeyluna/db";
-import { commitBotUpdate, createRepos } from "@zeyluna/db";
+import type { AdapterContext } from "@rakazo/adapter-kit";
+import type { VoiceInfo } from "@rakazo/contracts";
+import { ComputerModeSchema } from "@rakazo/contracts";
+import { ClientError, redactSecrets } from "@rakazo/core";
+import type { ThreadEvents } from "@rakazo/db";
+import { commitBotUpdate, createRepos } from "@rakazo/db";
 import type { FleetCardSummary } from "../approvals/approval-ask.js";
 import { approvalDetailLength, MAX_APPROVAL_SUMMARY_LENGTH } from "../approvals/approval-ask.js";
 import type { BotComputerSwitchDeps } from "../computers/bot-computer-switch.js";
@@ -17,10 +17,9 @@ import {
   invisibleField,
   NOT_FOUND,
   resolveBot,
-  spaceImageLoader,
   unmanagedBotRefusal,
 } from "../tools/fleet-tools.js";
-import { resolveUpdateBotAvatar } from "./bot-avatar.js";
+import { resolveUpdateBotAvatar, spaceImageLoader } from "./bot-avatar.js";
 import { prepareOwnBotSettings } from "./own-bot-settings.js";
 import type { ChildBotSettings, UpdateBotPatch } from "./update-bot-patch.js";
 import {

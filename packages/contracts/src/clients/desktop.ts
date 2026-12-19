@@ -1,7 +1,20 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { PageAbility } from "../artifacts/page-abilities.js";
+import type { MacMessagesOperation } from "../mac-messages/mac-messages.js";
+import type {
+  CalendarOperation,
+  CalendarResponse,
+} from "../personal-calendar/personal-calendar.js";
+import type { ContactsOperation } from "../personal-contacts/personal-contacts.js";
+import type { LocationOperation } from "../personal-location/personal-location.js";
+import type { MailOperation } from "../personal-mail/personal-mail.js";
+import type { NotesOperation } from "../personal-notes/personal-notes.js";
 import type { AppIcon } from "./app-icons.js";
-import type { ZeylunaDesktopPhoneAccess } from "./phone-pairing.js";
+import type {
+  RakazoDesktopPointAsk,
+  RakazoDesktopPointAskPrefs,
+  RakazoDesktopPointAskSettings,
+} from "./desktop-point-ask.js";
+import type { RakazoDesktopPhoneAccess } from "./phone-pairing.js";
 
 /**
  * `unsupported` covers an unpackaged build and a repository with no published releases, which is
@@ -28,7 +41,7 @@ export interface DesktopUpdateState {
   checkedAt: string | null;
 }
 
-export interface ZeylunaDesktopUpdate {
+export interface RakazoDesktopUpdate {
   state: () => Promise<DesktopUpdateState>;
   check: () => Promise<DesktopUpdateState>;
   download: () => Promise<DesktopUpdateState>;
@@ -36,20 +49,22 @@ export interface ZeylunaDesktopUpdate {
   install: () => Promise<DesktopUpdateState>;
 }
 
-export interface ZeylunaDesktopOAuthCallback {
+export interface RakazoDesktopOAuthCallback {
   code: string;
   state?: string;
 }
 
 /** A single sign-on attempt the desktop app started: the nonce names it, the challenge rides on its return link. */
-export interface ZeylunaDesktopSsoAttempt {
+export interface RakazoDesktopSsoAttempt {
   nonce: string;
   /** Hash of the verifier the app keeps, which alone can swap the code the return carries. */
   challenge: string;
 }
 
 /** Where a single sign-in the app started in the browser ended: an app page, `error` included. */
-export interface ZeylunaDesktopSsoResult {
+export interface RakazoDesktopSsoResult {
+  /** Older shells return only the URL, whose destination may have its own error parameter. */
+  signedIn?: boolean;
   nonce: string;
   /** Same origin as the page that started the sign-in. */
   url: string;
@@ -59,17 +74,17 @@ export interface ZeylunaDesktopSsoResult {
  * A per-server MCP sign-in window is named this prefix plus its server id, so
  * the desktop shell can give it that server's own browser session.
  */
-export const MCP_SIGNIN_WINDOW_PREFIX = "zeyluna-mcp-signin:";
+export const MCP_SIGNIN_WINDOW_PREFIX = "rakazo-mcp-signin:";
 
 /** A code the app's own MCP callback page carried, captured before that page loads. */
-export interface ZeylunaDesktopMcpOAuthCallback {
+export interface RakazoDesktopMcpOAuthCallback {
   serverId: string;
   /** Null when the provider refused or the user declined. */
   code: string | null;
   state: string;
 }
 
-export interface ZeylunaDesktopDevice {
+export interface RakazoDesktopDevice {
   /** Null until paired. */
   deviceId: string | null;
   name: string;
@@ -81,10 +96,37 @@ export interface ZeylunaDesktopDevice {
  * `result` carries the session's whole text so far, `error` a Web Speech error code,
  * and `end` always comes last.
  */
-export type ZeylunaDesktopSpeechEvent =
+export type RakazoDesktopSpeechEvent =
   | { session: number; type: "result"; text: string }
   | { session: number; type: "error"; error: string }
   | { session: number; type: "end" };
+
+/**
+ * Electron sets this on Mac app RPCs. The reserved Sec- prefix prevents browser scripts from
+ * setting it. It identifies a transport, not a credential or a substitute for device consent.
+ */
+export const NATIVE_DEVICE_HEADER = "sec-rakazo-native-device";
+
+/**
+ * One server request for an app on this Mac. `kind` picks the handler in the desktop main
+ * process; `operation` is that kind's own server contract, which the handler validates again.
+ */
+export type RakazoDesktopMacAppRequest =
+  | { kind: "calendar"; operation: CalendarOperation }
+  | { kind: "reminders"; operation: CalendarOperation }
+  | { kind: "notes"; operation: NotesOperation }
+  | { kind: "messages"; operation: MacMessagesOperation }
+  | { kind: "contacts"; operation: ContactsOperation }
+  | { kind: "mail"; operation: MailOperation }
+  | { kind: "location"; operation: LocationOperation };
+
+/** Every kind answers in the device request shape the server already checks. */
+export type RakazoDesktopMacAppResponse = CalendarResponse;
+
+/** Only the server decides that a request expired. */
+export type RakazoDesktopMacAppFailure = {
+  status: Exclude<CalendarResponse["status"], "ok" | "expired">;
+};
 
 /** App menu items the page carries out; each matches a shortcut the page also handles itself. */
 export const DESKTOP_MENU_COMMANDS = [
@@ -109,13 +151,13 @@ export function isDesktopMenuCommand(value: unknown): value is DesktopMenuComman
   return (DESKTOP_MENU_COMMANDS as readonly unknown[]).includes(value);
 }
 
-export interface ZeylunaDesktopPageApp {
+export interface RakazoDesktopPageApp {
   appId: string;
   pageId: string;
   title: string;
 }
 
-export interface ZeylunaDesktopPageAppInstall extends ZeylunaDesktopPageApp {
+export interface RakazoDesktopPageAppInstall extends RakazoDesktopPageApp {
   /** The app's own token from `pageApps.install`; only the desktop's main process keeps it. */
   token: string;
   abilities: PageAbility[];
@@ -133,7 +175,7 @@ export interface DesktopRecentBot {
   icon?: string;
 }
 
-export interface ZeylunaDesktop {
+export interface RakazoDesktop {
   /** Optional for older desktop releases. Returns false when the native write is refused. */
   clipboard?: {
     writeText: (text: string) => Promise<boolean>;
@@ -169,9 +211,9 @@ export interface ZeylunaDesktop {
   /** Optional for compatibility with older desktop releases. */
   device?: {
     /** Null when the app shows its own local server. */
-    state: () => Promise<ZeylunaDesktopDevice | null>;
+    state: () => Promise<RakazoDesktopDevice | null>;
     /** Turning it on asks with a native prompt the page cannot answer. */
-    setAllowed: (allowed: boolean) => Promise<ZeylunaDesktopDevice | null>;
+    setAllowed: (allowed: boolean) => Promise<RakazoDesktopDevice | null>;
     /** The native app confirms approved sites before granting the bot a browser route. */
     setBrowserEgress?: (botId: string, hosts: string[]) => Promise<string | null>;
   };
@@ -194,22 +236,67 @@ export interface ZeylunaDesktop {
    */
   pageApps?: {
     /** False when the app could not be made; nothing is left behind then. */
-    install: (input: ZeylunaDesktopPageAppInstall) => Promise<boolean>;
-    installed: () => Promise<ZeylunaDesktopPageApp[]>;
+    install: (input: RakazoDesktopPageAppInstall) => Promise<boolean>;
+    installed: () => Promise<RakazoDesktopPageApp[]>;
     open: (appId: string) => Promise<boolean>;
     /** Removes the app and revokes its token. */
     uninstall: (appId: string) => Promise<boolean>;
+  };
+  /**
+   * Private Mac requests. Absent on other platforms and older releases.
+   */
+  macApps?: {
+    /**
+     * Asks macOS for access and the person for confirmation. A ticket lets `perform` run the
+     * request once, from this page only; anything else is the answer to report.
+     */
+    prepare: (
+      request: RakazoDesktopMacAppRequest & {
+        botId: string;
+        remainingMs: number;
+        id: string;
+        runId: string;
+        threadId: string;
+        deviceKey: string;
+        spaceId: string | null;
+      },
+    ) => Promise<{ ticket: string } | RakazoDesktopMacAppFailure>;
+    cancel: (id: string) => Promise<void>;
+    perform: (ticket: string) => Promise<RakazoDesktopMacAppResponse>;
   };
   /** Optional for compatibility with older desktop releases. */
   passkeys?: {
     /** Relying parties this build is associated with for system passkeys (macOS); others fail. */
     rpIds: () => Promise<string[]>;
   };
+  pointAsk?: RakazoDesktopPointAsk;
+  pointAskSettings?: {
+    onSetup?: (listener: () => void) => () => void;
+    setup?: (
+      action: "try" | "dismiss" | "continue" | "accessibility" | "screen" | "finish" | "close",
+      accelerator?: string,
+    ) => Promise<RakazoDesktopPointAskSettings | null>;
+    get: () => Promise<RakazoDesktopPointAskSettings>;
+    set: (prefs: RakazoDesktopPointAskPrefs) => Promise<RakazoDesktopPointAskSettings | null>;
+  };
   /** Absent on older desktop releases or remote servers; manages explicit phone access for This computer. */
-  phoneAccess?: ZeylunaDesktopPhoneAccess;
+  phoneAccess?: RakazoDesktopPhoneAccess;
+  /** macOS builds that can get notifications while closed. Absent elsewhere and on older releases. */
+  push?: {
+    /** The token for this app's server to push to; null when this build cannot get one. */
+    token: () => Promise<string | null>;
+    /** The chat a notification click opened the app for, once. */
+    takeOpened: () => Promise<{
+      botId: string;
+      threadId: string;
+      spaceId?: string;
+      groupId?: string;
+      externalConversationId?: string;
+    } | null>;
+  };
   /** Absent on older desktop releases. */
   server?: {
-    /** Opens the desktop setup window to pick another Zeyluna AI server. */
+    /** Opens the desktop setup window to pick another Rakazo server. */
     change: () => Promise<void>;
     /** Origins of the other servers this app has used, most recent first. Absent on older releases. */
     saved?: () => Promise<string[]>;
@@ -233,7 +320,7 @@ export interface ZeylunaDesktop {
     /** Ends the utterance: its final text and `end` still arrive. */
     stop: (session: number) => Promise<void>;
     abort: (session: number) => Promise<void>;
-    onEvent: (listener: (event: ZeylunaDesktopSpeechEvent) => void) => () => void;
+    onEvent: (listener: (event: RakazoDesktopSpeechEvent) => void) => () => void;
   };
   /**
    * The browser each MCP server signs in through. Every server gets its own
@@ -244,8 +331,8 @@ export interface ZeylunaDesktop {
     /** Empties that jar, cache included, so the next sign-in looks like a first visit. */
     clear: (serverId: string) => Promise<void>;
     /**
-     * Opens the MCP sign-in in the user's default browser, returning via `zeyluna://mcp-oauth`
-     * or a temporary loopback listener. Absent where `zeyluna://` links do not return to this
+     * Opens the MCP sign-in in the user's default browser, returning via `rakazo://mcp-oauth`
+     * or a temporary loopback listener. Absent where `rakazo://` links do not return to this
      * app or on older desktop releases, which sign in through an in-app popup.
      */
     open?: (serverId: string, authorizationUrl: string, sessionId: string) => Promise<void>;
@@ -255,7 +342,7 @@ export interface ZeylunaDesktop {
      * Codes captured from the system browser or a legacy per-server popup.
      * Returns an unsubscribe function.
      */
-    onOAuthCallback: (listener: (callback: ZeylunaDesktopMcpOAuthCallback) => void) => () => void;
+    onOAuthCallback: (listener: (callback: RakazoDesktopMcpOAuthCallback) => void) => () => void;
   };
   platform: string;
   /** Absent on older frameless releases, which still need in-app controls. */
@@ -271,7 +358,7 @@ export interface ZeylunaDesktop {
     toggleMaximize: () => Promise<void>;
     state: () => Promise<{ minimized: boolean; maximized: boolean; fullScreen: boolean }>;
   };
-  update: ZeylunaDesktopUpdate;
+  update: RakazoDesktopUpdate;
   oauth: {
     /**
      * Open system-browser auth. A redirect_uri must be HTTP loopback with state;
@@ -283,32 +370,32 @@ export interface ZeylunaDesktop {
      * Authorization codes captured from the system browser or a legacy popup.
      * Returns an unsubscribe function.
      */
-    onCallback: (listener: (callback: ZeylunaDesktopOAuthCallback) => void) => () => void;
+    onCallback: (listener: (callback: RakazoDesktopOAuthCallback) => void) => () => void;
   };
   /**
    * Single sign-on through the user's browser, where an identity provider's passkey prompt can
-   * complete: the in-app popup cannot serve a passkey for a domain other than Zeyluna AI's own.
-   * Absent when the app is not the default handler for zeyluna:// links.
+   * complete: the in-app popup cannot serve a passkey for a domain other than Rakazo's own.
+   * Absent when the app is not the default handler for rakazo:// links.
    */
   sso?: {
     /**
      * Starts a sign-in attempt. The app keeps the verifier that answers the challenge, so this page
      * cannot swap the one-time code the return carries for a session.
      */
-    prepare: () => Promise<ZeylunaDesktopSsoAttempt>;
+    prepare: () => Promise<RakazoDesktopSsoAttempt>;
     /** Older desktop builds only signal completion after the session exchange. */
     onCallback?: (listener: (nonce: string) => void) => () => void;
     /** Opens the provider's sign-in in the default browser for a prepared attempt. The result arrives through `onComplete`. */
     open: (authorizationUrl: string, nonce: string) => Promise<void>;
-    /** Ends the attempt, so a return that arrives afterwards is ignored. */
-    cancel: (nonce: string) => Promise<void>;
+    /** Ends this attempt (all in the calling window if omitted) and waits for cookie cleanup. */
+    cancel: (nonce?: string) => Promise<void>;
     /** The browser returned to the app with the finished sign-in. Returns an unsubscribe function. */
-    onComplete: (listener: (result: ZeylunaDesktopSsoResult) => void) => () => void;
+    onComplete: (listener: (result: RakazoDesktopSsoResult) => void) => () => void;
   };
 }
 
 /**
- * How the desktop app was pointed at a Zeyluna AI server during first-run setup.
+ * How the desktop app was pointed at a Rakazo server during first-run setup.
  * `new` is the Docker Compose stack this app installs and runs on the same computer.
  */
 export type DesktopInstanceMode = "new" | "existing";
@@ -322,7 +409,7 @@ export interface DesktopSetup {
 
 export interface DesktopSetupState {
   defaultLocalUrl: string;
-  /** Hosted Zeyluna AI origin, saved as an `existing` server when chosen. */
+  /** Hosted Rakazo origin, saved as an `existing` server when chosen. */
   cloudUrl: string;
   saved: DesktopSetup | null;
   /** Present when a saved or newly selected server could not be reopened. */
@@ -379,9 +466,9 @@ export type DesktopSetupLink = "docker-download";
 
 /**
  * Bridge exposed only to the first-run setup window. The app window keeps the
- * narrower `zeylunaDesktop` bridge so a connected server can never re-point the app.
+ * narrower `rakazoDesktop` bridge so a connected server can never re-point the app.
  */
-export interface ZeylunaSetup {
+export interface RakazoSetup {
   /** Used only to reserve space for native window controls in the local setup UI. */
   platform: string;
   /** False where the app cannot run its own server, so setup offers only a remote one. */

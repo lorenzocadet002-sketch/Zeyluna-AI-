@@ -1,4 +1,4 @@
-import type { MessageBlock } from "@zeyluna/contracts";
+import type { MessageBlock } from "@rakazo/contracts";
 import {
   appendEventInTransaction,
   changeMessageBlocks,
@@ -8,7 +8,7 @@ import {
   organizationItemIn,
   Prisma,
   runAsSystemInTransaction,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 
 type OwnerScope = { spaceId: string; userId: string };
 type ApprovalBlock = Extract<MessageBlock, { kind: "mcp_approval" }>;

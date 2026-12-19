@@ -1,5 +1,5 @@
-import type { MessageBlock } from "@zeyluna/contracts";
-import { canMarkMessageUnread, copyableMessageText } from "@zeyluna/core";
+import type { MessageBlock } from "@rakazo/contracts";
+import { canMarkMessageUnread, copyableMessageText } from "@rakazo/core";
 
 type SelectableMessage = { id: string; blocks: readonly MessageBlock[] };
 

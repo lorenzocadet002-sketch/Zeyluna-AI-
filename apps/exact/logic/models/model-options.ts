@@ -1,8 +1,8 @@
-import type { ModelSettings, ThinkingLevel } from "@zeyluna/contracts";
+import type { ModelSettings, ThinkingLevel } from "@rakazo/contracts";
 import {
   MAX_MODEL_CONTEXT_WINDOW,
   MAX_MODEL_MAX_TOKENS,
-} from "@zeyluna/contracts/model-connections";
+} from "@rakazo/contracts/model-connections";
 import {
   catalogEntryFor,
   connectionServesModel,
@@ -14,7 +14,7 @@ import {
   modelSettingsFields,
   modelSettingsRequest,
   modelSettingsThinkingLevels,
-} from "@zeyluna/core/model-settings-form";
+} from "@rakazo/core/model-settings-form";
 import type { Result, Sources, Store } from "../../app.contract.d.ts";
 import { Refusal, reply, rpc } from "../api/client.ts";
 import { THINKING_LABELS } from "../bots/bot-model.ts";
@@ -47,7 +47,7 @@ async function read(store: Store, credentialId: string, modelId: string) {
   const credential = credentials.find((entry) => entry.id === credentialId);
   if (!credential || !modelId || !connectionServesModel(credential, catalog, modelId)) return null;
   const entry = catalogEntryFor(catalog, credential.provider, modelId);
-  const levels = modelSettingsThinkingLevels(credential, entry);
+  const levels = modelSettingsThinkingLevels(credential, entry, modelId);
   const own = credentialModelSettings(credential, modelId);
   const saved = modelSettingsFields(own, entry, {
     level: modelDefaultThinkingLevel(credential, modelId),

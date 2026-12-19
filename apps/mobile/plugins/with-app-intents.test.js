@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -9,10 +8,10 @@ const mobile = join(import.meta.dirname, "..");
 const read = (file) => readFileSync(join(mobile, file), "utf8");
 const constant = (file, name) => read(file).match(new RegExp(`${name} = "([^"]+)"`))?.[1];
 
-describe("ZeylunaIntents", () => {
+describe("RakazoIntents", () => {
   // The intents read what the app saved; renaming a key on one side would break them silently.
   it("reads the secure-store keys the app writes", () => {
-    const swift = read("ios-intents/ZeylunaIntents.swift");
+    const swift = read("ios-intents/RakazoIntents.swift");
     for (const [file, name] of [
       ["lib/api/session.ts", "SESSION_KEY"],
       ["lib/api/server-config.ts", "API_BASE_STORAGE_KEY"],
@@ -27,12 +26,12 @@ describe("ZeylunaIntents", () => {
   });
 
   it("hands a voice chat to the module that reads it", () => {
-    const swift = read("ios-intents/ZeylunaIntents.swift");
-    const module = read("modules/zeyluna-voice-chat/ios/ZeylunaVoiceChatModule.swift");
-    expect(swift).toContain('"zeyluna.pending_voice_chat"');
-    expect(module).toContain('"zeyluna.pending_voice_chat"');
+    const swift = read("ios-intents/RakazoIntents.swift");
+    const module = read("modules/rakazo-voice-chat/ios/RakazoVoiceChatModule.swift");
+    expect(swift).toContain('"rakazo.pending_voice_chat"');
+    expect(module).toContain('"rakazo.pending_voice_chat"');
     for (const source of [swift, module]) {
-      expect(source).toContain('Notification.Name("ZeylunaPendingVoiceChat")');
+      expect(source).toContain('Notification.Name("RakazoPendingVoiceChat")');
     }
   });
 
@@ -47,18 +46,18 @@ describe("withAppIntents prebuild", () => {
     const files = new Set();
     const copied = [];
     const added = [];
-    const widgetSettings = { PRODUCT_NAME: '"ZeylunaWidgets"' };
+    const widgetSettings = { PRODUCT_NAME: '"RakazoWidgets"' };
     const config = {
       version: "2.0.0",
       ios: { bundleIdentifier: "com.example.app", buildNumber: "7" },
       modRequest: { projectRoot: "/project", platformProjectRoot: "/project/ios" },
       modResults: {
         hasFile: (file) => files.has(file),
-        pbxTargetByName: (name) => (name === "ZeylunaWidgets" ? {} : undefined),
+        pbxTargetByName: (name) => (name === "RakazoWidgets" ? {} : undefined),
         pbxNativeTargetSection: () => ({
-          "app-target": { name: "Zeyluna AI" },
-          "app-target_comment": "Zeyluna AI",
-          "widget-target": { name: '"ZeylunaWidgets"' },
+          "app-target": { name: "Rakazo" },
+          "app-target_comment": "Rakazo",
+          "widget-target": { name: '"RakazoWidgets"' },
         }),
         pbxXCBuildConfigurationSection: () => ({ widget: { buildSettings: widgetSettings } }),
       },
@@ -86,7 +85,7 @@ describe("withAppIntents prebuild", () => {
             withXcodeProject: (value, mod) => mod(value),
             IOSConfig: {
               XcodeUtils: {
-                getProjectName: () => "Zeyluna AI",
+                getProjectName: () => "Rakazo",
                 addBuildSourceFileToGroup: (input) => {
                   // Like the real helper, a file already in its group is skipped.
                   const key = `${input.groupName}/${input.filepath}`;
@@ -101,40 +100,50 @@ describe("withAppIntents prebuild", () => {
       },
     });
     module.exports(config);
+    config.ios.bundleIdentifier = "com.example.rebuilt";
     module.exports(config);
-    expect(plist.modResults.ZeylunaDefaultApiBase).toBe("https://api.example.test");
+    expect(plist.modResults.RakazoDefaultApiBase).toBe("https://api.example.test");
     expect(plist.modResults.UIBackgroundModes).toEqual(["audio"]);
     expect(copied).toContainEqual([
-      join(mobile, "ios-intents/ZeylunaIntents.swift"),
-      "/project/ios/Zeyluna AI/ZeylunaIntents.swift",
+      join(mobile, "ios-intents/RakazoIntents.swift"),
+      "/project/ios/Rakazo/RakazoIntents.swift",
     ]);
     expect(added.map((input) => input.filepath)).toEqual([
-      "Zeyluna AI/ZeylunaIntents.swift",
-      "Zeyluna AI/VoiceMessageRecorder.swift",
-      "Zeyluna AI/VoiceMessageActivity.swift",
-      "ZeylunaWidgets.swift",
+      "Rakazo/RakazoIntents.swift",
+      "Rakazo/VoiceMessageRecorder.swift",
+      "Rakazo/VoiceMessageActivity.swift",
+      "RakazoWidgets.swift",
+      "HomeBots.swift",
+      "PageWidget.swift",
+      "PageWidgetStore.swift",
       "WorkLiveActivity.swift",
       "VoiceMessageActivity.swift",
       "WorkActivityAttributes.swift",
     ]);
     // An existing widget target still gets every source, in its own group and build phase.
     expect(added.slice(3).every((input) => input.targetUuid === "widget-target")).toBe(true);
-    expect(added.slice(3).every((input) => input.groupName === "ZeylunaWidgets")).toBe(true);
+    expect(added.slice(3).every((input) => input.groupName === "RakazoWidgets")).toBe(true);
     expect(widgetSettings).toMatchObject({
+      CODE_SIGN_ENTITLEMENTS: "RakazoWidgets/RakazoWidgets.entitlements",
+      RAKAZO_APP_ID: "com.example.rebuilt",
+      PRODUCT_BUNDLE_IDENTIFIER: '"com.example.rebuilt.widgets"',
       CURRENT_PROJECT_VERSION: "7",
       MARKETING_VERSION: "2.0.0",
     });
   });
 });
 
-describe("voice message Live Activity", () => {
+describe("widget extension", () => {
   // EAS signs only the extensions app.json lists, under the bundle id the plugin gives them.
   it("lists the widget extension for EAS signing", () => {
     const app = JSON.parse(read("app.json")).expo;
     const extension = app.extra.eas.build.experimental.ios.appExtensions.find(
-      ({ targetName }) => targetName === "ZeylunaWidgets",
+      ({ targetName }) => targetName === "RakazoWidgets",
     );
     expect(read("plugins/with-app-intents.js")).toContain(`"${extension.targetName}"`);
     expect(extension.bundleIdentifier).toBe(`${app.ios.bundleIdentifier}.widgets`);
+    expect(extension.entitlements["com.apple.security.application-groups"]).toEqual([
+      `group.${app.ios.bundleIdentifier}`,
+    ]);
   });
 });

@@ -1,4 +1,4 @@
-import type { Bot } from "@zeyluna/contracts";
+import type { Bot } from "@rakazo/contracts";
 import { chatThreadKey, composerDraftKey } from "../composer/composer-draft-key.js";
 import { newClientId } from "../primitives/client-id.js";
 

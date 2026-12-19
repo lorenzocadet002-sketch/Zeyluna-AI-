@@ -1,4 +1,4 @@
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { provisionComputer } from "../computers/computer-lifecycle.js";
 import { egressRefused } from "../network/network-address.js";
@@ -208,7 +208,7 @@ describe("HTTP watch transport diagnostics", () => {
   let sink: ReturnType<typeof createTestSink>;
   beforeEach(() => {
     sink = createTestSink();
-    installLogger(createLogger({ service: "zeyluna-worker", sinks: [sink] }));
+    installLogger(createLogger({ service: "rakazo-worker", sinks: [sink] }));
   });
 
   it.each([

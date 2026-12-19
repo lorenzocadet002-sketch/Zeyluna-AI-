@@ -1,15 +1,15 @@
 import { createHash, createHmac } from "node:crypto";
-import type { JobPublisher } from "@zeyluna/adapter-kit";
-import { taskCallbackJob } from "@zeyluna/adapter-kit";
-import type { PublicTask, TaskCallbackBody } from "@zeyluna/contracts";
+import type { JobPublisher } from "@rakazo/adapter-kit";
+import { taskCallbackJob } from "@rakazo/adapter-kit";
+import type { PublicTask, TaskCallbackBody } from "@rakazo/contracts";
 import {
   TASK_CALLBACK_DELIVERY_HEADER,
   TASK_CALLBACK_SIGNATURE_HEADER,
   taskSettled,
-} from "@zeyluna/contracts";
-import { ClientError } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { isEgressRefused } from "../network/network-address.js";
 import type { SafeWebFetchOptions } from "../web/web-ssrf.js";
 import { assertSafeWebUrl, fetchSafeHttpRequest } from "../web/web-ssrf.js";
@@ -57,7 +57,7 @@ export async function assertCallbackUrl(
 
 /** The key every callback secret is derived from, so no callback secret is stored. */
 export function taskCallbackRootKey(encryptionKey: string): string {
-  return createHmac("sha256", encryptionKey).update("zeyluna:task-callback:v1").digest("hex");
+  return createHmac("sha256", encryptionKey).update("rakazo:task-callback:v1").digest("hex");
 }
 
 /**

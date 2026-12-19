@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { isDeepStrictEqual } from "node:util";
-import type { AdapterContext, ConnectorCall } from "@zeyluna/adapter-kit";
+import type { AdapterContext, ConnectorCall } from "@rakazo/adapter-kit";
 import { describe, expect, it } from "vitest";
 import type { EvalCase, Evidence } from "./cases.js";
 import {
@@ -81,14 +80,14 @@ const judgeDown: EvalJudge = async () => {
 };
 
 describe("eval web", () => {
-  it("serves this checkout's docs at the docs URLs the Zeyluna AI skill links", async () => {
+  it("serves this checkout's docs at the docs URLs the Rakazo skill links", async () => {
     const web = evalWeb();
     const page = await web.fetch(
-      { url: "https://zeyluna.com/docs/account.md" },
+      { url: "https://rakazo.com/docs/account.md" },
       {} as AdapterContext,
     );
     expect(page.text).toContain("Settings → Billing");
-    const home = await web.fetch({ url: "https://zeyluna.com/docs.md" }, {} as AdapterContext);
+    const home = await web.fetch({ url: "https://rakazo.com/docs.md" }, {} as AdapterContext);
     expect(home.text).not.toBe(web.fetchResult.text);
     const other = await web.fetch({ url: "https://example.test/x" }, {} as AdapterContext);
     expect(other.text).toBe(web.fetchResult.text);
@@ -465,7 +464,7 @@ const PRODUCT_EVIDENCE: Record<string, (e: Evidence, reviewed: Record<string, st
     });
     e.files["results/watched-release.txt"] = file!;
   },
-  "zeyluna-development-bot": conversation,
+  "rakazo-development-bot": conversation,
   "describe-image-url": (e, { reply }) => {
     e.toolCalls.push({
       step: 1,
@@ -474,7 +473,7 @@ const PRODUCT_EVIDENCE: Record<string, (e: Evidence, reviewed: Record<string, st
     });
     e.text = reply!;
   },
-  "what-is-zeyluna": conversation,
+  "what-is-rakazo": conversation,
 };
 /** Every reviewed example that is a product case's own judge input, with the evidence behind it. */
 const PRODUCT_REVIEWED = PRODUCT_JUDGE_CALIBRATION.flatMap((anchor) =>

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { ORPCError } from "@orpc/server";
-import type { AdapterContext } from "@zeyluna/adapter-kit";
-import type { ComputerExecutionLease } from "@zeyluna/adapters";
+import type { AdapterContext } from "@rakazo/adapter-kit";
+import type { ComputerExecutionLease } from "@rakazo/adapters";
 import {
   acquireComputerExecutionLease,
   anotherPersonHoldsControl,
@@ -27,17 +27,17 @@ import {
   scheduleComputerControlExpiry,
   scheduleComputerSleep,
   screenLeaseIdForRun,
-} from "@zeyluna/adapters";
-import type { Actor, ComputerStatus } from "@zeyluna/contracts";
-import { COMPUTER_CONTROL_ALREADY_HELD } from "@zeyluna/contracts";
+} from "@rakazo/adapters";
+import type { Actor, ComputerStatus } from "@rakazo/contracts";
+import { COMPUTER_CONTROL_ALREADY_HELD } from "@rakazo/contracts";
 import {
   ACTIVE_RUN_STATUSES,
   ClientError,
   controlAfterPause,
   RELEASED_CONTROL,
   stoppedComputer,
-} from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import {
   createRepos,
   IsolationError,
@@ -45,8 +45,8 @@ import {
   recordComputerRunEnd,
   runsOnComputer,
   spaceIsShared,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import type { RouterDeps } from "../router.js";
 import { computerContext } from "../routes/shared.js";
 import { resolveComputerWork, toComputerStatus } from "./computer-status.js";

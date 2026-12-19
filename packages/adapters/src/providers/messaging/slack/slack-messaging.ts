@@ -5,7 +5,7 @@ import type {
   MessagingCapabilities,
   MessagingInboundMessage,
   MessagingOutbound,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import type { Adapter } from "chat";
 import { convertEmojiPlaceholders } from "chat";
 import { boundInboundMarkdown } from "../../../messaging/chat-sdk-surface.js";

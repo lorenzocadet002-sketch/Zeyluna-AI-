@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
-# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
-src="$root/zeyluna-install.sh"
+src="$root/install-images.sh"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 set +e
 out="$(bash "$src" --not-a-flag 2>&1)"
 code=$?
 set -e
 [[ "$code" -eq 2 ]] || fail "expected exit 2 for unknown flag, got $code"
-[[ "$out" == *"Usage: bash zeyluna-install.sh"* ]] || fail "usage missing from stderr"
+[[ "$out" == *"Usage: bash install-images.sh"* ]] || fail "usage missing from stderr"
 bash -n "$src" || fail "bash -n failed"
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/install-images-smoke.XXXXXX")"
@@ -118,6 +117,25 @@ for a in "$@"; do
   fi
   prev="$a"
 done
+if [[ -n "$out" && " $* " == *"/info/refs?"* ]]; then
+  [[ "${STUB_REFS:-}" != fail ]] || exit 22
+  if [[ -n "${STUB_REFS:-}" ]]; then
+    printf '%s\n' "$STUB_REFS" > "$out"
+    exit 0
+  fi
+  # A ref listing: numeric order must beat text order; prereleases, peeled tags and branches whose
+  # names end like a tag are skipped.
+  cat > "$out" <<'REFS'
+0040aaaa refs/tags/v0.9.1
+003faaaa refs/tags/v0.10.0
+0046aaaa refs/tags/v0.10.0^{}
+0045aaaa refs/tags/v0.11.0-rc.1
+003eaaaa refs/tags/v0.7.0
+0035aaaa refs/heads/main
+0048aaaa refs/heads/x/refs/tags/v9.0.0
+REFS
+  exit 0
+fi
 if [[ -n "$out" ]]; then
   printf 'stub-download\n' > "$out"
   exit 0
@@ -174,11 +192,11 @@ offline_out="$(run_install "$tmp/offline" --offline 2>&1)"
 offline_code=$?
 set -e
 [[ "$offline_code" -eq 0 ]] || fail "--offline exited $offline_code: $offline_out"
-[[ "$offline_out" != *"Usage: bash zeyluna-install.sh"* ]] || fail "--offline was rejected as unknown"
+[[ "$offline_out" != *"Usage: bash install-images.sh"* ]] || fail "--offline was rejected as unknown"
 [[ "$offline_out" == *"Using local docker-compose.images.yml"* ]] || fail "--offline did not keep local compose file"
 [[ "$offline_out" == *"Using local .env.images.example"* ]] || fail "--offline did not keep local env example"
 [[ "$offline_out" == *"Skipping image pull"* ]] || fail "--offline did not skip image pull"
-[[ "$offline_out" == *"Zeyluna AI is starting"* ]] || fail "--offline did not start"
+[[ "$offline_out" == *"Rakazo is starting"* ]] || fail "--offline did not start"
 [[ ! -s "$tmp/offline/curl.log" ]] || fail "--offline should not curl when files are local: $(cat "$tmp/offline/curl.log")"
 has_compose_pull "$tmp/offline" && fail "--offline should not run compose pull"
 has_up_pull_never "$tmp/offline" || fail "--offline should pass --pull never to compose up: $(cat "$tmp/offline/docker.log")"
@@ -212,7 +230,7 @@ pull_never_out="$(run_install "$tmp/pull-never" --pull-never 2>&1)"
 pull_never_code=$?
 set -e
 [[ "$pull_never_code" -eq 0 ]] || fail "--pull-never exited $pull_never_code: $pull_never_out"
-[[ "$pull_never_out" != *"Usage: bash zeyluna-install.sh"* ]] || fail "--pull-never was rejected as unknown"
+[[ "$pull_never_out" != *"Usage: bash install-images.sh"* ]] || fail "--pull-never was rejected as unknown"
 [[ "$pull_never_out" == *"Skipping image pull"* ]] || fail "--pull-never did not skip image pull"
 has_compose_pull "$tmp/pull-never" && fail "--pull-never should not run compose pull"
 has_up_pull_never "$tmp/pull-never" || fail "--pull-never should pass --pull never to compose up"
@@ -232,8 +250,8 @@ unset STUB_COMPOSE_UP_HELP STUB_COMPOSE_SHORT
 [[ "$old_code" -eq 0 ]] || fail "old Compose --offline exited $old_code: $old_out"
 [[ "$old_out" == *"cannot enforce pull-never on this Compose version; startup fails if an image is missing locally"* ]] \
   || fail "old Compose --offline missing soft warning: $old_out"
-[[ "$old_out" != *"Zeyluna AI setup failed:"* ]] || fail "old Compose --offline should not hard-fail: $old_out"
-[[ "$old_out" == *"Zeyluna AI is starting"* ]] || fail "old Compose --offline should continue: $old_out"
+[[ "$old_out" != *"Rakazo setup failed:"* ]] || fail "old Compose --offline should not hard-fail: $old_out"
+[[ "$old_out" == *"Rakazo is starting"* ]] || fail "old Compose --offline should continue: $old_out"
 has_compose_pull "$tmp/old" && fail "old Compose --offline should not run compose pull"
 if grep -F -e ' --pull never' "$tmp/old/docker.log" >/dev/null; then
   fail "old Compose up should not receive --pull never: $(cat "$tmp/old/docker.log")"
@@ -273,54 +291,82 @@ grep -qF -e '-f docker-compose.override.yml up' "$tmp/unpassed/docker.log" ||
   fail "compose up did not layer the override: $(cat "$tmp/unpassed/docker.log")"
 
 # The Compose files come from the pinned release, whichever way the tag was pinned.
-unset ZEYLUNA_IMAGE_TAG
+unset RAKAZO_IMAGE_TAG
 download_ref() {
   local name="$1" image_tag="${2:-}"
   shift 2
   setup_work "$tmp/$name"
   (
-    [[ -z "$image_tag" ]] || export ZEYLUNA_IMAGE_TAG="$image_tag"
+    [[ -z "$image_tag" ]] || export RAKAZO_IMAGE_TAG="$image_tag"
     run_install "$tmp/$name" "$@" >/dev/null 2>&1
   ) || fail "$name install failed"
-  grep -F 'docker-compose.images.yml' "$tmp/$name/curl.log" | grep -oE 'zeyluna/[^/]+/infra/compose' | sort -u
+  grep -F 'docker-compose.images.yml' "$tmp/$name/curl.log" | grep -oE 'rakazo/[^/]+/infra/compose' | sort -u
 }
 ref="$(download_ref untagged "")"
-[[ "$ref" == "zeyluna/main/infra/compose" ]] || fail "no pin should use main, got: $ref"
+[[ "$ref" == "rakazo/v0.10.0/infra/compose" ]] || fail "no pin should use the newest stable release, got: $ref"
+ref="$(download_ref shell-latest latest)"
+[[ "$ref" == "rakazo/v0.10.0/infra/compose" ]] || fail "latest should use the newest stable release, got: $ref"
+setup_work "$tmp/no-release"
+if (export STUB_REFS=fail; run_install "$tmp/no-release" >"$tmp/no-release/out" 2>&1); then
+  fail "latest without a readable release list should stop"
+fi
+grep -qF 'could not find the latest release' "$tmp/no-release/out" ||
+  fail "a failed release lookup should say so: $(cat "$tmp/no-release/out")"
+! grep -qF 'docker-compose.images.yml' "$tmp/no-release/curl.log" ||
+  fail "a failed release lookup must not fall back to main: $(cat "$tmp/no-release/curl.log")"
+setup_work "$tmp/no-stable"
+if (export STUB_REFS='0045aaaa refs/tags/v0.11.0-rc.1'; run_install "$tmp/no-stable" >/dev/null 2>&1); then
+  fail "latest with no stable release should stop"
+fi
 ref="$(download_ref shell-pin v0.8.0)"
-[[ "$ref" == "zeyluna/v0.8.0/infra/compose" ]] || fail "shell pin should use its tag, got: $ref"
+[[ "$ref" == "rakazo/v0.8.0/infra/compose" ]] || fail "shell pin should use its tag, got: $ref"
 ref="$(download_ref shell-edge edge)"
-[[ "$ref" == "zeyluna/main/infra/compose" ]] || fail "edge should use main, got: $ref"
+[[ "$ref" == "rakazo/main/infra/compose" ]] || fail "edge should use main, got: $ref"
 ref="$(download_ref shell-custom v0.8.0-custom)"
-[[ "$ref" == "zeyluna/main/infra/compose" ]] || fail "a tag that is not a release should use main, got: $ref"
+[[ "$ref" == "rakazo/main/infra/compose" ]] || fail "a tag that is not a release should use main, got: $ref"
+
+# The updater pins commits, whose Compose files are at that commit. A fork's commits are not here.
+commit=0123456789abcdef0123456789abcdef01234567
+ref="$(download_ref shell-commit "sha-$commit")"
+[[ "$ref" == "rakazo/$commit/infra/compose" ]] || fail "a commit pin should use its commit, got: $ref"
+ref="$(export RAKAZO_IMAGE=ghcr.io/example/rakazo/app; download_ref fork-commit "sha-$commit")"
+[[ "$ref" == "rakazo/main/infra/compose" ]] || fail "a fork's commit pin should use main, got: $ref"
 
 setup_work "$tmp/env-pin"
-printf 'ZEYLUNA_IMAGE_TAG=edge\nexport ZEYLUNA_IMAGE_TAG="v0.7.0" # pinned\r\n' >> "$tmp/env-pin/cwd/.env"
+printf 'RAKAZO_IMAGE_TAG=edge\nexport RAKAZO_IMAGE_TAG="v0.7.0" # pinned\r\n' >> "$tmp/env-pin/cwd/.env"
 run_install "$tmp/env-pin" >/dev/null 2>&1 || fail "env-pin install failed"
-grep -qF 'zeyluna/v0.7.0/infra/compose/docker-compose.images.yml' "$tmp/env-pin/curl.log" ||
+grep -qF 'rakazo/v0.7.0/infra/compose/docker-compose.images.yml' "$tmp/env-pin/curl.log" ||
   fail ".env pin should use its tag: $(cat "$tmp/env-pin/curl.log")"
 
 setup_work "$tmp/shell-wins"
-printf 'ZEYLUNA_IMAGE_TAG=v0.7.0\n' >> "$tmp/shell-wins/cwd/.env"
-(export ZEYLUNA_IMAGE_TAG=v0.8.0; run_install "$tmp/shell-wins" >/dev/null 2>&1) || fail "shell-wins install failed"
-grep -qF 'zeyluna/v0.8.0/infra/compose/docker-compose.images.yml' "$tmp/shell-wins/curl.log" ||
+printf 'RAKAZO_IMAGE_TAG=v0.7.0\n' >> "$tmp/shell-wins/cwd/.env"
+(export RAKAZO_IMAGE_TAG=v0.8.0; run_install "$tmp/shell-wins" >/dev/null 2>&1) || fail "shell-wins install failed"
+grep -qF 'rakazo/v0.8.0/infra/compose/docker-compose.images.yml' "$tmp/shell-wins/curl.log" ||
   fail "the shell should win over .env, as in Compose: $(cat "$tmp/shell-wins/curl.log")"
 
 setup_work "$tmp/env-spaces"
-printf "ZEYLUNA_IMAGE_TAG=v0.6.0\\nexport ZEYLUNA_IMAGE_TAG = 'v0.7.0'\\n" >> "$tmp/env-spaces/cwd/.env"
+printf "RAKAZO_IMAGE_TAG=v0.6.0\\nexport RAKAZO_IMAGE_TAG = 'v0.7.0'\\n" >> "$tmp/env-spaces/cwd/.env"
 run_install "$tmp/env-spaces" >/dev/null 2>&1 || fail "env-spaces install failed"
-grep -qF 'zeyluna/v0.7.0/infra/compose/docker-compose.images.yml' "$tmp/env-spaces/curl.log" ||
+grep -qF 'rakazo/v0.7.0/infra/compose/docker-compose.images.yml' "$tmp/env-spaces/curl.log" ||
   fail ".env pin with spaces should use its tag: $(cat "$tmp/env-spaces/curl.log")"
 
 setup_work "$tmp/shell-empty"
-printf 'ZEYLUNA_IMAGE_TAG=v0.7.0\n' >> "$tmp/shell-empty/cwd/.env"
-(export ZEYLUNA_IMAGE_TAG=; run_install "$tmp/shell-empty" >/dev/null 2>&1) || fail "shell-empty install failed"
-grep -qF 'zeyluna/main/infra/compose/docker-compose.images.yml' "$tmp/shell-empty/curl.log" ||
-  fail "an empty shell value should win over .env, as in Compose: $(cat "$tmp/shell-empty/curl.log")"
+printf 'RAKAZO_IMAGE_TAG=v0.7.0\n' >> "$tmp/shell-empty/cwd/.env"
+(export RAKAZO_IMAGE_TAG=; run_install "$tmp/shell-empty" >/dev/null 2>&1) || fail "shell-empty install failed"
+grep -qF 'rakazo/v0.10.0/infra/compose/docker-compose.images.yml' "$tmp/shell-empty/curl.log" ||
+  fail "an empty shell value should win over .env and mean latest, as in Compose: $(cat "$tmp/shell-empty/curl.log")"
+
+setup_work "$tmp/slash-mirror"
+if (export RAKAZO_DOWNLOAD_BASE=/; run_install "$tmp/slash-mirror" >"$tmp/slash-mirror/out" 2>&1); then
+  fail "a mirror that trims to nothing should be rejected"
+fi
+grep -qF 'must use https' "$tmp/slash-mirror/out" || fail "a bare / mirror should be rejected: $(cat "$tmp/slash-mirror/out")"
+[[ ! -s "$tmp/slash-mirror/curl.log" ]] || fail "a rejected mirror must not download: $(cat "$tmp/slash-mirror/curl.log")"
 
 setup_work "$tmp/mirror"
-printf 'ZEYLUNA_IMAGE_TAG=v0.7.0\n' >> "$tmp/mirror/cwd/.env"
-(export ZEYLUNA_DOWNLOAD_BASE=https://mirror.example/compose; run_install "$tmp/mirror" >/dev/null 2>&1) || fail "mirror install failed"
+printf 'RAKAZO_IMAGE_TAG=v0.7.0\n' >> "$tmp/mirror/cwd/.env"
+(export RAKAZO_DOWNLOAD_BASE=https://mirror.example/compose; run_install "$tmp/mirror" >/dev/null 2>&1) || fail "mirror install failed"
 grep -qF 'https://mirror.example/compose/docker-compose.images.yml' "$tmp/mirror/curl.log" ||
-  fail "ZEYLUNA_DOWNLOAD_BASE should win: $(cat "$tmp/mirror/curl.log")"
+  fail "RAKAZO_DOWNLOAD_BASE should win: $(cat "$tmp/mirror/curl.log")"
 
 echo "ok"

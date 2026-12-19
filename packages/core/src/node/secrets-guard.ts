@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 export const DEV_AUTH_SECRET_PLACEHOLDER = "dev-secret-change-me-please-32chars";
 export const DEV_ENCRYPTION_KEY_PLACEHOLDER = "dev-encryption-key";
 export const DEV_SUPERVISOR_TOKEN_PLACEHOLDER = "dev-supervisor-token-change-me-32chars";
@@ -13,7 +12,7 @@ const DEV_MEETING_SIGNING_KEY = "test-only-meeting-signing-key-change-before-pro
 const EXAMPLE_ENCRYPTION_KEY_PLACEHOLDER = "replace-with-64-random-hex-characters";
 
 const RUNTIME_SECRETS_ERROR =
-  "Set BETTER_AUTH_SECRET and ENCRYPTION_KEY to long random strings before starting Zeyluna AI outside local development or tests.";
+  "Set BETTER_AUTH_SECRET and ENCRYPTION_KEY to long random strings before starting Rakazo outside local development or tests.";
 
 const DEDICATED_SECRET_PLACEHOLDERS = new Set([
   DEV_SUPERVISOR_TOKEN_PLACEHOLDER,
@@ -24,7 +23,7 @@ const DEDICATED_SECRET_PLACEHOLDERS = new Set([
 ]);
 
 export function isDevSecretAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
-  if (env.ZEYLUNA_ALLOW_DEV_SECRETS === "1") return true;
+  if (env.RAKAZO_ALLOW_DEV_SECRETS === "1") return true;
   if (env.VITEST === "true" || env.VITEST === "1") return true;
   const nodeEnv = env.NODE_ENV;
   return nodeEnv === "development" || nodeEnv === "test";
@@ -34,14 +33,14 @@ export function isDevSecretAllowed(env: NodeJS.ProcessEnv = process.env): boolea
  * `CONTENT_ENCRYPTION=on|off`: whether new content is encrypted at rest. Reads
  * decrypt existing ciphertext either way, so switching off never strands data.
  * Unset, it is on, except in local development (`NODE_ENV=development` or
- * `ZEYLUNA_ALLOW_DEV_SECRETS=1`). Tests keep the server default.
+ * `RAKAZO_ALLOW_DEV_SECRETS=1`). Tests keep the server default.
  */
 export function resolveContentEncryption(env: NodeJS.ProcessEnv = process.env): boolean {
   const value = env.CONTENT_ENCRYPTION?.trim().toLowerCase();
   if (value === "on") return true;
   if (value === "off") return false;
   if (value) throw new Error('CONTENT_ENCRYPTION must be "on" or "off".');
-  return env.NODE_ENV !== "development" && env.ZEYLUNA_ALLOW_DEV_SECRETS !== "1";
+  return env.NODE_ENV !== "development" && env.RAKAZO_ALLOW_DEV_SECRETS !== "1";
 }
 
 export function resolveAuthSecret(env: NodeJS.ProcessEnv = process.env): string {
@@ -139,11 +138,11 @@ export function resolveScreenProxySecret(env: NodeJS.ProcessEnv = process.env): 
  */
 export function resolveUpdaterToken(env: NodeJS.ProcessEnv = process.env): string {
   return resolveDedicatedSecret(env, {
-    name: "ZEYLUNA_UPDATER_TOKEN",
+    name: "RAKAZO_UPDATER_TOKEN",
     conflicts: ["BETTER_AUTH_SECRET", "SANDBOX_SUPERVISOR_TOKEN", "SCREEN_PROXY_SECRET"],
-    missingMessage: "Set ZEYLUNA_UPDATER_TOKEN to a dedicated random updater credential.",
+    missingMessage: "Set RAKAZO_UPDATER_TOKEN to a dedicated random updater credential.",
     conflictMessage:
-      "ZEYLUNA_UPDATER_TOKEN must differ from BETTER_AUTH_SECRET, SANDBOX_SUPERVISOR_TOKEN, and SCREEN_PROXY_SECRET.",
+      "RAKAZO_UPDATER_TOKEN must differ from BETTER_AUTH_SECRET, SANDBOX_SUPERVISOR_TOKEN, and SCREEN_PROXY_SECRET.",
   });
 }
 
@@ -153,9 +152,10 @@ export function resolveUpdaterToken(env: NodeJS.ProcessEnv = process.env): strin
  * Same XOR rationale as `hasValidBearerToken` below.
  */
 export function timingSafeStringEqual(supplied: string | undefined, expected: string): boolean {
+  if (supplied === undefined) return false;
   const encoder = new TextEncoder();
   const actual = encoder.encode(expected);
-  const candidate = encoder.encode(supplied ?? "");
+  const candidate = encoder.encode(supplied);
   if (actual.length !== candidate.length) return false;
   let difference = 0;
   for (let index = 0; index < actual.length; index += 1) {
@@ -168,13 +168,13 @@ export function timingSafeStringEqual(supplied: string | undefined, expected: st
  * Constant-time bearer comparison, shared by every privileged sidecar.
  *
  * Deliberately not `node:crypto`'s `timingSafeEqual`: this module is reachable from the web bundle
- * through `@zeyluna/core`, and importing `node:crypto` here fails the production Vite build. The XOR
+ * through `@rakazo/core`, and importing `node:crypto` here fails the production Vite build. The XOR
  * accumulation inspects every byte no matter where the first difference falls. Length is compared
  * first because a length mismatch is already observable from the response.
  */
 export function hasValidBearerToken(authorization: string | undefined, expectedToken: string) {
   const supplied =
-    authorization?.slice(0, 7).toLowerCase() === "bearer " ? authorization.slice(7) : "";
+    authorization?.slice(0, 7).toLowerCase() === "bearer " ? authorization.slice(7) : undefined;
   return timingSafeStringEqual(supplied, expectedToken);
 }
 

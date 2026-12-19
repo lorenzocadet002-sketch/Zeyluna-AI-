@@ -4,7 +4,7 @@ import type { WriteStream } from "node:fs";
 import { createWriteStream } from "node:fs";
 import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { bestEffort } from "@zeyluna/logging";
+import { bestEffort } from "@rakazo/logging";
 
 const STOP_GRACE_MS = 10_000;
 const STABLE_RUN_MS = 60_000;
@@ -113,6 +113,7 @@ export class Service {
     timeoutMs: number,
     signal: AbortSignal,
   ): Promise<void> {
+    if (signal.aborted) return Promise.reject(new Error("aborted"));
     return new Promise((resolve, reject) => {
       const done = (error?: Error) => {
         clearTimeout(timer);

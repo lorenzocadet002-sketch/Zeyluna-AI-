@@ -2,10 +2,11 @@ import {
   ModelAccountError,
   ModelOutputError,
   SandboxAllowanceUsedError,
+  SandboxDiskTooLargeError,
   SandboxProviderAccountError,
   SandboxRateLimitError,
   TransientModelError,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   BACKGROUND_HELPER_TRIGGER,
   containsSecret,
@@ -15,10 +16,10 @@ import {
   parseModelFallbackFailure,
   redactSecrets,
   userRunError,
-} from "@zeyluna/core";
-import { isDatabaseUnavailable, retryWhileDatabaseUnavailable } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
-import { sanitizedError } from "@zeyluna/logging/monitoring";
+} from "@rakazo/core";
+import { isDatabaseUnavailable, retryWhileDatabaseUnavailable } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
+import { sanitizedError } from "@rakazo/logging/monitoring";
 import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
 import {
   backOffRoutineAfterAccountError,
@@ -276,7 +277,9 @@ export async function failRun(
       (error instanceof TransientModelError ||
         error instanceof ModelAccountError ||
         error instanceof ModelOutputError)) ||
-      error instanceof SandboxAllowanceUsedError)
+      error instanceof SandboxAllowanceUsedError ||
+      error instanceof SandboxDiskTooLargeError ||
+      computerNeedsRecovery(error))
   ) {
     await pauseRoutineAfterRepeatedFailures(deps, {
       routineId: run.routineId,

@@ -1,11 +1,11 @@
-import { nextWaitUnit } from "@zeyluna/core/call-client";
+import { nextWaitUnit } from "@rakazo/core/call-client";
 import type { AudioPlayer } from "expo-audio";
 import * as SecureStore from "expo-secure-store";
 import { activateVoiceAudio, callAudioActive } from "../voice/voice";
 
-export const CALL_SOUNDS_KEY = "zeyluna.call-sounds";
-export const WAIT_SOUND_KEY = "zeyluna.wait-sound";
-export const CALL_GREETING_KEY = "zeyluna.call-greeting";
+export const CALL_SOUNDS_KEY = "rakazo.call-sounds";
+export const WAIT_SOUND_KEY = "rakazo.wait-sound";
+export const CALL_GREETING_KEY = "rakazo.call-greeting";
 
 export type CallCue = "start" | "end";
 

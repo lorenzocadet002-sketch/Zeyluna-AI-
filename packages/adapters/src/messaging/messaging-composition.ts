@@ -1,5 +1,5 @@
-import type { MessagingSurface, SecretStore } from "@zeyluna/adapter-kit";
-import type { PrismaClient } from "@zeyluna/db";
+import type { MessagingSurface, SecretStore } from "@rakazo/adapter-kit";
+import type { PrismaClient } from "@rakazo/db";
 import { SlackInstallProvider } from "../providers/messaging/slack/slack-install-provider.js";
 import type { SecretCleanupDeps } from "../secrets/secret-cleanup.js";
 import { InstalledMessagingSurface } from "./installed-messaging-surface.js";

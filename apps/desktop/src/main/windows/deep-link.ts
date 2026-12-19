@@ -1,13 +1,13 @@
-import { DESKTOP_MCP_OAUTH_STATE_PREFIX } from "@zeyluna/contracts";
-import { isBotChatRouteId, isReservedAppSegment } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging";
+import { DESKTOP_MCP_OAUTH_STATE_PREFIX } from "@rakazo/contracts";
+import { isBotChatRouteId, isReservedAppSegment } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging";
 import type { BrowserWindow } from "electron";
-
 import { sessionPartitionForServerUrl } from "../setup/setup-config.js";
+import { isOfflineRecovering } from "./offline-recovery.js";
 
-export const DEEP_LINK_SCHEME = "zeyluna";
+export const DEEP_LINK_SCHEME = "rakazo";
 
-const BOT_LINK = /^zeyluna:\/\/app\/([^/?#]+)(?:[?#].*)?$/i;
+const BOT_LINK = /^rakazo:\/\/app\/([^/?#]+)(?:[?#].*)?$/i;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: reject raw controls before URL normalization.
 const CONTROL_OR_WHITESPACE = /[\u0000-\u0020\u007f\s]/u;
 
@@ -33,8 +33,8 @@ export type ParsedMcpOAuthLink = {
 };
 
 // Windows can add a root slash when launching the protocol handler.
-const SSO_LINK = /^zeyluna:\/\/sso\/?(?:[?#].*)?$/i;
-const MCP_OAUTH_LINK = /^zeyluna:\/\/mcp-oauth\/?(?:[?#].*)?$/i;
+const SSO_LINK = /^rakazo:\/\/sso\/?(?:[?#].*)?$/i;
+const MCP_OAUTH_LINK = /^rakazo:\/\/mcp-oauth\/?(?:[?#].*)?$/i;
 const SSO_NONCE = /^[a-zA-Z0-9_-]{1,64}$/;
 const SSO_CODE = /^[a-zA-Z0-9_-]{1,128}$/;
 
@@ -53,13 +53,13 @@ export function parseDeepLink(raw: string): ParsedDeepLink | null {
 }
 
 export function pageAppDeepLink(server: string, botId: string, pageId: string) {
-  const url = new URL(`zeyluna://app/${encodeURIComponent(botId)}`);
+  const url = new URL(`rakazo://app/${encodeURIComponent(botId)}`);
   url.searchParams.set("page", pageId);
   url.searchParams.set("rkPageServer", sessionPartitionForServerUrl(server) ?? "");
   return url.href;
 }
 
-/** Extracts the last valid `zeyluna://` deep link from process/second-instance arguments. */
+/** Extracts the last valid `rakazo://` deep link from process/second-instance arguments. */
 export function extractDeepLinkFromArgv(argv: readonly string[]): ParsedDeepLink | null {
   return lastLink(argv, parseDeepLink);
 }
@@ -80,7 +80,7 @@ export function parseSsoLink(raw: string): ParsedSsoLink | null {
   };
 }
 
-/** Extracts the last valid `zeyluna://sso` return from process/second-instance arguments. */
+/** Extracts the last valid `rakazo://sso` return from process/second-instance arguments. */
 export function extractSsoLinkFromArgv(argv: readonly string[]): ParsedSsoLink | null {
   return lastLink(argv, parseSsoLink);
 }
@@ -99,7 +99,7 @@ export function parseMcpOAuthLink(raw: string): ParsedMcpOAuthLink | null {
   return searchParams.get("error")?.trim() ? { state, code: null } : null;
 }
 
-/** Extracts the last valid `zeyluna://mcp-oauth` return from process/second-instance arguments. */
+/** Extracts the last valid `rakazo://mcp-oauth` return from process/second-instance arguments. */
 export function extractMcpOAuthLinkFromArgv(argv: readonly string[]): ParsedMcpOAuthLink | null {
   return lastLink(argv, parseMcpOAuthLink);
 }
@@ -148,7 +148,7 @@ export function navigateWindowToDeepLink(
   deepLink: ParsedDeepLink,
   currentTargetUrl: string | null,
 ): boolean {
-  if (win.isDestroyed()) return false;
+  if (win.isDestroyed() || isOfflineRecovering(win)) return false;
   const targetUrl = resolveDeepLinkTarget(deepLink, currentTargetUrl);
   if (targetUrl === null) return false;
   const contents = win.webContents;

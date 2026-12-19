@@ -1,10 +1,10 @@
-import type { ComposerMentionBinding } from "@zeyluna/core";
+import type { ComposerMentionBinding } from "@rakazo/core";
 import {
   chatThreadKey,
   composerDraftKey,
   legacyBotDraftKey,
   validateComposerMentionBindings,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { Directory, File, Paths } from "expo-file-system";
 import { currentApiBase } from "../api/api";
 

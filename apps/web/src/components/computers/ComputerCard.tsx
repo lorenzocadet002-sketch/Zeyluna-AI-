@@ -1,15 +1,15 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import { ChatMarkdown } from "@zeyluna/chat-ui/web";
-import type { ComputerReleaseReason, MessageBlock } from "@zeyluna/contracts";
+import { ChatMarkdown } from "@rakazo/chat-ui/web";
+import type { ComputerReleaseReason, MessageBlock } from "@rakazo/contracts";
 import {
   plainTextFromMarkdown,
   TAKEOVER_COMPUTER_DONE_STATE,
   TAKEOVER_COMPUTER_PENDING_STATE,
   TAKEOVER_COMPUTER_SKIPPED_STATE,
-} from "@zeyluna/core";
-import { Button, FormActions, Skeleton, toast } from "@zeyluna/ui-web";
+} from "@rakazo/core";
+import { Button, FormActions, Skeleton, toast } from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { Laptop, Monitor } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";

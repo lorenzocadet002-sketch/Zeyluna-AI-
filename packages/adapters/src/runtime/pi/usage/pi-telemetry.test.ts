@@ -9,7 +9,7 @@ import {
   SimpleSpanProcessor,
   TracerProvider,
 } from "@opentelemetry/sdk-trace";
-import { runWithLogContext } from "@zeyluna/logging";
+import { runWithLogContext } from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { internalAgentToolResult } from "../../../approvals/approval-effect.js";
 import { MISSING_TOOL_FINAL_RESPONSE_ERROR, PiAgentRuntime } from "../pi-runtime.js";
@@ -65,6 +65,7 @@ describe("Pi OpenTelemetry", () => {
     "does not initialize or create spans with endpoint %j",
     async (endpoint) => {
       vi.stubEnv("OTEL_EXPORTER_OTLP_ENDPOINT", endpoint);
+      vi.stubEnv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", endpoint);
       vi.stubEnv("OTEL_CAPTURE_CONTENT", "true");
       expect(
         await withPiTelemetry(ids, () =>
@@ -105,17 +106,17 @@ describe("Pi OpenTelemetry", () => {
     expect(spans).toHaveLength(6);
     for (const runId of ["first", "second"]) {
       const run = spans.find(
-        (s) => s.name === "zeyluna.agent.run" && s.attributes["zeyluna.run.id"] === runId,
+        (s) => s.name === "rakazo.agent.run" && s.attributes["rakazo.run.id"] === runId,
       )!;
       const children = spans.filter(
-        (s) => s.name !== run.name && s.attributes["zeyluna.run.id"] === runId,
+        (s) => s.name !== run.name && s.attributes["rakazo.run.id"] === runId,
       );
       expect(children).toHaveLength(2);
       for (const span of children) {
         expect(span.spanContext().traceId).toBe(run.spanContext().traceId);
         expect(span.attributes).toMatchObject({
-          "zeyluna.bot.id": ids.botId,
-          "zeyluna.routine.id": ids.routineId,
+          "rakazo.bot.id": ids.botId,
+          "rakazo.routine.id": ids.routineId,
         });
       }
       const tool = children.find((s) => s.name === "pi.agent.tool")!;
@@ -168,6 +169,27 @@ describe("Pi OpenTelemetry", () => {
     );
   });
 
+  it("keeps location-capable runs out of content capture without losing spans", async () => {
+    const { output, provider } = setup(true);
+    vi.stubEnv("OTEL_CAPTURE_CONTENT", "true");
+    await withPiTelemetry({ ...ids, tools: [{ name: "get_current_location" }] }, async () => {
+      for (const key of [
+        "pi.agent.tool.result",
+        "pi.ai.prompt",
+        "pi.ai.response",
+        "pi.agent.tool.arguments",
+      ]) {
+        await withPiTelemetrySpan("fixture", {}, async (span) => {
+          recordPiTelemetryContent(span, key, { latitude: "45.500" });
+        });
+      }
+    });
+    await provider.forceFlush();
+    const spans = output.getFinishedSpans();
+    expect(spans).toHaveLength(5);
+    expect(JSON.stringify(spans.map((span) => span.attributes))).not.toContain("45.500");
+  });
+
   it("marks failures without exporting exception content and preserves the exception", async () => {
     const { output, provider } = setup();
     const error = new Error("private error with fake credential");
@@ -184,11 +206,13 @@ describe("Pi OpenTelemetry", () => {
   });
 
   it("keeps runs working when optional SDK initialization fails", async () => {
-    setup();
-    factory.mockImplementation(() => {
+    const { output } = setup();
+    factory.mockImplementationOnce(() => {
       throw new Error("invalid exporter config");
     });
     expect(await withPiTelemetry(ids, async () => "done")).toBe("done");
+    expect(await withPiTelemetry(ids, async () => "retry")).toBe("retry");
+    expect(output.getFinishedSpans()).toHaveLength(1);
   });
 
   it("maps a real Pi model stream's usage without exporting prompt or response", async () => {
@@ -321,7 +345,7 @@ describe("Pi OpenTelemetry", () => {
         failure === "provider" ? "private provider failure" : MISSING_TOOL_FINAL_RESPONSE_ERROR,
       );
       await provider.forceFlush();
-      const run = output.getFinishedSpans().find((span) => span.name === "zeyluna.agent.run")!;
+      const run = output.getFinishedSpans().find((span) => span.name === "rakazo.agent.run")!;
       expect(run.status.code).toBe(SpanStatusCode.ERROR);
       expect(run.events).toEqual([]);
       expect(JSON.stringify(run.attributes)).not.toContain("private");
@@ -432,9 +456,9 @@ describe("Pi OpenTelemetry", () => {
       expect(spans.filter((span) => span.name === "pi.ai.request")).toHaveLength(2);
       const tool = spans.find((span) => span.name === "pi.agent.tool")!;
       expect(tool.attributes).toMatchObject({
-        "zeyluna.bot.id": ids.botId,
-        "zeyluna.run.id": ids.runId,
-        "zeyluna.routine.id": ids.routineId,
+        "rakazo.bot.id": ids.botId,
+        "rakazo.run.id": ids.runId,
+        "rakazo.routine.id": ids.routineId,
         "pi.agent.tool.name": "fixture_tool",
         "pi.agent.tool.success": !failed,
       });

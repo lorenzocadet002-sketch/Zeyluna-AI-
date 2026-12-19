@@ -1,9 +1,8 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /// <reference path="./linkify-it.d.ts" />
 
-import type { MessageBlock } from "@zeyluna/contracts";
-import { httpUrl } from "@zeyluna/contracts";
-import { urlSite } from "@zeyluna/core/egress";
+import type { MessageBlock } from "@rakazo/contracts";
+import { httpUrl } from "@rakazo/contracts";
+import { urlSite } from "@rakazo/core/egress";
 import LinkifyIt from "linkify-it";
 import type { ReactNode } from "react";
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
@@ -28,7 +27,7 @@ export function markdownPageId(href: string | undefined): string | undefined {
   return href ? PAGE_URL_PATTERN.exec(href)?.[1] : undefined;
 }
 
-const MENTION_URL_PREFIX = "zeyluna-mention:";
+const MENTION_URL_PREFIX = "rakazo-mention:";
 // Ends a mention the renderer put in front of text that doesn't name the bot. An encoded id
 // never holds a `#`, so the mark can't be part of one.
 const ADDED_MENTION_MARK = "#added";
@@ -109,7 +108,7 @@ function rewriteProse(
     return text;
   }
 }
-const MODEL_MENTION_LINK = /\[([^\]\n]*)\]\(\s*<?zeyluna-mention:[^)\n]*\)/gi;
+const MODEL_MENTION_LINK = /\[([^\]\n]*)\]\(\s*<?rakazo-mention:[^)\n]*\)/gi;
 const OPENS_WITH_BLOCK = /^\s*(#|>|\||```|~~~|[$]{2,}|\\\[|[-*+]\s|\d+[.)]\s)/;
 
 function linkFirstName(
@@ -302,14 +301,18 @@ function urlLinkParts(text: string): PlainTextPart[] {
   return parts.length > 0 ? parts : [{ type: "text", value: text }];
 }
 
+function normalizeMarkdownUrl(url: string) {
+  return url.replace(/[\t\n\r]/g, "").trim();
+}
+
 export function sanitizeMarkdownUrl(url: string, allowRelative = false): string | undefined {
-  const value = url.trim();
+  const value = normalizeMarkdownUrl(url);
   const protocol = value.match(protocolPattern)?.[1]?.toLowerCase();
 
   if (protocol) return safeProtocols.has(protocol) ? value : undefined;
   if (
     allowRelative &&
-    (value.startsWith("/") ||
+    ((value.startsWith("/") && !/^\/[/\\]/.test(value)) ||
       value.startsWith("./") ||
       value.startsWith("../") ||
       value.startsWith("#"))
@@ -322,32 +325,30 @@ export function sanitizeMarkdownUrl(url: string, allowRelative = false): string 
 const httpUrlProtocols = new Set(["http:", "https:"]);
 
 function markdownLinkBase(appOrigin?: string | null) {
-  if (!appOrigin) return "https://app.invalid";
+  if (!appOrigin) return undefined;
   try {
     return new URL(appOrigin).origin;
   } catch {
-    return "https://app.invalid";
+    return undefined;
+  }
+}
+
+function externalMarkdownLink(url: string, appOrigin?: string | null): URL | undefined {
+  const value = normalizeMarkdownUrl(url);
+  if (!protocolPattern.test(value) && !/^[/\\]{2}/.test(value)) return undefined;
+  const base = markdownLinkBase(appOrigin);
+  try {
+    const parsed = new URL(value, base ?? "https://app.invalid");
+    if (!httpUrlProtocols.has(parsed.protocol)) return undefined;
+    if (parsed.origin === base) return undefined;
+    return parsed;
+  } catch {
+    return undefined;
   }
 }
 
 export function markdownLinkRequiresConfirmation(url: string, appOrigin?: string | null): boolean {
-  const value = url.trim();
-  if (!value) return false;
-  let parsed: URL;
-  try {
-    parsed = new URL(value, markdownLinkBase(appOrigin));
-  } catch {
-    return false;
-  }
-  if (!httpUrlProtocols.has(parsed.protocol)) return false;
-  const explicitDestination = /^[a-z][a-z\d+.-]*:/i.test(value) || value.startsWith("//");
-  if (!explicitDestination) return false;
-  if (!appOrigin) return true;
-  try {
-    return parsed.origin !== new URL(appOrigin).origin;
-  } catch {
-    return true;
-  }
+  return externalMarkdownLink(url, appOrigin) !== undefined;
 }
 
 /**
@@ -364,8 +365,9 @@ export function markdownLinkNeedsPrompt(
   appOrigin?: string | null,
   trustedSites: readonly string[] = [],
 ): boolean {
-  if (!markdownLinkRequiresConfirmation(url, appOrigin)) return false;
-  const site = markdownLinkSite(url);
+  const destination = externalMarkdownLink(url, appOrigin);
+  if (!destination) return false;
+  const site = markdownLinkSite(destination.href);
   return !site || !trustedSites.includes(site);
 }
 
@@ -461,7 +463,7 @@ export function linkFaviconOrigin(href: string): string | undefined {
 }
 
 /**
- * Where link icons come from. Apps load them through the Zeyluna AI API, which fetches and caches
+ * Where link icons come from. Apps load them through the Rakazo API, which fetches and caches
  * them, so a device never contacts the linked site or an icon service. `globe` is the native
  * fallback glyph; web draws its own.
  */

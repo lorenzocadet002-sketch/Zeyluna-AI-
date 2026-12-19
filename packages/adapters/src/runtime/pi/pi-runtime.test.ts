@@ -1,11 +1,7 @@
-import type { ConnectorTool } from "@zeyluna/adapter-kit";
+import type { ConnectorTool } from "@rakazo/adapter-kit";
 import { describe, expect, it } from "vitest";
-import {
-  agentToolDefinitions,
-  connectorStepNames,
-  describeToolActivity,
-  redactAskUserDetailInMessage,
-} from "./tools/pi-runtime-tools.js";
+import { agentToolDefinitions, redactAskUserDetailInMessage } from "./tools/pi-runtime-tools.js";
+import { connectorStepNames, describeToolActivity } from "./tools/tool-activity.js";
 
 describe("connector tool labels", () => {
   const search: ConnectorTool = {
@@ -82,8 +78,8 @@ describe("describeToolActivity", () => {
     expect(describeToolActivity("create_space", { name: "Customer support" })).toBe(
       "Creating space: Customer support",
     );
-    expect(describeToolActivity("web_search", { query: "zeyluna agents" })).toBe(
-      "Searching the web: zeyluna agents",
+    expect(describeToolActivity("web_search", { query: "rakazo agents" })).toBe(
+      "Searching the web: rakazo agents",
     );
     expect(describeToolActivity("web_fetch", { url: "https://example.com" })).toBe(
       "Reading page: https://example.com/",

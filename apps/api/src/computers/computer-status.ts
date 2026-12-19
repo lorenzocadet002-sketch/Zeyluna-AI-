@@ -3,11 +3,11 @@ import {
   diskUsedPercent,
   holdsUserControl,
   sandboxKindCapabilities,
-} from "@zeyluna/adapters";
-import type { ComputerStatus } from "@zeyluna/contracts";
-import { ACTIVE_RUN_STATUSES } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { runsOnComputer } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { ComputerStatus } from "@rakazo/contracts";
+import { ACTIVE_RUN_STATUSES } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { runsOnComputer } from "@rakazo/db";
 
 /** What this bot is doing with its computer: which run holds it, and whether one waits for a person. */
 export async function resolveComputerWork(

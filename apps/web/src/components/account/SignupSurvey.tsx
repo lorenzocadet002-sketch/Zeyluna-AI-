@@ -1,18 +1,13 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import type {
-  SignupSurvey as SignupSurveyAnswers,
-  SignupWalkthroughStep,
-} from "@zeyluna/contracts";
+import type { SignupSurvey as SignupSurveyAnswers, SignupWalkthroughStep } from "@rakazo/contracts";
 import {
   resolveSignupWalkthroughStep,
   SIGNUP_SURVEY_TEAM_SIZES,
   signupSurveyAsksTeamSize,
   signupSurveyTeamSizeLabel,
   signupWalkthroughSteps,
-} from "@zeyluna/contracts";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+} from "@rakazo/contracts";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import {
   Button,
   Field,
@@ -23,13 +18,11 @@ import {
   Textarea,
   ToggleGroup,
   ToggleGroupItem,
-  toast,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useSignOut } from "../../lib/auth/sign-out";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
-import { AccountMenu } from "./AccountMenu";
 
 type Use = NonNullable<SignupSurveyAnswers["use"]>;
 type TeamSize = NonNullable<SignupSurveyAnswers["teamSize"]>;
@@ -77,10 +70,10 @@ function ClassicSignupSurvey({ onDone }: { onDone: () => void }) {
       }}
     >
       <h1 className="text-display font-medium text-foreground">
-        <Trans>Welcome to Zeyluna AI</Trans>
+        <Trans>Welcome to Rakazo</Trans>
       </h1>
       <p id={`${fieldId}-use`} className="mt-8 text-body font-medium text-foreground">
-        <Trans>How will you use Zeyluna AI?</Trans>
+        <Trans>How will you use Rakazo?</Trans>
       </p>
       <ToggleGroup
         aria-labelledby={`${fieldId}-use`}
@@ -134,7 +127,7 @@ function ClassicSignupSurvey({ onDone }: { onDone: () => void }) {
         htmlFor={`${fieldId}-reason`}
         className="mt-6 block text-body font-medium text-foreground"
       >
-        <Trans>What do you most want Zeyluna AI to help with?</Trans>
+        <Trans>What do you most want Rakazo to help with?</Trans>
       </label>
       <Textarea
         id={`${fieldId}-reason`}
@@ -287,7 +280,7 @@ function WalkthroughSignupSurvey({ onDone }: { onDone: () => void }) {
         {currentStep === "use" ? (
           <div>
             <SectionHeading as="h2" className="text-heading1 font-semibold">
-              <Trans>How will you use Zeyluna AI?</Trans>
+              <Trans>How will you use Rakazo?</Trans>
             </SectionHeading>
             <div className="mt-7 grid gap-3">
               {uses.map((choice) => {
@@ -377,7 +370,7 @@ function WalkthroughSignupSurvey({ onDone }: { onDone: () => void }) {
         {currentStep === "reason" ? (
           <Field>
             <FieldLabel htmlFor={`${fieldId}-reason`} className="text-heading1 font-semibold">
-              <Trans>What do you most want Zeyluna AI to help with?</Trans>
+              <Trans>What do you most want Rakazo to help with?</Trans>
             </FieldLabel>
             <Textarea
               id={`${fieldId}-reason`}
@@ -419,18 +412,6 @@ function WalkthroughSignupSurvey({ onDone }: { onDone: () => void }) {
             <Trans>Skip</Trans>
           </button>
         )}
-      </div>
-    </div>
-  );
-}
-
-export function PrePaymentSignupSurvey({ onDone }: { onDone: () => void }) {
-  const { signingOut, logOut } = useSignOut("/sign-in", toast.error);
-  return (
-    <div className="min-h-full bg-background px-6 py-12" data-zeyluna-surface="onboarding">
-      <AccountMenu signingOut={signingOut} onLogOut={() => void logOut()} />
-      <div className="mx-auto w-full max-w-[560px]">
-        <SignupSurvey onDone={onDone} />
       </div>
     </div>
   );

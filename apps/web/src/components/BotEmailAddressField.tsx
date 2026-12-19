@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { parseBotEmailName, suggestedEmailName } from "@rakazo/contracts";
+import { Button, Input } from "@rakazo/ui-web";
 import { useQueryClient } from "@tanstack/react-query";
-import { parseBotEmailName, suggestedEmailName } from "@zeyluna/contracts";
-import { Button, Input } from "@zeyluna/ui-web";
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { useCopyText } from "../lib/copy-text";

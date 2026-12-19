@@ -1,4 +1,4 @@
-import type { ConnectionCatalogItem, PluginMarketplaceEntry } from "@zeyluna/contracts";
+import type { ConnectionCatalogItem, PluginMarketplaceEntry } from "@rakazo/contracts";
 import {
   browsablePlugins,
   buildFeaturedConnectorTiles,
@@ -10,8 +10,8 @@ import {
   matchesWordPrefixes,
   pluginBrands,
   pluginCategories,
-} from "@zeyluna/core";
-import { pluginCategoryLabel } from "@zeyluna/i18n/plugin-catalog";
+} from "@rakazo/core";
+import { pluginCategoryLabel } from "@rakazo/i18n/plugin-catalog";
 import { useMemo, useState } from "react";
 import type { PluginConnections } from "./use-plugin-connections";
 

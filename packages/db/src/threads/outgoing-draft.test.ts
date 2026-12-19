@@ -1,5 +1,5 @@
-import type { OutgoingDraft } from "@zeyluna/contracts";
-import { CATALOG_APPROVAL_TOOL, outgoingDraftAnswer } from "@zeyluna/contracts";
+import type { OutgoingDraft } from "@rakazo/contracts";
+import { CATALOG_APPROVAL_TOOL, outgoingDraftAnswer } from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
 import { editOutgoingDraft } from "./outgoing-draft.js";
 
@@ -86,6 +86,34 @@ describe("editOutgoingDraft", () => {
       to: values.to,
       subject: values.subject,
       body: values.body,
+    });
+  });
+
+  it("preserves single-element array recipients and reply metadata", () => {
+    const arrayDraft = {
+      source: "Gmail",
+      keys: { to: "to", subject: "subject", body: "body" },
+      values: {
+        kind: "email",
+        to: "first@example.test",
+        subject: "Re: Intro",
+        body: "First draft",
+      },
+    } satisfies OutgoingDraft;
+    const effect = {
+      id: "effect",
+      request: {
+        to: ["first@example.test"],
+        subject: "Re: Intro",
+        body: "First draft",
+        replyThreadId: "thread-1",
+      },
+    };
+    expect(editOutgoingDraft(effect, arrayDraft, outgoingDraftAnswer(values))?.request).toEqual({
+      to: [values.to],
+      subject: values.subject,
+      body: values.body,
+      replyThreadId: "thread-1",
     });
   });
 

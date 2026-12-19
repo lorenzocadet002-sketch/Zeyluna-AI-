@@ -1,6 +1,6 @@
-import type { SecretStore } from "@zeyluna/adapter-kit";
-import type { PrismaClient } from "@zeyluna/db";
-import { runAsSystem } from "@zeyluna/db";
+import type { SecretStore } from "@rakazo/adapter-kit";
+import type { PrismaClient } from "@rakazo/db";
+import { runAsSystem } from "@rakazo/db";
 import { advisoryLock } from "../../locks/advisory-lock.js";
 import { REFRESH_REQUEST_TIMEOUT_MS, withRefreshLock } from "../../locks/refresh-lock.js";
 import { holdSecretNotifications } from "../../secrets/secret-store-factory.js";

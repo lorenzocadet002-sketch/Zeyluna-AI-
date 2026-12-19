@@ -1,15 +1,15 @@
 import { i18n } from "@lingui/core";
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { MessageReaction, ThreadMessage } from "@zeyluna/contracts";
-import { canReactToThreadMessage, MESSAGE_REACTIONS } from "@zeyluna/contracts";
+import type { MessageReaction, ThreadMessage } from "@rakazo/contracts";
+import { canReactToThreadMessage, MESSAGE_REACTIONS } from "@rakazo/contracts";
 import {
   canMarkMessageUnread,
   canPinMessage,
   copyableMessageText,
   formatTimeSeparator,
   skippableMessageImages,
-} from "@zeyluna/core";
-import { imageSkipActionLabel, imageSkipFailedLabel } from "@zeyluna/i18n/image-skip";
+} from "@rakazo/core";
+import { imageSkipActionLabel, imageSkipFailedLabel } from "@rakazo/i18n/image-skip";
 import {
   CopyTextFallback,
   DropdownMenu,
@@ -20,7 +20,7 @@ import {
   PopoverContent,
   PopoverTrigger,
   useCopyText,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import {
   Check,
   Copy,

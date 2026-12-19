@@ -1,8 +1,7 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { AgentImportSetupItem, AgentImportSetupState, MessageBlock } from "@zeyluna/contracts";
+import type { AgentImportSetupItem, AgentImportSetupState, MessageBlock } from "@rakazo/contracts";
 
 /**
- * Needs Zeyluna AI cannot check from its own data: what a skill declares, and a program or local
+ * Needs Rakazo cannot check from its own data: what a skill declares, and a program or local
  * paths a stdio server relies on. Such rows are never shown as done.
  */
 export function isImportSetupVerifiable(item: AgentImportSetupItem): boolean {

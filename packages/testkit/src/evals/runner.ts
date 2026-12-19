@@ -1,14 +1,14 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import type { AgentRuntime, JobPublisher, NotificationProvider } from "@zeyluna/adapter-kit";
-import { historyCompactJob, runJobKey } from "@zeyluna/adapter-kit";
+import type { AgentRuntime, JobPublisher, NotificationProvider } from "@rakazo/adapter-kit";
+import { historyCompactJob, runJobKey } from "@rakazo/adapter-kit";
 import {
   CapturingNotificationProvider,
   handoffToGroupBot,
   MessagingTeamChatEmulator,
   messageBot,
-} from "@zeyluna/adapters";
-import type { MessageBlock, ModelConnectInput, ReplyMode, RunStatus } from "@zeyluna/contracts";
-import { encodeLoginSecret } from "@zeyluna/contracts";
+} from "@rakazo/adapters";
+import type { MessageBlock, ModelConnectInput, ReplyMode, RunStatus } from "@rakazo/contracts";
+import { encodeLoginSecret } from "@rakazo/contracts";
 import {
   ACTIVE_RUN_STATUSES,
   attachmentComputerPath,
@@ -16,14 +16,14 @@ import {
   HELPER_RESULT_TRIGGER,
   isTerminal,
   splitToolHistory,
-} from "@zeyluna/core";
-import type { createDb } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { createDb } from "@rakazo/db";
 import {
   chatPreferencesSelect,
   createThreadEvents,
   readJsonColumn,
   storedMessageBlocks,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { z } from "zod";
 import { MailEmulator, address as mailAddress } from "../apps/mail.js";
 import type { HostedApp } from "../apps/mcp-host.js";
@@ -1202,7 +1202,11 @@ export async function runTrial(
           progress: observed
             .filter((event) => event.type === "thread.progress")
             .map((event) => event.payload),
-          notifications: structuredClone(notifications.sent.slice(notificationOffset)),
+          notifications: structuredClone(
+            notifications.sent
+              .slice(notificationOffset)
+              .map(({ alertPublishedAt: _, ...message }) => message),
+          ),
           calls: structuredClone(services.calls),
           observedCompletion:
             !realtime.failed && observed.some((event) => event.type === "run.completed"),

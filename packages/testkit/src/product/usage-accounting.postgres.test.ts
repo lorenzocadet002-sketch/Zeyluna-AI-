@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ComposioConnector, FakeComposioClient } from "@zeyluna/adapters";
-import { deferred } from "@zeyluna/core/test-async";
-import { recordUsage, runAsSystem } from "@zeyluna/db";
+import { ComposioConnector, FakeComposioClient } from "@rakazo/adapters";
+import { deferred } from "@rakazo/core/test-async";
+import { recordUsage, runAsSystem } from "@rakazo/db";
 import { describe, expect, it } from "vitest";
 import { runAutoReviewJudge } from "../../../adapters/src/approvals/auto-review.js";
 import { compactHistory } from "../../../adapters/src/runtime/context/history-compaction.js";
@@ -82,10 +82,10 @@ describe.skipIf(!enabled)("persisted Pi usage accounting", () => {
         },
       ],
     });
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-usage-fixture-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-usage-fixture-"));
     let stop: (() => Promise<void>) | undefined;
     try {
-      const { createApp } = await import("@zeyluna/api/app");
+      const { createApp } = await import("@rakazo/api/app");
       const handles = await createApp({
         databaseUrl: process.env.DATABASE_URL!,
         realtimeDatabaseUrl: process.env.DATABASE_URL!,
@@ -106,7 +106,7 @@ describe.skipIf(!enabled)("persisted Pi usage accounting", () => {
         method: "POST",
         headers: { "content-type": "application/json", origin },
         body: JSON.stringify({
-          email: `usage-${randomUUID()}@zeyluna.test`,
+          email: `usage-${randomUUID()}@rakazo.test`,
           password: "password12",
           name: "Usage fixture",
         }),
@@ -286,6 +286,7 @@ describe.skipIf(!enabled)("persisted Pi usage accounting", () => {
         modelCalls: number;
         runs: number;
         costUsd: number | null;
+        partial?: string[];
         models: {
           model: string;
           modelCalls: number;
@@ -303,7 +304,7 @@ describe.skipIf(!enabled)("persisted Pi usage accounting", () => {
         totalTokens: 1170,
       });
       expect(summary.models[0]?.costUsd).toBeCloseTo(0.00108);
-      // A call without a price makes its model's cost and the overall cost unknown, not zero.
+      // A call without a price leaves its model's cost unknown and the overall cost a lower bound.
       await db.usageRecord.create({
         data: {
           spaceId: delivered.spaceId,
@@ -316,7 +317,13 @@ describe.skipIf(!enabled)("persisted Pi usage accounting", () => {
         },
       });
       const mixed = await rpc<Summary>("usage/summary");
-      expect(mixed).toMatchObject({ totalTokens: 1172, modelCalls: 10, runs: 5, costUsd: null });
+      expect(mixed).toMatchObject({
+        totalTokens: 1172,
+        modelCalls: 10,
+        runs: 5,
+        partial: ["costUsd"],
+      });
+      expect(mixed.costUsd).toBeCloseTo(0.00108);
       expect(
         mixed.models.map(({ model, modelCalls, totalTokens }) => [model, modelCalls, totalTokens]),
       ).toEqual([

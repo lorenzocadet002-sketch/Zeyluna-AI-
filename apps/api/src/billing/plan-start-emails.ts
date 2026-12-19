@@ -1,6 +1,6 @@
-import type { BillingSubscriptionSnapshot } from "@zeyluna/adapter-kit";
-import { retry } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging";
+import type { BillingSubscriptionSnapshot } from "@rakazo/adapter-kit";
+import { retry } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging";
 import type { ScheduleLifecycleEmail } from "../email/lifecycle-email.js";
 import {
   AGENT_IMPORT_EMAIL_DELAY_MS,
@@ -36,9 +36,8 @@ export async function schedulePlanStartEmails(
         { attempts: 3 },
       ),
     );
-  // An own-key plan runs nothing until its owner connects a model, so a day in, if they still
-  // have not, they are given a one-time credit to try it with. Without model credits the
-  // deployment's own model serves everyone, so nobody needs one.
+  // Remind trial owners about unused starter credits. Plans without a trial
+  // still get their one-time grant at reminder time.
   if (deps.modelCredits && live.byokPlan && !live.creditAmountCents)
     await queue("model-credit", MODEL_CONNECTION_EMAIL_DELAY_MS);
   // Two days into any plan its owner is shown how to bring an assistant over, unless they

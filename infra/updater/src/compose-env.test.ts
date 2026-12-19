@@ -52,8 +52,8 @@ const NOT_PASSED: Record<string, string> = {
   DEMO_ACCOUNT_PASSWORD: "publishes a shared login; only throwaway pull request previews set it",
   PM2_HOME: "restart-supervisor detection for PM2 hosts; Compose restarts containers",
   INVOCATION_ID: "restart-supervisor detection for systemd hosts; Compose restarts containers",
-  ZEYLUNA_ALLOW_DEV_SECRETS: "development-only escape hatch for placeholder secrets",
-  ZEYLUNA_CLAUDE_CODE_SETUP_TOKEN:
+  RAKAZO_ALLOW_DEV_SECRETS: "development-only escape hatch for placeholder secrets",
+  RAKAZO_CLAUDE_CODE_SETUP_TOKEN:
     "the Claude Code CLI runs only from a source checkout; the images do not include it",
   EMAIL_EMULATOR: "ignored when NODE_ENV=production",
   BILLING_EMULATOR: "ignored when NODE_ENV=production",
@@ -68,13 +68,13 @@ const NOT_PASSED: Record<string, string> = {
   CLOUDFLARE_ACCOUNT_ID: "written into Pi's environment from stored gateway settings",
   CLOUDFLARE_GATEWAY_ID: "written into Pi's environment from stored gateway settings",
   COMPOSE_PROJECT_NAME: "read by the updater sidecar, which has its own environment",
-  ZEYLUNA_COMPOSE_PROJECT_NAME: "read by the updater sidecar, which has its own environment",
-  ZEYLUNA_COMPUTER_PROXY_CONFIG: "built by the API and passed only to the computer prepare command",
-  ZEYLUNA_IMAGE_TAG: "read by deployment tooling and the updater sidecar, not app processes",
-  ZEYLUNA_DEPLOYED_MIGRATIONS: "passed only to the migration CLI by the production deploy script",
-  ZEYLUNA_IMAGE_TAG_PREVIOUS: "read by the updater sidecar, which has its own environment",
-  ZEYLUNA_DB_PACKAGE_DIR: "passed only to the migration CLI by the desktop app's native stack",
-  ZEYLUNA_ENV_FILE: "set by the desktop app's native stack so no stray .env is read",
+  RAKAZO_COMPOSE_PROJECT_NAME: "read by the updater sidecar, which has its own environment",
+  RAKAZO_COMPUTER_PROXY_CONFIG: "built by the API and passed only to the computer prepare command",
+  RAKAZO_IMAGE_TAG: "read by deployment tooling and the updater sidecar, not app processes",
+  RAKAZO_DEPLOYED_MIGRATIONS: "passed only to the migration CLI by the deploy script and updater",
+  RAKAZO_IMAGE_TAG_PREVIOUS: "read by the updater sidecar, which has its own environment",
+  RAKAZO_DB_PACKAGE_DIR: "passed only to the migration CLI by the desktop app's native stack",
+  RAKAZO_ENV_FILE: "set by the desktop app's native stack so no stray .env is read",
   PROTECTED_BROWSER_IMAGE: PROTECTED_BROWSER_HOST,
   PROTECTED_BROWSER_SECCOMP_PROFILE: PROTECTED_BROWSER_HOST,
   LOCAL_VM_CLI: LOCAL_VM,
@@ -82,6 +82,7 @@ const NOT_PASSED: Record<string, string> = {
   LOCAL_VM_CPUS: LOCAL_VM,
   LOCAL_VM_MEMORY: LOCAL_VM,
   KUBERNETES_SANDBOX_COMPUTER_IMAGE: KUBERNETES_SANDBOX,
+  KUBERNETES_SANDBOX_EPHEMERAL_STORAGE_LIMIT: KUBERNETES_SANDBOX,
   KUBERNETES_SANDBOX_HOME_CLAIM: KUBERNETES_SANDBOX,
   KUBERNETES_SANDBOX_HOME_COLOCATE_LABELS: KUBERNETES_SANDBOX,
   KUBERNETES_SANDBOX_HOME_COLOCATE_NAMESPACE: KUBERNETES_SANDBOX,
@@ -111,8 +112,8 @@ const INDIRECT = {
     "SANDBOX_SUPERVISOR_TOKEN",
     "MEETING_SIGNING_KEY",
     // pi-local-provider.ts reads these through a small helper.
-    "ZEYLUNA_LOCAL_CONTEXT_WINDOW",
-    "ZEYLUNA_LOCAL_MAX_TOKENS",
+    "RAKAZO_LOCAL_CONTEXT_WINDOW",
+    "RAKAZO_LOCAL_MAX_TOKENS",
     // The OTLP exporter reads its standard settings itself.
     "OTEL_EXPORTER_OTLP_HEADERS",
     "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
@@ -290,18 +291,18 @@ describe("api and worker environment allowlists", () => {
         "BETTER_AUTH_SECRET",
         "OIDC_CLIENT_SECRET",
         "SCREEN_PROXY_SECRET",
-        "ZEYLUNA_UPDATER_TOKEN",
+        "RAKAZO_UPDATER_TOKEN",
         "STRIPE_SECRET_KEY",
         "POSTGRES_PASSWORD",
       ]) {
         expect(worker).not.toHaveProperty(key);
       }
-      expect(stackEnvironment(files, "api").ZEYLUNA_UPDATER_TOKEN).toBe(
+      expect(stackEnvironment(files, "api").RAKAZO_UPDATER_TOKEN).toBe(
         files.includes("docker-compose.images.yml")
           ? // biome-ignore lint/suspicious/noTemplateCurlyInString: this is the literal Compose expression
-            "${ZEYLUNA_UPDATER_TOKEN:-}"
+            "${RAKAZO_UPDATER_TOKEN:-}"
           : // biome-ignore lint/suspicious/noTemplateCurlyInString: this is the literal Compose expression
-            "${ZEYLUNA_UPDATER_URL:+${ZEYLUNA_UPDATER_TOKEN:-}}",
+            "${RAKAZO_UPDATER_URL:+${RAKAZO_UPDATER_TOKEN:-}}",
       );
       // The database password reaches both processes only inside DATABASE_URL.
       expect(stackEnvironment(files, "api")).not.toHaveProperty("POSTGRES_PASSWORD");
@@ -310,6 +311,7 @@ describe("api and worker environment allowlists", () => {
       expect(Object.keys(stackEnvironment(files, "migrate")).sort()).toEqual([
         "DATABASE_MIGRATION_URL",
         "DATABASE_URL",
+        "RAKAZO_DEPLOYED_MIGRATIONS",
       ]);
     },
   );

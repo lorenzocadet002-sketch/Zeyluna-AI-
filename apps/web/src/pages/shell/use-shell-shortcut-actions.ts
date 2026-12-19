@@ -1,6 +1,6 @@
-import type { Bot, BotSection, Group } from "@zeyluna/contracts";
-import { chatSnoozed, groupBotsForSidebar } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+import type { Bot, BotSection, Group } from "@rakazo/contracts";
+import { chatSnoozed, groupBotsForSidebar } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import type { Dispatch, SetStateAction } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { NavigateFunction } from "react-router-dom";
@@ -211,7 +211,10 @@ export function useShellShortcutActions({
     shortcutsOpen,
     setShortcutsOpen,
     findOpen,
-    setFindOpen,
+    closeFind: () => {
+      setFindOpen(false);
+      focusComposer();
+    },
     findInputRef,
   };
 }

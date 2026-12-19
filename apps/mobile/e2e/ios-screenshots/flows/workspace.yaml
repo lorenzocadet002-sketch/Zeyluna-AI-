@@ -1,32 +1,32 @@
-appId: com.zeyluna.app
+appId: com.rakazo.app
 name: Workspace
 ---
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
-      ZEYLUNA_ACTIVE_EMAIL: ${ZEYLUNA_SCREENSHOT_EMAIL}
-- openLink: "zeyluna:///board"
+      RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
+- openLink: "rakazo:///board"
 - extendedWaitUntil:
     visible: ".*Draft the launch announcement.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 01-board
-- openLink: "zeyluna:///approvals"
+- openLink: "rakazo:///approvals"
 - extendedWaitUntil:
     visible: ".*example.com.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 02-approval-rules
-- openLink: "zeyluna:///approval-rule-add"
+- openLink: "rakazo:///approval-rule-add"
 - extendedWaitUntil:
     visible: "Browser act"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 02b-add-approval-rule
-- openLink: "zeyluna:///vault"
+- openLink: "rakazo:///vault"
 - extendedWaitUntil:
     visible: ".*deploy_token.*"
     timeout: 15000
@@ -52,28 +52,28 @@ name: Workspace
     timeout: 3000
 - takeScreenshot: 07-vault-new-card
 - tapOn: "Cancel"
-- openLink: "zeyluna:///archived-bots"
+- openLink: "rakazo:///archived-bots"
 - extendedWaitUntil:
     visible: ".*Archived fixture.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 08-archived-bots
-- openLink: "zeyluna:///spaces"
+- openLink: "rakazo:///spaces"
 - extendedWaitUntil:
     visible: "New private space"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 09-spaces
-- openLink: "zeyluna:///space?spaceId=${ZEYLUNA_SCREENSHOT_TEAM_SPACE_ID}"
+- openLink: "rakazo:///space?spaceId=${RAKAZO_SCREENSHOT_TEAM_SPACE_ID}"
 - extendedWaitUntil:
     visible: "Settings for this Space"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 09b-space-settings
-- openLink: "zeyluna:///space-members?spaceId=${ZEYLUNA_SCREENSHOT_TEAM_SPACE_ID}"
+- openLink: "rakazo:///space-members?spaceId=${RAKAZO_SCREENSHOT_TEAM_SPACE_ID}"
 - extendedWaitUntil:
     visible: "Owner"
     timeout: 15000

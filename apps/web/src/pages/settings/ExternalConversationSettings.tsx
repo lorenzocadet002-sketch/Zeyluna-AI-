@@ -5,8 +5,8 @@ import type {
   Bot,
   ExternalConversation,
   ExternalConversationPolicy,
-} from "@zeyluna/contracts";
-import type { ListenMode } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import type { ListenMode } from "@rakazo/core";
 import {
   AUTOMATED_SENDER_MODES,
   ambientValue,
@@ -15,7 +15,7 @@ import {
   senderPolicy,
   withRollupHours,
   withSenderMode,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import {
   Button,
   Field,
@@ -32,7 +32,7 @@ import {
   SelectValue,
   Textarea,
   toast,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { RotateCcw } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
 import { useSave } from "../../lib/query/query";

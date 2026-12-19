@@ -7,9 +7,9 @@ import {
   FakeComposioClient,
   PipedreamConnector,
   ThirdPartyConnectorEmulator,
-} from "@zeyluna/adapters";
-import { createApp } from "@zeyluna/api/app";
-import { stopOnShutdownSignals } from "@zeyluna/core/node/shutdown-signals";
+} from "@rakazo/adapters";
+import { createApp } from "@rakazo/api/app";
+import { stopOnShutdownSignals } from "@rakazo/core/node/shutdown-signals";
 
 /**
  * The API with offline app connectors, for developing a client's connect flow with no vendor

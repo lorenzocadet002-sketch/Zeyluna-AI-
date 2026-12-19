@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useListSearch } from "@zeyluna/chat-ui/hooks";
-import type { ChatModelChoice, ConnectableCliProvider, ModelMark } from "@zeyluna/core";
+import { useListSearch } from "@rakazo/chat-ui/hooks";
+import type { ChatModelChoice, ConnectableCliProvider, ModelMark } from "@rakazo/core";
 import {
   collapseOlderModels,
   connectableCliChoices,
@@ -8,7 +8,7 @@ import {
   groupModelChoices,
   modelChoiceSearchText,
   modelMark,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import {
   Command,
   CommandEmpty,
@@ -22,7 +22,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useId, useMemo, useState } from "react";

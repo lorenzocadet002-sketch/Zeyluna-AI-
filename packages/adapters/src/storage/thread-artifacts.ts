@@ -5,8 +5,8 @@ import type {
   ArtifactStore,
   ComputerRef,
   SandboxProvider,
-} from "@zeyluna/adapter-kit";
-import type { AttachmentImageMimeType, ComputerMode, MessageBlock } from "@zeyluna/contracts";
+} from "@rakazo/adapter-kit";
+import type { AttachmentImageMimeType, ComputerMode, MessageBlock } from "@rakazo/contracts";
 import {
   ARTIFACT_DESCRIPTION_MAX_LENGTH,
   ARTIFACT_NAME_MAX_LENGTH,
@@ -16,22 +16,22 @@ import {
   HISTORY_ATTACHMENTS_PER_RESPONSE,
   MCP_APP_MIME_TYPE,
   stepScreenshotMimeType,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   attachmentComputerPath,
   attachmentStoredName,
   inferAttachmentMimeType,
   messageBlockForArtifact,
   validateAttachmentMimeType,
-} from "@zeyluna/core";
-import type { Artifact, Prisma, PrismaClient, ThreadEvents } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { Artifact, Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   privateMemberOfRun,
   THREAD_LOCK_TRANSACTION_OPTIONS,
   withResolvedArtifactVersion,
   withTransactionRetry,
-} from "@zeyluna/db";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import { resolveBotWorkspacePath } from "../computers/screens/computer-support.js";
 
 export type MaterializedThreadFile = {

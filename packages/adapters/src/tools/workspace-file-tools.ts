@@ -4,13 +4,13 @@ import type {
   ComputerFileEntry,
   ComputerRef,
   SandboxProvider,
-} from "@zeyluna/adapter-kit";
-import { isSandboxProviderOutage, SandboxFileTooLargeError } from "@zeyluna/adapter-kit";
-import type { ComputerMode, MessageBlock } from "@zeyluna/contracts";
-import { ATTACHMENT_MAX_BYTES, attachmentSizeLabel } from "@zeyluna/contracts";
-import { inferAttachmentMimeType, redactSecrets } from "@zeyluna/core";
-import { PLOT_TOOL_GUIDE, searchChartCatalog } from "@zeyluna/core/plot-catalog";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { isSandboxProviderOutage, SandboxFileTooLargeError } from "@rakazo/adapter-kit";
+import type { ComputerMode, MessageBlock } from "@rakazo/contracts";
+import { ATTACHMENT_MAX_BYTES, attachmentSizeLabel } from "@rakazo/contracts";
+import { inferAttachmentMimeType, redactSecrets } from "@rakazo/core";
+import { PLOT_TOOL_GUIDE, searchChartCatalog } from "@rakazo/core/plot-catalog";
+import { getLogger } from "@rakazo/logging";
 import {
   displayBotWorkspacePath,
   resolveBotWorkspacePath,

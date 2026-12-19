@@ -29,19 +29,19 @@ describe("focus-or-launch desktop helper", () => {
           path.join(bin, "wmctrl"),
           [
             "#!/bin/sh",
-            'if [ "$1" = "-lxp" ]; then cat "$ZEYLUNA_TEST_WINDOWS";',
-            'else printf "wmctrl %s\\n" "$*" >> "$ZEYLUNA_TEST_ARGS"; fi',
+            'if [ "$1" = "-lxp" ]; then cat "$RAKAZO_TEST_WINDOWS";',
+            'else printf "wmctrl %s\\n" "$*" >> "$RAKAZO_TEST_ARGS"; fi',
           ].join("\n"),
         );
-        for (const name of ["xterm", "zeyluna-browser"]) {
+        for (const name of ["xterm", "rakazo-browser"]) {
           writeFileSync(
             path.join(bin, name),
-            `#!/bin/sh\nprintf '${name} %s\\n' "$*" >> "$ZEYLUNA_TEST_ARGS"\n`,
+            `#!/bin/sh\nprintf '${name} %s\\n' "$*" >> "$RAKAZO_TEST_ARGS"\n`,
           );
         }
         // The listed windows are Chromium's, whatever browser the host has.
         writeFileSync(path.join(bin, "chromium"), "#!/bin/sh\n");
-        for (const name of ["wmctrl", "xterm", "zeyluna-browser", "chromium"]) {
+        for (const name of ["wmctrl", "xterm", "rakazo-browser", "chromium"]) {
           chmodSync(path.join(bin, name), 0o755);
         }
         const run = async (listing: string, argv: string[], expected: string[]) => {
@@ -49,26 +49,26 @@ describe("focus-or-launch desktop helper", () => {
           writeFileSync(argvLog, "");
           const result = spawnSync(
             "python3",
-            [path.join(computerDir, "zeyluna-focus-or-launch"), ...argv],
+            [path.join(computerDir, "rakazo-focus-or-launch"), ...argv],
             {
               env: {
                 ...process.env,
                 PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
-                ZEYLUNA_TEST_WINDOWS: windows,
-                ZEYLUNA_TEST_ARGS: argvLog,
+                RAKAZO_TEST_WINDOWS: windows,
+                RAKAZO_TEST_ARGS: argvLog,
               },
               encoding: "utf8",
             },
           );
           expect(result.status, result.stderr).toBe(0);
-          // The launcher is detached; its stub may be scheduled after the helper exits.
+          // The detached launcher can log after wmctrl even though it was spawned first.
           await vi.waitFor(
             () => {
               const actual = readFileSync(argvLog, "utf8")
                 .split("\n")
                 .map((line) => line.trim())
                 .filter(Boolean);
-              expect(actual).toEqual(expected);
+              expect(actual.sort()).toEqual(expected.toSorted());
             },
             { timeout: 5_000, interval: 20 },
           );
@@ -84,33 +84,33 @@ describe("focus-or-launch desktop helper", () => {
         // A URI still reaches the live browser's launcher, then raises its window.
         await run(
           listing,
-          ["zeyluna-browser", "https://example.test"],
-          ["zeyluna-browser https://example.test", "wmctrl -ia 0x01800003"],
+          ["rakazo-browser", "https://example.test"],
+          ["rakazo-browser https://example.test", "wmctrl -ia 0x01800003"],
         );
         await run(
           "",
-          ["zeyluna-browser", "https://example.test"],
-          ["zeyluna-browser https://example.test"],
+          ["rakazo-browser", "https://example.test"],
+          ["rakazo-browser https://example.test"],
         );
         // A launcher that stays up must not block the raise of the window already found.
         const pids = path.join(temp, "pids");
         writeFileSync(
-          path.join(bin, "zeyluna-browser"),
+          path.join(bin, "rakazo-browser"),
           [
             "#!/bin/sh",
-            'printf \'zeyluna-browser %s\\n\' "$*" >> "$ZEYLUNA_TEST_ARGS"',
+            'printf \'rakazo-browser %s\\n\' "$*" >> "$RAKAZO_TEST_ARGS"',
             `echo $$ >> ${JSON.stringify(pids)}`,
             "exec sleep 30",
             "",
           ].join("\n"),
         );
-        chmodSync(path.join(bin, "zeyluna-browser"), 0o755);
+        chmodSync(path.join(bin, "rakazo-browser"), 0o755);
         writeFileSync(pids, "");
         const started = Date.now();
         await run(
           listing,
-          ["zeyluna-browser", "https://example.test"],
-          ["zeyluna-browser https://example.test", "wmctrl -ia 0x01800003"],
+          ["rakazo-browser", "https://example.test"],
+          ["rakazo-browser https://example.test", "wmctrl -ia 0x01800003"],
         );
         expect(Date.now() - started).toBeLessThan(5_000);
         for (const pid of readFileSync(pids, "utf8").split("\n")) {

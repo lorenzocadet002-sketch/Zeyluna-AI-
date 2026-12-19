@@ -1,10 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { API_KEY_RATE_LIMIT } from "@zeyluna/auth";
-import {
-  CreateTaskInputSchema,
-  PublicTaskSchema,
-  TaskMessageInputSchema,
-} from "@zeyluna/contracts";
+import { API_KEY_RATE_LIMIT } from "@rakazo/auth";
+import { CreateTaskInputSchema, PublicTaskSchema, TaskMessageInputSchema } from "@rakazo/contracts";
 import * as z from "zod";
 import { ChatCompletionRequestSchema } from "./openai-compat.js";
 
@@ -79,11 +74,11 @@ export function publicApiOpenApi(requestsPerMinute: number = API_KEY_RATE_LIMIT.
   return {
     openapi: "3.1.0",
     info: {
-      title: "Zeyluna AI API",
+      title: "Rakazo API",
       version: "1",
       description: `Hand work to your bots from scripts and other agents. An API key acts as you: it can use the bots you can use. Each key may make ${requestsPerMinute} ${requestsPerMinute === 1 ? "request" : "requests"} a minute.`,
     },
-    externalDocs: { url: "https://zeyluna.com/docs/bot-api/" },
+    externalDocs: { url: "https://rakazo.com/docs/bot-api/" },
     servers: [{ url: "/api/v1" }],
     security: [{ bearerAuth: [] }],
     paths: PUBLIC_API_PATHS,
@@ -105,7 +100,7 @@ const PUBLIC_API_PATHS = {
     post: {
       summary: "Send the last user message to a bot and return its reply",
       description:
-        "`model` is a bot's id or exact name. Streams server-sent chunks when `stream` is true. The `x-zeyluna-task-id` header names the task the turn runs as.",
+        "`model` is a bot's id or exact name. Streams server-sent chunks when `stream` is true. The `x-rakazo-task-id` header names the task the turn runs as.",
       requestBody: {
         required: true,
         description: "The last message must be a `user` message with text: it is the one sent.",
@@ -114,7 +109,7 @@ const PUBLIC_API_PATHS = {
       responses: {
         "200": {
           description: "The bot's reply",
-          headers: { "x-zeyluna-task-id": { schema: { type: "string" } } },
+          headers: { "x-rakazo-task-id": { schema: { type: "string" } } },
           content: {
             "application/json": { schema: ref("ChatCompletion") },
             "text/event-stream": { schema: { type: "string" } },

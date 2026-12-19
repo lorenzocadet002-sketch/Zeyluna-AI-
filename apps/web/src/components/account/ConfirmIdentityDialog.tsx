@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { AccountSecurity } from "@zeyluna/contracts";
-import { identityConfirmationProviders, runWithIdentityConfirmation } from "@zeyluna/contracts";
+import type { AccountSecurity } from "@rakazo/contracts";
+import { identityConfirmationProviders, runWithIdentityConfirmation } from "@rakazo/contracts";
 import {
   Button,
   Dialog,
@@ -11,7 +11,7 @@ import {
   FieldError,
   FieldLabel,
   Input,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   confirmIdentity,
@@ -19,7 +19,7 @@ import {
   requestIdentityCode,
 } from "../../lib/auth/account-security";
 import { authClient } from "../../lib/auth/auth";
-import { runSsoFlow } from "../../lib/auth/sso-flow";
+import { runSessionSsoFlow } from "../../lib/auth/sso-flow";
 import { authErrorText } from "../../lib/query/user-error";
 
 /**
@@ -130,7 +130,7 @@ export function ConfirmIdentityDialog({
                   disabled={pending}
                   onClick={() =>
                     void action(async () => {
-                      const result = await runSsoFlow(
+                      const result = await runSessionSsoFlow(
                         (disableRedirect, callbackURL) =>
                           authClient.signIn.social({
                             disableRedirect,
@@ -140,7 +140,6 @@ export function ConfirmIdentityDialog({
                             errorCallbackURL: callbackURL(window.location.href),
                           }),
                         [window.location.href],
-                        { appSession: true },
                       );
                       if (result.error)
                         throw new Error(authErrorText(result.error, t`Could not continue`));

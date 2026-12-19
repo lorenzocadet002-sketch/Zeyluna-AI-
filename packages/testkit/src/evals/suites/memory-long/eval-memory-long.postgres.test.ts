@@ -65,11 +65,11 @@ describe.skipIf(!databaseAvailable)("memory-long eval harness through Postgres",
         },
       ],
     });
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-memory-long-eval-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-memory-long-eval-"));
     let evidence: Evidence | undefined;
     try {
-      const { createApp } = await import("@zeyluna/api/app");
-      const { PiAgentRuntime } = await import("@zeyluna/adapters");
+      const { createApp } = await import("@rakazo/api/app");
+      const { PiAgentRuntime } = await import("@rakazo/adapters");
       const result = await runTrial(
         {
           ...scenario,

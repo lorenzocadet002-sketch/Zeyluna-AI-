@@ -9,16 +9,17 @@ import type {
   AutoReviewRequest,
   AutoReviewResult,
   CacheCapabilities,
-} from "@zeyluna/adapter-kit";
-import type { AutoReviewJudgeDecision } from "@zeyluna/core";
-import { isTimeoutError, redactSecrets } from "@zeyluna/core";
-import { sitesInText } from "@zeyluna/core/egress";
+} from "@rakazo/adapter-kit";
+import type { AutoReviewJudgeDecision } from "@rakazo/core";
+import { isTimeoutError, redactSecrets } from "@rakazo/core";
+import { sitesInText } from "@rakazo/core/egress";
 import { z } from "zod";
 import { resolveDeploymentModel } from "../models/deployment-model.js";
 import { parseModelJson } from "../models/model-json.js";
 import { secretValuesToRedact } from "../models/model-secret.js";
 import { LOCAL_PROVIDER_ID } from "../runtime/pi/models/pi-local-provider.js";
 import { localModelIds } from "../runtime/pi/models/pi-local-provider-id.js";
+import { redactNumber } from "./approval-ask.js";
 import {
   autoReviewInstructions,
   buildAutoReviewPrompt,
@@ -53,7 +54,7 @@ export const SCRIPTED_AUTO_REVIEW_PROVIDER = "scripted";
 export const DEFAULT_JEV_MODEL = "jev-latest";
 
 export function autoReviewTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
-  const raw = env.ZEYLUNA_AUTO_REVIEW_TIMEOUT_MS?.trim();
+  const raw = env.RAKAZO_AUTO_REVIEW_TIMEOUT_MS?.trim();
   if (!raw) return DEFAULT_TIMEOUT_MS;
   const value = Number(raw);
   if (!Number.isFinite(value) || value < 200 || value > 30_000) return DEFAULT_TIMEOUT_MS;
@@ -71,11 +72,11 @@ export function typesafeApiKey(env: NodeJS.ProcessEnv = process.env): string | u
  * An unreadable value throws rather than falling back, since a typo would quietly loosen the floor.
  */
 export function autoReviewMinConfidence(env: NodeJS.ProcessEnv = process.env): number | undefined {
-  const raw = env.ZEYLUNA_AUTO_REVIEW_MIN_CONFIDENCE?.trim();
+  const raw = env.RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE?.trim();
   if (!raw) return undefined;
   const value = Number(raw);
   if (!Number.isFinite(value) || value < 0 || value > 1)
-    throw new Error("ZEYLUNA_AUTO_REVIEW_MIN_CONFIDENCE must be a number from 0 to 1");
+    throw new Error("RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE must be a number from 0 to 1");
   return value;
 }
 
@@ -85,14 +86,14 @@ function isVerifierKind(value: string | undefined): value is "jev" | "scripted" 
 }
 
 /**
- * `ZEYLUNA_AUTO_REVIEW_PROVIDER=jev` selects TypeSafe Jev when a key is present;
+ * `RAKAZO_AUTO_REVIEW_PROVIDER=jev` selects TypeSafe Jev when a key is present;
  * otherwise the existing LLM checker. `scripted` is the offline test adapter.
  * Any other value remains the LLM provider id (openrouter, anthropic, …).
  */
 export function resolveAutoReviewProviderKind(
   env: NodeJS.ProcessEnv = process.env,
 ): AutoReviewProviderKind {
-  const requested = env.ZEYLUNA_AUTO_REVIEW_PROVIDER?.trim().toLowerCase();
+  const requested = env.RAKAZO_AUTO_REVIEW_PROVIDER?.trim().toLowerCase();
   if (requested === "jev") return typesafeApiKey(env) ? "jev" : "llm";
   if (requested === "scripted" && env.AGENT_RUNTIME === "scripted") return "scripted";
   return "llm";
@@ -110,15 +111,15 @@ export function resolveAutoReviewChecker(
   if (kind === "jev") {
     return {
       provider: JEV_AUTO_REVIEW_PROVIDER,
-      model: env.ZEYLUNA_AUTO_REVIEW_MODEL?.trim() || DEFAULT_JEV_MODEL,
+      model: env.RAKAZO_AUTO_REVIEW_MODEL?.trim() || DEFAULT_JEV_MODEL,
     };
   }
   if (kind === "scripted") {
     return { provider: SCRIPTED_AUTO_REVIEW_PROVIDER, model: "scripted" };
   }
 
-  const overrideProvider = env.ZEYLUNA_AUTO_REVIEW_PROVIDER?.trim();
-  const overrideModel = env.ZEYLUNA_AUTO_REVIEW_MODEL?.trim();
+  const overrideProvider = env.RAKAZO_AUTO_REVIEW_PROVIDER?.trim();
+  const overrideModel = env.RAKAZO_AUTO_REVIEW_MODEL?.trim();
   if (overrideProvider && overrideModel && !isVerifierKind(overrideProvider)) {
     return { provider: overrideProvider, model: overrideModel };
   }
@@ -220,7 +221,11 @@ export function redactToolArgsForReview(
       redacted[redactedKey] = redactSecrets(value, secrets);
       continue;
     }
-    if (value == null || typeof value === "number" || typeof value === "boolean") {
+    if (typeof value === "number") {
+      redacted[redactedKey] = redactNumber(value, secrets);
+      continue;
+    }
+    if (value == null || typeof value === "boolean") {
       redacted[redactedKey] = value;
       continue;
     }
@@ -242,6 +247,7 @@ function redactNestedReviewValue(value: unknown, secrets: string[]): unknown {
   if (Array.isArray(value)) {
     return value.map((item) => redactNestedReviewValue(item, secrets));
   }
+  if (typeof value === "number") return redactNumber(value, secrets);
   if (value == null || typeof value !== "object") return value;
   return Object.fromEntries(
     Object.entries(value).map(([key, nestedValue]) => [

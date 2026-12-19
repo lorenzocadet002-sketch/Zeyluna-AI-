@@ -1,16 +1,10 @@
-import type { PrismaClient } from "@zeyluna/db";
+import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { loadUserIncomingCalls } from "./call-request.js";
 
 describe("incoming-call stream snapshots", () => {
   it("loads only the call owner's one-to-one requests and removes expired or answered state", async () => {
-    const bot = {
-      id: "bot-1",
-      spaceId: "space-1",
-      name: "Caller",
-      color: "",
-      avatarSet: "zeyluna",
-    };
+    const bot = { id: "bot-1", spaceId: "space-1", name: "Caller", color: "", avatarSet: "rakazo" };
     const call = {
       kind: "call_request",
       callId: "call-1",
@@ -42,13 +36,17 @@ describe("incoming-call stream snapshots", () => {
           thread: {
             userId: "user-1",
             groupId: null,
+            space: {
+              pausedAt: null,
+              deletingAt: null,
+              memberships: { some: { userId: "user-1" } },
+            },
             externalConversationId: null,
             OR: [
               { bot: { userId: "user-1", archivedAt: null, conversationMode: "shared" } },
               {
                 memberUserId: "user-1",
                 memberBot: { archivedAt: null, conversationMode: "private" },
-                space: { memberships: { some: { userId: "user-1" } } },
               },
             ],
           },

@@ -21,12 +21,12 @@ import type {
   JobPublisher,
   SandboxProvider,
   SemanticMemoryProvider,
-} from "@zeyluna/adapter-kit";
-import { SandboxDamagedError } from "@zeyluna/adapter-kit";
-import { browserProfilePathForScreen } from "@zeyluna/core/node/desktop-runtime";
-import { deferred } from "@zeyluna/core/test-async";
-import type { createRepos, PrismaClient } from "@zeyluna/db";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { SandboxDamagedError } from "@rakazo/adapter-kit";
+import { browserProfilePathForScreen } from "@rakazo/core/node/desktop-runtime";
+import { deferred } from "@rakazo/core/test-async";
+import type { createRepos, PrismaClient } from "@rakazo/db";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { describe, expect, it, vi } from "vitest";
 import { BrowserStoppedReleaseError } from "../computers/screens/computer-screens.js";
 import { LocalAgentHomeStore } from "../storage/home.js";
@@ -65,9 +65,15 @@ const context = {
   signal: new AbortController().signal,
 } satisfies AdapterContext;
 
+function botQuery(rows: object[]) {
+  return vi.fn(async (sql: TemplateStringsArray) =>
+    sql.join("").includes("DELETE FROM meeting_calendar_rules") ? [] : rows,
+  );
+}
+
 function noGroupMemberships() {
   return {
-    $queryRaw: vi.fn().mockResolvedValue([{ id: "bot-1" }]),
+    $queryRaw: botQuery([{ id: "bot-1" }]),
     chatGroup: {
       findMany: vi.fn().mockResolvedValue([]),
       deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
@@ -109,7 +115,6 @@ describe("spawned bot creation", () => {
           userId: "user-1",
         },
         runId: "run-retry",
-        spawnKey: "tool-call-1",
         name: " Scout ",
         description: "Ignored on a retry",
         prompt: "Do not enqueue this twice",
@@ -120,7 +125,7 @@ describe("spawned bot creation", () => {
       where: {
         spaceId_spawnKey: {
           spaceId: "workspace-1",
-          spawnKey: "tool-call-1",
+          spawnKey: expect.stringMatching(/^run-retry:spawn_bot:/),
         },
       },
       include: { thread: true },
@@ -136,12 +141,15 @@ describe("spawned bot creation", () => {
   });
 
   it("passes computerMode through to createBot", async () => {
-    const createBot = vi.fn().mockResolvedValue({
-      id: "child-2",
-      name: "Painter",
-      threadId: "thread-2",
+    const createBot = vi.fn(async (_actor, input) => {
+      await input.seed({}, "child-2");
+      return {
+        id: "child-2",
+        name: "Painter",
+        threadId: "thread-2",
+      };
     });
-    const createReposSpy = vi.spyOn(await import("@zeyluna/db"), "createRepos").mockReturnValue({
+    const createReposSpy = vi.spyOn(await import("@rakazo/db"), "createRepos").mockReturnValue({
       createBot,
     } as unknown as ReturnType<typeof createRepos>);
 
@@ -158,7 +166,6 @@ describe("spawned bot creation", () => {
           userId: "user-1",
         },
         runId: "run-1",
-        spawnKey: "tool-call-2",
         name: "Painter",
         description: " Paints murals. ",
         instructions: " Ask before using the shared screen. ",
@@ -251,7 +258,7 @@ describe("spawned bot archival", () => {
       $transaction: vi.fn(async (callback: (tx: unknown) => Promise<void>) =>
         callback({
           ...noGroupMemberships(),
-          $queryRaw: vi.fn().mockResolvedValue([{ userId: "user-1", conversationMode: "shared" }]),
+          $queryRaw: botQuery([{ userId: "user-1", conversationMode: "shared" }]),
           run: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
           task: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
           routine: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
@@ -339,7 +346,7 @@ describe("spawned bot archival", () => {
             findMany: vi.fn().mockResolvedValue([]),
           },
           bot: { update: botUpdate },
-          $queryRaw: vi.fn().mockResolvedValue([{ userId: "user-1", conversationMode: "shared" }]),
+          $queryRaw: botQuery([{ userId: "user-1", conversationMode: "shared" }]),
         }),
       ),
     } as unknown as PrismaClient;
@@ -423,7 +430,7 @@ describe("spawned bot archival", () => {
               findMany: vi.fn().mockResolvedValue([]),
             },
             bot: { update: botUpdate },
-            $queryRaw: vi.fn().mockResolvedValue([
+            $queryRaw: botQuery([
               {
                 userId: bot.userId,
                 conversationMode: options.lockedMode ?? options.conversationMode,
@@ -504,7 +511,7 @@ describe("destroyBot", () => {
     const order: string[] = [];
     const transaction = vi.fn(async (callback: (tx: unknown) => Promise<unknown>) => {
       const result = await callback({
-        $queryRaw: vi.fn().mockResolvedValue([{ id: "bot-1" }]),
+        $queryRaw: botQuery([{ id: "bot-1" }]),
         chatGroup: {
           findMany: vi.fn().mockResolvedValue([]),
           deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
@@ -580,7 +587,7 @@ describe("destroyBot", () => {
     const deleteArtifacts = vi.fn().mockResolvedValue({ count: 1 });
     const transaction = vi.fn(async (callback: (tx: unknown) => Promise<void>) =>
       callback({
-        $queryRaw: vi.fn().mockResolvedValue([{ id: "bot-1" }]),
+        $queryRaw: botQuery([{ id: "bot-1" }]),
         chatGroup: {
           findMany: vi.fn().mockResolvedValue([]),
           deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
@@ -679,7 +686,7 @@ describe("destroyBot", () => {
     const removeArtifact = vi.fn();
     const transaction = vi.fn(async (callback: (tx: unknown) => Promise<unknown>) =>
       callback({
-        $queryRaw: vi.fn().mockResolvedValue([]),
+        $queryRaw: botQuery([]),
         artifact: { findMany: vi.fn(), deleteMany: vi.fn() },
         pageImage: { findMany: vi.fn().mockResolvedValue([]) },
         page: {
@@ -737,7 +744,7 @@ describe("destroyBot", () => {
     const deleteSecrets = vi.fn().mockResolvedValue({ count: 1 });
     const deletion = async (callback: (tx: unknown) => Promise<void>) =>
       callback({
-        $queryRaw: vi.fn().mockResolvedValue([{ id: "bot-1" }]),
+        $queryRaw: botQuery([{ id: "bot-1" }]),
         chatGroup: {
           findMany: vi.fn().mockResolvedValue([]),
           deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
@@ -856,7 +863,7 @@ describe("destroyBot", () => {
       const deleteExecutionLeases = vi.fn().mockResolvedValue({ count: 1 });
       const expireExecutionLeases = vi.fn().mockResolvedValue({ count: 1 });
       const updateComputers = vi.fn().mockResolvedValue({ count: 1 });
-      const queryRaw = vi.fn().mockResolvedValue([{ id: "group-1" }, { id: "group-2" }]);
+      const queryRaw = botQuery([{ id: "group-1" }, { id: "group-2" }]);
       const activeGroupRuns = [
         {
           id: "group-run",
@@ -1129,7 +1136,7 @@ describe("destroyBot", () => {
       routine: { findMany: vi.fn().mockResolvedValue([]) },
       $transaction: vi.fn(async (callback: (tx: unknown) => Promise<unknown>) =>
         callback({
-          $queryRaw: vi.fn().mockResolvedValue([{ id: "bot-1" }]),
+          $queryRaw: botQuery([{ id: "bot-1" }]),
           artifact: {
             findMany: vi.fn().mockResolvedValue([]),
             deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
@@ -1266,7 +1273,7 @@ describe("destroyBot", () => {
           sandbox: {} as SandboxProvider,
           home: {} as AgentHomeStore,
           jobs: { cancel: vi.fn() } as unknown as JobPublisher,
-          dataDir: "/tmp/zeyluna-destroy-bot-test",
+          dataDir: "/tmp/rakazo-destroy-bot-test",
         },
         {
           id: "bot-1",
@@ -1326,7 +1333,7 @@ describe("destroyBot", () => {
   });
 
   it("stops the deleted team bot's screen and removes only its browser profile", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-delete-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-delete-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -1412,7 +1419,7 @@ describe("destroyBot", () => {
   });
 
   it("unlinks a profile symlink instead of following it into another bot's profile", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-symlink-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-symlink-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -1459,7 +1466,7 @@ describe("destroyBot", () => {
   });
 
   it("refuses a symlinked profile directory instead of deleting the directory it points at", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-parent-symlink-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-parent-symlink-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -1509,8 +1516,8 @@ describe("destroyBot", () => {
   it.each(["e2b"])(
     "removes the deleted bot's profile from a %s sandbox after the browser stops",
     async (kind) => {
-      const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-remote-delete-"));
-      const remote = await mkdtemp(path.join(tmpdir(), "zeyluna-team-remote-workspace-"));
+      const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-remote-delete-"));
+      const remote = await mkdtemp(path.join(tmpdir(), "rakazo-team-remote-workspace-"));
       try {
         const home = new LocalAgentHomeStore(root);
         const teamHome = home.pathFor("team-workspace-1");
@@ -1591,8 +1598,8 @@ describe("destroyBot", () => {
   );
 
   it("leaves a remote profile in place when its parent directory is a symlink", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-remote-symlink-"));
-    const remote = await mkdtemp(path.join(tmpdir(), "zeyluna-team-remote-symlink-workspace-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-remote-symlink-"));
+    const remote = await mkdtemp(path.join(tmpdir(), "rakazo-team-remote-symlink-workspace-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -1649,8 +1656,8 @@ describe("destroyBot", () => {
   });
 
   it("does not remove a profile when stopping the browser fails", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-release-failed-"));
-    const remote = await mkdtemp(path.join(tmpdir(), "zeyluna-team-release-failed-workspace-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-release-failed-"));
+    const remote = await mkdtemp(path.join(tmpdir(), "rakazo-team-release-failed-workspace-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -1701,8 +1708,8 @@ describe("destroyBot", () => {
   });
 
   it("removes local and remote profiles when the browser stopped but slot cleanup failed", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-slot-cleanup-"));
-    const remote = await mkdtemp(path.join(tmpdir(), "zeyluna-team-slot-cleanup-workspace-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-slot-cleanup-"));
+    const remote = await mkdtemp(path.join(tmpdir(), "rakazo-team-slot-cleanup-workspace-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -1760,7 +1767,7 @@ describe("destroyBot", () => {
     }
   });
   it("does not wake a stopped remote Team Computer to remove the deleted bot's profile", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-profile-stopped-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-profile-stopped-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -1807,7 +1814,7 @@ describe("destroyBot", () => {
   });
 
   it("treats releasing the screen of a Team Computer whose sandbox is gone as done", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-profile-gone-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-profile-gone-"));
     const sink = createTestSink();
     installLogger(createLogger({ service: "test", sinks: [sink] }));
     try {
@@ -1862,7 +1869,7 @@ describe("destroyBot", () => {
   });
 
   it("removes the deleted bot's folder inside a running Docker Team Computer and keeps other folders", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-folder-delete-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-folder-delete-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -1926,7 +1933,7 @@ describe("destroyBot", () => {
   });
 
   it("removes the Team Computer folder of a bot that moved to its own computer", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-folder-moved-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-folder-moved-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -1993,7 +2000,7 @@ describe("destroyBot", () => {
         {
           prisma,
           sandbox: { execute } as unknown as SandboxProvider,
-          home: new LocalAgentHomeStore(path.join(tmpdir(), "zeyluna-unused-home")),
+          home: new LocalAgentHomeStore(path.join(tmpdir(), "rakazo-unused-home")),
           jobs: { cancel: vi.fn() } as unknown as JobPublisher,
         },
         {
@@ -2031,7 +2038,7 @@ describe("destroyBot", () => {
 
     async function deleteWithBusyProfile(busyAttempts: number) {
       const sink = createTestSink();
-      installLogger(createLogger({ service: "zeyluna-api", sinks: [sink] }));
+      installLogger(createLogger({ service: "rakazo-api", sinks: [sink] }));
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       let profileAttempts = 0;
       const execute = vi.fn(async function* (_computer: unknown, request: CommandRequest) {
@@ -2053,7 +2060,7 @@ describe("destroyBot", () => {
               releaseScreen: vi.fn().mockResolvedValue(undefined),
               execute,
             } as unknown as SandboxProvider,
-            home: new LocalAgentHomeStore(path.join(tmpdir(), "zeyluna-unused-home")),
+            home: new LocalAgentHomeStore(path.join(tmpdir(), "rakazo-unused-home")),
             jobs: { cancel: vi.fn() } as unknown as JobPublisher,
           },
           {
@@ -2072,7 +2079,7 @@ describe("destroyBot", () => {
         return { profileAttempts, events: sink.events };
       } finally {
         vi.useRealTimers();
-        installLogger(createLogger({ service: "zeyluna-api", level: "off", sinks: [] }));
+        installLogger(createLogger({ service: "rakazo-api", level: "off", sinks: [] }));
       }
     }
 
@@ -2110,7 +2117,7 @@ describe("destroyBot", () => {
         {
           prisma,
           sandbox: {} as SandboxProvider,
-          home: new LocalAgentHomeStore(path.join(tmpdir(), "zeyluna-unused-home")),
+          home: new LocalAgentHomeStore(path.join(tmpdir(), "rakazo-unused-home")),
           jobs: { cancel: vi.fn() } as unknown as JobPublisher,
         },
         {
@@ -2129,8 +2136,8 @@ describe("destroyBot", () => {
   });
 
   it("removes the deleted bot's folder from a running remote Team Computer", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-folder-remote-"));
-    const remote = await mkdtemp(path.join(tmpdir(), "zeyluna-team-folder-remote-workspace-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-folder-remote-"));
+    const remote = await mkdtemp(path.join(tmpdir(), "rakazo-team-folder-remote-workspace-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -2197,7 +2204,7 @@ describe("destroyBot", () => {
   });
 
   it("removes the deleted bot's folder and profile from the space's shared Team Computer from before each person got their own", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-folder-legacy-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-folder-legacy-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const legacyHome = home.pathFor("team-workspace-1");
@@ -2254,7 +2261,7 @@ describe("destroyBot", () => {
   });
 
   it("does not wake a stopped Team Computer to remove the deleted bot's folder", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-folder-stopped-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-folder-stopped-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -2303,7 +2310,7 @@ describe("destroyBot", () => {
   it.each(["boxd"])(
     "removes the deleted bot's folder and profile from a stopped %s Team Computer's stored home",
     async (kind) => {
-      const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-stored-home-"));
+      const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-stored-home-"));
       try {
         const home = new LocalAgentHomeStore(root);
         const teamHome = home.pathFor("team-workspace-1");
@@ -2361,8 +2368,8 @@ describe("destroyBot", () => {
   );
 
   it("unlinks a symlinked bot folder instead of following it into another bot's folder", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-folder-symlink-"));
-    const remote = await mkdtemp(path.join(tmpdir(), "zeyluna-team-folder-symlink-workspace-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-folder-symlink-"));
+    const remote = await mkdtemp(path.join(tmpdir(), "rakazo-team-folder-symlink-workspace-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -2421,7 +2428,7 @@ describe("destroyBot", () => {
   });
 
   it("leaves the Team Computer home alone when its bots folder is a symlink", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-folder-parent-symlink-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-folder-parent-symlink-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -2466,7 +2473,7 @@ describe("destroyBot", () => {
   it.each(["docker"])(
     "leaves a stopped %s Team Computer's stored home to its next boot",
     async (kind) => {
-      const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-folder-docker-stopped-"));
+      const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-folder-docker-stopped-"));
       try {
         const home = new LocalAgentHomeStore(root);
         const teamHome = home.pathFor("team-workspace-1");
@@ -2511,7 +2518,7 @@ describe("destroyBot", () => {
   );
 
   it("does not delete outside a Docker home when a bot swaps bots/ for a symlink mid-cleanup", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-folder-swap-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-folder-swap-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -2562,7 +2569,7 @@ describe("destroyBot", () => {
   });
 
   it("does not delete outside a Docker home when a bot swaps .browser-profiles/ mid-cleanup", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-profile-swap-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-profile-swap-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -2658,7 +2665,7 @@ describe("archiveBot", () => {
       const updateAttempt = vi.fn().mockResolvedValue({ count: 1 });
       const clearCheckpoints = vi.fn().mockResolvedValue({ count: 1 });
       const tx = {
-        $queryRaw: vi.fn().mockResolvedValue([]),
+        $queryRaw: botQuery([]),
         run: {
           updateMany: updateRuns,
           updateManyAndReturn: updateRuns,
@@ -3011,7 +3018,7 @@ describe("archiveBot", () => {
   );
 
   it("releases the archived bot's screen and keeps its browser profile", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-team-archive-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-team-archive-"));
     try {
       const home = new LocalAgentHomeStore(root);
       const teamHome = home.pathFor("team-workspace-1");
@@ -3029,7 +3036,7 @@ describe("archiveBot", () => {
       const transaction = vi.fn(async (callback: (tx: unknown) => Promise<void>) =>
         callback({
           ...noGroupMemberships(),
-          $queryRaw: vi.fn().mockResolvedValue([{ userId: "user-1", conversationMode: "shared" }]),
+          $queryRaw: botQuery([{ userId: "user-1", conversationMode: "shared" }]),
           run: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
           task: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
           routine: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
@@ -3128,7 +3135,7 @@ function runInWorkspace(cwd: string, argv: readonly string[]) {
 function deletionPrisma(team: { id: string }) {
   const transaction = vi.fn(async (callback: (tx: unknown) => Promise<unknown>) =>
     callback({
-      $queryRaw: vi.fn().mockResolvedValue([{ id: "bot-1" }]),
+      $queryRaw: botQuery([{ id: "bot-1" }]),
       chatGroup: {
         findMany: vi.fn().mockResolvedValue([]),
         deleteMany: vi.fn().mockResolvedValue({ count: 0 }),

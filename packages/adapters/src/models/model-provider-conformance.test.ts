@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { builtinModels } from "@earendil-works/pi-ai/providers/all";
-import { ConnectionSetupError } from "@zeyluna/contracts";
+import { ConnectionSetupError } from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
 import { ANTIGRAVITY_CLI_PROVIDER_ID } from "../providers/agent-cli/antigravity/provider-id.js";
 import { KIMI_CODE_CLI_PROVIDER_ID } from "../providers/agent-cli/kimi-code/provider-id.js";
@@ -23,7 +22,7 @@ type KeyCheckedProvider = {
   [K in ProviderId]: (typeof modelProviders)[K] extends { keyCheck: object } ? K : never;
 }[ProviderId];
 
-/** Providers the model registry does not list, because Zeyluna AI runs them itself. */
+/** Providers the model registry does not list, because Rakazo runs them itself. */
 const outsideCatalog: readonly string[] = [
   CLAUDE_CODE_PROVIDER_ID,
   OPENCODE_CLI_PROVIDER_ID,
@@ -49,7 +48,7 @@ function catalogIds(provider: string) {
   return catalog.filter((entry) => entry.provider === provider).map((entry) => entry.id);
 }
 
-/** Hosts the bundled model registry sends this provider's requests to, read apart from Zeyluna AI's own entry. */
+/** Hosts the bundled model registry sends this provider's requests to, read apart from Rakazo's own entry. */
 function catalogHosts(provider: string) {
   const models = builtinModels()
     .getProviders()
@@ -61,7 +60,7 @@ function catalogHosts(provider: string) {
 }
 
 describe.each(entries)("%s model provider", (id, definition) => {
-  it("is a provider the model registry lists, or one Zeyluna AI runs itself", () => {
+  it("is a provider the model registry lists, or one Rakazo runs itself", () => {
     expect(catalogIds(id).length > 0 || outsideCatalog.includes(id)).toBe(true);
   });
 

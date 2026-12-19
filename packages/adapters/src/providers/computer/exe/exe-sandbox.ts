@@ -7,11 +7,11 @@ import type {
   TerminalRequest,
   UnreferencedMachine,
   UnreferencedMachineRecords,
-} from "@zeyluna/adapter-kit";
-import { SandboxUnavailableError } from "@zeyluna/adapter-kit";
-import { deadlineSignal, pollUntil } from "@zeyluna/core";
-import { COMPUTER_CACHE_ENV, shellQuote } from "@zeyluna/core/node/desktop-runtime";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { SandboxUnavailableError } from "@rakazo/adapter-kit";
+import { deadlineSignal, pollUntil } from "@rakazo/core";
+import { COMPUTER_CACHE_ENV, shellQuote } from "@rakazo/core/node/desktop-runtime";
+import { getLogger } from "@rakazo/logging";
 import type { RawExecEvent } from "../../../computers/sandbox/exec-computer.js";
 import { RawExecChannel } from "../../../computers/sandbox/exec-computer.js";
 import { ImageComputerSandbox } from "../../../computers/sandbox/image-computer-sandbox.js";
@@ -24,7 +24,7 @@ import { BOOT_SCRIPT, EXEC_WRAPPER } from "./exe-boot.js";
 import type { ExeClient, ExeVm } from "./exe-client.js";
 
 // Pin a release tag or digest with EXE_SANDBOX_COMPUTER_IMAGE in production.
-const DEFAULT_COMPUTER_IMAGE = "ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer:edge";
+const DEFAULT_COMPUTER_IMAGE = "ghcr.io/elie222/rakazo/computer:edge";
 const DEFAULT_READY_TIMEOUT_MS = 180_000;
 /** A new VM pulls the computer image first. */
 const CREATE_TIMEOUT_MS = 10 * 60_000;
@@ -32,8 +32,8 @@ const REQUEST_TIMEOUT_MS = 60_000;
 const BOOT_TIMEOUT_MS = 120_000;
 // Keep a stable proxy token across screen reads. It must outlive the hour-long screen capability.
 const SCREEN_TOKEN_WINDOW_SECONDS = 3600;
-const COMMENT_PREFIX = "zeyluna computer for bot ";
-const NAME_PREFIX = "zeyluna-";
+const COMMENT_PREFIX = "rakazo computer for bot ";
+const NAME_PREFIX = "rakazo-";
 
 export interface ExeSandboxOptions {
   /**
@@ -157,8 +157,8 @@ export class ExeSandboxProvider extends ImageComputerSandbox {
     request: ScreenRequest,
     context: AdapterContext,
   ) {
-    const session = await super.connectScreen(computer, request, context);
-    return { ...session, headers: await this.proxyHeaders(computer, context) };
+    const headers = await this.proxyHeaders(computer, context);
+    return { ...(await super.connectScreen(computer, request, context)), headers };
   }
 
   override async connectTerminal(
@@ -166,8 +166,8 @@ export class ExeSandboxProvider extends ImageComputerSandbox {
     request: TerminalRequest,
     context: AdapterContext,
   ) {
-    const session = await super.connectTerminal(computer, request, context);
-    return { ...session, headers: await this.proxyHeaders(computer, context) };
+    const headers = await this.proxyHeaders(computer, context);
+    return { ...(await super.connectTerminal(computer, request, context)), headers };
   }
 
   /** exe.dev's proxy serves the VM's ports over HTTPS and lets in only the account's tokens. */
@@ -255,7 +255,7 @@ export class ExeSandboxProvider extends ImageComputerSandbox {
     const output: Buffer[] = [];
     const code = await this.client.run(
       name,
-      `ZEYLUNA_EXTRA_ENV=${shellQuote(environment)} bash -c ${shellQuote(BOOT_SCRIPT)}`,
+      `RAKAZO_EXTRA_ENV=${shellQuote(environment)} bash -c ${shellQuote(BOOT_SCRIPT)}`,
       {
         signal: deadlineSignal(BOOT_TIMEOUT_MS, signal),
         stdout: (data) => {
@@ -361,11 +361,12 @@ export class ExeSandboxProvider extends ImageComputerSandbox {
     const name = vmName(computer);
     const window = Math.floor(Date.now() / 1000 / SCREEN_TOKEN_WINDOW_SECONDS);
     const expiresAt = (window + 3) * SCREEN_TOKEN_WINDOW_SECONDS;
-    const token = await this.client.vmToken(
-      name,
-      expiresAt,
-      deadlineSignal(REQUEST_TIMEOUT_MS, context.signal),
-    );
+    const token = await this.client
+      .vmToken(name, expiresAt, deadlineSignal(REQUEST_TIMEOUT_MS, context.signal))
+      .catch(async (error: unknown) => {
+        context.signal.throwIfAborted();
+        throw await this.goneOr(name, error);
+      });
     return { "X-Exedev-Authorization": `Bearer ${token}` };
   }
 

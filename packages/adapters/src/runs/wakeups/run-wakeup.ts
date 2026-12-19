@@ -8,16 +8,16 @@ import type {
   JobWorkerHost,
   QueuedAhead,
   RealtimeFanout,
-} from "@zeyluna/adapter-kit";
-import { dispatchBackgroundJob } from "@zeyluna/adapter-kit";
-import type { DatabaseOutage, Prisma, PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import { dispatchBackgroundJob } from "@rakazo/adapter-kit";
+import type { DatabaseOutage, Prisma, PrismaClient } from "@rakazo/db";
 import {
   databaseOutage,
   endTakeoverWaits,
   isTooManyDatabaseConnections,
   runAsSystem,
-} from "@zeyluna/db";
-import { getLogger, runCorrelatedJob } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger, runCorrelatedJob } from "@rakazo/logging";
 import type { Pool } from "pg";
 import { RunExecutionHost } from "../lifecycle/run-execution.js";
 import { findRunRecoveryBlockers } from "../lifecycle/run-recovery.js";

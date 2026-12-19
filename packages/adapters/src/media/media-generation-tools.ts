@@ -4,12 +4,12 @@ import type {
   MediaGenerationProvider,
   MediaSourceImage,
   MediaVideoJob,
-} from "@zeyluna/adapter-kit";
-import { MediaGenerationError } from "@zeyluna/adapter-kit";
-import type { MessageBlock } from "@zeyluna/contracts";
-import { messageBlockForArtifact } from "@zeyluna/core";
-import type { ExternalEffect, Prisma, PrismaClient } from "@zeyluna/db";
-import { isUniqueViolation, readJsonColumn } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import { MediaGenerationError } from "@rakazo/adapter-kit";
+import type { MessageBlock } from "@rakazo/contracts";
+import { messageBlockForArtifact } from "@rakazo/core";
+import type { ExternalEffect, Prisma, PrismaClient } from "@rakazo/db";
+import { isUniqueViolation, readJsonColumn } from "@rakazo/db";
 import { z } from "zod";
 import { mediaPromptSchema, validateGeneratedMedia } from "./media-generation-provider.js";
 import type { HeldImage } from "./media-queued.js";

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Offline checks for zeyluna-install.sh's computer egress setup: stubbed uname,
+# Offline checks for install-images.sh's computer egress setup: stubbed uname,
 # docker, iptables and egress script; no daemon, root or firewall changes.
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
-src="$root/zeyluna-install.sh"
+src="$root/install-images.sh"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/install-egress-smoke.XXXXXX")"

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import { notifyManager } from "@tanstack/react-query";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
 import type { ReactNode } from "react";
 import { act, useEffect } from "react";
 import type { Root } from "react-dom/client";
@@ -22,7 +22,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async () => ({
     apiBase: "https://app.example.test",
     sessionGeneration: session.generation,
-    headers: { "x-zeyluna-space-id": "space-1" },
+    headers: { "x-rakazo-space-id": "space-1" },
   }),
 }));
 vi.mock("../platform/app-foreground", () => ({ useAppForeground: () => foreground.active }));

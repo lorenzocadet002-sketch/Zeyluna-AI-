@@ -3,10 +3,10 @@ import type {
   MessagingCapabilities,
   MessagingPlatformDescriptor,
   MessagingSurface,
-} from "@zeyluna/adapter-kit";
-import { BOT_MESSAGE_MAX_HOPS, deadlineSignal, redactSecrets } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { BOT_MESSAGE_MAX_HOPS, deadlineSignal, redactSecrets } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import type { RunContext } from "../../runs/assembly/run-context.js";
 import type { ToolCall, ToolHandlers } from "../../runs/tools/run-tool-gate.js";
 import { MessagingSendError } from "../chat-sdk-surface.js";

@@ -1,5 +1,5 @@
-import type { AgentRunRequest } from "@zeyluna/adapter-kit";
-import { SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
+import type { AgentRunRequest } from "@rakazo/adapter-kit";
+import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withModelRoles } from "../../models/model-roles.test-support.js";
 import { serializeModelSecret } from "../../models/model-secret.js";
@@ -254,7 +254,12 @@ async function runTurn({
       space: {
         findUnique: vi.fn(async () => ({ organizationId: "organization-1" })),
         findFirst: vi.fn(async () => ({
-          organization: { modelCredits: { mode: "credits", balanceMicros: 1_000_000n } },
+          organizationId: "organization-1",
+          organization: {
+            allowPersonalPlugins: true,
+            members: [{ id: "member-1" }],
+            modelCredits: { mode: "credits", balanceMicros: 1_000_000n },
+          },
         })),
       },
       member: { findUnique: vi.fn(async () => ({ role: "owner" })) },

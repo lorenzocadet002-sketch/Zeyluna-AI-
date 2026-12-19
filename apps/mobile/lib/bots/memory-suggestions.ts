@@ -1,5 +1,5 @@
-import { isServerUnreachable } from "@zeyluna/core";
-import { writeSaved } from "@zeyluna/core/query";
+import { isServerUnreachable } from "@rakazo/core";
+import { writeSaved } from "@rakazo/core/query";
 import { queryClient, rpcQuery, useSave } from "../query/query";
 import { useScreenQuery } from "../query/screen-query";
 

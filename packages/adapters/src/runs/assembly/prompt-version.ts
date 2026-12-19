@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { FLEET_WRITE_TOOL_NAMES, RUN_TRIGGERS } from "@zeyluna/contracts";
+import { FLEET_WRITE_TOOL_NAMES, RUN_TRIGGERS } from "@rakazo/contracts";
 import {
   messagingChannelPrivacyBlock,
   messagingDmSurfaceNote,
   nonOwnerChatPrivacyBlock,
-} from "@zeyluna/core";
-import { promptSourceVersion } from "@zeyluna/core/node/prompt-source-version";
+} from "@rakazo/core";
+import { promptSourceVersion } from "@rakazo/core/node/prompt-source-version";
 import { teamWorkspaceInstruction } from "../../computers/screens/computer-support.prompt.js";
 import { CONTEXT_POLICY_SETTINGS } from "../../runtime/context/runtime-context.js";
 import { HISTORY_FORMAT_VERSION } from "../../runtime/pi/pi-runtime-history.js";
@@ -24,12 +24,13 @@ import {
   persistentComputerInstruction,
   runIdentityInstruction,
   userTurnInstructions,
+  VOICE_CALL_RESULT_INSTRUCTION,
   voiceCallInstruction,
 } from "./run-instructions.prompt.js";
 import { GROUP_UNADDRESSED_REPLY_GUIDANCE, runReplyGuidance } from "./run-replies.prompt.js";
 
 // Replaced by the server bundler; development reads the same authored files once.
-declare const __ZEYLUNA_PROMPT_SOURCE_VERSION__: string;
+declare const __RAKAZO_PROMPT_SOURCE_VERSION__: string;
 
 /**
  * Everything we change when tuning a bot's behavior, rendered from fixed placeholders: the system
@@ -44,8 +45,8 @@ export function promptVersionParts() {
   const host = { home: "/home", shell: "sh", platform: "linux" };
   return {
     sources:
-      typeof __ZEYLUNA_PROMPT_SOURCE_VERSION__ === "string"
-        ? __ZEYLUNA_PROMPT_SOURCE_VERSION__
+      typeof __RAKAZO_PROMPT_SOURCE_VERSION__ === "string"
+        ? __RAKAZO_PROMPT_SOURCE_VERSION__
         : promptSourceVersion(fileURLToPath(new URL("../../../../../", import.meta.url))),
     historyFormat: HISTORY_FORMAT_VERSION,
     context: CONTEXT_POLICY_SETTINGS,
@@ -78,7 +79,10 @@ export function promptVersionParts() {
       messagingChannelPrivacyBlock(),
       nonOwnerChatPrivacyBlock(),
     ],
-    voiceCall: toolSets.map((disabled) => voiceCallInstruction(disabled)),
+    voiceCall: [
+      ...toolSets.map((disabled) => voiceCallInstruction(disabled, true)),
+      VOICE_CALL_RESULT_INSTRUCTION,
+    ],
     identity: ["user", "created"].map((trigger) => runIdentityInstruction(bot, trigger)),
     email: botEmailInstruction("bot@example.com", { read: true, send: true, delete: true }),
     groupReply: GROUP_UNADDRESSED_REPLY_GUIDANCE,
@@ -112,8 +116,6 @@ export function promptVersionParts() {
             botInstructions: "",
             groupContext: undefined,
             messagingContext: undefined,
-            redactedMemoryContext: undefined,
-            redactedScratchpadContext: undefined,
             hasHistoricalContext: true,
             historyRetrievalEnabled: true,
             historyMyChats,

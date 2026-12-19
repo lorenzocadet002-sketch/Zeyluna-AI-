@@ -1,10 +1,6 @@
 import { t } from "@lingui/core/macro";
-import type { AuthCapabilities } from "@zeyluna/contracts";
-import {
-  hostMatchesPasskeyRpId,
-  passkeyOfferDismissedKey,
-  shouldOfferPasskey,
-} from "@zeyluna/core";
+import type { AuthCapabilities } from "@rakazo/contracts";
+import { hostMatchesPasskeyRpId, passkeyOfferDismissedKey, shouldOfferPasskey } from "@rakazo/core";
 import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
 import { Alert, Platform } from "react-native";
@@ -154,7 +150,7 @@ async function exclusive<T>(run: () => Promise<T>, idle: T): Promise<T> {
   }
 }
 
-const MOBILE_SIGN_IN_CALLBACK = "zeyluna://sign-in";
+const MOBILE_SIGN_IN_CALLBACK = "rakazo://sign-in";
 
 async function savePasskeySession(
   flow: ReturnType<typeof captureFlow>,
@@ -177,7 +173,7 @@ async function signInWithBrowserPasskey(
 ): Promise<boolean> {
   const start = await fetchMobileJson<{ url?: string; verifier?: string }>(
     `${flow.apiBase}/api/auth/mobile-passkey/start`,
-    { ...WITHOUT_COOKIE_JAR, method: "POST", headers: { origin: "zeyluna://" } },
+    { ...WITHOUT_COOKIE_JAR, method: "POST", headers: { origin: "rakazo://" } },
     {},
   );
   if (
@@ -199,7 +195,7 @@ async function signInWithBrowserPasskey(
   if (result.type !== "success") return false;
   const callback = new URL(result.url);
   if (
-    callback.protocol !== "zeyluna:" ||
+    callback.protocol !== "rakazo:" ||
     callback.host !== "sign-in" ||
     (callback.pathname && callback.pathname !== "/")
   ) {
@@ -213,7 +209,7 @@ async function signInWithBrowserPasskey(
     {
       ...WITHOUT_COOKIE_JAR,
       method: "POST",
-      headers: { "content-type": "application/json", origin: "zeyluna://" },
+      headers: { "content-type": "application/json", origin: "rakazo://" },
       body: JSON.stringify({ code, verifier: start.body.verifier }),
     },
     {},
@@ -244,7 +240,7 @@ export function signInWithPasskey(
     if (!passkeys) throw new Error(t`Could not continue`);
     const options = await fetchMobileJson<RequestOptions>(
       `${flow.apiBase}/api/auth/passkey/generate-authenticate-options`,
-      { ...WITHOUT_COOKIE_JAR, headers: { origin: "zeyluna://" } },
+      { ...WITHOUT_COOKIE_JAR, headers: { origin: "rakazo://" } },
       {} as RequestOptions,
     );
     if (!options.response.ok || options.invalidJson)
@@ -265,7 +261,7 @@ export function signInWithPasskey(
       {
         ...WITHOUT_COOKIE_JAR,
         method: "POST",
-        headers: { "content-type": "application/json", origin: "zeyluna://", cookie },
+        headers: { "content-type": "application/json", origin: "rakazo://", cookie },
         body: JSON.stringify({ response: credential }),
       },
       {},
@@ -286,7 +282,7 @@ export function addPasskey(): Promise<boolean> {
     flow.requireCurrent();
     const options = await fetchMobileJson<CreationOptions>(
       `${flow.apiBase}/api/auth/passkey/generate-register-options`,
-      { ...WITHOUT_COOKIE_JAR, headers: { origin: "zeyluna://", ...headers } },
+      { ...WITHOUT_COOKIE_JAR, headers: { origin: "rakazo://", ...headers } },
       {} as CreationOptions,
     );
     if (!options.response.ok || options.invalidJson)
@@ -309,7 +305,7 @@ export function addPasskey(): Promise<boolean> {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: "zeyluna://",
+          origin: "rakazo://",
           cookie,
           ...headers,
         },
@@ -329,7 +325,7 @@ async function passkeyRequest<T>(path: string, body?: unknown): Promise<T> {
     {
       method: body === undefined ? "GET" : "POST",
       headers: {
-        origin: "zeyluna://",
+        origin: "rakazo://",
         ...(body === undefined ? {} : { "content-type": "application/json" }),
         ...(await authHeaders()),
       },
@@ -377,7 +373,7 @@ async function passkeyOfferDue(userId: string): Promise<boolean> {
     session?: { createdAt?: string };
   } | null>(
     `${currentApiBase()}/api/auth/get-session`,
-    { headers: { origin: "zeyluna://", ...(await authHeaders()) } },
+    { headers: { origin: "rakazo://", ...(await authHeaders()) } },
     null,
   );
   if (!response.ok || body?.user?.id !== userId || !body.user.createdAt || !body.session?.createdAt)

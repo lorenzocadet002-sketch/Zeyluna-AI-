@@ -40,7 +40,7 @@ async function runTurn(
   provider: "local" | "openai-compatible",
   respond: (response: ServerResponse) => void,
 ) {
-  vi.stubEnv("ZEYLUNA_LOCAL_MODELS", "example-model");
+  vi.stubEnv("RAKAZO_LOCAL_MODELS", "example-model");
   // One attempt: a retry would only repeat the same scripted response.
   vi.stubEnv("MODEL_STREAM_MAX_RETRIES", "0");
   vi.stubEnv("MODEL_STREAM_TIMEOUT_MS", "1000");
@@ -53,7 +53,7 @@ async function runTurn(
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("Fixture endpoint unavailable");
   const baseUrl = `http://127.0.0.1:${address.port}/v1`;
-  vi.stubEnv("ZEYLUNA_LOCAL_MODELS_URL", baseUrl);
+  vi.stubEnv("RAKAZO_LOCAL_MODELS_URL", baseUrl);
   // The model catalog reads the environment once, so each scenario loads a fresh one.
   vi.resetModules();
   const { PiAgentRuntime } = await import("../pi-runtime.js");
@@ -94,7 +94,7 @@ describe.each(["local", "openai-compatible"] as const)("%s model stream transpor
     });
     expect(events).toContainEqual(expect.objectContaining({ type: "done", text: "Ready" }));
     expect(agentOptions).toContainEqual(
-      expect.objectContaining({ headersTimeout: 0, bodyTimeout: 0 }),
+      expect.objectContaining({ headersTimeout: 0, bodyTimeout: 0, allowH2: false }),
     );
   });
 
@@ -185,9 +185,75 @@ it("gives a hosted provider's connect the same longer wait per address", async (
     );
     await stream.result();
     expect(requests).toBe(1);
+    expect(agentOptions).toContainEqual(expect.objectContaining({ allowH2: false }));
     expect(firstAttemptTimeout(spy)).toBeGreaterThan(
       net.getDefaultAutoSelectFamilyAttemptTimeout(),
     );
+  } finally {
+    server.closeAllConnections();
+    server.close();
+    await once(server, "close");
+  }
+});
+
+it("retires the shared hosted model dispatcher after an HTTP/2 session teardown", async () => {
+  let requests = 0;
+  const server = createServer((request, response) => {
+    requests += 1;
+    request.resume();
+    request.on("end", () => response.end());
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const { port } = server.address() as AddressInfo;
+  const undici = await import("undici");
+  const { reliableModelStream } = await import("./pi-runtime-stream.js");
+  const model: Model<Api> = {
+    provider: "openai",
+    api: "openai-completions",
+    id: "example-model",
+    name: "Fixture",
+    baseUrl: `http://127.0.0.1:${port}/v1`,
+    reasoning: false,
+    input: ["text"],
+    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+    contextWindow: 32_768,
+    maxTokens: 4_096,
+  };
+  const dispatchSpy = vi
+    .spyOn(undici.Agent.prototype, "dispatch")
+    .mockImplementationOnce((_opts, handler) => {
+      handler.onResponseError?.(
+        { abort() {}, pause() {}, resume() {}, aborted: false, paused: false, reason: null },
+        Object.assign(new Error("The session has been destroyed"), {
+          code: "ERR_HTTP2_INVALID_SESSION",
+        }),
+      );
+      return false;
+    });
+  try {
+    const first = reliableModelStream(
+      builtinModels(),
+      model,
+      { messages: [{ role: "user", content: "Continue", timestamp: 0 }] },
+      { apiKey: "fake-key", maxRetries: 0 },
+      undefined,
+    );
+    await first.result();
+    const afterFirst = agentOptions.length;
+    expect(afterFirst).toBeGreaterThanOrEqual(1);
+    expect(dispatchSpy).toHaveBeenCalledTimes(1);
+
+    const second = reliableModelStream(
+      builtinModels(),
+      model,
+      { messages: [{ role: "user", content: "Continue", timestamp: 0 }] },
+      { apiKey: "fake-key", maxRetries: 0 },
+      undefined,
+    );
+    await second.result();
+    expect(requests).toBe(1);
+    expect(agentOptions.length).toBeGreaterThan(afterFirst);
   } finally {
     server.closeAllConnections();
     server.close();

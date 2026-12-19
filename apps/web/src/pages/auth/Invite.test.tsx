@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // @vitest-environment jsdom
 import { ORPCError } from "@orpc/client";
 import type { ComponentProps, ReactNode } from "react";
@@ -14,7 +13,7 @@ const { preview, accept, selectSpace } = vi.hoisted(() => ({
   selectSpace: vi.fn(() => true),
 }));
 
-vi.mock("@zeyluna/ui-web", () => ({
+vi.mock("@rakazo/ui-web", () => ({
   Button: ({ variant: _variant, ...props }: ComponentProps<"button"> & { variant?: string }) => (
     <button {...props} />
   ),
@@ -122,7 +121,7 @@ it("says why the server refuses a link that still exists", async () => {
   preview.mockRejectedValue(new ORPCError("FORBIDDEN", { message }));
   await render();
   expect(host.querySelector("h1")?.textContent).toBe(message);
-  expect(host.querySelector("button")?.textContent).toBe("Open Zeyluna AI");
+  expect(host.querySelector("button")?.textContent).toBe("Open Rakazo");
 });
 
 it("offers a retry when the server cannot be reached", async () => {

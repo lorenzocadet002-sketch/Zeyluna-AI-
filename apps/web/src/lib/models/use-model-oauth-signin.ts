@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { useTimeout } from "@zeyluna/chat-ui/hooks";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
 import type {
   AnalyticsModelSignInStep,
   ModelCredential,
@@ -7,8 +7,8 @@ import type {
   ModelSignInCancelReason,
   SettingsScope,
   ThinkingLevel,
-} from "@zeyluna/contracts";
-import { cancelModelOAuthAttempt, finishModelOAuthAttempt } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { cancelModelOAuthAttempt, finishModelOAuthAttempt } from "@rakazo/core";
 import { useEffect, useRef, useState } from "react";
 import {
   analyticsSurface,
@@ -160,6 +160,7 @@ export function useModelOAuthSignIn(options: {
   }
 
   async function startSubscriptionSignIn(begin: ModelOAuthSignInBegin) {
+    cancelOAuthAttempt("replaced");
     onClearErrorRef.current?.();
     setOauthPending(true);
     const controller = new AbortController();

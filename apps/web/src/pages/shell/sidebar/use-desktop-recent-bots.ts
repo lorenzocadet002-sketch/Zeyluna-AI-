@@ -1,7 +1,7 @@
-import type { Space } from "@zeyluna/contracts";
-import { DESKTOP_RECENT_BOTS_LIMIT } from "@zeyluna/contracts";
-import { chatSnoozed } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+import type { Space } from "@rakazo/contracts";
+import { DESKTOP_RECENT_BOTS_LIMIT } from "@rakazo/contracts";
+import { chatSnoozed } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import type { RefObject } from "react";
 import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { desktopBridge } from "../../../lib/platform/desktop";

@@ -13,7 +13,7 @@ function parseSpeechRate(value: string | null): SpeechRate {
 
 /** Per-device speed for spoken replies and call speech. */
 export const speechRatePreference = {
-  key: "zeyluna.speech-rate",
+  key: "rakazo.speech-rate",
   parse: parseSpeechRate,
   serialize: (rate: SpeechRate) => (rate === DEFAULT_SPEECH_RATE ? null : String(rate)),
 };

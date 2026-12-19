@@ -1,4 +1,4 @@
-import type { PluginMarketplaceEntry } from "@zeyluna/contracts";
+import type { PluginMarketplaceEntry } from "@rakazo/contracts";
 
 type PluginCategory = NonNullable<PluginMarketplaceEntry["category"]>;
 

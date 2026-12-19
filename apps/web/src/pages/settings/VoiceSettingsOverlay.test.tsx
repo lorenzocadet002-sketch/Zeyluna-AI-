@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
+import { deferred } from "@rakazo/core/test-async";
+import type * as UiWeb from "@rakazo/ui-web";
 import { QueryClient, QueryClientProvider, QueryObserver } from "@tanstack/react-query";
-import { deferred } from "@zeyluna/core/test-async";
-import type * as UiWeb from "@zeyluna/ui-web";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -44,7 +44,7 @@ vi.mock("../../lib/query/rpc", () => ({
   selectedSpaceId: () => null,
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock("@zeyluna/ui-web", async (importOriginal) => {
+vi.mock("@rakazo/ui-web", async (importOriginal) => {
   const { Disclosure, FormActions, Label, OptionSelect, Switch, useCopyText } =
     await importOriginal<typeof UiWeb>();
   const Container = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
@@ -1570,4 +1570,67 @@ describe("the API key stays with the server URL it was typed for", () => {
       vi.unstubAllGlobals();
     }
   });
+});
+it("follows cloud and personal defaults from another client and can reactivate the saved voice", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const cloud = { ready: true, provider: "elevenlabs", included: "active" };
+  const personal = { ...cloud, included: "available" };
+  voice.catalog.mockResolvedValue([{ id: "elevenlabs", name: "ElevenLabs", transcribe: true }]);
+  voice.credentials.mockResolvedValue([eleven]);
+  voice.status.mockResolvedValue(cloud);
+  voice.voices.mockResolvedValue([{ id: "rachel", label: "Rachel" }]);
+  voice.setVoice.mockClear().mockResolvedValue(personal);
+  const client = new QueryClient();
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        withQueries(
+          <VoiceSettingsOverlay embedded scope="account" onClose={() => undefined} />,
+          client,
+        ),
+      ),
+    );
+    expect(selects(container)[0]?.textContent).toContain("Cloud default");
+    speak.mockClear();
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[aria-label="Hear a sample"]')?.click(),
+    );
+    expect(speak).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ scope: "account" }),
+    );
+    voice.status.mockResolvedValue(personal);
+    await act(async () => spaceChanged("preferences", client));
+    expect(selects(container)[0]?.textContent).toContain("ElevenLabs");
+    voice.status.mockResolvedValue(cloud);
+    await act(async () => spaceChanged("preferences", client));
+    expect(selects(container)[0]?.textContent).toContain("Cloud default");
+    voice.status.mockResolvedValue({ ready: false, provider: null });
+    await act(async () => spaceChanged("preferences", client));
+    expect(selects(container)[0]?.textContent).toContain("Choose a provider");
+    await choose(selects(container)[0], "ElevenLabs");
+    expect(voice.setVoice).toHaveBeenCalledExactlyOnceWith({
+      scope: "account",
+      provider: "elevenlabs",
+      voiceId: "rachel",
+    });
+
+    const stale = deferred<typeof personal>();
+    voice.status.mockReturnValueOnce(stale.promise);
+    await act(async () => spaceChanged("preferences", client));
+    voice.setVoice.mockResolvedValue(cloud);
+    await choose(selects(container)[0], "Cloud default");
+    await act(async () => stale.resolve(personal));
+    expect(selects(container)[0]?.textContent).toContain("Cloud default");
+    const key = spaceQueries(null, null).voice.status.queryKey({ input: { scope: "account" } });
+    expect(client.getQueryData(key)).toEqual(cloud);
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+    client.clear();
+    vi.unstubAllGlobals();
+  }
 });

@@ -12,9 +12,9 @@ import {
   prepareGraphqlInstall,
   previewPluginInstall,
   verifyMcpInstall,
-} from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { ConnectionSetupError, spaceToolKey } from "@zeyluna/contracts";
+} from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { ConnectionSetupError, spaceToolKey } from "@rakazo/contracts";
 import {
   ClientError,
   CURATED_SKILL_PACKS,
@@ -23,11 +23,12 @@ import {
   mapConcurrent,
   matchesPluginQuery,
   mcpSourcePresetsFor,
-} from "@zeyluna/core";
-import type { Prisma } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { Prisma } from "@rakazo/db";
 import {
   AVAILABILITY_SELECT,
   allowConnectedTool,
+  assertPersonalToolAllowed,
   assertToolAllowed,
   itemSecretIn,
   managedOrganizationId,
@@ -35,7 +36,7 @@ import {
   personalOrOrganizationItemIn,
   spaceAvailability,
   withMcpApprovalTransaction,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { requireAdmin } from "../auth/admins.js";
 import {
   PUBLIC_INTEGRATION_CATALOG_URL,
@@ -160,6 +161,7 @@ export function capabilitiesRoutes(ctx: RouterContext) {
           },
         });
       }
+      if (params.kind !== "skill") await assertPersonalToolAllowed(tx, actor.spaceId, params.kind);
       const install = await tx.capabilityInstall.create({
         data: {
           spaceId: actor.spaceId,
@@ -262,6 +264,7 @@ export function capabilitiesRoutes(ctx: RouterContext) {
       sourcePresets: authed.capabilities.sourcePresets.handler(() => availableSourcePresets()),
       deviceFlow: {
         begin: authed.capabilities.deviceFlow.begin.handler(async ({ context, input }) => {
+          await assertPersonalToolAllowed(deps.prisma, context.actor.spaceId, "mcp");
           await assertToolAllowed(deps.prisma, context.actor);
           const presets = await availableSourcePresets();
           const preset = presets.find(
@@ -280,6 +283,7 @@ export function capabilitiesRoutes(ctx: RouterContext) {
           });
         }),
         poll: authed.capabilities.deviceFlow.poll.handler(async ({ context, input }) => {
+          await assertPersonalToolAllowed(deps.prisma, context.actor.spaceId, "mcp");
           await assertToolAllowed(deps.prisma, context.actor);
           if (!deps.env.deviceFlowKey) {
             throw new ClientError("SERVICE_UNAVAILABLE", "Device sign-in is not configured.");
@@ -352,7 +356,10 @@ export function capabilitiesRoutes(ctx: RouterContext) {
         }
         if (input.organization)
           throw new ClientError("BAD_REQUEST", "Only plugins can be shared here.");
-        if (input.kind !== "skill") await assertToolAllowed(deps.prisma, context.actor);
+        if (input.kind !== "skill") {
+          await assertPersonalToolAllowed(deps.prisma, context.actor.spaceId, input.kind);
+          await assertToolAllowed(deps.prisma, context.actor);
+        }
         let source = input.source.trim();
         let config = input.config;
         const credential = input.credential?.trim() || undefined;

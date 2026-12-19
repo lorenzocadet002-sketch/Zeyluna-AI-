@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /** @jsxRuntime automatic */
-import type { TransactionalEmail } from "@zeyluna/adapter-kit";
+import type { TransactionalEmail } from "@rakazo/adapter-kit";
 import { Img, Link, Section, Text } from "react-email";
 import { Button, emailText, FinePrint, linkStyle, message, withNodes } from "./email.js";
 import { emailCopy, emailCopyAvailable } from "./email-copy/deployment-copy.js";
@@ -14,9 +13,9 @@ export function pluginSubmissionReceivedEmail(
   return message(
     email,
     locale,
-    say("We received your Zeyluna AI plugin"),
+    say("We received your Rakazo plugin"),
     <>
-      <Text>{say("Thanks for submitting a plugin to the Zeyluna AI marketplace.")}</Text>
+      <Text>{say("Thanks for submitting a plugin to the Rakazo marketplace.")}</Text>
       <Text>{say("We review every submission and will email you when it's done.")}</Text>
       <FinePrint>{say("If you did not submit a plugin, ignore this email.")}</FinePrint>
     </>,
@@ -33,7 +32,7 @@ export function integrationClaimConfirmEmail(
   return message(
     email,
     locale,
-    say("Confirm your Zeyluna AI page claim"),
+    say("Confirm your Rakazo page claim"),
     <>
       <Button href={url}>{say("Confirm claim")}</Button>
       <Text>
@@ -138,7 +137,7 @@ export function pluginSubmissionReviewedEmail(
           <Text>
             {copy("prompt", {
               plugin_name: name,
-              zeyluna_integration_url: submission.integrationUrl,
+              rakazo_integration_url: submission.integrationUrl,
             })}
           </Text>
         </Section>
@@ -169,10 +168,10 @@ export function pluginSubmissionReviewedEmail(
     submission.email,
     locale,
     submission.claim
-      ? say("Your Zeyluna AI page claim: {name}", { name })
+      ? say("Your Rakazo page claim: {name}", { name })
       : approved
-        ? say("{name} is in the Zeyluna AI marketplace", { name })
-        : say("Your Zeyluna AI plugin submission: {name}", { name }),
+        ? say("{name} is in the Rakazo marketplace", { name })
+        : say("Your Rakazo plugin submission: {name}", { name }),
     <>
       <Text>
         {submission.claim
@@ -180,8 +179,8 @@ export function pluginSubmissionReviewedEmail(
             ? say("Your changes to the {name} page are approved.", { name })
             : say("We couldn't approve your changes to the {name} page.", { name })
           : approved
-            ? say("{name} is now listed in the Zeyluna AI plugin marketplace.", { name })
-            : say("We couldn't list {name} in the Zeyluna AI plugin marketplace.", { name })}
+            ? say("{name} is now listed in the Rakazo plugin marketplace.", { name })
+            : say("We couldn't list {name} in the Rakazo plugin marketplace.", { name })}
       </Text>
       {submission.reason ? <Text>{submission.reason}</Text> : null}
     </>,

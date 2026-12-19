@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import type { AgentRunRequest, AgentRuntime } from "@zeyluna/adapter-kit";
-import { estimateTextTokens, listPiCatalog } from "@zeyluna/adapters";
-import type { Actor, MeetingTurn } from "@zeyluna/contracts";
-import { anySignal, ClientError, deadlineSignal, MISSING_MODEL_RUN_ERROR } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { memberHasModelAccess, recordUsage } from "@zeyluna/db";
+import type { AgentRunRequest, AgentRuntime } from "@rakazo/adapter-kit";
+import { estimateTextTokens, listPiCatalog } from "@rakazo/adapters";
+import type { Actor, MeetingTurn } from "@rakazo/contracts";
+import { anySignal, ClientError, deadlineSignal, MISSING_MODEL_RUN_ERROR } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { memberHasModelAccess, recordUsage } from "@rakazo/db";
 import * as z from "zod";
 import {
   MEETING_ANSWER_INSTRUCTIONS,

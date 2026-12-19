@@ -1,15 +1,14 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import * as z from "zod";
 
 /**
- * Operator-configured menu links (ZEYLUNA_NAV_LINKS) that open a same-origin page inside the app.
- * The operator's reverse proxy serves the path; Zeyluna AI only frames it.
+ * Operator-configured menu links (RAKAZO_NAV_LINKS) that open a same-origin page inside the app.
+ * The operator's reverse proxy serves the path; Rakazo only frames it.
  */
 
 /** App-owned paths a link must not frame. */
 const RESERVED_PREFIXES = ["/app", "/api", "/rpc", "/novnc", "/health"];
 
-const BASE = "http://zeyluna.invalid";
+const BASE = "http://rakazo.invalid";
 
 /**
  * The ways a proxy may route the path: as written (lower-cased), and percent-decoded and
@@ -46,7 +45,7 @@ export const NavLinkSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{1,32}$/),
   label: z.string().trim().min(1).max(40),
   path: z.string().max(400).refine(isSameOriginPath),
-  /** Lets the page use its own origin, and so the signed-in user's access to Zeyluna AI. */
+  /** Lets the page use its own origin, and so the signed-in user's access to Rakazo. */
   trusted: z.boolean().default(false),
 });
 export type NavLink = z.infer<typeof NavLinkSchema>;
@@ -62,12 +61,12 @@ export function parseNavLinks(value: string | undefined): NavLink[] {
   try {
     json = JSON.parse(value);
   } catch {
-    throw new Error("ZEYLUNA_NAV_LINKS must be a JSON array");
+    throw new Error("RAKAZO_NAV_LINKS must be a JSON array");
   }
   const parsed = NavLinksSchema.safeParse(json);
   if (!parsed.success) {
     throw new Error(
-      `Invalid ZEYLUNA_NAV_LINKS: ${parsed.error.issues.map((issue) => `${issue.path.join(".") || "value"}: ${issue.message}`).join("; ")}`,
+      `Invalid RAKAZO_NAV_LINKS: ${parsed.error.issues.map((issue) => `${issue.path.join(".") || "value"}: ${issue.message}`).join("; ")}`,
     );
   }
   return parsed.data;

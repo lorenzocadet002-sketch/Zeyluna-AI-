@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-  <string name="zeyluna_call_channel">مكالمات جارية</string>
-  <string name="zeyluna_call_title">مكالمة Zeyluna</string>
-  <string name="zeyluna_call_text">الميكروفون قيد التشغيل</string>
-  <string name="zeyluna_call_answer">رد</string>
-  <string name="zeyluna_call_decline">رفض</string>
-</resources>

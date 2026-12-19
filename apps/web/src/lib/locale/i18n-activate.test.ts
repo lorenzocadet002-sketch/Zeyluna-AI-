@@ -1,4 +1,4 @@
-import { deferred } from "@zeyluna/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   activateUiLocale,
@@ -287,13 +287,13 @@ describe("activateUiLocale", () => {
     const set = vi.fn(async (_locale: string) => {
       throw new Error("refused");
     });
-    vi.stubGlobal("window", { zeylunaDesktop: { locale: { set } } });
+    vi.stubGlobal("window", { rakazoDesktop: { locale: { set } } });
 
     await expect(activateUiLocale("es")).resolves.toBe("es");
     expect(set).toHaveBeenCalledWith("es");
 
     // Older desktop releases have no locale bridge.
-    vi.stubGlobal("window", { zeylunaDesktop: {} });
+    vi.stubGlobal("window", { rakazoDesktop: {} });
     await expect(activateUiLocale("de")).resolves.toBe("de");
     vi.unstubAllGlobals();
   });

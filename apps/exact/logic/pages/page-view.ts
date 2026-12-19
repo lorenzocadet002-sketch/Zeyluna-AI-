@@ -1,17 +1,17 @@
-import type { PageComment, PageImages, PageReview, PageSectionAnchor } from "@zeyluna/contracts";
-import type { PageCommentSubmission } from "@zeyluna/core/page-review";
+import type { PageComment, PageImages, PageReview, PageSectionAnchor } from "@rakazo/contracts";
+import type { PageCommentSubmission } from "@rakazo/core/page-review";
 import {
   pageCommentActions,
   pageCommentSubmission,
   pageSectionChoices,
-} from "@zeyluna/core/page-review";
+} from "@rakazo/core/page-review";
 import {
   PAGE_RUNTIME_PATH,
   pageReviewSections,
   pageStateRequest,
   pageViewerDocument,
   withSandboxedArtifactCsp,
-} from "@zeyluna/core/page-viewer";
+} from "@rakazo/core/page-viewer";
 import type { Result, Sources, Storage, Store } from "../../app.contract.d.ts";
 import { ApiError, KEPT, reply, rethrowBake, rpc } from "../api/client.ts";
 import { viewerRuntime } from "../api/viewer-runtime.ts";

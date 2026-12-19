@@ -1,8 +1,8 @@
 import { EventEmitter } from "node:events";
-import { verifyPassword } from "@zeyluna/auth";
-import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { installSecurityEventStore } from "@zeyluna/db";
+import { verifyPassword } from "@rakazo/auth";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { installSecurityEventStore } from "@rakazo/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PasswordResetIO } from "./account-password-reset.js";
 import { resetAccountPassword } from "./account-password-reset.js";
@@ -15,6 +15,7 @@ function createFakePrisma(options: { hasCredential?: boolean; sessionsRevoked?: 
   const accountUpdateMany = vi.fn().mockResolvedValue({ count: options.hasCredential ? 1 : 0 });
   const accountCreate = vi.fn().mockResolvedValue({ id: "acc_1" });
   const sessionDeleteMany = vi.fn().mockResolvedValue({ count: options.sessionsRevoked ?? 2 });
+  const desktopPushDeleteMany = vi.fn().mockResolvedValue({ count: 1 });
   const pageAppDeleteMany = vi.fn().mockResolvedValue({ count: 1 });
   const verificationDeleteMany = vi.fn().mockResolvedValue({ count: 1 });
   const userDeviceFindMany = vi.fn().mockResolvedValue([{ id: "dev_1" }]);
@@ -25,6 +26,7 @@ function createFakePrisma(options: { hasCredential?: boolean; sessionsRevoked?: 
     $executeRaw: executeRaw,
     account: { updateMany: accountUpdateMany, create: accountCreate },
     session: { deleteMany: sessionDeleteMany },
+    desktopPushDevice: { deleteMany: desktopPushDeleteMany },
     pageApp: { deleteMany: pageAppDeleteMany },
     verification: { deleteMany: verificationDeleteMany },
     userDevice: { findMany: userDeviceFindMany, updateMany: userDeviceUpdateMany },
@@ -42,6 +44,7 @@ function createFakePrisma(options: { hasCredential?: boolean; sessionsRevoked?: 
     accountUpdateMany,
     accountCreate,
     sessionDeleteMany,
+    desktopPushDeleteMany,
     pageAppDeleteMany,
     verificationDeleteMany,
     userDeviceFindMany,
@@ -154,6 +157,7 @@ describe("resetAccountPassword", () => {
     });
     expect(await verifyPassword({ hash: created.password, password })).toBe(true);
     expect(db.sessionDeleteMany).toHaveBeenCalledWith({ where: { userId: "user_1" } });
+    expect(db.desktopPushDeleteMany).toHaveBeenCalledWith({ where: { userId: "user_1" } });
     expect(db.pageAppDeleteMany).toHaveBeenCalledWith({ where: { userId: "user_1" } });
     expect(db.verificationDeleteMany).toHaveBeenCalledWith({ where: { value: "user_1" } });
     expect(db.userDeviceUpdateMany).toHaveBeenCalledWith({

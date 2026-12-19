@@ -1,9 +1,9 @@
 import { createRouterClient } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
-import * as adapters from "@zeyluna/adapters";
-import { CodexCatalogCache, listPiCatalog } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
+import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
+import * as adapters from "@rakazo/adapters";
+import { CodexCatalogCache, listPiCatalog } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import type { RouterHandler } from "../router-test-support.js";
@@ -13,7 +13,7 @@ describe("codex catalog auth", () => {
   const actor = {
     spaceId: "workspace-1",
     userId: "user-1",
-    email: "user@zeyluna.test",
+    email: "user@rakazo.test",
     isDeploymentOwner: true,
   } satisfies Actor;
   const spark = "gpt-5.3-codex-spark";
@@ -87,7 +87,7 @@ describe("codex catalog auth", () => {
     );
     expect(prisma.userModelCredential.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { userId: actor.userId },
+        where: expect.objectContaining({ userId: actor.userId }),
       }),
     );
     expect(load).toHaveBeenCalledWith("cipher-oauth", "secret-oauth");
@@ -99,7 +99,7 @@ describe("codex live catalog", () => {
   const actor = {
     spaceId: "workspace-1",
     userId: "user-1",
-    email: "user@zeyluna.test",
+    email: "user@rakazo.test",
     isDeploymentOwner: true,
   } satisfies Actor;
   const spark = "gpt-5.3-codex-spark";

@@ -1,22 +1,22 @@
-import type { AdapterContext, ConnectorCatalogItem } from "@zeyluna/adapter-kit";
+import type { AdapterContext, ConnectorCatalogItem } from "@rakazo/adapter-kit";
 import {
   connectedContext,
   isLazyCatalogControlRoute,
   loadOrganizationReconnectCheck,
   planLiveConnectionSync,
   sanitizeIntegrationError,
-} from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { spaceToolKey } from "@zeyluna/contracts";
-import type { AppPermissionTool } from "@zeyluna/core";
+} from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { spaceToolKey } from "@rakazo/contracts";
+import type { AppPermissionTool } from "@rakazo/core";
 import {
   appToolApprovalKey,
   availableChatApps,
   deadlineSignal,
   isAvailableChatApp,
   withAbort,
-} from "@zeyluna/core";
-import type { Prisma } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { Prisma } from "@rakazo/db";
 import {
   allowConnectedTool,
   connectionIn,
@@ -25,8 +25,8 @@ import {
   managedOrganizationId,
   recordSecurityEvent,
   ToolNotAllowedError,
-} from "@zeyluna/db";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import { connectionCreatedEvent } from "../auth/security-audit.js";
 import {
   completeConnection,

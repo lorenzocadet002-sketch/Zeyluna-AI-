@@ -5,7 +5,7 @@ import {
   DialogContent,
   DialogTitle,
   useCopyText,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from "react";
 import {
   Children,

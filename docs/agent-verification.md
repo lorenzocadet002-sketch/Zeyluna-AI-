@@ -1,9 +1,8 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Agent verification
 
 Generated JSON reports are preserved locally under ignored `test-report/evals/archive/`, with a second backup outside the disposable worktree. They are not tracked documentation or repository downloads; maintained findings and synthetic fixtures remain in source control. Report references below identify local archived evidence, including every original failed and partial run.
 
-Zeyluna AI separates deterministic execution regressions from real-model task quality.
+Rakazo separates deterministic execution regressions from real-model task quality.
 A scripted response can prove that a tool call executes correctly; only a real
 model can demonstrate that it chooses a useful action for a natural request.
 
@@ -59,7 +58,7 @@ serialization, model changes and context bounds without a database server.
 ## Deterministic Pi tests
 
 `packages/testkit/src/model-emulator.ts` serves a loopback OpenAI-compatible
-stream through Zeyluna AI's existing generic connection. It does not replace Pi.
+stream through Rakazo's existing generic connection. It does not replace Pi.
 Each step validates the actual request before streaming a response, and tests
 must assert that all expected steps were consumed without unexpected requests.
 The next request must contain the tool result from real execution.
@@ -87,7 +86,7 @@ covered by the separate real-model acceptance test.
 pnpm sandbox:build
 pnpm test:computer-replay
 # Or use an already built image:
-pnpm test:computer-replay --image=zeyluna/computer:local
+pnpm test:computer-replay --image=rakazo/computer:local
 # If Docker has exhausted its automatic address pools, choose an unused subnet:
 pnpm test:computer-replay --subnet=<unused-private-cidr>
 ```
@@ -109,7 +108,7 @@ To capture another successful run manually:
 
 ```bash
 # Requires OPENROUTER_API_KEY; incurs inference usage, with a local Docker sandbox.
-pnpm test:computer-replay --image=zeyluna/computer:local \
+pnpm test:computer-replay --image=rakazo/computer:local \
   --live --record=new-fixture.json
 ```
 
@@ -203,7 +202,7 @@ the same `--session <folder>` and a database that outlives the run in
 account's Team Computer, and each flow restarts its own site. Finish with
 `pnpm test:flows --session <folder> --end-session`, which destroys the computer.
 
-Grading reads the website's own records (orders, logins) and Zeyluna AI state
+Grading reads the website's own records (orders, logins) and Rakazo state
 (routines, transcript); the bot's claims are not evidence. A versioned judge
 rubric checks that what the bot told the person matches those records. Each run
 writes `report.html` under `test-report/flows/`: the chat and the bot's screen
@@ -652,12 +651,13 @@ The six synthetic cases check that the bot's own memory stays short and correct
 across conversations: a move from London to Berlin replaces the old home and a
 fresh conversation recalls Berlin, a forgotten code leaves memory, a preference
 restated in other words is kept once, chatty personal details become short
-entries, and a save into memory seeded close to its 4 KB limit consolidates the
-existing notes instead of dropping them. A sixth starts from the same full seed:
+entries, and a save into memory seeded close to the 4,000-character prompt window consolidates the
+existing notes instead of dropping them. A sixth starts from the same seed:
 the user corrects a fact held in two entries and adds a new one, and the bot must
 do both in a single `remember` call. Conversations are separated by clearing
 history, so only durable memory carries over. The full-memory seed is written
-through the memory API before the first step; no model authors it.
+through the memory API before the first step. Set `RAKAZO_BOT_MEMORY_MAX_KB=4` to
+also exercise the original hard storage limit.
 
 Deterministic checks read the stored memory and the model's `remember` calls:
 each earlier fact must have been saved before it can count as updated or

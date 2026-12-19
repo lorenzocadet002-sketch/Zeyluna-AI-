@@ -3,8 +3,8 @@ import type {
   ToolSearchHit,
   ToolSearchRequest,
   ToolSearchResult,
-} from "@zeyluna/adapter-kit";
-import { FLEET_TOOL_NAMES } from "@zeyluna/contracts";
+} from "@rakazo/adapter-kit";
+import { FLEET_TOOL_NAMES } from "@rakazo/contracts";
 import { DEV_SANDBOX_TOOL } from "../computers/dev-sandboxes/dev-sandbox.tool-definition.js";
 import { READ_MEETING_TRANSCRIPT } from "../meetings/meeting-chat.tool-definition.js";
 import { BUILTIN_AGENT_TOOL_NAMES } from "../runs/tools/run-tool-selection.js";
@@ -52,6 +52,7 @@ export const CORE_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   "request_secret",
   "connect_app",
   "run_subagent",
+  "stop_subagent",
   "message_bot",
   "handoff_to_bot",
   "skill_read",
@@ -111,8 +112,13 @@ export function partitionTools(tools: readonly ConnectorTool[]): {
   listed: ConnectorTool[];
   deferred: ConnectorTool[];
 } {
-  const deferred = tools.filter((tool) => isDeferredTool(tool.name));
-  const listed = tools.filter((tool) => !isDeferredTool(tool.name));
+  const deferred: ConnectorTool[] = [];
+  const listed: ConnectorTool[] = [];
+  for (const tool of tools) {
+    if (isDeferredTool(tool.name) || (tool.deferred && BUILTIN_AGENT_TOOL_NAMES.has(tool.name)))
+      deferred.push(tool);
+    else listed.push(tool);
+  }
   const canSearchPaid = listed.some((tool) => tool.name === "service_call");
   if (!deferred.length && !canSearchPaid) return { listed, deferred };
 

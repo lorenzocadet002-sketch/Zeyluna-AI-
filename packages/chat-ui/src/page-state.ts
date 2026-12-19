@@ -1,5 +1,5 @@
-import type { PageState } from "@zeyluna/contracts";
-import { errorCode } from "@zeyluna/core";
+import type { PageState } from "@rakazo/contracts";
+import { errorCode } from "@rakazo/core";
 import { useCallback, useEffect, useRef } from "react";
 
 export type PageStateSave = { pageId: string; values: PageState };

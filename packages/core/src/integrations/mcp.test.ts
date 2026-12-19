@@ -1,4 +1,4 @@
-import { McpServerConfigInput } from "@zeyluna/contracts";
+import { McpServerConfigInput } from "@rakazo/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deriveMcpSlug } from "./mcp.js";
 

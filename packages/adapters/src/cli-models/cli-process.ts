@@ -1,11 +1,10 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { ChildProcess } from "node:child_process";
 import type { Stats } from "node:fs";
 import { lstatSync, mkdirSync, mkdtempSync, readdirSync } from "node:fs";
 import { lstat, mkdir } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
-import { getLogger } from "@zeyluna/logging";
+import { getLogger } from "@rakazo/logging";
 
 /**
  * What a signed-in CLI needs to find its own sign-in, reach the network and run; nothing else.
@@ -124,7 +123,7 @@ export async function privateProfile(name: string, label: string): Promise<strin
   }
   if (!isPrivateDirectory(await lstat(profile))) {
     throw new Error(
-      `Make ${name} in the Zeyluna AI worker's home a private directory before using ${label}.`,
+      `Make ${name} in the Rakazo worker's home a private directory before using ${label}.`,
     );
   }
   return profile;

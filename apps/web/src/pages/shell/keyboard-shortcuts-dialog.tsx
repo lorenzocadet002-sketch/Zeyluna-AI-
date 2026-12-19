@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, Kbd, KbdGroup } from "@zeyluna/ui-web";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, Kbd, KbdGroup } from "@rakazo/ui-web";
 import type { ShortcutHost } from "./shell-shortcuts";
 import { quoteShortcutKeys } from "./shell-shortcuts";
 
@@ -71,7 +71,7 @@ export function KeyboardShortcutsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         aria-describedby={undefined}
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md"
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto pointer-fine:max-h-[calc(100%-5rem)] sm:max-w-md"
         data-testid="keyboard-shortcuts-dialog"
       >
         <DialogHeader>

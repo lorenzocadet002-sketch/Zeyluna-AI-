@@ -1,4 +1,3 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # The bot's computer
 
 Every bot has a real computer with a browser, a terminal, files and a desktop, so it can do work
@@ -38,25 +37,34 @@ In the bot's settings under **Advanced**, **Computer** is **Team** or **Private*
 - **Private**: the bot gets a computer of its own. Use it when files or sign-ins must not be shared
   with other bots.
 
+## Disposable dev sandboxes
+
+A bot can have a working Team Computer even when it cannot create a disposable Linux sandbox.
+Boat supports disposable sandboxes. The default self-hosted Docker provider does not.
+Ask the bot to look up the exact tool name `sandbox` in your own chat. If the server has no
+compatible connection, see [Computer providers](./self-host-sandbox-providers.md).
+Pairing your Mac does not enable dev sandboxes.
+
 ## Run computers on your own Boat account
 
 If you have a [Boat](https://boat.dev) account, your Team Computers can run there instead of on the
-machines Zeyluna AI provides. Boat bills you for the time they run, and that time doesn't count against
-your Zeyluna AI computer allowance.
+machines Rakazo provides. Boat bills you for the time they run, and that time doesn't count against
+your Rakazo computer allowance.
 
 1. Open **Settings → Computers**.
-2. Under **New computers run on**, choose **Boat**, then **Sign in to Boat**.
-3. On Boat, check what Zeyluna AI asks for and choose **Allow**.
+2. Under **Cloud computer → Provider**, choose **Boat**, then **Sign in to Boat** if offered.
+3. On Boat, check what Rakazo asks for and choose **Allow**.
 
 Each Team Computer moves to your Boat account the next time it starts, with its files. Private
-Computers stay on Zeyluna AI's machines. The computers appear in your Boat account like any other
-sandbox. Zeyluna AI can delete only the ones it created.
+Computers stay on Rakazo's machines. The computers appear in your Boat account like any other
+sandbox. Rakazo can delete only the ones it created.
 
-To stop, choose **Default** under **New computers run on**. Zeyluna AI signs out of Boat straight away,
-and your computers run on Zeyluna AI's machines again the next time they start. If Boat ends the
+To stop, choose **Disconnect** under **Cloud computer**. Rakazo signs out of Boat straight away,
+and your computers run on Rakazo's machines again the next time they start. If Boat ends the
 sign-in, Settings shows **Sign in to Boat again**.
 
-On a self-hosted server, the operator turns this on first. See
+On a self-hosted server, the operator must enable provider settings and configure sign-in first.
+If you only see controls for your own device, the server may manage the provider centrally. See
 [Computer providers](./self-host-sandbox-providers.md#signing-in-instead-of-pasting-keys).
 
 ## Files
@@ -64,7 +72,7 @@ On a self-hosted server, the operator turns this on first. See
 Bots save their work on the computer and send you the results as files in the chat. Every file a bot
 has sent is also under **Artifacts** in the account menu.
 
-Ask a bot to attach a screenshot of its own graphical computer to a Zeyluna AI chat, or include the
+Ask a bot to attach a screenshot of its own graphical computer to a Rakazo chat, or include the
 request in a routine. The bot takes a fresh screenshot when it calls `attach_file` with
 `screenshot: true`. The image appears as an ordinary attachment on web, desktop, and mobile,
 subject to the same access, approvals, and size limits. Anyone who can access the attachment can
@@ -90,10 +98,12 @@ where it can. Unsaved work is lost.
 
 In the [desktop app](./desktop-app.md), bots can also run commands and use apps on the computer the
 app is installed on. Turn on **Let bots use this computer** in **Settings → Computers** under
-**Your devices**. This works with Zeyluna AI, an HTTPS server you connect to, and a
+**Your devices**. This works with Rakazo Cloud, an HTTPS server you connect to, and a
 loopback server.
-Using apps on screen works on Mac and Windows; on a Mac, allow Zeyluna AI under **Accessibility** and
+Using apps on screen works on Mac and Windows; on a Mac, allow Rakazo under **Accessibility** and
 **Screen Recording** in System Settings.
+Bots can use the Mac's Calendar without this; see
+[Use your Mac's calendar](./integrations.md#use-your-macs-calendar).
 
 In every [approval mode](./approvals.md), a bot asks before it first uses each app in a space, and
 on a connected server before its first command there too, unless a Block rule refuses it. **Allow

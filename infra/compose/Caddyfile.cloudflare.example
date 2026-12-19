@@ -1,4 +1,3 @@
-# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
 {
 	order abort first
 	# The CDN edge is the TCP peer, so the client address comes from the header it sets, and only
@@ -29,7 +28,7 @@
 			request>headers>Proxy-Authorization delete
 			request>headers>Cookie delete
 			request>headers>Referer delete
-			request>headers>X-Zeyluna AI-Egress-Host delete
+			request>headers>X-Rakazo-Egress-Host delete
 			resp_headers>Set-Cookie delete
 			# Native sign-in redirects carry the session cookie in the app callback URL.
 			resp_headers>Location delete
@@ -54,23 +53,26 @@
 		dynamic a api 3100 {
 			refresh 1s
 		}
-		lb_policy least_conn
+		# Live call state belongs to one process, even when the resume URL changes.
+		lb_policy query callId {
+			fallback least_conn
+		}
 		fail_duration 2s
 		import deploy_retry
 		header_up X-Forwarded-For {client_ip}
 	}
 }
 
-http://{$ZEYLUNA_HOST:app.example.com} {
+http://{$RAKAZO_HOST:app.example.com} {
 	import cloudflare_only
-	redir https://{$ZEYLUNA_HOST:app.example.com}{uri} 308
+	redir https://{$RAKAZO_HOST:app.example.com}{uri} 308
 }
 
 :80 {
 	abort
 }
 
-{$ZEYLUNA_HOST:app.example.com} {
+{$RAKAZO_HOST:app.example.com} {
 	import cloudflare_only
 	import access_log
 	encode zstd gzip

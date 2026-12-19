@@ -1,12 +1,14 @@
 import { t } from "@lingui/core/macro";
-import type { ThreadMessage } from "@zeyluna/contracts";
-import { previewMessageText as previewText } from "@zeyluna/core";
+import type { ThreadMessage } from "@rakazo/contracts";
+import { previewMessageText as previewText } from "@rakazo/core";
 
 export type PendingAttachment = {
   id: string;
   threadKey: string;
   file: File;
   previewUrl?: string;
+  /** Going out with a send under way, so it can no longer be removed. */
+  sending?: true;
 };
 
 /** Identity colour for bots the roster no longer knows about. */

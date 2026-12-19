@@ -1,9 +1,8 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // @vitest-environment jsdom
 
 import { i18n } from "@lingui/core";
+import { deferred } from "@rakazo/core/test-async";
 import { notifyManager } from "@tanstack/react-query";
-import { deferred } from "@zeyluna/core/test-async";
 import type { CSSProperties, ReactNode, Ref } from "react";
 import { act, createElement, useEffect, useImperativeHandle } from "react";
 import type { Root } from "react-dom/client";
@@ -151,7 +150,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async (spaceId: string | null = "space-fixture") => ({
     apiBase: "https://app.example.test",
     sessionGeneration: 1,
-    headers: spaceId ? { "x-zeyluna-space-id": spaceId } : {},
+    headers: spaceId ? { "x-rakazo-space-id": spaceId } : {},
   }),
   selectedSpaceId: () => "space-fixture",
   rpc: async (procedure: string, input?: unknown, options?: { signal?: AbortSignal }) => {
@@ -1148,9 +1147,7 @@ describe("provider connection screen", () => {
     mocks.openBrowser.mockClear();
     mocks.openBrowser.mockRejectedValueOnce(new Error("Browser unavailable"));
     await act(async () => buttonWithText("2. Get a sign-in code")!.click());
-    expect(container.textContent).toContain(
-      "paste this code when asked. Then return to Zeyluna AI.",
-    );
+    expect(container.textContent).toContain("paste this code when asked. Then return to Rakazo.");
 
     await act(async () => buttonWithText("Copy code and open")!.click());
     expect(mocks.copyCode).toHaveBeenCalledOnce();

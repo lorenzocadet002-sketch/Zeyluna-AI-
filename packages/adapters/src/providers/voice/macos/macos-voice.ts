@@ -12,8 +12,8 @@ import type {
   VoiceProvider,
   VoiceSynthesizeRequest,
   VoiceVerifyResult,
-} from "@zeyluna/adapter-kit";
-import { MAX_VOICE_AUDIO_BYTES } from "@zeyluna/core";
+} from "@rakazo/adapter-kit";
+import { MAX_VOICE_AUDIO_BYTES } from "@rakazo/core";
 import { MAX_SPEAK_CHARS } from "../../../voice/voice-http.js";
 import type { VoiceProviderDefinition } from "../../../voice/voice-provider-descriptor.js";
 
@@ -98,7 +98,7 @@ export class MacOsVoiceProvider implements VoiceProvider {
     if (!voices.some((voice) => voice.id === request.voiceId)) {
       throw new Error("That voice is not installed on this Mac.");
     }
-    const dir = await mkdtemp(join(tmpdir(), "zeyluna-say-"));
+    const dir = await mkdtemp(join(tmpdir(), "rakazo-say-"));
     try {
       const file = join(dir, "speech.wav");
       await this.run(

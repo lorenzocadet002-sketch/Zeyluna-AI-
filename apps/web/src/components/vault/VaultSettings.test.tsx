@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 
 import { i18n } from "@lingui/core";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { BotSecretMetadata, SettingsScope } from "@zeyluna/contracts";
+import type { BotSecretMetadata, SettingsScope } from "@rakazo/contracts";
 import {
   encodeCardSecret,
   encodeLoginSecret,
@@ -10,8 +9,9 @@ import {
   noneSkipped,
   VAULT_IMPORT_BATCH_LIMIT,
   VAULT_ITEM_LIMIT,
-} from "@zeyluna/contracts";
-import { deferred, flush } from "@zeyluna/core/test-async";
+} from "@rakazo/contracts";
+import { deferred, flush } from "@rakazo/core/test-async";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
@@ -60,7 +60,7 @@ const everyBot = async (spaceName = "Home") => [
 // The dialog itself is tested on its own; here it is a pair of buttons that settle it.
 vi.mock("../account/ConfirmIdentityDialog", async () => {
   const { useState } = await import("react");
-  const { runWithIdentityConfirmation } = await import("@zeyluna/contracts");
+  const { runWithIdentityConfirmation } = await import("@rakazo/contracts");
   return {
     useIdentityConfirmation: () => {
       const [settle, setSettle] = useState<((confirmed: boolean) => void) | null>(null);

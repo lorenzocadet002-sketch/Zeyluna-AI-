@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
-import type { SettingsScope } from "@zeyluna/contracts";
-import type { SpeechFeed } from "@zeyluna/core";
+import type { SettingsScope } from "@rakazo/contracts";
+import type { SpeechFeed } from "@rakazo/core";
 import {
   createSpeechFeed,
   readVoiceAudio,
@@ -9,7 +9,7 @@ import {
   toUtterances,
   VOICE_RESPONSE_TIMEOUT_MS,
   withAbort,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { rpc, selectedSpaceId, withSpaceHeaders } from "../query/rpc.js";
 import { errorText, voiceAccountErrorText } from "../query/user-error.js";
 import { speakOnDevice } from "./device-voice.js";

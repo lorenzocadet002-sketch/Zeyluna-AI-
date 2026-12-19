@@ -1,6 +1,6 @@
-import type { BillingProvider } from "@zeyluna/adapter-kit";
-import type { PrismaClient } from "@zeyluna/db";
-import { createLogger, createTestSink, getLogger, installLogger } from "@zeyluna/logging";
+import type { BillingProvider } from "@rakazo/adapter-kit";
+import type { PrismaClient } from "@rakazo/db";
+import { createLogger, createTestSink, getLogger, installLogger } from "@rakazo/logging";
 import { describe, expect, it, vi } from "vitest";
 import { createReferrals } from "./referrals.js";
 
@@ -8,7 +8,7 @@ describe("createReferrals.settle", () => {
   it("catches free_period transaction failures so billing sync is never aborted", async () => {
     const previous = getLogger();
     const sink = createTestSink();
-    installLogger(createLogger({ service: "zeyluna-api", sinks: [sink] }));
+    installLogger(createLogger({ service: "rakazo-api", sinks: [sink] }));
 
     try {
       const prisma = {

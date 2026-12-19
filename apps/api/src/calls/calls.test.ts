@@ -1,5 +1,5 @@
 import { createRouterClient } from "@orpc/server";
-import type { Actor } from "@zeyluna/contracts";
+import type { Actor } from "@rakazo/contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";
@@ -9,7 +9,7 @@ const unpausedSpace = { findUnique: async () => null };
 const actor: Actor = {
   spaceId: "space-1",
   userId: "user-1",
-  email: "user@zeyluna.test",
+  email: "user@rakazo.test",
   isDeploymentOwner: true,
 };
 
@@ -64,13 +64,16 @@ describe("voice catalog", () => {
   it.each([false, true])(
     "advertises self-hosted speech only with custom endpoint access (%s)",
     async (mcpAllowPrivateEndpoint) => {
-      vi.stubEnv("ZEYLUNA_OPENAI_COMPAT_ALLOW_PUBLIC", "0");
+      vi.stubEnv("RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC", "0");
       try {
         const client = createRouterClient(
           createRouter({
             env: { mcpAllowPrivateEndpoint },
             prisma: {
-              space: unpausedSpace,
+              space: {
+                ...unpausedSpace,
+                findUniqueOrThrow: async () => ({ organization: { allowPersonalModels: true } }),
+              },
               userModelPreference: { findMany: vi.fn().mockResolvedValue([]) },
               userModelCredential: { findMany: vi.fn().mockResolvedValue([]) },
             },
@@ -126,7 +129,7 @@ describe("locked-device declines", () => {
         events: { notify: vi.fn(async () => {}) },
         notifications: { incomingCall },
       } as unknown as RouterDeps),
-      { context: { actor } },
+      { context: { actor, spacePaused: true } },
     );
     return { client, tx, incomingCall };
   }
@@ -142,12 +145,16 @@ describe("locked-device declines", () => {
             userId: actor.userId,
             groupId: null,
             externalConversationId: null,
+            space: {
+              pausedAt: null,
+              deletingAt: null,
+              memberships: { some: { userId: actor.userId } },
+            },
             OR: [
               { bot: { userId: actor.userId, archivedAt: null, conversationMode: "shared" } },
               {
                 memberUserId: actor.userId,
                 memberBot: { archivedAt: null, conversationMode: "private" },
-                space: { memberships: { some: { userId: actor.userId } } },
               },
             ],
           },
@@ -190,43 +197,46 @@ describe("locked-device declines", () => {
 });
 
 describe("incoming-call account stream", () => {
-  it("uses signals for snapshots, heartbeats for liveness, and rechecks authorization", async () => {
-    vi.useFakeTimers();
-    const controller = new AbortController();
-    const findMany = vi.fn(async () => []);
-    const stillAuthorized = vi.fn(async () => false);
-    const followIncomingCalls = vi.fn(async function* (_userId: string, signal?: AbortSignal) {
-      yield;
-      await new Promise<void>((resolve) =>
-        signal?.addEventListener("abort", () => resolve(), { once: true }),
-      );
-    });
-    try {
-      const client = createRouterClient(
-        createRouter({
-          env: { phoneCallsEnabled: true },
-          prisma: { message: { findMany }, space: unpausedSpace },
-          events: { followIncomingCalls },
-        } as unknown as RouterDeps),
-        { context: { actor, signal: controller.signal, stillAuthorized } },
-      );
-      const stream = await client.notifications.subscribeCalls();
-      const iterator = stream[Symbol.asyncIterator]();
-      expect((await iterator.next()).value).toEqual({
-        type: "incoming.calls",
-        payload: { calls: [] },
+  it.each([false, true])(
+    "follows account calls even when the landing Space is paused (paused: %s)",
+    async (spacePaused) => {
+      vi.useFakeTimers();
+      const controller = new AbortController();
+      const findMany = vi.fn(async () => []);
+      const stillAuthorized = vi.fn(async () => false);
+      const followIncomingCalls = vi.fn(async function* (_userId: string, signal?: AbortSignal) {
+        yield;
+        await new Promise<void>((resolve) =>
+          signal?.addEventListener("abort", () => resolve(), { once: true }),
+        );
       });
-      expect(followIncomingCalls).toHaveBeenCalledWith(actor.userId, expect.any(AbortSignal));
-      const next = iterator.next();
-      // The first liveness frame also reaches the existing session recheck boundary.
-      const rejected = expect(next).rejects.toMatchObject({ code: "UNAUTHORIZED" });
-      await vi.advanceTimersByTimeAsync(30_000);
-      await rejected;
-      expect(findMany).toHaveBeenCalledOnce();
-      expect(stillAuthorized).toHaveBeenCalledOnce();
-    } finally {
-      controller.abort();
-      vi.useRealTimers();
-    }
-  });
+      try {
+        const client = createRouterClient(
+          createRouter({
+            env: { phoneCallsEnabled: true },
+            prisma: { message: { findMany }, space: unpausedSpace },
+            events: { followIncomingCalls },
+          } as unknown as RouterDeps),
+          { context: { actor, spacePaused, signal: controller.signal, stillAuthorized } },
+        );
+        const stream = await client.notifications.subscribeCalls();
+        const iterator = stream[Symbol.asyncIterator]();
+        expect((await iterator.next()).value).toEqual({
+          type: "incoming.calls",
+          payload: { calls: [] },
+        });
+        expect(followIncomingCalls).toHaveBeenCalledWith(actor.userId, expect.any(AbortSignal));
+        const next = iterator.next();
+        // The first liveness frame also reaches the existing session recheck boundary.
+        const rejected = expect(next).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+        await vi.advanceTimersByTimeAsync(30_000);
+        await rejected;
+        expect(findMany).toHaveBeenCalledOnce();
+        expect(stillAuthorized).toHaveBeenCalledOnce();
+      } finally {
+        controller.abort();
+        vi.useRealTimers();
+      }
+    },
+  );
 });

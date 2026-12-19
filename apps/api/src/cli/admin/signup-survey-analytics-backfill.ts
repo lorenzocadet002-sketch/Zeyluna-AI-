@@ -1,7 +1,7 @@
-import type { ProductAnalytics } from "@zeyluna/adapter-kit";
-import { createProductAnalytics } from "@zeyluna/adapters";
-import { signupSurveyPersonProperties } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { ProductAnalytics } from "@rakazo/adapter-kit";
+import { createProductAnalytics } from "@rakazo/adapters";
+import { signupSurveyPersonProperties } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import type { AdminCommand, AdminResult } from "./admin-command.js";
 import { AdminCommandError } from "./admin-command.js";
 

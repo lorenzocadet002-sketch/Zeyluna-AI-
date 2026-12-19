@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { BotAvatarSet, Space } from "@zeyluna/contracts";
-import { BOT_NAME_MAX_LENGTH } from "@zeyluna/contracts";
-import type { ExistingBotLook } from "@zeyluna/core";
+import type { BotAvatarSet, Space } from "@rakazo/contracts";
+import { BOT_NAME_MAX_LENGTH } from "@rakazo/contracts";
+import type { ExistingBotLook } from "@rakazo/core";
 import {
   chooseSpaceId,
   existingBotsForSpace,
@@ -10,7 +10,7 @@ import {
   newBotPreviewIdentity,
   ORGANIC_PREVIEW_IDENTITIES,
   reseedBotLook,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import {
   BotAvatar,
   Button,
@@ -23,12 +23,13 @@ import {
   FieldLabel,
   Input,
   OptionSelect,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { useEffect, useId, useRef, useState } from "react";
 import { useSave } from "../../../lib/query/query";
 import type { RpcClient } from "../../../lib/query/rpc";
 import { errorText } from "../../../lib/query/user-error";
 import { useMemberLimits } from "../../../lib/spaces/space-policy";
+import { AvatarDownloadMenu } from "./avatar-download-menu";
 import { BotLookPicker } from "./avatar-studio-popover";
 
 export interface CreateBotDialogInput {
@@ -115,7 +116,7 @@ export function CreateBotDialog({
         showCloseButton={false}
         aria-describedby={undefined}
         initialFocus={nameRef}
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md"
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto pointer-fine:max-h-[calc(100%-5rem)] sm:max-w-md"
         data-testid="create-bot-dialog"
       >
         <form
@@ -131,12 +132,14 @@ export function CreateBotDialog({
             </DialogTitle>
           </DialogHeader>
           <div className="flex justify-center py-2">
-            <BotAvatar
-              color={appearance.color}
-              identity={identity}
-              size={96}
-              avatarSet={avatarSet}
-            />
+            <AvatarDownloadMenu name={name}>
+              <BotAvatar
+                color={appearance.color}
+                identity={identity}
+                size={96}
+                avatarSet={avatarSet}
+              />
+            </AvatarDownloadMenu>
           </div>
           {spaces.length > 1 ? (
             <Field>

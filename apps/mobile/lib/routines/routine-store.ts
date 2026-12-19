@@ -1,8 +1,8 @@
+import type { Routine, RpcInput } from "@rakazo/contracts";
+import { abortableDelay, errorCode } from "@rakazo/core";
+import { fetchFresh, writeSaved } from "@rakazo/core/query";
 import type { QueryFunction } from "@tanstack/react-query";
 import { hashKey, useQuery } from "@tanstack/react-query";
-import type { Routine, RpcInput } from "@zeyluna/contracts";
-import { errorCode } from "@zeyluna/core";
-import { fetchFresh, writeSaved } from "@zeyluna/core/query";
 import { useFocusEffect, useIsFocused } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { captureApiRequestContext, rpc } from "../api/api";
@@ -35,7 +35,8 @@ function routinesQuery(botId: string) {
       return await read.queryFn(context);
     } catch (error) {
       if (context.signal.aborted) throw error;
-      await new Promise((resolve) => setTimeout(resolve, ROUTINES_RETRY_MS));
+      await abortableDelay(ROUTINES_RETRY_MS, context.signal);
+      if (context.signal.aborted) throw error;
       return read.queryFn(context);
     }
   };

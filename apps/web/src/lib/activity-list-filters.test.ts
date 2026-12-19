@@ -1,8 +1,8 @@
 import type { Messages } from "@lingui/core";
 import { i18n } from "@lingui/core";
-import type { RunActivityRow } from "@zeyluna/contracts";
-import { activityPreview } from "@zeyluna/i18n/activity";
-import { messages as germanMessages } from "@zeyluna/i18n/locales/de/messages.po";
+import type { RunActivityRow } from "@rakazo/contracts";
+import { activityPreview } from "@rakazo/i18n/activity";
+import { messages as germanMessages } from "@rakazo/i18n/locales/de/messages.po";
 import { describe, expect, it } from "vitest";
 import {
   activityFiltersActive,

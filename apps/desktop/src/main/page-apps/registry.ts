@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { PageAppConfig } from "./page-app-files.js";
@@ -20,7 +19,7 @@ function installedApp(value: unknown): InstalledPageApp | null {
 type Recover = () => Promise<InstalledPageApp[]>;
 
 /**
- * The apps this Zeyluna AI installed, as recorded in its own data, whether or not their bundles
+ * The apps this Rakazo installed, as recorded in its own data, whether or not their bundles
  * remain. A file that no longer parses is rebuilt from the bundles, never read as no apps, so
  * the next write cannot drop the others.
  */

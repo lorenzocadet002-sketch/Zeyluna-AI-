@@ -1,8 +1,8 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
+import type { AvailabilityKind, SpaceAvailability } from "@rakazo/contracts";
 import type { QueryKey } from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
-import type { AvailabilityKind, SpaceAvailability } from "@zeyluna/contracts";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { errorText } from "../../lib/api/user-error";
@@ -11,7 +11,7 @@ import { useMobileTokens } from "../../lib/native/native";
 import { queryClient, rpcQuery, useSave } from "../../lib/query/query";
 import { MenuPicker } from "../ui/menu-picker";
 
-export { reachesOtherSpaces } from "@zeyluna/core";
+export { reachesOtherSpaces } from "@rakazo/core";
 
 type Space = { id: string; name: string };
 

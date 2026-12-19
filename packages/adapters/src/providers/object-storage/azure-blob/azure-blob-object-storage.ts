@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type * as AzureSdk from "@azure/storage-blob";
-import type { ObjectStorage } from "@zeyluna/adapter-kit";
+import type { ObjectStorage } from "@rakazo/adapter-kit";
 import {
   objectStorageTargetFromEnv,
   PART_BYTES,
@@ -190,9 +190,15 @@ export class AzureBlobObjectStorage implements ObjectStorage {
     }
   }
 
-  async *list(prefix: string): AsyncGenerator<{ key: string; lastModified: Date }> {
+  async *list(
+    prefix: string,
+    signal?: AbortSignal,
+  ): AsyncGenerator<{ key: string; lastModified: Date }> {
     const { client } = await this.connect();
-    for await (const blob of client.listBlobsFlat({ prefix: this.key(prefix) })) {
+    for await (const blob of client.listBlobsFlat({
+      prefix: this.key(prefix),
+      abortSignal: signal,
+    })) {
       if (!blob.name.startsWith(this.config.prefix)) continue;
       yield {
         key: blob.name.slice(this.config.prefix.length),
@@ -201,15 +207,19 @@ export class AzureBlobObjectStorage implements ObjectStorage {
     }
   }
 
-  async delete(keys: readonly string[]): Promise<void> {
+  async delete(keys: readonly string[], signal?: AbortSignal): Promise<void> {
     const { client } = await this.connect();
-    for (let start = 0; start < keys.length; start += DELETE_CONCURRENCY)
+    for (let start = 0; start < keys.length; start += DELETE_CONCURRENCY) {
+      signal?.throwIfAborted();
       await Promise.all(
         keys
           .slice(start, start + DELETE_CONCURRENCY)
           .map((key) =>
-            client.getBlobClient(this.key(key)).deleteIfExists({ deleteSnapshots: "include" }),
+            client
+              .getBlobClient(this.key(key))
+              .deleteIfExists({ deleteSnapshots: "include", abortSignal: signal }),
           ),
       );
+    }
   }
 }

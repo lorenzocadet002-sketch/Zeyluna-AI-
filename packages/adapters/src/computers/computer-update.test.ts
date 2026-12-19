@@ -5,9 +5,9 @@ import {
   SandboxUnavailableError,
   SandboxUnresponsiveError,
   WorkspaceTooLargeError,
-} from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type * as ComputerIdleModule from "./computer-idle.js";
 import { announceUnsavedHome } from "./computer-idle.js";

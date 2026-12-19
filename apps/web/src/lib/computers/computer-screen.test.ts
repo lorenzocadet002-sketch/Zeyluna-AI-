@@ -1,4 +1,4 @@
-import { deferred } from "@zeyluna/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   bootComputerOnce,
@@ -255,39 +255,39 @@ describe("screen frame reports", () => {
   });
 
   it("accepts only known states and bounds the detail", () => {
-    expect(screenFrameMessage({ zeylunaScreen: "connected" })).toEqual({
-      zeylunaScreen: "connected",
+    expect(screenFrameMessage({ rakazoScreen: "connected" })).toEqual({
+      rakazoScreen: "connected",
     });
+    expect(screenFrameMessage({ rakazoScreen: "failed", detail: "  Failed to connect  " })).toEqual(
+      { rakazoScreen: "failed", detail: "Failed to connect" },
+    );
     expect(
-      screenFrameMessage({ zeylunaScreen: "failed", detail: "  Failed to connect  " }),
-    ).toEqual({ zeylunaScreen: "failed", detail: "Failed to connect" });
-    expect(
-      screenFrameMessage({ zeylunaScreen: "failed", detail: "x".repeat(300) })?.detail,
+      screenFrameMessage({ rakazoScreen: "failed", detail: "x".repeat(300) })?.detail,
     ).toHaveLength(200);
-    expect(screenFrameMessage({ zeylunaScreen: "failed", detail: 5 })).toEqual({
-      zeylunaScreen: "failed",
+    expect(screenFrameMessage({ rakazoScreen: "failed", detail: 5 })).toEqual({
+      rakazoScreen: "failed",
     });
-    expect(screenFrameMessage({ zeylunaScreen: "exploded" })).toBeNull();
+    expect(screenFrameMessage({ rakazoScreen: "exploded" })).toBeNull();
     expect(screenFrameMessage("connected")).toBeNull();
     expect(screenFrameMessage(null)).toBeNull();
   });
 
   it("counts only reports past loading as a started page", () => {
-    expect(screenFrameStarted({ zeylunaScreen: "loading" })).toBe(false);
-    expect(screenFrameStarted({ zeylunaScreen: "connecting" })).toBe(true);
-    expect(screenFrameStarted({ zeylunaScreen: "connected" })).toBe(true);
-    expect(screenFrameStarted({ zeylunaScreen: "failed" })).toBe(true);
+    expect(screenFrameStarted({ rakazoScreen: "loading" })).toBe(false);
+    expect(screenFrameStarted({ rakazoScreen: "connecting" })).toBe(true);
+    expect(screenFrameStarted({ rakazoScreen: "connected" })).toBe(true);
+    expect(screenFrameStarted({ rakazoScreen: "failed" })).toBe(true);
   });
 
   it("turns failures into the error to show and keeps progress silent", () => {
-    expect(screenFrameError({ zeylunaScreen: "loading" }, "fallback")).toBeNull();
-    expect(screenFrameError({ zeylunaScreen: "connecting" }, "fallback")).toBeNull();
-    expect(screenFrameError({ zeylunaScreen: "connected" }, "fallback")).toBeNull();
-    expect(screenFrameError({ zeylunaScreen: "failed", detail: "Refused" }, "fallback")).toBe(
+    expect(screenFrameError({ rakazoScreen: "loading" }, "fallback")).toBeNull();
+    expect(screenFrameError({ rakazoScreen: "connecting" }, "fallback")).toBeNull();
+    expect(screenFrameError({ rakazoScreen: "connected" }, "fallback")).toBeNull();
+    expect(screenFrameError({ rakazoScreen: "failed", detail: "Refused" }, "fallback")).toBe(
       "fallback",
     );
-    expect(screenFrameError({ zeylunaScreen: "failed" }, "fallback")).toBe("fallback");
-    expect(screenFrameError({ zeylunaScreen: "disconnected" }, "fallback")).toBe(
+    expect(screenFrameError({ rakazoScreen: "failed" }, "fallback")).toBe("fallback");
+    expect(screenFrameError({ rakazoScreen: "disconnected" }, "fallback")).toBe(
       "The screen connection closed.",
     );
   });
@@ -541,7 +541,17 @@ describe("giving a reconnected screen the keyboard back", () => {
 describe("screen frame detail emoji limit", () => {
   it("does not cut an emoji in half at the detail limit", () => {
     expect(
-      screenFrameMessage({ zeylunaScreen: "failed", detail: `${"a".repeat(199)}😀 tail` })?.detail,
+      screenFrameMessage({ rakazoScreen: "failed", detail: `${"a".repeat(199)}😀 tail` })?.detail,
     ).toBe("a".repeat(199));
+  });
+
+  it("rejects loopback URLs with implicit default ports on a different port and malformed URLs", () => {
+    vi.stubGlobal("window", { location: { href: "http://localhost:3000/" } });
+    try {
+      expect(embeddableScreenUrl("http://127.0.0.1/secret")).toBeNull();
+      expect(embeddableScreenUrl("http://[::1")).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

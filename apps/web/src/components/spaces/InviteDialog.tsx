@@ -1,7 +1,7 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import type { BillingStatus } from "@zeyluna/contracts";
-import { DEFAULT_NEW_BOT_AVATAR_SET, INVITED_TRIAL_WEEKS } from "@zeyluna/contracts";
-import { INVITE_AVATAR_COLORS } from "@zeyluna/core";
+import type { BillingStatus } from "@rakazo/contracts";
+import { DEFAULT_NEW_BOT_AVATAR_SET, INVITED_TRIAL_WEEKS } from "@rakazo/contracts";
+import { INVITE_AVATAR_COLORS } from "@rakazo/core";
 import {
   BotAvatar,
   Button,
@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { CalendarPlus, Check, Copy, Gift } from "lucide-react";
 import { useCopyText } from "../../lib/copy-text";
 
@@ -18,19 +18,16 @@ type Referral = NonNullable<BillingStatus["referral"]>;
 // Named for the copy's placeholder.
 const weeks = INVITED_TRIAL_WEEKS;
 
-export function InviteDialog({
-  referral,
-  open,
-  onOpenChange,
-}: {
-  referral: Referral;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+export function InviteDialog({ referral, onClose }: { referral: Referral; onClose: () => void }) {
   const { t } = useLingui();
   const [copied, copy] = useCopyText();
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
       <DialogContent className="sm:max-w-sm">
         <div aria-hidden="true" className="flex items-center justify-center gap-1 pt-2">
           {INVITE_AVATAR_COLORS.map((color, index) => (

@@ -1,4 +1,4 @@
-import { ATTACHMENT_ALLOWED_MIME_TYPES } from "@zeyluna/contracts";
+import { ATTACHMENT_ALLOWED_MIME_TYPES } from "@rakazo/contracts";
 
 /**
  * Android's document picker can filter out CSV files when the accept attribute

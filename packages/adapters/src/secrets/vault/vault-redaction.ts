@@ -1,16 +1,16 @@
-import type { SecretStore } from "@zeyluna/adapter-kit";
-import type { BotSecretDestination, LoginField } from "@zeyluna/contracts";
+import type { SecretStore } from "@rakazo/adapter-kit";
+import type { BotSecretDestination, LoginField } from "@rakazo/contracts";
 import {
   authenticatorKey,
   BotSecretAuth,
   decodeCardSecret,
   decodeLoginSecret,
   ONE_TIME_CODE_MIN_LENGTH,
-} from "@zeyluna/contracts";
-import { mapConcurrent } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { ContentDecryptionError, ciphertextKeyId } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/contracts";
+import { mapConcurrent } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { ContentDecryptionError, ciphertextKeyId } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { credentialHeader, percentEncoded } from "../bot-secret-destination.js";
 import type { BotSecretScope } from "./vault-access.js";
 import { VAULT_UNLOCK_CONCURRENCY, vaultFields, vaultRow } from "./vault-access.js";

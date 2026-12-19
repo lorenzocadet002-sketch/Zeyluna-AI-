@@ -1,4 +1,4 @@
-import type { ModelCredential } from "@zeyluna/contracts";
+import type { ModelCredential } from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
 import { newestModelsFirst } from "./model-providers.js";
 import {
@@ -384,6 +384,29 @@ describe("connection-specific live capabilities", () => {
     expect(
       modelThinkingLevels(customized, { ...entry, thinkingLevels: ["low", "high"] }, "live-model"),
     ).toEqual(["low", "high"]);
+  });
+
+  it("uses per-model thinking levels probed from a CLI connection", () => {
+    const cli = credential({
+      provider: "antigravity-cli",
+      authKind: "cli",
+      enabledModelIds: ["gemini-4-neon", "gemini-plain"],
+      modelThinkingLevels: { "gemini-4-neon": ["low", "medium", "high", "xhigh"] },
+    });
+    expect(modelThinkingLevels(cli, undefined, "gemini-4-neon")).toEqual([
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+    ]);
+    expect(modelThinkingLevels(cli, undefined, "gemini-plain")).toEqual([]);
+    expect(modelSettingsThinkingLevels(cli, undefined, "gemini-4-neon")).toEqual([
+      "off",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+    ]);
   });
 });
 

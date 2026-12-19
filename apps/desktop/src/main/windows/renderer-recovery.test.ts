@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { EventEmitter } from "node:events";
-import { deferred } from "@zeyluna/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import type { BrowserWindow } from "electron";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installRendererRecovery } from "./renderer-recovery.js";
@@ -64,7 +63,7 @@ describe("renderer recovery", () => {
     expect(contents.reload).toHaveBeenCalledTimes(2);
     expect(mocks.showMessageBox).toHaveBeenCalledExactlyOnceWith(
       win,
-      expect.objectContaining({ message: "Zeyluna AI stopped unexpectedly.", buttons: ["Reload"] }),
+      expect.objectContaining({ message: "Rakazo stopped unexpectedly.", buttons: ["Reload"] }),
     );
   });
 
@@ -133,5 +132,22 @@ describe("renderer recovery", () => {
     win.emit("show");
     await vi.advanceTimersByTimeAsync(0);
     expect(mocks.showMessageBox).toHaveBeenCalledOnce();
+  });
+
+  it("clears the show listener when a hidden window closes before being shown", async () => {
+    const { win, gone } = windowFixture();
+    gone();
+    await vi.advanceTimersByTimeAsync(1_000);
+    gone();
+    await vi.advanceTimersByTimeAsync(5_000);
+    win.isVisible.mockReturnValue(false);
+    gone();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(win.listenerCount("show")).toBe(1);
+    win.isDestroyed.mockReturnValue(true);
+    win.emit("closed");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(win.listenerCount("show")).toBe(0);
+    expect(mocks.showMessageBox).not.toHaveBeenCalled();
   });
 });

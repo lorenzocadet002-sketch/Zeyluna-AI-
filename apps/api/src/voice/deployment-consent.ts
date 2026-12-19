@@ -1,13 +1,13 @@
-import { aiRecipient } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { AI_DISCLOSURE_VERSION } from "@zeyluna/contracts";
-import { ClientError } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+import { aiRecipient } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { AI_DISCLOSURE_VERSION } from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import type { DeploymentVoice } from "./deployment-config.js";
 
 /** Shared disclosure identity for each operation's actual deployment endpoint. */
 export function deploymentVoiceRecipients(
-  deployment: DeploymentVoice,
+  deployment: Pick<DeploymentVoice, "provider" | "connection">,
   operations: { synthesize: boolean; transcribe: boolean },
 ) {
   const { provider, connection } = deployment;
@@ -23,7 +23,7 @@ export function deploymentVoiceRecipients(
 export async function hasDeploymentVoiceConsent(
   prisma: Pick<PrismaClient, "aiDataConsent">,
   owner: Pick<Actor, "userId" | "spaceId">,
-  deployment: DeploymentVoice,
+  deployment: Pick<DeploymentVoice, "provider" | "connection">,
   operations: { synthesize: boolean; transcribe: boolean },
 ): Promise<boolean> {
   const recipients = deploymentVoiceRecipients(deployment, operations);

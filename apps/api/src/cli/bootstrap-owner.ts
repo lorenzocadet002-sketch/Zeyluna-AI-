@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { contentKeyProviderFromEnv, unwrapEnvFromKeyManager } from "@zeyluna/adapters";
-import { createAuth } from "@zeyluna/auth";
-import { bootstrapUserSpace, createDb, runAsSystem } from "@zeyluna/db";
+import { contentKeyProviderFromEnv, unwrapEnvFromKeyManager } from "@rakazo/adapters";
+import { createAuth } from "@rakazo/auth";
+import { bootstrapUserSpace, createDb, runAsSystem } from "@rakazo/db";
 
 function required(name: string): string {
   const value = process.env[name];

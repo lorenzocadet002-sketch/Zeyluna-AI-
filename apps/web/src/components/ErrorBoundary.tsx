@@ -7,7 +7,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   Button,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import type { ComponentType, ReactNode } from "react";
 import { Component } from "react";
 import { lazyComponent, recoverFailedView } from "../lib/platform/preload-recovery";

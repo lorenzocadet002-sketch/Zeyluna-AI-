@@ -1,9 +1,8 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans } from "@lingui/react/macro";
+import type { PageImageSource, SharedPage } from "@rakazo/contracts";
+import { pageShareTokenFromSlug, SHARED_PAGE_PATH_PREFIX } from "@rakazo/contracts";
+import { Button, buttonVariants, Spinner } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
-import type { PageImageSource, SharedPage } from "@zeyluna/contracts";
-import { pageShareTokenFromSlug, SHARED_PAGE_PATH_PREFIX } from "@zeyluna/contracts";
-import { Button, buttonVariants, Spinner } from "@zeyluna/ui-web";
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { PublicPageShell } from "../components/pages/PublicPageShell";
@@ -73,7 +72,7 @@ function SharedPageBody() {
             <Trans>The owner may have turned off its link or deleted it.</Trans>
           </p>
           <a href="/" className={`${buttonVariants({ variant: "outline", size: "sm" })} mt-1`}>
-            <Trans>Open Zeyluna AI</Trans>
+            <Trans>Open Rakazo</Trans>
           </a>
         </div>
       </main>

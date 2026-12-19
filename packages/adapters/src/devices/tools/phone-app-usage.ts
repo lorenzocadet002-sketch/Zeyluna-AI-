@@ -1,5 +1,5 @@
-import { APP_USAGE_TODAY } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import { APP_USAGE_TODAY } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import type { RunContext } from "../../runs/assembly/run-context.js";
 import type { ToolCall } from "../../runs/tools/run-tool-gate.js";
 import { invokeDevice } from "../execution/device-invocations.js";

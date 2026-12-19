@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@zeyluna/db";
+import type { PrismaClient } from "@rakazo/db";
 import { sandboxKindCapabilities } from "../sandbox/sandbox-kind-capabilities.js";
 import type { HostComputerEnvironment, HostComputerRequest } from "./host-computer-protocol.js";
 import { HostComputerSandbox } from "./host-computer-sandbox.js";
@@ -88,7 +88,9 @@ export function withHostComputerScreen(
           ]
         : paired;
     },
-    async pairedSince(userId) {
+    async pairedSince(userId, deviceId) {
+      if (deviceId === HOST_COMPUTER_DEVICE_ID) return enabledSince();
+      if (deviceId !== undefined) return devices?.pairedSince(userId, deviceId) ?? null;
       return (await devices?.pairedSince(userId)) ?? enabledSince();
     },
     async *request<T>(
@@ -102,7 +104,12 @@ export function withHostComputerScreen(
         yield* devices.request<T>(userId, request, signal, deviceId);
         return;
       }
-      if (request.method !== "screenObserve" && request.method !== "screenAct")
+      if (
+        request.method !== "screenCheck" &&
+        request.method !== "screenObserve" &&
+        request.method !== "screenAct" &&
+        request.method !== "screenWatch"
+      )
         throw new Error("Only screen control reaches this computer this way");
       if (!(await enabledSince())) throw new UserDeviceOfflineError();
       yield* host.stream<T>(request, signal);

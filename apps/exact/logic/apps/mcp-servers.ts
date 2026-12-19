@@ -1,13 +1,13 @@
-import type { McpServer, McpServerConfigInput } from "@zeyluna/contracts";
-import { McpStdioFilesSchema, mcpServerConnection } from "@zeyluna/contracts";
-import type { McpServerAccess } from "@zeyluna/core/app-catalog";
+import type { McpServer, McpServerConfigInput } from "@rakazo/contracts";
+import { McpStdioFilesSchema, mcpServerConnection } from "@rakazo/contracts";
+import type { McpServerAccess } from "@rakazo/core/app-catalog";
 import {
   deriveMcpSlug,
   mcpHeaderEditValid,
   mcpOAuthClientInput,
   mcpServerHeaders,
   sameMcpServerAccess,
-} from "@zeyluna/core/app-catalog";
+} from "@rakazo/core/app-catalog";
 import type { Result, Sources, Store } from "../../app.contract.d.ts";
 import { Refusal, reply, rpc } from "../api/client.ts";
 import { serverStatus } from "./owned.ts";
@@ -136,7 +136,7 @@ function accessOf(draft: Draft): McpServerAccess {
     : { allBots: true, botIds: [] };
 }
 
-async function serverOf(store: Store, spaceId: string, id: string): Promise<McpServer> {
+export async function serverOf(store: Store, spaceId: string, id: string): Promise<McpServer> {
   const servers = await rpc(store, "mcp/servers/list", undefined, { space: spaceId });
   const server = servers.find((entry) => entry.id === id);
   if (!server) throw new Refusal("This server was removed.");

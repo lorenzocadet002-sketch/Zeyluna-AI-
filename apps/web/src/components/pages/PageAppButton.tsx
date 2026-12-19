@@ -1,8 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import type { PageAbility, PageIconColor } from "@zeyluna/contracts";
-import { pageWebAppUrl } from "@zeyluna/contracts";
+import type { PageAbility, PageIconColor } from "@rakazo/contracts";
+import { pageWebAppUrl } from "@rakazo/contracts";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,7 +11,8 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
   Button,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { AppWindow, AppWindowMac } from "lucide-react";
 import { useState } from "react";
 import { pageAppIconPngs, pageAppIconSvg, svgDataUrl } from "../../lib/pages/page-app-icon";
@@ -36,7 +35,7 @@ type InstallablePage = {
 
 /**
  * Installs the page as its own app where the desktop can, or opens the app already installed. A
- * browser installs it from the page opened on its own, which this opens in a new window. Zeyluna AI
+ * browser installs it from the page opened on its own, which this opens in a new window. Rakazo
  * installed as an app keeps that window as one of its own, where the browser offers no install.
  */
 export function PageAppButton({ page, className }: { page: InstallablePage; className?: string }) {
@@ -133,7 +132,10 @@ function DesktopPageAppButton({ page, className }: { page: InstallablePage; clas
           size="icon-lg"
           className={className}
           aria-label={installLabel}
-          onClick={() => setConfirming(true)}
+          onClick={() => {
+            install.reset();
+            setConfirming(true);
+          }}
         >
           <AppWindowMac className="size-4" strokeWidth={1.75} />
         </Button>

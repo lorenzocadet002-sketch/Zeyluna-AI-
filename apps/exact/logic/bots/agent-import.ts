@@ -1,11 +1,10 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type {
   AgentImportFile,
   AgentImportMemoryDestination,
   AgentImportPlan,
   AgentImportWarning,
-} from "@zeyluna/contracts";
-import { agentImportErrorReason } from "@zeyluna/contracts";
+} from "@rakazo/contracts";
+import { agentImportErrorReason } from "@rakazo/contracts";
 import {
   AGENT_IMPORT_MAX_BATCH,
   AGENT_IMPORT_MAX_FILE_LENGTH,
@@ -13,15 +12,11 @@ import {
   AgentImportPlanSchema,
   GROK_BOT_EXPORT_MAX_LENGTH,
   GROK_BOT_EXPORT_PATH,
-  ZEYLUNA_BOT_EXPORT_PATH,
-  ZEYLUNA_EXPORT_MAX_BYTES,
-} from "@zeyluna/contracts/agent-import";
-import { BOT_DESCRIPTION_MAX_LENGTH } from "@zeyluna/contracts/bot";
-import type {
-  AgentImportReader,
-  GrokBot,
-  GrokBotExportErrorCode,
-} from "@zeyluna/core/agent-import";
+  RAKAZO_BOT_EXPORT_PATH,
+  RAKAZO_EXPORT_MAX_BYTES,
+} from "@rakazo/contracts/agent-import";
+import { BOT_DESCRIPTION_MAX_LENGTH } from "@rakazo/contracts/bot";
+import type { AgentImportReader, GrokBot, GrokBotExportErrorCode } from "@rakazo/core/agent-import";
 import {
   AGENT_IMPORT_ARCHIVE_LIMITS,
   AGENT_IMPORT_ASSISTANTS,
@@ -38,13 +33,14 @@ import {
   looksLikeCredential,
   openAgentImportArchive,
   parseGrokBotExport,
-  readZeylunaBotExport,
-} from "@zeyluna/core/agent-import";
-import { AGENT_IMPORT_PROMPT, isAgentDocument } from "@zeyluna/core/agent-import-document";
+  readRakazoBotExport,
+} from "@rakazo/core/agent-import";
+import { AGENT_IMPORT_PROMPT, isAgentDocument } from "@rakazo/core/agent-import-document";
 import {
   agentImportSelection,
   agentImportUncheckedByDefault,
-} from "@zeyluna/core/agent-import-selection";
+} from "@rakazo/core/agent-import-selection";
+import { importSkipMessage } from "@rakazo/i18n/import-need";
 import type { Result, Sources, Storage, Store } from "../../app.contract.d.ts";
 import { ApiError, Refusal, reply, rethrowBake, rpc } from "../api/client.ts";
 import { readAgentImportDirectory } from "./agent-import-directory.ts";
@@ -80,7 +76,7 @@ type Prepared = {
  */
 type Read = {
   spaceId: string;
-  /** The catalog's name for where it came from, "" for a reply or a Zeyluna AI export. */
+  /** The catalog's name for where it came from, "" for a reply or a Rakazo export. */
   origin: string;
   reader: AgentImportReader | null;
   candidates: Candidate[];
@@ -93,7 +89,7 @@ const reads = new Map<string, Read>();
 let readsAsked = 0;
 let exportSession = { scope: "", receipts: new Map<string, ExportReceipt>() };
 
-const ZEYLUNA = "zeyluna";
+const RAKAZO = "rakazo";
 const ANOTHER = "another";
 
 const TOO_LARGE = "These files are too large to import.";
@@ -108,13 +104,13 @@ function exportError(code: GrokBotExportErrorCode, origin: string): string {
     case "not_export":
       return origin
         ? `That isn't a ${origin} export. Paste its whole reply.`
-        : "That isn't a bot export from Zeyluna AI.";
+        : "That isn't a bot export from Rakazo.";
     case "cut_off":
       return "The reply looks cut off. Ask for the rest, then paste both.";
     case "too_large":
       return "This export is too large to import.";
     case "newer_version":
-      return "This export is newer than Zeyluna AI can read. Update Zeyluna AI and try again.";
+      return "This export is newer than Rakazo can read. Update Rakazo and try again.";
   }
 }
 
@@ -131,11 +127,11 @@ const CREATE_ERRORS: Record<string, string> = {
 };
 
 function createError(message: string, reason: string, path: string | undefined): string {
-  if (reason === "instructions_too_long" && path === ZEYLUNA_BOT_EXPORT_PATH)
+  if (reason === "instructions_too_long" && path === RAKAZO_BOT_EXPORT_PATH)
     return "Its instructions are longer than a bot can have.";
   if (
     reason === "import_reused" &&
-    (path === ZEYLUNA_BOT_EXPORT_PATH || path === GROK_BOT_EXPORT_PATH)
+    (path === RAKAZO_BOT_EXPORT_PATH || path === GROK_BOT_EXPORT_PATH)
   )
     return "This export already created a bot that can't be opened here.";
   return CREATE_ERRORS[reason] ?? message;
@@ -166,7 +162,7 @@ async function exportFingerprint(bytes: Uint8Array<ArrayBuffer>, filename = ""):
 async function rememberExports(source: Read, receipts: Map<string, ExportReceipt>) {
   const occurrences = new Map<string, number>();
   for (const { id, file, fingerprint } of source.candidates) {
-    if (file?.path !== ZEYLUNA_BOT_EXPORT_PATH && file?.path !== GROK_BOT_EXPORT_PATH) continue;
+    if (file?.path !== RAKAZO_BOT_EXPORT_PATH && file?.path !== GROK_BOT_EXPORT_PATH) continue;
     const exportId =
       fingerprint ?? (await exportFingerprint(new TextEncoder().encode(file.content)));
     const group = `${file.path}:${exportId}`;
@@ -270,8 +266,8 @@ async function exportFileBots(storage: Storage, path: string, name: string): Pro
   return bots;
 }
 
-/** One chosen Zeyluna AI export as a bot, or, when it cannot come over, a row saying why. */
-async function zeylunaCandidate(
+/** One chosen Rakazo export as a bot, or, when it cannot come over, a row saying why. */
+async function rakazoCandidate(
   storage: Storage,
   path: string,
   name: string,
@@ -281,21 +277,21 @@ async function zeylunaCandidate(
   const id = String(index);
   try {
     // Larger files hold workspace and history the import leaves behind; their parse stays bounded.
-    const bytes = await readBytes(storage, path, ZEYLUNA_EXPORT_MAX_BYTES);
+    const bytes = await readBytes(storage, path, RAKAZO_EXPORT_MAX_BYTES);
     let text: string;
     try {
       text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     } catch {
       throw new Refusal("Choose a file saved as UTF-8.");
     }
-    const exported = readZeylunaBotExport(text);
+    const exported = readRakazoBotExport(text);
     const content = JSON.stringify(exported);
     if (content.length > GROK_BOT_EXPORT_MAX_LENGTH) throw new GrokBotExportError("too_large");
     return {
       id,
       name: exported.bot.name.trim() || name,
       fingerprint: await exportFingerprint(bytes, name),
-      file: { path: ZEYLUNA_BOT_EXPORT_PATH, content },
+      file: { path: RAKAZO_BOT_EXPORT_PATH, content },
       refusal: "",
     };
   } catch (error) {
@@ -355,7 +351,7 @@ async function read(
     if (!path) throw new Refusal(UNREADABLE);
     return fresh([], await readArchive(storage, path));
   }
-  if ((assistant || originId === ZEYLUNA) && paths.length > AGENT_IMPORT_MAX_BATCH)
+  if ((assistant || originId === RAKAZO) && paths.length > AGENT_IMPORT_MAX_BATCH)
     throw new Refusal(`Choose at most ${AGENT_IMPORT_MAX_BATCH} exports at a time.`);
   if (assistant) {
     try {
@@ -390,18 +386,18 @@ async function read(
       throw error;
     }
   }
-  if (originId === ZEYLUNA) {
+  if (originId === RAKAZO) {
     await checkExportSizes(
       storage,
       paths,
       AGENT_IMPORT_ARCHIVE_LIMITS.archiveBytes,
-      ZEYLUNA_EXPORT_MAX_BYTES,
+      RAKAZO_EXPORT_MAX_BYTES,
     );
     try {
       const candidates: Candidate[] = [];
       for (const [index, path] of paths.entries())
         candidates.push(
-          await zeylunaCandidate(storage, path, names[index] ?? "", index, paths.length === 1),
+          await rakazoCandidate(storage, path, names[index] ?? "", index, paths.length === 1),
         );
       return fresh(candidates);
     } catch (error) {
@@ -528,19 +524,6 @@ const blank: Omit<Item, "id" | "title" | "content"> = {
 const safeLabel = (label: string, containsKey: boolean | undefined, fallback: string) =>
   containsKey && looksLikeCredential(label) ? fallback : label;
 
-const SKIP_REASONS: Record<AgentImportPlan["skipped"][number]["reason"], string> = {
-  runtime: "Not used by Zeyluna AI",
-  invalid_skill: "Not a valid skill",
-  builtin: "Built-in",
-  unsupported: "Not supported in Zeyluna AI",
-  connected: "Already connected",
-  invalid_file: "Could not read these files",
-  default: "",
-  reconnect: "Connect it again",
-  contains_key: KEY_NOTE,
-  not_copied: "Excluded",
-};
-
 /** The review of a plan: one section per kind of thing, a box per item, as the web shows it. */
 function reviewOf(prepared: Prepared, readId: string, spaceId: string): Review {
   const { plan } = prepared;
@@ -638,7 +621,7 @@ function reviewOf(prepared: Prepared, readId: string, spaceId: string): Review {
               needs: plan.model.status === "needs_key" ? plan.model.provider : "",
               offNote:
                 plan.model.status === "unknown"
-                  ? "Not in Zeyluna AI's catalog"
+                  ? "Not in Rakazo's catalog"
                   : need({
                       kind: "api_key",
                       provider: plan.model.providerName ?? plan.model.provider,
@@ -715,9 +698,14 @@ function reviewOf(prepared: Prepared, readId: string, spaceId: string): Review {
     name: plan.suggestedName,
     sections,
     secrets: prepared.secretsAvailable,
-    skipped: plan.skipped.map(({ path, reason }) => ({
-      label: reason !== "not_copied" ? path : path === "files" ? "Workspace files" : "Chat history",
-      reason: reason === "default" ? defaultNote : SKIP_REASONS[reason],
+    skipped: plan.skipped.map((entry) => ({
+      label:
+        entry.reason !== "not_copied"
+          ? entry.path
+          : entry.path === "files"
+            ? "Workspace files"
+            : "Chat history",
+      reason: importSkipMessage(entry, plan.source).message,
     })),
   };
 }
@@ -739,7 +727,7 @@ function previewError(error: unknown, source: Read | undefined): string {
     error instanceof ApiError &&
     error.message === AGENT_IMPORT_NOT_FOUND &&
     source &&
-    (path === GROK_BOT_EXPORT_PATH || path === ZEYLUNA_BOT_EXPORT_PATH)
+    (path === GROK_BOT_EXPORT_PATH || path === RAKAZO_BOT_EXPORT_PATH)
   )
     return exportError("not_export", source.origin);
   if (error instanceof ApiError || error instanceof Refusal) return error.message;
@@ -763,7 +751,7 @@ export const agentImportSources: Pick<
       home: assistant.home ?? "",
       prompt: assistant.home ? "" : GROK_BOT_EXPORT_PROMPT,
     })),
-    { id: ZEYLUNA, name: "Zeyluna AI", kind: "export", home: "", prompt: "" },
+    { id: RAKAZO, name: "Rakazo", kind: "export", home: "", prompt: "" },
     {
       id: ANOTHER,
       name: "Another assistant",

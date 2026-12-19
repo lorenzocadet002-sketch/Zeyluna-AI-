@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ORPCError } from "@orpc/client";
-import type { BillingStatus, ByokInterval, ByokTier, HeldCreditAmount } from "@zeyluna/contracts";
+import type { BillingStatus, ByokInterval, ByokTier, HeldCreditAmount } from "@rakazo/contracts";
 import {
   byokTierChangeOffered,
   byokTrialRenewalOffered,
@@ -11,15 +10,15 @@ import {
   isCancelledTrial,
   MODEL_CREDIT_AMOUNTS,
   ModelCreditAmountSchema,
-} from "@zeyluna/contracts";
-import { ownKeySubscriptionCents, subscribedTier, tierPriceCents } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { ownKeySubscriptionCents, subscribedTier, tierPriceCents } from "@rakazo/core";
 import {
   billingDateLabel,
   formatBillingAmount,
   formatBillingDate,
   formatBillingPrice,
-} from "@zeyluna/i18n/billing";
-import { tierComputerDescription } from "@zeyluna/i18n/computer-usage";
+} from "@rakazo/i18n/billing";
+import { tierComputerDescription } from "@rakazo/i18n/computer-usage";
 import {
   Button,
   Dialog,
@@ -29,7 +28,7 @@ import {
   DialogTitle,
   SectionHeading,
   toast,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { analyticsSurface } from "../../lib/platform/desktop";
@@ -156,27 +155,26 @@ export function ModelCreditsSettings({
   const freeUntil = status.byokFreeUntil
     ? formatBillingDate(status.byokFreeUntil, i18n.locale || "en")
     : null;
-  const price = status.byokPriceCents
-    ? formatBillingAmount(status.byokPriceCents, "usd", i18n.locale)
-    : null;
+  const price =
+    !status.storeManaged && status.byokPriceCents
+      ? formatBillingAmount(status.byokPriceCents, "usd", i18n.locale)
+      : null;
   const annualPrice = status.byokAnnualPriceCents
     ? formatBillingAmount(status.byokAnnualPriceCents, "usd", i18n.locale)
     : null;
   // A live subscription without monthly credits is the own-key plan, at the price it was bought at.
   const ownKeyCents = ownKeySubscriptionCents(status);
-  const ownKeyPlan = ownKeyCents
-    ? {
-        price: formatBillingPrice(
-          {
-            amount: ownKeyCents,
-            currency: "usd",
-            interval: status.byokInterval ?? "month",
-            intervalCount: 1,
-          },
-          i18n.locale,
-        ),
-        date: billingDateLabel(status, i18n.locale || "en"),
-      }
+  const ownKeyDate = billingDateLabel(status, i18n.locale || "en");
+  const ownKeyPrice = ownKeyCents
+    ? formatBillingPrice(
+        {
+          amount: ownKeyCents,
+          currency: "usd",
+          interval: status.byokInterval ?? "month",
+          intervalCount: 1,
+        },
+        i18n.locale,
+      )
     : null;
   const yearlySavings = byokYearlySwitchSavings(status);
   const tiers = status.byokTiers ?? [];
@@ -210,15 +208,15 @@ export function ModelCreditsSettings({
     : null;
   return (
     <div data-testid="model-credits" className="space-y-5">
-      {ownKeyPlan ? (
+      {ownKeyPrice || status.storeManaged ? (
         <SettingsCard data-testid="own-key-plan">
           <SectionHeading variant="label">
             <Trans>Your subscription or API key</Trans>
           </SectionHeading>
-          <p className="mt-2 text-display font-medium tabular-nums">{ownKeyPlan.price}</p>
-          {ownKeyPlan.date ? (
-            <p className="mt-2 text-body text-muted-foreground">{ownKeyPlan.date}</p>
+          {ownKeyPrice ? (
+            <p className="mt-2 text-display font-medium tabular-nums">{ownKeyPrice}</p>
           ) : null}
+          {ownKeyDate ? <p className="mt-2 text-body text-muted-foreground">{ownKeyDate}</p> : null}
           {currentTier ? (
             <p className="mt-2 text-body text-muted-foreground">
               {tierChange
@@ -346,7 +344,10 @@ export function ModelCreditsSettings({
           {status.canManage ? (
             <ComputerUsage standardHours={status.standardComputerHours === true} />
           ) : null}
-          {status.canManage && status.state === "trialing" && !status.cancelAtPeriodEnd ? (
+          {status.canManage &&
+          !status.storeManaged &&
+          status.state === "trialing" &&
+          !status.cancelAtPeriodEnd ? (
             <>
               <p className="mt-2 text-body text-muted-foreground">
                 <Trans>Trials get fewer hours to prevent abuse.</Trans>
@@ -554,7 +555,7 @@ export function ModelCreditsSettings({
             })
           }
         >
-          <Trans>Use Zeyluna AI credits</Trans>
+          <Trans>Use Rakazo credits</Trans>
         </Button>
       ) : null}
       {status.canManage && status.funding !== "byok" && (!recurring || status.cancelAtPeriodEnd) ? (

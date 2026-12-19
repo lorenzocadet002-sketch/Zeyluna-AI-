@@ -1,10 +1,10 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { StringDecoder } from "node:string_decoder";
-import { UserDevices, userDeviceForwardSecret } from "@zeyluna/adapters";
-import { checkBreachedPassword, hashPassword } from "@zeyluna/auth";
-import { isMessagingEmail, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@zeyluna/core";
-import { lockOwner, recordSecurityEvent } from "@zeyluna/db";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+import { UserDevices, userDeviceForwardSecret } from "@rakazo/adapters";
+import { checkBreachedPassword, hashPassword } from "@rakazo/auth";
+import { isMessagingEmail, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@rakazo/core";
+import { lockOwner, recordSecurityEvent } from "@rakazo/db";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import type { AdminAccountTarget } from "./account-target.js";
 import { adminAccountTarget, findAdminAccountByTarget } from "./account-target.js";
 import type { AdminCommand, AdminContext, AdminResult } from "./admin-command.js";
@@ -84,6 +84,7 @@ export async function resetAccountPassword(
       });
     }
     const revoked = await tx.session.deleteMany({ where: { userId: user.id } });
+    await tx.desktopPushDevice.deleteMany({ where: { userId: user.id } });
     await tx.pageApp.deleteMany({ where: { userId: user.id } });
     // Invalidate outstanding password-reset links and other user-bound single-use tokens.
     await tx.verification.deleteMany({ where: { value: user.id } });

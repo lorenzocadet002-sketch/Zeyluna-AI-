@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { LocalArtifactStore } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import { LocalArtifactStore } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import { Hono } from "hono";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountArtifactHttpRoutes } from "./artifact-routes.js";
@@ -51,10 +51,20 @@ function createHarness(maxUploadSizeBytes = 64) {
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>) => fn(prisma),
     $queryRaw: vi.fn().mockResolvedValue([]),
     $executeRaw: vi.fn().mockResolvedValue(1),
+    space: { findUnique: vi.fn().mockResolvedValue({}) },
+    spaceMember: {
+      findUnique: vi.fn().mockResolvedValue({ userId: actor.userId }),
+      count: vi.fn().mockResolvedValue(2),
+    },
+    thread: {
+      findUnique: vi.fn().mockResolvedValue({ memberUserId: null }),
+      findMany: vi.fn().mockResolvedValue([{ id: "thread-1", memberBotId: "bot-1" }]),
+      findUniqueOrThrow: vi.fn().mockResolvedValue({ id: "thread-1", memberUserId: actor.userId }),
+    },
     bot: {
       findFirst: vi.fn(async ({ where }: { where: { id?: string; spaceId?: string } }) =>
         where.id === "bot-1" && where.spaceId === "space-1"
-          ? { id: "bot-1", spaceId: "space-1" }
+          ? { id: "bot-1", spaceId: "space-1", thread: { id: "thread-1" } }
           : null,
       ),
     },
@@ -102,7 +112,7 @@ function createHarness(maxUploadSizeBytes = 64) {
 
   const publishSpaceChange = vi.fn().mockResolvedValue(undefined);
   const setup = async (signedIn = true) => {
-    const root = await mkdtemp(path.join(tmpdir(), "zeyluna-artifact-http-"));
+    const root = await mkdtemp(path.join(tmpdir(), "rakazo-artifact-http-"));
     dirs.push(root);
     const artifacts = new LocalArtifactStore(root);
     const app = new Hono();
@@ -119,6 +129,36 @@ function createHarness(maxUploadSizeBytes = 64) {
 }
 
 describe("artifact streaming HTTP routes", () => {
+  it("stores a screen crop only for a chat no one else reads", async () => {
+    const { setup, rows, prisma } = createHarness();
+    const { app, artifacts } = await setup();
+    const stored = vi.spyOn(artifacts, "putStream");
+    const upload = () =>
+      app.request(
+        `${ARTIFACT_HTTP_PATH}?botId=bot-1&expectedThreadId=thread-1&mimeType=image/png&pointSource=1`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/octet-stream", "x-rakazo-file-name": "crop.png" },
+          body: "crop",
+        },
+      );
+    expect((await upload()).status).toBe(400);
+    expect(stored).not.toHaveBeenCalled();
+    vi.mocked(prisma.spaceMember.count).mockResolvedValue(1);
+    expect((await upload()).status).toBe(400);
+    expect(stored).not.toHaveBeenCalled();
+    vi.mocked(prisma.thread.findUnique).mockResolvedValue({ memberUserId: actor.userId } as never);
+    vi.mocked(prisma.bot.findFirst).mockResolvedValue({
+      id: "bot-1",
+      spaceId: actor.spaceId,
+      thread: { id: "thread-1" },
+      conversationMode: "private",
+    } as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([{ conversationMode: "private" }]);
+    expect((await upload()).status).toBe(200);
+    expect(rows[0]?.standalone).toBe(true);
+  });
+
   it("streams upload bytes to storage, computes sha256, and streams downloads with safe headers", async () => {
     const harness = createHarness(1024);
     const { app } = await harness.setup();
@@ -127,7 +167,7 @@ describe("artifact streaming HTTP routes", () => {
       `${ARTIFACT_HTTP_PATH}?botId=bot-1&mimeType=${encodeURIComponent("audio/mp4")}&clientNonce=nonce-1`,
       {
         method: "POST",
-        headers: { "content-type": "application/octet-stream", "x-zeyluna-file-name": "memo.m4a" },
+        headers: { "content-type": "application/octet-stream", "x-rakazo-file-name": "memo.m4a" },
         body: payload,
       },
     );
@@ -142,12 +182,13 @@ describe("artifact streaming HTTP routes", () => {
       `${ARTIFACT_HTTP_PATH}?botId=bot-1&mimeType=${encodeURIComponent("audio/mp4")}&clientNonce=nonce-1`,
       {
         method: "POST",
-        headers: { "content-type": "application/octet-stream", "x-zeyluna-file-name": "memo.m4a" },
+        headers: { "content-type": "application/octet-stream", "x-rakazo-file-name": "memo.m4a" },
         body: payload,
       },
     );
     expect(replay.status).toBe(200);
-    expect(await replay.json()).toEqual(created);
+    expect(created).not.toHaveProperty("replayed");
+    expect(await replay.json()).toEqual({ ...created, replayed: true });
     expect(harness.rows).toHaveLength(1);
 
     const download = await app.request(`${ARTIFACT_HTTP_PATH}/${created.id}?botId=bot-1`);
@@ -171,13 +212,28 @@ describe("artifact streaming HTTP routes", () => {
     expect(cached.headers.get("cache-control")).toBe("private, no-cache");
   });
 
+  it("marks an upload as replayed when a racing retry created the artifact first", async () => {
+    const harness = createHarness(1024);
+    const { app } = await harness.setup();
+    const upload = () =>
+      app.request(`${ARTIFACT_HTTP_PATH}?botId=bot-1&mimeType=image/png&clientNonce=nonce-2`, {
+        method: "POST",
+        headers: { "content-type": "application/octet-stream", "x-rakazo-file-name": "crop.png" },
+        body: "crop",
+      });
+    const created = (await (await upload()).json()) as { id: string };
+    vi.mocked(harness.prisma.artifact.findFirst).mockResolvedValueOnce(null);
+    expect(await (await upload()).json()).toEqual({ ...created, replayed: true });
+    expect(harness.rows).toHaveLength(1);
+  });
+
   it("downloads a file by id alone, as artifacts.getById does, but never uploads without a chat", async () => {
     const harness = createHarness(1024);
     const { app } = await harness.setup();
     const upload = (query: string) =>
       app.request(`${ARTIFACT_HTTP_PATH}?${query}mimeType=text/plain`, {
         method: "POST",
-        headers: { "content-type": "application/octet-stream", "x-zeyluna-file-name": "a.txt" },
+        headers: { "content-type": "application/octet-stream", "x-rakazo-file-name": "a.txt" },
         body: "hi",
       });
     expect((await upload("")).status).toBe(400);
@@ -200,7 +256,7 @@ describe("artifact streaming HTTP routes", () => {
       `${ARTIFACT_HTTP_PATH}?botId=bot-1&mimeType=text/plain`,
       {
         method: "POST",
-        headers: { "content-type": "application/octet-stream", "x-zeyluna-file-name": "memo.m4a" },
+        headers: { "content-type": "application/octet-stream", "x-rakazo-file-name": "memo.m4a" },
         body: "hi",
       },
     );
@@ -210,7 +266,7 @@ describe("artifact streaming HTTP routes", () => {
     const { app, root } = await harness.setup(true);
     const wrongType = await app.request(`${ARTIFACT_HTTP_PATH}?botId=bot-1&mimeType=text/plain`, {
       method: "POST",
-      headers: { "content-type": "text/plain", "x-zeyluna-file-name": "a.txt" },
+      headers: { "content-type": "text/plain", "x-rakazo-file-name": "a.txt" },
       body: "hi",
     });
     expect(wrongType.status).toBe(400);
@@ -225,7 +281,7 @@ describe("artifact streaming HTTP routes", () => {
     });
     const oversized = await app.request(`${ARTIFACT_HTTP_PATH}?botId=bot-1&mimeType=text/plain`, {
       method: "POST",
-      headers: { "content-type": "application/octet-stream", "x-zeyluna-file-name": "memo.m4a" },
+      headers: { "content-type": "application/octet-stream", "x-rakazo-file-name": "memo.m4a" },
       body: oversizedStream,
       duplex: "half",
     } as RequestInit);

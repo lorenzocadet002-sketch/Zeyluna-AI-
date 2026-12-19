@@ -3,15 +3,15 @@ import { Agent as HttpsAgent } from "node:https";
 import type { AddressInfo } from "node:net";
 import type * as S3Sdk from "@aws-sdk/client-s3";
 import { S3Client } from "@aws-sdk/client-s3";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import {
   createLogger,
   createTestSink,
   getLogger,
   installLogger,
   runCorrelatedJob,
-} from "@zeyluna/logging";
+} from "@rakazo/logging";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   MemoryObjectStorage,
@@ -186,6 +186,19 @@ function storage(prefix = "", bucket = "test-bucket") {
 let run = 0;
 describe("S3ObjectStorage", () => {
   objectStorageConformance(async () => storage(`run-${++run}/`));
+
+  it("does not start another deletion batch after shutdown", async () => {
+    const stop = new AbortController();
+    fake.requests.length = 0;
+    fake.server.once("request", (_req, res) => res.once("finish", () => stop.abort()));
+    const keys = Array.from({ length: 1001 }, (_, index) => String(index));
+    await expect(storage("drain/").delete(keys, stop.signal)).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    expect(
+      fake.requests.filter((request) => request.startsWith("POST bucket?delete")),
+    ).toHaveLength(1);
+  });
 
   it("keeps every object under the configured prefix", async () => {
     await storage("deployment-a/").put(
@@ -523,7 +536,7 @@ describe("objectStorageConfigFromEnv", () => {
         OBJECT_STORAGE_ENDPOINT: "https://storage.example.invalid",
         OBJECT_STORAGE_ACCESS_KEY_ID: "id",
         OBJECT_STORAGE_SECRET_ACCESS_KEY: "secret",
-        OBJECT_STORAGE_PREFIX: "/zeyluna/",
+        OBJECT_STORAGE_PREFIX: "/rakazo/",
         OBJECT_STORAGE_PATH_STYLE: "true",
       }),
     ).toEqual({
@@ -532,7 +545,7 @@ describe("objectStorageConfigFromEnv", () => {
       region: "us-east-1",
       accessKeyId: "id",
       secretAccessKey: "secret",
-      prefix: "zeyluna/",
+      prefix: "rakazo/",
       pathStyle: true,
     });
   });
@@ -549,5 +562,26 @@ describe("objectStorageConfigFromEnv", () => {
     expect(() => objectStorageConfigFromEnv({ ...base, OBJECT_STORAGE_PATH_STYLE: "yes" })).toThrow(
       /PATH_STYLE/,
     );
+  });
+
+  it("retries S3 client initialization after an initial connect failure", async () => {
+    let reads = 0;
+    const config = {
+      bucket: "homes",
+      endpoint: "http://127.0.0.1:9",
+      accessKeyId: "id",
+      secretAccessKey: "secret",
+      prefix: "",
+      pathStyle: true,
+      get region() {
+        reads += 1;
+        if (reads === 1) throw new Error("transient config failure");
+        return "us-east-1";
+      },
+    };
+    const store = new S3ObjectStorage(config);
+    await expect(store.delete([])).rejects.toThrow("transient config failure");
+    await expect(store.delete([])).resolves.toBeUndefined();
+    expect(reads).toBe(2);
   });
 });

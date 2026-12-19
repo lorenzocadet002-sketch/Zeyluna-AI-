@@ -8,7 +8,7 @@
         "src": "assets/splash.png",
         "width": 200
       },
-      "urlSchemes": ["zeyluna-exact"]
+      "urlSchemes": ["rakazo-exact"]
     },
     "macos": {
       "minimumOS": "14.0",
@@ -18,7 +18,7 @@
         "minWidth": 760,
         "minHeight": 520
       },
-      "urlSchemes": ["zeyluna-exact"]
+      "urlSchemes": ["rakazo-exact"]
     }
   },
   "deploy": {
@@ -29,10 +29,10 @@
     }
   },
   "$schema": ".exact/checkout/scripts/app.schema.json",
-  "name": "Zeyluna AI Exact",
+  "name": "Rakazo Exact",
   "data": ["op-ignore", "lpignore", "bwignore", "form-type"],
-  "short_name": "Zeyluna AI Exact",
-  "id": "com.zeyluna.exact",
+  "short_name": "Rakazo Exact",
+  "id": "com.rakazo.exact",
   "start_url": "/",
   "display": "standalone",
   "share_target": {
@@ -89,8 +89,8 @@
     "background_color": "#141414"
   },
   "app": {
-    "id": "com.zeyluna.exact",
-    "name": "Zeyluna AI Exact"
+    "id": "com.rakazo.exact",
+    "name": "Rakazo Exact"
   },
-  "env": ["ZEYLUNA_API_URL"]
+  "env": ["RAKAZO_API_URL"]
 }

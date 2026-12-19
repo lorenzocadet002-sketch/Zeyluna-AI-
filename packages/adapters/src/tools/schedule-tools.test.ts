@@ -1,6 +1,6 @@
-import { routineWakeupJob, SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
-import { MISSING_MODEL_RUN_ERROR, ONCE_ROUTINE_CRON } from "@zeyluna/core";
-import { Prisma } from "@zeyluna/db";
+import { routineWakeupJob, SecretStoreUnavailableError } from "@rakazo/adapter-kit";
+import { MISSING_MODEL_RUN_ERROR, ONCE_ROUTINE_CRON } from "@rakazo/core";
+import { Prisma } from "@rakazo/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { McpEventRequestError } from "../mcp/events/event-client.js";
 import {
@@ -1216,6 +1216,33 @@ describe("schedule_create with a watch", () => {
     expect(result).toMatchObject({ error: expect.stringContaining("inside the bot's folder") });
     expect(create).not.toHaveBeenCalled();
   });
+
+  it.each(["native", "installed"])(
+    "binds a new %s watch before its first check",
+    async (connectorId) => {
+      const { deps: d, create } = deps();
+      d.connector = {
+        discoverTools: async () => [
+          {
+            name: "list_items",
+            readOnly: true,
+            description: "Read",
+            inputSchema: {},
+            route: { connectorId, resourceId: "app", toolName: "list_items" },
+          },
+        ],
+      } as unknown as typeof d.connector;
+      const result = await createScheduleFromTool(d, {
+        ...base,
+        schedule: { watch: { kind: "tool", tool: "list_items" } },
+      });
+      expect(create.mock.calls[0]?.[0].data.watch).toMatchObject(
+        connectorId === "installed" ? { installId: "app" } : { routeKey: expect.any(String) },
+      );
+      expect(result).not.toHaveProperty("watch.installId");
+      expect(result).not.toHaveProperty("watch.routeKey");
+    },
+  );
 
   it("rejects a write tool before persisting", async () => {
     const { deps: d, create } = deps();

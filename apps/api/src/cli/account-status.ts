@@ -7,19 +7,20 @@ import {
   MeetingCalendarService,
   meetingCalendarScope,
   PostgresRealtimeFanout,
+  PrismaMeetingCalendarAccounts,
   PrismaPushTokenStore,
   UserDevices,
   unwrapEnvFromKeyManager,
   userDeviceForwardSecret,
-} from "@zeyluna/adapters";
-import { resolveMeetingSigningKey } from "@zeyluna/core/node/secrets-guard";
+} from "@rakazo/adapters";
+import { resolveMeetingSigningKey } from "@rakazo/core/node/secrets-guard";
 import {
   createDb,
   createThreadEvents,
   installAuditEventStore,
   installSecurityEventStore,
   runAsSystem,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { setAccountActive } from "../account/account-status.js";
 import { loadEnv } from "../env.js";
 
@@ -59,7 +60,14 @@ try {
   } else {
     const active = action === "reactivate";
     const events = createThreadEvents(prisma, realtime);
-    const provider = active ? undefined : (await configuredMeetingProviders()).calendar;
+    const provider = active
+      ? undefined
+      : (
+          await configuredMeetingProviders(
+            process.env,
+            new PrismaMeetingCalendarAccounts(prisma, env.encryptionKey),
+          )
+        ).calendar;
     const meetingCalendar =
       provider &&
       new MeetingCalendarService({

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import type { MeetingProvider } from "@zeyluna/adapter-kit";
-import { createAdapterContext } from "@zeyluna/adapter-kit";
-import { createDb, createThreadEvents, runAsSystem, runAsTenant } from "@zeyluna/db";
+import type { MeetingProvider } from "@rakazo/adapter-kit";
+import { createAdapterContext } from "@rakazo/adapter-kit";
+import { createDb, createThreadEvents, runAsSystem, runAsTenant } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { MeetingEmulator } from "../providers/meeting/emulator/meeting-emulator.js";
 import { GraphileJobPublisher } from "../runs/wakeups/wakeup.js";

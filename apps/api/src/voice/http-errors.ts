@@ -1,18 +1,33 @@
 import { ORPCError } from "@orpc/server";
-import { VoiceAccountError } from "@zeyluna/adapter-kit";
-import { NoVoiceConfigured, VoiceProviderRefusedError } from "@zeyluna/adapters";
-import type { VoiceAccountErrorCode } from "@zeyluna/contracts";
-import { ConnectionSetupError } from "@zeyluna/contracts";
-import { ClientError, isAbortError, isTimeoutError } from "@zeyluna/core";
-import { IsolationError } from "@zeyluna/db";
-import { getLogContext, getLogger } from "@zeyluna/logging";
-import { markExpectedFailure } from "@zeyluna/logging/hono";
+import { VoiceAccountError } from "@rakazo/adapter-kit";
+import { NoVoiceConfigured, VoiceProviderRefusedError } from "@rakazo/adapters";
+import type { VoiceAccountErrorCode } from "@rakazo/contracts";
+import { ConnectionSetupError } from "@rakazo/contracts";
+import { ClientError, isAbortError, isTimeoutError } from "@rakazo/core";
+import { IsolationError } from "@rakazo/db";
+import { getLogContext, getLogger } from "@rakazo/logging";
+import { markExpectedFailure } from "@rakazo/logging/hono";
 import type { Context } from "hono";
 import { clientErrorStatus } from "../client-error-status.js";
 
 /** Spent credit is 402; any other refusal is 403, never 401, which clients read as a lost session. */
 export function voiceAccountErrorStatus(code: VoiceAccountErrorCode | undefined) {
   return code === "VOICE_OUT_OF_CREDIT" ? 402 : 403;
+}
+
+export function throwIfVoiceRateLimited(provider: string, error: unknown) {
+  if (error instanceof VoiceProviderRefusedError && error.status === 429) {
+    getLogger().warn("voice provider rate limited", {
+      provider,
+      "provider.status": error.status,
+      "provider.reason": error.reason,
+    });
+    throw new ClientError(
+      "TOO_MANY_REQUESTS",
+      "The voice service has reached its request limit. Try again later.",
+      "VOICE_RATE_LIMITED",
+    );
+  }
 }
 
 export function voiceHttpError(c: Context, error: unknown) {

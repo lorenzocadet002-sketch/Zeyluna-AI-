@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
+import { botTemplateCopy } from "@rakazo/i18n/bot-template-copy";
 import { useQuery } from "@tanstack/react-query";
-import { botTemplateCopy } from "@zeyluna/i18n/bot-template-copy";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback } from "react";
 import { StyleSheet } from "react-native";

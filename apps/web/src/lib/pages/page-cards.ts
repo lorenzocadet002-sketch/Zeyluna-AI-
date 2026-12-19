@@ -1,5 +1,5 @@
-import type { MessageBlock } from "@zeyluna/contracts";
-import { newestPageCards, pageCardSuperseded } from "@zeyluna/core";
+import type { MessageBlock } from "@rakazo/contracts";
+import { newestPageCards, pageCardSuperseded } from "@rakazo/core";
 
 export type PageBlock = Extract<MessageBlock, { kind: "page" }>;
 

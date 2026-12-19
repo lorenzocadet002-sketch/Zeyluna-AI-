@@ -1,8 +1,8 @@
-import { validateBotModelChange } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { ClientError } from "@zeyluna/core";
-import type { Bot, PrismaClient } from "@zeyluna/db";
-import { botModelCredentialAfter, readSpacePolicy } from "@zeyluna/db";
+import { validateBotModelChange } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
+import type { Bot, PrismaClient } from "@rakazo/db";
+import { botModelCredentialAfter, readSpacePolicy } from "@rakazo/db";
 
 class InvalidBotModelSettingsError extends ClientError {
   constructor(message: string) {

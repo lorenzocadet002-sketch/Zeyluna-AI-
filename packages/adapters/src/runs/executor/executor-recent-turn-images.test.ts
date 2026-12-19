@@ -1,7 +1,7 @@
-import type { AgentRunRequest } from "@zeyluna/adapter-kit";
-import type { MessageBlock } from "@zeyluna/contracts";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
+import type { AgentRunRequest } from "@rakazo/adapter-kit";
+import type { MessageBlock } from "@rakazo/contracts";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import { describe, expect, it, vi } from "vitest";
 import { createRunExecutor } from "./executor.js";
 import { executorDeps } from "./executor.test-support.js";
@@ -598,7 +598,9 @@ describe("recent turn images follow model vision", () => {
     expect(request.fallbackModels).toEqual([]);
     expect(request.resolveFallbackModel).toBeUndefined();
     expect(prisma.userModelRoleChoice.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { userId: "user-1", role: "main" } }),
+      expect.objectContaining({
+        where: expect.objectContaining({ userId: "user-1", role: "main" }),
+      }),
     );
   });
 
@@ -635,11 +637,11 @@ describe("recent turn images follow model vision", () => {
       );
       expect(prisma.userModelPreference.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: {
+          where: expect.objectContaining({
             userId: "user-1",
             modelId: backup.modelId,
             credential: { provider: backup.provider },
-          },
+          }),
         }),
       );
       expect(prisma.secret.findFirst).toHaveBeenCalledExactlyOnceWith({
@@ -684,7 +686,11 @@ describe("recent turn images follow model vision", () => {
     );
     expect(prisma.userModelCredential.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: "work-credential", userId: "user-1", provider: backup.provider },
+        where: expect.objectContaining({
+          id: "work-credential",
+          userId: "user-1",
+          provider: backup.provider,
+        }),
       }),
     );
     expect(prisma.userModelPreference.findFirst).not.toHaveBeenCalled();

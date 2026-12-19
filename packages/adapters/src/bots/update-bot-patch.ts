@@ -4,8 +4,8 @@ import {
   ComputerModeSchema,
   DisabledBuiltinToolsSchema,
   UpdateBotInput,
-} from "@zeyluna/contracts";
-import { argumentGiven } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { argumentGiven } from "@rakazo/core";
 import * as z from "zod";
 
 export type UpdateBotPatch = {

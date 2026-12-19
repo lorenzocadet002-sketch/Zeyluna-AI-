@@ -5,8 +5,8 @@ import type {
   CalendarOperation,
   CalendarRef,
   CalendarResponse,
-} from "@zeyluna/contracts";
-import { CalendarResults } from "@zeyluna/contracts";
+} from "@rakazo/contracts";
+import { CalendarResults } from "@rakazo/contracts";
 import type { ExpoCalendar as AndroidCalendar, ExpoCalendarEvent } from "expo-calendar";
 import { requireOptionalNativeModule } from "expo-modules-core";
 import { Alert, Platform } from "react-native";
@@ -35,7 +35,7 @@ type AppleCalendar = {
   completeReminder(target: Target, id: string): Promise<string>;
 };
 
-const apple = () => requireOptionalNativeModule<AppleCalendar>("ZeylunaCalendar");
+const apple = () => requireOptionalNativeModule<AppleCalendar>("RakazoCalendar");
 type Prepared = { perform: () => Promise<CalendarResponse> } | CalendarResponse;
 const ok = (data: unknown): CalendarResponse => ({ status: "ok", data });
 const unavailable: CalendarResponse = { status: "unavailable" };

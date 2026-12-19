@@ -1,7 +1,6 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
-# Import an OpenClaw, Hermes, Grok Bot, ChatGPT or Zeyluna AI agent
+# Import an OpenClaw, Hermes, Grok Bot, ChatGPT or Rakazo agent
 
-Moving from OpenClaw, Hermes Agent, Grok Bot or another assistant such as ChatGPT or Claude? Zeyluna AI
+Moving from OpenClaw, Hermes Agent, Grok Bot or another assistant such as ChatGPT or Claude? Rakazo
 can turn it into a new bot, with its instructions, memory and skills, next to the bots you already
 have.
 
@@ -64,15 +63,15 @@ nothing is added to its memory for them. Connected apps with a remote MCP addres
 servers you sign in to again. Chats, files on the
 Bot's computer and sign-ins stay in Grok Bot.
 
-## From Zeyluna AI
+## From Rakazo
 
-A bot's **Export** saves its setup as a file, for instance to bring it over from another Zeyluna AI
+A bot's **Export** saves its setup as a file, for instance to bring it over from another Rakazo
 server or account. To save several bots at once, open the space's settings and choose **Export**
 next to **Bots**: tick the bots, or a group to tick all of its bots, and you get one `.zip` with
 each bot's export file in it. A bot that is too large for Import an agent to take, or that cannot
 be exported, is named instead and nothing downloads.
 
-1. Pick **Zeyluna AI** and choose **Choose bot exports** for one or more export files (up to 16 MiB each)
+1. Pick **Rakazo** and choose **Choose bot exports** for one or more export files (up to 16 MiB each)
    or `.zip` files of them. Each export in a `.zip` is its own bot. Other files in it are skipped,
    except a file named like an export (`…-export.json`) that is too large or cannot be read, which
    is listed with why. One import takes up to 100 bots and about 4 million characters, so for a
@@ -109,16 +108,16 @@ Before anything is created, you name the bot and see what the import found, one 
 item. Everything is ticked to start with; open a row to read its items and untick what you do
 not want:
 
-| Item                                             | Becomes                                                                  |
-| ------------------------------------------------ | ------------------------------------------------------------------------ |
-| Instructions (`SOUL.md`, `AGENTS.md`, …)         | The new bot's instructions                                               |
-| Memory (`MEMORY.md`, `USER.md`, daily notes)     | The bot's memory, or memory shared by all your bots                      |
-| Skills                                           | Skills in the library all your bots share                                |
-| Model                                            | The bot's model, when you have that provider connected or import its key |
-| MCP servers                                      | MCP servers the bot asks before using                                    |
-| Scheduled jobs, Grok Bot and Zeyluna AI routines | Routines, paused until you turn them on                                  |
-| Workspace files (Grok Bot)                       | Files in the new bot's own workspace, only when you tick them            |
-| API keys                                         | Model connections, only when you tick **Include API keys**               |
+| Item                                         | Becomes                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------ |
+| Instructions (`SOUL.md`, `AGENTS.md`, …)     | The new bot's instructions                                               |
+| Memory (`MEMORY.md`, `USER.md`, daily notes) | The bot's memory, or memory shared by all your bots                      |
+| Skills                                       | Skills in the library all your bots share                                |
+| Model                                        | The bot's model, when you have that provider connected or import its key |
+| MCP servers                                  | MCP servers the bot asks before using                                    |
+| Scheduled jobs, Grok Bot and Rakazo routines | Routines, paused until you turn them on                                  |
+| Workspace files (Grok Bot)                   | Files in the new bot's own workspace, only when you tick them            |
+| API keys                                     | Model connections, only when you tick **Include API keys**               |
 
 Routines arrive paused, and the bot asks before it uses an MCP server. A skill that carries
 code or files, untouched defaults the old agent wrote, and text that looks like it contains a key

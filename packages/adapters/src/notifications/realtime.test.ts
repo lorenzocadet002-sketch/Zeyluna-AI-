@@ -84,17 +84,17 @@ describe("PostgresRealtimeFanout", () => {
     );
 
     expect(clients).toHaveLength(1);
-    await vi.waitFor(() => expect(clients[0]?.queries).toEqual(["LISTEN zeyluna_events"]));
+    await vi.waitFor(() => expect(clients[0]?.queries).toEqual(["LISTEN rakazo_events"]));
     received.forEach((subscriber) => {
       subscriber.mockClear();
     });
     clients[0]?.notify(
-      "zeyluna_events",
+      "rakazo_events",
       JSON.stringify({ topic: "thread:a", payload: '{"cursor":3}' }),
     );
     expect(received.filter((subscriber) => subscriber.mock.calls.length > 0)).toHaveLength(100);
 
-    clients[0]?.notify("zeyluna_events", "malformed");
+    clients[0]?.notify("rakazo_events", "malformed");
     clients[0]?.notify("another_channel", JSON.stringify({ topic: "thread:a", payload: "x" }));
     await Promise.all(unsubscribers.map((unsubscribe) => unsubscribe()));
     expect(clients[0]?.ended).toBe(false);
@@ -106,7 +106,7 @@ describe("PostgresRealtimeFanout", () => {
     const { realtime, published } = setup();
     await realtime.publish("thread:a", "wake");
     expect(published[0]?.sql).toBe("SELECT pg_notify($1, $2)");
-    expect(published[0]?.values[0]).toBe("zeyluna_events");
+    expect(published[0]?.values[0]).toBe("rakazo_events");
     expect(JSON.parse(String(published[0]?.values[1] ?? "{}"))).toEqual({
       topic: "thread:a",
       payload: "wake",
@@ -119,15 +119,22 @@ describe("PostgresRealtimeFanout", () => {
     vi.useFakeTimers();
     const { realtime, clients } = setup({ reconnectBaseMs: 1 });
     const received = vi.fn();
+    const states: boolean[] = [];
+    const unwatch = realtime.watchConnection((connected) => states.push(connected));
     await realtime.subscribe("thread:a", received);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(states).toEqual([false, true]);
     received.mockClear();
     clients[0]?.disconnect();
+    expect(states.at(-1)).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     expect(clients).toHaveLength(2);
+    expect(states).toEqual([false, true, false, true]);
+    unwatch();
     expect(received).toHaveBeenCalledWith("");
     received.mockClear();
     clients[1]?.notify(
-      "zeyluna_events",
+      "rakazo_events",
       JSON.stringify({ topic: "thread:a", payload: "after-reconnect" }),
     );
     expect(received).toHaveBeenCalledWith("after-reconnect");
@@ -157,7 +164,7 @@ describe("PostgresRealtimeFanout", () => {
     const unsubscribe = await realtime.subscribe("thread:a", healthy);
     await Promise.resolve();
     clients[0]?.notify(
-      "zeyluna_events",
+      "rakazo_events",
       JSON.stringify({ topic: "thread:a", payload: "still-delivered" }),
     );
     expect(healthy).toHaveBeenCalledWith("still-delivered");

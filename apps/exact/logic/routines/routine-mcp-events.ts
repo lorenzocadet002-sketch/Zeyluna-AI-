@@ -1,10 +1,10 @@
-import type { RoutineWatch } from "@zeyluna/contracts";
+import type { RoutineWatch } from "@rakazo/contracts";
 import {
   applyMcpEventFilterEdits,
   McpRoutineEventSchema,
   mcpEventLabel,
   readMcpEventArguments,
-} from "@zeyluna/core/routine-presets";
+} from "@rakazo/core/routine-presets";
 import type { Result, Sources } from "../../app.contract.d.ts";
 import { Refusal, reply, rpc } from "../api/client.ts";
 

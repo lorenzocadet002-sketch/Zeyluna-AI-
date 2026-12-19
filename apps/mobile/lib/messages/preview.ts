@@ -1,1 +1,1 @@
-export { previewSnippet } from "@zeyluna/core";
+export { previewSnippet } from "@rakazo/core";

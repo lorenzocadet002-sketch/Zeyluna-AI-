@@ -1,6 +1,6 @@
-import type { ComputerRef } from "@zeyluna/adapter-kit";
-import { encodeLoginSecret } from "@zeyluna/contracts";
-import { runLoginKind } from "@zeyluna/db";
+import type { ComputerRef } from "@rakazo/adapter-kit";
+import { encodeLoginSecret } from "@rakazo/contracts";
+import { runLoginKind } from "@rakazo/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { encodeRunLogin } from "../../secrets/bot-secrets.js";
 import { EncryptedSecretStore } from "../../secrets/secrets.js";
@@ -114,6 +114,13 @@ async function runTool(
     {
       // The member's settings lock always finds the membership row.
       $queryRaw: async () => [{ locked: 1 }],
+      space: {
+        findUniqueOrThrow: async () => ({
+          organization: {
+            allowNeverAsk: true,
+          },
+        }),
+      },
       spaceMember: { findUnique: async () => ({ id: "member-1" }) },
       run: {
         findUnique: async () => run,
@@ -260,7 +267,7 @@ afterEach(() => {
 describe("request_secret for a website login", () => {
   it("tells the bot a login may not be saved", () => {
     const tool = builtinAgentTools.find((entry) => entry.name === "request_secret")!;
-    expect(tool.description).toContain("The user may choose not to save a login");
+    expect(tool.description).toContain("If the result says saved false");
   });
 
   it("returns a saved login as before", async () => {
@@ -519,7 +526,7 @@ describe("request_secret for a login saved for another site", () => {
   });
 
   it("keeps turning down a change of type or a site off HTTPS", async () => {
-    vi.stubEnv("ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP", "1");
+    vi.stubEnv("RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP", "1");
     try {
       const cases = [
         // Another kind of credential under the name, or a login asked for as another kind.

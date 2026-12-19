@@ -1,16 +1,16 @@
 import { randomBytes } from "node:crypto";
 import { createRouterClient } from "@orpc/server";
-import { notifyMemorySuggestion } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import { notifyMemorySuggestion } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import {
   asSystem,
   createDb,
   createMemorySuggestion,
   createThreadEvents,
   runAsTenant,
-} from "@zeyluna/db";
-import { MarkdownMemoryStore } from "@zeyluna/memory";
+} from "@rakazo/db";
+import { MarkdownMemoryStore } from "@rakazo/memory";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";
@@ -39,7 +39,7 @@ describe.skipIf(!enabled)("team learnings suggested from private chats (API, Pos
   const actor = (userId: string): Actor => ({
     spaceId,
     userId,
-    email: `${userId}@zeyluna.test`,
+    email: `${userId}@rakazo.test`,
     isDeploymentOwner: false,
   });
   const as = (userId: string) =>
@@ -85,7 +85,7 @@ describe.skipIf(!enabled)("team learnings suggested from private chats (API, Pos
     ] as const;
     for (const [userId, role] of people) {
       await system.user.create({
-        data: { id: userId, name: userId, email: `${userId}@zeyluna.test`, emailVerified: true },
+        data: { id: userId, name: userId, email: `${userId}@rakazo.test`, emailVerified: true },
       });
       await system.member.create({
         data: { id: `${userId}-member`, organizationId, userId, role, createdAt },

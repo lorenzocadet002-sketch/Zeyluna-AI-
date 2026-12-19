@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
 import { extractWWWAuthenticateParams } from "@modelcontextprotocol/sdk/client/auth.js";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -8,9 +7,9 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import type { CallToolResult, ListToolsResult } from "@modelcontextprotocol/sdk/types.js";
 import { ToolListChangedNotificationSchema } from "@modelcontextprotocol/sdk/types.js";
-import { isLocalhostOrLoopbackIp, MCP_APP_READ_TIMEOUT_MS } from "@zeyluna/contracts";
-import { cancelResponseBody } from "@zeyluna/core";
-import { getLogger } from "@zeyluna/logging";
+import { isLocalhostOrLoopbackIp, MCP_APP_READ_TIMEOUT_MS } from "@rakazo/contracts";
+import { cancelResponseBody } from "@rakazo/core";
+import { getLogger } from "@rakazo/logging";
 import { Agent } from "undici";
 import { combineSignals } from "../integrations/connector-safety.js";
 import { dispatcherFetch, isNodeFetch } from "../network/undici-fetch.js";
@@ -158,6 +157,19 @@ export const MAX_AUTHORIZATION_URL_LENGTH = 8_192;
 // completed requests alive once the signal is no longer used.
 const requestSignalOwners = new WeakMap<AbortSignal, Request>();
 
+export function mcpRequestSignal(
+  input: Request | URL | string,
+  init?: RequestInit,
+  lifetime?: AbortSignal,
+) {
+  const request = input instanceof Request ? input : undefined;
+  const caller = init?.signal === undefined ? request?.signal : init.signal;
+  const forwarded = lifetime ? combineSignals(lifetime, caller ?? undefined) : caller;
+  if (request && caller === request.signal && forwarded)
+    requestSignalOwners.set(forwarded, request);
+  return forwarded;
+}
+
 function validateUrl(raw: string | URL, policy: McpUrlPolicy = {}): URL {
   const url = new URL(raw.toString());
   const max = policy.maxUrlLength ?? DEFAULT_MAX_URL_LENGTH;
@@ -244,7 +256,6 @@ export function secureFetch(
       : base(url, init);
   };
   const request = async (input: Request | URL | string, init?: RequestInit): Promise<Response> => {
-    if (input instanceof Request) requestSignalOwners.set(input.signal, input);
     const source = new Request(input, init);
     // OAuth challenges and rediscovery can supply new URLs. Only the explicitly
     // configured local resource origin (including port) may bypass remote policy.
@@ -287,12 +298,7 @@ export function secureFetch(
       redirect: "manual",
       // Request's derived signal can lose its abort link when the temporary
       // Request is collected. Forward the caller's signal for the whole SSE body.
-      signal:
-        init?.signal !== undefined
-          ? init.signal
-          : input instanceof Request
-            ? input.signal
-            : undefined,
+      signal: mcpRequestSignal(input, init),
     } satisfies RequestInit;
     const response = localHttp
       ? await localFetch(url, requestInit)
@@ -404,10 +410,10 @@ function stdioParams(options: McpStdioOptions): StdioServerParameters {
   }
   if (isPackageRunnerCommand(options.command)) throw new Error(PACKAGE_RUNNER_REFUSAL);
   if (options.installedBin !== undefined && !isInstalledMcpBin(options.installedBin)) {
-    throw new Error("MCP stdio bin was not installed by Zeyluna AI");
+    throw new Error("MCP stdio bin was not installed by Rakazo");
   }
   if (options.installedBin === undefined && isNpxCommand(options.command)) {
-    throw new Error("npx only launches a package bin Zeyluna AI installed");
+    throw new Error("npx only launches a package bin Rakazo installed");
   }
   const command = options.installedBin?.binPath ?? options.command.trim();
   const env: Record<string, string> = {};
@@ -469,10 +475,9 @@ export class McpSession {
   private newClient(): Client {
     const client = createMcpClient(this.clientInfo, this.sdkOptions);
     if (this.clientOptions.elicitation) this.elicitation.install(client);
-    client.setNotificationHandler(ToolListChangedNotificationSchema, () => {
-      this.toolList = undefined;
-      this.toolListVersion += 1;
-    });
+    client.setNotificationHandler(ToolListChangedNotificationSchema, () =>
+      this.invalidateToolList(),
+    );
     return client;
   }
 
@@ -593,14 +598,20 @@ export class McpSession {
     }
   }
 
-  /** `refresh` skips the cached list, e.g. to check the server is still reachable. */
+  invalidateToolList(): void {
+    this.toolList = undefined;
+    this.toolListVersion += 1;
+  }
+
+  /** A failed probe must leave the next discovery free to refresh server health. */
   async listTools(options?: {
     signal?: AbortSignal;
     refresh?: boolean;
   }): Promise<ListToolsResult & { cached?: true }> {
     this.assertConnected();
+    if (options?.refresh) this.invalidateToolList();
     const cached = this.toolList;
-    if (cached && this.open && !options?.refresh && Date.now() < cached.freshUntil)
+    if (cached && this.open && Date.now() < cached.freshUntil)
       return { ...cached.result, cached: true };
     const version = this.toolListVersion;
     const { tools, ttlMs } = await listMcpTools(
@@ -620,7 +631,12 @@ export class McpSession {
   async callTool(
     name: string,
     args: Record<string, unknown> = {},
-    options?: { signal?: AbortSignal; timeoutMs?: number; asker?: McpCallAsker },
+    options?: {
+      signal?: AbortSignal;
+      timeoutMs?: number;
+      asker?: McpCallAsker;
+      authorize?: () => Promise<void>;
+    },
   ): Promise<CallToolResult> {
     this.assertConnected();
     const timeout = options?.timeoutMs ?? MCP_TOOL_TIMEOUT_MS;
@@ -630,6 +646,7 @@ export class McpSession {
       idleMs: timeout,
       totalMs: Math.max(timeout, MCP_TOOL_MAX_TOTAL_MS),
       asker: options?.asker,
+      authorize: options?.authorize,
     })) as CallToolResult;
     // Allowlist standard MCP CallToolResult fields so external servers cannot inject
     // internal control keys such as `kind: "agent_tool_result"`.

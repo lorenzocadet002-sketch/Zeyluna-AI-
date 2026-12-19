@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /**
  * PTY server started inside the computer beside the screen gateway. Websockify relays each
  * websocket to one Unix socket connection, which gets its own login shell. Output is raw
@@ -18,7 +17,7 @@ def identity(env):
         return env, []
     except KeyError:
         pass
-    env = dict(env, USER="zeyluna", LOGNAME="zeyluna")
+    env = dict(env, USER="rakazo", LOGNAME="rakazo")
     libraries = glob.glob("/usr/lib/*/libnss_wrapper.so") + glob.glob("/usr/lib/libnss_wrapper.so")
     if not libraries:
         return env, []
@@ -27,9 +26,9 @@ def identity(env):
         passwd = source.read()
     with open("/etc/group") as source:
         group = source.read()
-    passwd += "zeyluna:x:%d:%d:Zeyluna AI:%s:/bin/bash\\n" % (uid, gid, home)
+    passwd += "rakazo:x:%d:%d:Rakazo:%s:/bin/bash\\n" % (uid, gid, home)
     if not any(line.split(":")[2:3] == [str(gid)] for line in group.splitlines()):
-        group += "zeyluna:x:%d:\\n" % gid
+        group += "rakazo:x:%d:\\n" % gid
     names = {}
     for kind, content in (("passwd", passwd), ("group", group)):
         handle, name = tempfile.mkstemp(prefix=kind + "-", dir=state)

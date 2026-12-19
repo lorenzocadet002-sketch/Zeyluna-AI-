@@ -1,4 +1,4 @@
-import type { CapabilityInstall, PluginMarketplaceEntry } from "@zeyluna/contracts";
+import type { CapabilityInstall, PluginMarketplaceEntry } from "@rakazo/contracts";
 import { expect, it } from "vitest";
 import {
   gitImportParams,

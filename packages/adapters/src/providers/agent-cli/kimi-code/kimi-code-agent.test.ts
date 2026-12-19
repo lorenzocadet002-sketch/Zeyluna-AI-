@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import {
   chmodSync,
   mkdirSync,
@@ -20,7 +19,7 @@ import { KIMI_CODE_CLI_PROVIDER_ID } from "./provider-id.js";
 let operatorHome: string | undefined;
 
 function useTestHome(): string {
-  operatorHome = mkdtempSync(join(tmpdir(), "zeyluna-kimi-code-test-"));
+  operatorHome = mkdtempSync(join(tmpdir(), "rakazo-kimi-code-test-"));
   vi.stubEnv(process.platform === "win32" ? "USERPROFILE" : "HOME", operatorHome);
   return operatorHome;
 }
@@ -34,7 +33,7 @@ afterEach(() => {
 describe("kimiCodeAgent", () => {
   it("starts each turn in a home of its own that allows only the tool server's tools", async () => {
     const home = useTestHome();
-    const profile = join(home, ".zeyluna-kimi-code");
+    const profile = join(home, ".rakazo-kimi-code");
     mkdirSync(profile, { mode: 0o700 });
     writeFileSync(
       join(profile, "config.toml"),
@@ -56,7 +55,7 @@ describe("kimiCodeAgent", () => {
     const launch = await kimiCodeAgent.launch({
       files,
       instructions: "You are Pip.",
-      toolServer: "zeyluna",
+      toolServer: "rakazo",
       env: { PATH: "/usr/bin" },
     });
 
@@ -75,9 +74,9 @@ describe("kimiCodeAgent", () => {
       [
         "---",
         "name: agent",
-        "description: Zeyluna AI bot",
+        "description: Rakazo bot",
         "override: true",
-        'tools: ["mcp__zeyluna__*"]',
+        'tools: ["mcp__rakazo__*"]',
         "---",
         "You are Pip.",
         "",
@@ -89,7 +88,7 @@ describe("kimiCodeAgent", () => {
       default_model: "kimi-code/k3",
       providers: { "managed:kimi-code": { type: "kimi" } },
       telemetry: false,
-      permission: { rules: [{ decision: "allow", pattern: "mcp__zeyluna__*" }] },
+      permission: { rules: [{ decision: "allow", pattern: "mcp__rakazo__*" }] },
     });
     // Sign-in and sessions are the profile's, so refreshed tokens and the chat's session persist.
     for (const shared of ["credentials", "sessions"]) {
@@ -103,7 +102,7 @@ describe("kimiCodeAgent", () => {
     "refuses a profile accessible to other users",
     async () => {
       const home = useTestHome();
-      const profile = join(home, ".zeyluna-kimi-code");
+      const profile = join(home, ".rakazo-kimi-code");
       mkdirSync(profile);
       chmodSync(profile, 0o755);
 
@@ -114,18 +113,18 @@ describe("kimiCodeAgent", () => {
   );
 
   it("names a tool the way Kimi Code reports it", () => {
-    expect(kimiToolName("zeyluna", "get_weather")).toBe("mcp__zeyluna__get_weather");
-    expect(kimiToolName("zeyluna", "web.search")).toBe("mcp__zeyluna__web_search");
+    expect(kimiToolName("rakazo", "get_weather")).toBe("mcp__rakazo__get_weather");
+    expect(kimiToolName("rakazo", "web.search")).toBe("mcp__rakazo__web_search");
     // Past 64 characters Kimi Code shortens the name and adds a hash of the whole of it.
-    const long = kimiToolName("zeyluna", "a".repeat(80));
+    const long = kimiToolName("rakazo", "a".repeat(80));
     expect(long).toHaveLength(64);
-    expect(long).toMatch(/^mcp__zeyluna__a+_-?[0-9a-f]{7,8}$/);
+    expect(long).toMatch(/^mcp__rakazo__a+_-?[0-9a-f]{7,8}$/);
     expect(
       kimiCodeAgent.reportedToolName?.({
         sessionUpdate: "tool_call",
-        title: "mcp__zeyluna__get_weather",
+        title: "mcp__rakazo__get_weather",
       }),
-    ).toBe("mcp__zeyluna__get_weather");
+    ).toBe("mcp__rakazo__get_weather");
     expect(
       kimiCodeAgent.reportedToolName?.({ sessionUpdate: "tool_call_update", title: "done" }),
     ).toBeUndefined();

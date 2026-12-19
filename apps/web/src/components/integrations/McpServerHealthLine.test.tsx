@@ -1,4 +1,4 @@
-import type { McpServerHealth } from "@zeyluna/contracts";
+import type { McpServerHealth } from "@rakazo/contracts";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 

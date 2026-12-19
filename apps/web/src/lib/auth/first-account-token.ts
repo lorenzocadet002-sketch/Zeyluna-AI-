@@ -1,4 +1,4 @@
-const setupTokenKey = "zeyluna.firstAccountSetupToken";
+const setupTokenKey = "rakazo.firstAccountSetupToken";
 
 export function readFirstAccountSetupToken(): string | null {
   try {

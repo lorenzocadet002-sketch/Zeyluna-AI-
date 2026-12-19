@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { HostScreenError } from "@zeyluna/adapters/host-screen";
+import { HostScreenError } from "@rakazo/adapters/host-screen";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ScreenDriverRelease, ScreenPermissionApi } from "./host-screen.js";
 import {
@@ -80,6 +80,46 @@ describe("desktop screen", () => {
     expect(api.isTrustedAccessibilityClient).not.toHaveBeenCalled();
   });
 
+  it("binds Windows checks, reads and clicks to the consented executable", async () => {
+    const driver = vi.fn(options.driver);
+    const screen = createDesktopHostScreen({
+      ...options,
+      platform: "win32",
+      driver,
+      permissions: permissions(false, []),
+      liveTarget: () => ({ appId: "Notepad", pid: 41, signal: scope.signal }),
+    })!;
+    const live = { ...scope, liveGrant: "grant" };
+    expect(screen.hasLiveGrant?.("grant", "NOTEPAD.exe")).toBe(true);
+    expect(screen.hasLiveGrant?.("grant", "notepad")).toBe(true);
+    expect(screen.hasLiveGrant?.("grant", "notepad++.exe")).toBe(false);
+    await expect(screen.observe({ ...live, live: true }, "Other")).rejects.toThrow(HostScreenError);
+    await expect(
+      screen.act({ ...live, snapshot: "old" }, "Other", [{ kind: "click", element: 1 }]),
+    ).rejects.toThrow(HostScreenError);
+    expect(driver).not.toHaveBeenCalled();
+  });
+
+  it("rejects expired live grants for reads and clicks before starting the driver", async () => {
+    const driver = vi.fn(options.driver);
+    const screen = createDesktopHostScreen({
+      ...options,
+      platform: "darwin",
+      driver,
+      permissions: permissions(true, ["granted"]),
+      liveTarget: () => undefined,
+    })!;
+    expect(screen.hasLiveGrant?.("expired", "Notes")).toBe(false);
+    const expired = { ...scope, liveGrant: "expired" };
+    await expect(screen.observe({ ...expired, live: true }, "Notes")).rejects.toThrow(
+      HostScreenError,
+    );
+    await expect(
+      screen.act({ ...expired, snapshot: "old" }, "Notes", [{ kind: "click", element: 1 }]),
+    ).rejects.toThrow(HostScreenError);
+    expect(driver).not.toHaveBeenCalled();
+  });
+
   it("says the screen is locked before starting anything", async () => {
     const api = permissions(true, ["granted", "granted"]);
     const driver = vi.fn(options.driver);
@@ -127,7 +167,7 @@ describe("screen driver download", () => {
   let archive: Buffer;
   let release: ScreenDriverRelease;
   beforeEach(async () => {
-    dir = await mkdtemp(path.join(tmpdir(), "zeyluna-screen-driver-"));
+    dir = await mkdtemp(path.join(tmpdir(), "rakazo-screen-driver-"));
     const source = path.join(dir, "source");
     await mkdir(source);
     await writeFile(path.join(source, "cua-driver"), "#!/bin/sh\n", { mode: 0o755 });

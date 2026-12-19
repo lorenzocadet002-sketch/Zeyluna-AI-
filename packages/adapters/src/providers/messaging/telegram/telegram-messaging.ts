@@ -1,9 +1,8 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHash } from "node:crypto";
 import { TelegramAdapter, TelegramFormatConverter } from "@chat-adapter/telegram";
-import type { MessagingOutbound } from "@zeyluna/adapter-kit";
-import { deadlineSignal, withAbort } from "@zeyluna/core";
-import { getLogger } from "@zeyluna/logging";
+import type { MessagingOutbound } from "@rakazo/adapter-kit";
+import { deadlineSignal, withAbort } from "@rakazo/core";
+import { getLogger } from "@rakazo/logging";
 import type { AdapterPostableMessage, CardElement, Root } from "chat";
 import {
   convertEmojiPlaceholders,
@@ -78,7 +77,7 @@ const TELEGRAM_NAMED_TOKEN = /^TELEGRAM_BOT_TOKEN_([A-Z0-9]+)$/;
 /**
  * Extra Telegram bots from TELEGRAM_BOT_TOKEN_<NAME> plus
  * TELEGRAM_WEBHOOK_SECRET_TOKEN_<NAME>. Each is its own Telegram bot (own
- * token, own getUpdates slot), so one person can link a different Zeyluna AI bot
+ * token, own getUpdates slot), so one person can link a different Rakazo bot
  * — typically one per space — to each. <NAME> is letters and digits only and
  * becomes the provider id `telegram-<name>` (lowercased), which also names
  * its webhook route. A name with no secret is skipped, like the default bot.
@@ -219,7 +218,7 @@ class TelegramAdapterWithLinkAddresses extends TelegramAdapter {
     return signal ? withAbort(this.addressLookup, signal) : this.addressLookup;
   }
 
-  /** A deep link's "/start <code>" reaches linking as a message; Zeyluna AI handles no commands. */
+  /** A deep link's "/start <code>" reaches linking as a message; Rakazo handles no commands. */
   protected override parseSlashCommand(
     message: Parameters<TelegramAdapter["parseSlashCommand"]>[0],
   ): ReturnType<TelegramAdapter["parseSlashCommand"]> {

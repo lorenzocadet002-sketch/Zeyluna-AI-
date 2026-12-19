@@ -1,4 +1,4 @@
-import type { PageComment } from "@zeyluna/contracts";
+import type { PageComment } from "@rakazo/contracts";
 import { expect, it } from "vitest";
 import { pageCommentStatusLabel } from "./page-review.js";
 

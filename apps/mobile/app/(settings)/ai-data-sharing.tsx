@@ -1,9 +1,8 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { AiRecipient } from "@zeyluna/contracts";
-import { AI_PRIVACY_URL } from "@zeyluna/contracts";
-import { writeSaved } from "@zeyluna/core/query";
+import type { AiRecipient } from "@rakazo/contracts";
+import { AI_PRIVACY_URL } from "@rakazo/contracts";
+import { writeSaved } from "@rakazo/core/query";
 import { useIsFocused } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet } from "react-native";
@@ -124,7 +123,7 @@ export default function AiDataSharing() {
               />
             ))}
             <SettingsRow
-              title={t`Zeyluna AI`}
+              title={t`Rakazo`}
               accessibilityRole="link"
               chevron="right"
               onPress={() => void openExternalUrl(status.privacyUrl ?? AI_PRIVACY_URL)}

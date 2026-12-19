@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ChatMarkdown } from "@zeyluna/chat-ui/web";
-import type { ThreadMessage } from "@zeyluna/contracts";
-import { helperCardState } from "@zeyluna/core";
+import { ChatMarkdown } from "@rakazo/chat-ui/web";
+import type { ThreadMessage } from "@rakazo/contracts";
+import { helperCardState } from "@rakazo/core";
 import {
   Badge,
   Button,
@@ -9,7 +9,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
   Spinner,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { ChevronRight, Square } from "lucide-react";
 import { useState } from "react";
 import { IconTooltip } from "../IconTooltip";

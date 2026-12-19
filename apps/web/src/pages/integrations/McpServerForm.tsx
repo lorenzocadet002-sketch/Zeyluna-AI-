@@ -1,13 +1,12 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { Bot, McpServer, McpTransport } from "@zeyluna/contracts";
+import type { Bot, McpServer, McpTransport } from "@rakazo/contracts";
 import {
   deriveMcpSlug,
   mcpHeaderEditValid,
   mcpOAuthClientInput,
   mcpOAuthIssuerHint,
   mcpServerHeaders,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import {
   Button,
   Checkbox,
@@ -25,8 +24,8 @@ import {
   TabsTrigger,
   Textarea,
   Toggle,
-} from "@zeyluna/ui-web";
-import { Disclosure } from "@zeyluna/ui-web/components/ui/disclosure";
+} from "@rakazo/ui-web";
+import { Disclosure } from "@rakazo/ui-web/components/ui/disclosure";
 import { ArrowLeft, X } from "lucide-react";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import type { AgentAccess } from "../../components/integrations/agent-access";
@@ -62,7 +61,7 @@ export type McpServerDraft = {
   envRows: EnvRow[];
 };
 
-/** How an env value asks Zeyluna AI to inject the granted OAuth access token. */
+/** How an env value asks Rakazo to inject the granted OAuth access token. */
 const oauthEnvReference = "{{oauth.access_token}}";
 
 let nextEnvRowId = 0;

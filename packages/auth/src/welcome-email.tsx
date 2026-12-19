@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /** @jsxRuntime automatic */
-import type { TransactionalEmail } from "@zeyluna/adapter-kit";
-import { ANDROID_APP_STORE_URL, IOS_APP_STORE_URL } from "@zeyluna/contracts";
+import type { TransactionalEmail } from "@rakazo/adapter-kit";
+import { ANDROID_APP_STORE_URL, IOS_APP_STORE_URL } from "@rakazo/contracts";
 import { Link, Text } from "react-email";
 import { emailText, greeting, linkStyle, message, withNodes } from "./email.js";
 import { emailCopy } from "./email-copy/deployment-copy.js";
@@ -9,9 +8,9 @@ import { emailCopy } from "./email-copy/deployment-copy.js";
 const APPS: Readonly<Record<string, string>> = {
   iPhone: IOS_APP_STORE_URL,
   Android: ANDROID_APP_STORE_URL,
-  Mac: "https://zeyluna.com/api/download?platform=mac",
-  Windows: "https://zeyluna.com/api/download?platform=windows",
-  Linux: "https://zeyluna.com/api/download?platform=linux",
+  Mac: "https://rakazo.com/api/download?platform=mac",
+  Windows: "https://rakazo.com/api/download?platform=windows",
+  Linux: "https://rakazo.com/api/download?platform=linux",
 };
 
 const stepStyle = { margin: "20px 0 4px" };
@@ -67,7 +66,7 @@ export function welcomeEmail(
       <Text style={{ marginTop: 0 }}>
         {withNodes(copy("star"), {
           star: (
-            <Link href="https://github.com/lorenzocadet002-sketch/Zeyluna-AI-" style={linkStyle}>
+            <Link href="https://github.com/elie222/rakazo" style={linkStyle}>
               {copy("starLink")}
             </Link>
           ),
@@ -77,6 +76,6 @@ export function welcomeEmail(
       <Text>{copy("signature")}</Text>
     </>,
     unsubscribeUrl,
-    { src: "https://zeyluna.com/email/welcome.jpg", alt: "Zeyluna AI" },
+    { src: "https://rakazo.com/email/welcome.jpg", alt: "Rakazo" },
   );
 }

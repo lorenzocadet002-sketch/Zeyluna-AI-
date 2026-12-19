@@ -1,14 +1,14 @@
-import type { ConnectorTool } from "@zeyluna/adapter-kit";
-import type { ScopedBatchAction } from "@zeyluna/contracts";
-import { CATALOG_APPROVAL_TOOL } from "@zeyluna/contracts";
-import type { ApprovalEffectStatus } from "@zeyluna/core";
+import type { ConnectorTool } from "@rakazo/adapter-kit";
+import type { ScopedBatchAction } from "@rakazo/contracts";
+import { CATALOG_APPROVAL_TOOL } from "@rakazo/contracts";
+import type { ApprovalEffectStatus } from "@rakazo/core";
 import {
   isToolEffectIdempotencyKey,
   legacyScopedToolEffectIdempotencyKey,
   stableJsonValue,
-} from "@zeyluna/core/node/approval-effect-key";
-import type { Prisma } from "@zeyluna/db";
-import { assertRunCanWriteHistory, RUN_TURN_CHECKPOINT_KIND } from "@zeyluna/db";
+} from "@rakazo/core/node/approval-effect-key";
+import type { Prisma } from "@rakazo/db";
+import { assertRunCanWriteHistory, RUN_TURN_CHECKPOINT_KIND } from "@rakazo/db";
 import type { BoundApprovalRoute } from "../../approvals/approval-effect.js";
 import {
   approvalRoutesMatch,
@@ -40,7 +40,7 @@ export const PASSED_EFFECT_STATUSES: ApprovalEffectStatus[] = [
 
 export const APPROVED_EFFECT_REPLAY_ORDER = [{ createdAt: "asc" as const }, { id: "asc" as const }];
 
-export { CATALOG_APPROVAL_TOOL } from "@zeyluna/contracts";
+export { CATALOG_APPROVAL_TOOL } from "@rakazo/contracts";
 
 export function approvalReplayEffectToolName(
   liveName: string,

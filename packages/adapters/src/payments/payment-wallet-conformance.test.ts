@@ -1,11 +1,10 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type {
   AdapterContext,
   PaymentWalletCredential,
   PaymentWalletProvider,
   PurchaseRequest,
-} from "@zeyluna/adapter-kit";
-import { PaymentWalletDisconnected, PaymentWalletRequestRejected } from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
+import { PaymentWalletDisconnected, PaymentWalletRequestRejected } from "@rakazo/adapter-kit";
 import { Challenge, Credential } from "mppx";
 import { describe, expect, it, vi } from "vitest";
 import { LinkWalletProvider } from "../providers/payment-wallet/link/link-wallet.js";
@@ -38,7 +37,7 @@ function purchase(overrides: Partial<PurchaseRequest> = {}): PurchaseRequest {
 }
 
 async function connect(provider: PaymentWalletProvider): Promise<PaymentWalletCredential> {
-  const start = await provider.beginConnect({ clientName: "Zeyluna AI" }, ctx);
+  const start = await provider.beginConnect({ clientName: "Rakazo" }, ctx);
   expect(start.verificationUrl).toMatch(/^https:\/\//);
   expect(start.userCode).toBeTruthy();
   expect(start.expiresAt.getTime()).toBeGreaterThan(Date.now());
@@ -442,7 +441,7 @@ describe("Link wallet protocol", () => {
   it("signs in with the device flow and backs off on slow_down", async () => {
     const link = fakeLink();
     const provider = new LinkWalletProvider({ fetch: link.fetch });
-    const start = await provider.beginConnect({ clientName: "Zeyluna AI" }, ctx);
+    const start = await provider.beginConnect({ clientName: "Rakazo" }, ctx);
     expect(start).toMatchObject({
       verificationUrl: "https://app.link.com/device?code=ABCD-EFGH",
       userCode: "ABCD-EFGH",
@@ -481,7 +480,7 @@ describe("Link wallet protocol", () => {
         return oversized;
       },
     });
-    await expect(provider.beginConnect({ clientName: "Zeyluna AI" }, ctx)).rejects.toThrow(
+    await expect(provider.beginConnect({ clientName: "Rakazo" }, ctx)).rejects.toThrow(
       /^Link response is too large\.$/,
     );
     expect(cancel).toHaveBeenCalledOnce();

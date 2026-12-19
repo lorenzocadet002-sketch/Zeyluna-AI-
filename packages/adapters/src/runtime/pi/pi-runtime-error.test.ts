@@ -1,14 +1,13 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { ModelAccountError, ModelOutputError, TransientModelError } from "@zeyluna/adapter-kit";
+import { ModelAccountError, ModelOutputError, TransientModelError } from "@rakazo/adapter-kit";
 import {
   MODEL_CONTEXT_TOO_SMALL_ERROR,
   MODEL_CREDITS_EXHAUSTED_ERROR,
   MODEL_OUTPUT_LIMIT_ERROR,
   MODEL_UNPRICED_FOR_CREDITS_ERROR,
   modelFallbackFailure,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const provider = vi.hoisted(() => ({ errorMessage: "", rejectRequest: false, status: 400 }));
@@ -270,7 +269,7 @@ describe("Pi runtime errors", () => {
         allowPrivateEndpoint: true,
       });
       await expect(failure).rejects.toThrow(
-        `${provider.errorMessage}\nChecked again from inside Zeyluna AI: the server answered with response code 200.`,
+        `${provider.errorMessage}\nChecked again from inside Rakazo: the server answered with response code 200.`,
       );
       await expect(failure).rejects.toBeInstanceOf(TransientModelError);
     } finally {
@@ -319,7 +318,7 @@ describe("Pi runtime errors", () => {
     await expect(failure).rejects.not.toBeInstanceOf(ModelAccountError);
   });
 
-  it("keeps a named provider's bare 400 a server error, since Zeyluna AI may have built it wrong", async () => {
+  it("keeps a named provider's bare 400 a server error, since Rakazo may have built it wrong", async () => {
     provider.errorMessage = '400 "Invalid request parameters"';
     const failure = consume();
     await expect(failure).rejects.not.toBeInstanceOf(ModelAccountError);

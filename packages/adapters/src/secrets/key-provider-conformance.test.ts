@@ -2,8 +2,8 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { KMSClient } from "@aws-sdk/client-kms";
-import type { KeyProvider } from "@zeyluna/adapter-kit";
-import { LocalKeyProvider, withLocalMasterKeys } from "@zeyluna/db";
+import type { KeyProvider } from "@rakazo/adapter-kit";
+import { createDb, LocalKeyProvider, spaceCreationOptions, withLocalMasterKeys } from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   AwsKmsKeyProvider,
@@ -161,7 +161,7 @@ describe("AWS KMS key provider", () => {
     kms.state.contexts.length = 0;
     await aws().wrap(randomBytes(32), { spaceId: "space-a", version: 3 });
     expect(kms.state.contexts).toEqual([
-      { "zeyluna:purpose": "space-key/v1", "zeyluna:space": "space-a", "zeyluna:version": "3" },
+      { "rakazo:purpose": "space-key/v1", "rakazo:space": "space-a", "rakazo:version": "3" },
     ]);
   });
 
@@ -193,7 +193,7 @@ describe("AWS KMS key provider", () => {
       "AWS_KMS_PROFILE",
     );
     expect(() => awsKmsConfigFromEnv({ AWS_KMS_KEY_ARN: KEY_ARN })).toThrow("AWS_KMS_PROFILE");
-    const alias = "arn:aws:kms:eu-central-1:111122223333:alias/zeyluna";
+    const alias = "arn:aws:kms:eu-central-1:111122223333:alias/rakazo";
     expect(() => new AwsKmsKeyProvider({ ...config, keyArn: alias })).toThrow("AWS_KMS_KEY_ARN");
   });
 });
@@ -201,7 +201,7 @@ describe("AWS KMS key provider", () => {
 describe("wrapped environment values under AWS KMS", () => {
   it("binds the variable name into the KMS encryption context", async () => {
     const env = { BETTER_AUTH_SECRET: await wrapEnvValue(aws(), "BETTER_AUTH_SECRET", "fake") };
-    expect(kms.state.contexts.at(-1)).toMatchObject({ "zeyluna:space": "env:BETTER_AUTH_SECRET" });
+    expect(kms.state.contexts.at(-1)).toMatchObject({ "rakazo:space": "env:BETTER_AUTH_SECRET" });
     await unwrapEnv(env, aws());
     expect(env.BETTER_AUTH_SECRET).toBe("fake");
   });
@@ -238,7 +238,7 @@ describe("moving space keys to a key manager", () => {
     );
   });
 
-  it("is selected by MASTER_KEY_PROVIDER, failing at startup on bad configuration", () => {
+  it("is selected by MASTER_KEY_PROVIDER, failing at startup on bad configuration", async () => {
     expect(contentKeyProviderFromEnv({})).toBeUndefined();
     expect(contentKeyProviderFromEnv({ MASTER_KEY_PROVIDER: "local" })).toBeUndefined();
     expect(() => contentKeyProviderFromEnv({ MASTER_KEY_PROVIDER: "vault" })).toThrow(
@@ -255,6 +255,24 @@ describe("moving space keys to a key manager", () => {
       MASTER_KEY_PROVIDER: "aws-kms",
       ENCRYPTION_KEY: "fake-encryption-key-for-tests-0000000000000000000000000000",
     });
+    const { prisma, pool } = createDb("postgres://rakazo:rakazo@127.0.0.1:9/rakazo", {
+      keyProvider: provider,
+      encryptContent: true,
+    });
+    try {
+      const deadline = aws().wrapTimeoutMs;
+      const invalid = contentKeyProviderFromEnv({
+        ...kmsEnv,
+        MASTER_KEY_PROVIDER: "aws-kms",
+        ENCRYPTION_MASTER_KEYS: "malformed",
+      });
+      expect(invalid?.wrapTimeoutMs).toBe(deadline);
+      expect(() => invalid?.activeKeyId()).toThrow();
+      expect(spaceCreationOptions(prisma, 1, 15_000).timeout).toBe(15_000 + deadline);
+      expect(spaceCreationOptions(prisma, 2).timeout).toBe(5_000 + 2 * deadline);
+    } finally {
+      await pool.end();
+    }
     expect(provider?.activeKeyId()).toBe("aws-kms:1234abcd-12ab-34cd-56ef-1234567890ab");
   });
 });

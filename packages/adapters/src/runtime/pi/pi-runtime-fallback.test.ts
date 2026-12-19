@@ -9,18 +9,19 @@ import type {
 } from "@earendil-works/pi-ai";
 import { clampThinkingLevel } from "@earendil-works/pi-ai";
 import { AssistantMessageEventStream } from "@earendil-works/pi-ai/utils/event-stream";
-import type { AgentRunRequest, AgentRuntimeEvent, ModelCallObserver } from "@zeyluna/adapter-kit";
-import type * as Core from "@zeyluna/core";
+import type { AgentRunRequest, AgentRuntimeEvent, ModelCallObserver } from "@rakazo/adapter-kit";
+import { TransientModelError } from "@rakazo/adapter-kit";
+import type * as Core from "@rakazo/core";
 import {
   MODEL_CONTEXT_TOO_SMALL_ERROR,
   MODEL_REQUEST_LIMIT_ERROR,
   MODEL_REQUIRED_CONTEXT_ERROR,
   normalizeRunError,
   VERBATIM_TOOL_RESULT_TOO_LARGE_ERROR,
-} from "@zeyluna/core";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred, flush } from "@zeyluna/core/test-async";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/core";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred, flush } from "@rakazo/core/test-async";
+import { getLogger } from "@rakazo/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const providerState = vi.hoisted(() => ({
@@ -32,7 +33,7 @@ const providerState = vi.hoisted(() => ({
   delay: vi.fn<(delayMs: number, signal?: AbortSignal) => Promise<void>>(),
 }));
 
-vi.mock("@zeyluna/core", async (importOriginal) => ({
+vi.mock("@rakazo/core", async (importOriginal) => ({
   ...(await importOriginal<typeof Core>()),
   abortableDelay: providerState.delay,
 }));
@@ -569,6 +570,19 @@ describe("Pi runtime transient model retries", () => {
     expect(providerState.delay).toHaveBeenCalledOnce();
   });
 
+  it("skips the entire session log when a later answer could repeat a position", async () => {
+    const input = request();
+    input.tools[0]!.name = "get_current_location";
+    const start = vi
+      .spyOn(PiJsonlSessionRecorder.prototype, "start")
+      .mockResolvedValue({ appendMessage: vi.fn() });
+    providerState.stream.mockImplementation(() =>
+      stream(primary, message(primary, [{ type: "text", text: "45.500" }], "stop")),
+    );
+    await run(input, [], new PiAgentRuntime({ sessionRoot: "fixture-sessions" }));
+    expect(start).not.toHaveBeenCalled();
+  });
+
   it("does not recover idle after partial text", async () => {
     const content: AssistantMessage["content"] = [{ type: "text", text: "partial" }];
     providerState.stream.mockImplementation(() =>
@@ -633,6 +647,21 @@ describe("Pi runtime transient model retries", () => {
     expect(providerState.delay).not.toHaveBeenCalled();
   });
 
+  it("keeps a nested overload retryable after automatic retries run out", async () => {
+    const failure = JSON.stringify({
+      error: {
+        code: 503,
+        message: "This model is currently experiencing high demand. Please try again later.",
+        status: "UNAVAILABLE",
+      },
+    });
+    providerState.stream.mockImplementation(() =>
+      stream(primary, message(primary, [], "error", failure)),
+    );
+    await expect(run(request())).rejects.toBeInstanceOf(TransientModelError);
+    expect(providerState.stream).toHaveBeenCalledTimes(4);
+  });
+
   it("exhausts three retries without a backup and preserves the first provider error", async () => {
     providerState.stream
       .mockImplementationOnce(() => stream(primary, message(primary, [], "error", "terminated")))
@@ -683,7 +712,7 @@ describe("Pi runtime transient model retries", () => {
 
   it("bounds repeated early timeouts by elapsed request budget", async () => {
     vi.useFakeTimers();
-    const { abortableDelay } = await vi.importActual<typeof Core>("@zeyluna/core");
+    const { abortableDelay } = await vi.importActual<typeof Core>("@rakazo/core");
     providerState.delay.mockImplementation(abortableDelay);
     providerState.stream.mockImplementation((_target, _context, options) => {
       const pending = new AssistantMessageEventStream();
@@ -711,7 +740,7 @@ describe("Pi runtime transient model retries", () => {
 
   it("does not back off when the delay would consume the remaining budget", async () => {
     vi.useFakeTimers();
-    const { abortableDelay } = await vi.importActual<typeof Core>("@zeyluna/core");
+    const { abortableDelay } = await vi.importActual<typeof Core>("@rakazo/core");
     providerState.delay.mockImplementation(abortableDelay);
     providerState.stream.mockImplementation(() => {
       const pending = new AssistantMessageEventStream();
@@ -818,7 +847,7 @@ describe("Pi runtime transient model retries", () => {
       expect(JSON.stringify(assistantEntries)).not.toContain("dropped-call");
       expect(
         events.filter((event) => event.type === "progress" && event.text && event.activity),
-      ).toHaveLength(1);
+      ).toMatchObject([{ modelRetry: true }, { activity: true }]);
     },
   );
 
@@ -856,14 +885,31 @@ describe("Pi runtime transient model retries", () => {
     expect(input.executeTool).not.toHaveBeenCalled();
   });
 
+  it("clears the retry status before the recovered reply streams", async () => {
+    providerState.stream
+      .mockImplementationOnce(() =>
+        stream(primary, message(primary, [], "error", "503 unavailable")),
+      )
+      .mockImplementation(() =>
+        stream(primary, message(primary, [{ type: "text", text: "Done." }], "stop")),
+      );
+    const events = await run(request());
+    expect(events.filter((event) => event.type === "progress" || event.type === "text")).toEqual([
+      { type: "progress", activity: true, modelRetry: true, text: expect.any(String) },
+      { type: "progress", activity: true, modelRetry: true, text: "" },
+      { type: "text", text: "Done." },
+    ]);
+  });
+
   it("waits for each bounded backoff before retrying", async () => {
     vi.useFakeTimers();
-    const { abortableDelay } = await vi.importActual<typeof Core>("@zeyluna/core");
+    const { abortableDelay } = await vi.importActual<typeof Core>("@rakazo/core");
     providerState.delay.mockImplementation(abortableDelay);
     providerState.stream.mockImplementation(() =>
       stream(primary, message(primary, [], "error", "429 rate limit")),
     );
-    const outcome = run(request()).catch((error: unknown) => error);
+    const events: AgentRuntimeEvent[] = [];
+    const outcome = run(request(), events).catch((error: unknown) => error);
     await vi.advanceTimersByTimeAsync(0);
     expect(providerState.stream).toHaveBeenCalledTimes(1);
     for (const [index, delay] of [2_000, 8_000, 20_000].entries()) {
@@ -873,6 +919,10 @@ describe("Pi runtime transient model retries", () => {
       expect(providerState.stream).toHaveBeenCalledTimes(index + 2);
     }
     expect(await outcome).toEqual(expect.objectContaining({ message: "429 rate limit" }));
+    expect(events.filter((event) => event.type === "progress")).toEqual([
+      { type: "progress", activity: true, modelRetry: true, text: expect.any(String) },
+      { type: "progress", activity: true, modelRetry: true, text: "" },
+    ]);
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -885,7 +935,7 @@ describe("Pi runtime transient model retries", () => {
     "stops promptly when the $source signal aborts during $error backoff",
     async ({ source, error }) => {
       vi.useFakeTimers();
-      const { abortableDelay } = await vi.importActual<typeof Core>("@zeyluna/core");
+      const { abortableDelay } = await vi.importActual<typeof Core>("@rakazo/core");
       providerState.delay.mockImplementation(abortableDelay);
       providerState.stream.mockImplementation(() =>
         stream(primary, message(primary, [], "error", error)),
@@ -1268,6 +1318,19 @@ describe("Pi runtime ordered model fallback", () => {
     },
   );
 
+  it("respects a provider reset later than the first backoff", async () => {
+    vi.useFakeTimers();
+    const reset = Date.now() + 15_000;
+    const error = `429 {"message":"Rate limit exceeded","headers":{"X-RateLimit-Reset":"${reset}"}}`;
+    providerState.stream
+      .mockImplementationOnce(() => stream(primary, message(primary, [], "error", error)))
+      .mockImplementation(() =>
+        stream(primary, message(primary, [{ type: "text", text: "Recovered." }], "stop")),
+      );
+    await run(request());
+    expect(providerState.delay.mock.calls.map(([delay]) => delay)).toEqual([15_000]);
+  });
+
   it("retries a short usage window on the same model without a backup", async () => {
     providerState.stream
       .mockImplementationOnce(() =>
@@ -1295,6 +1358,7 @@ describe("Pi runtime ordered model fallback", () => {
   });
 
   it.each([
+    '429 {"message":"Daily request limit exceeded","headers":{"Retry-After":"900"}}',
     "You have hit your ChatGPT usage limit (plus plan). Try again in ~158 min.",
     '403 {"error":{"type":"permission_error","message":"You\'ve reached your 5-hour usage limit."}}',
   ])(
@@ -1520,7 +1584,10 @@ describe("Pi runtime ordered model fallback", () => {
     const events = await run(input);
 
     expect(input.onModelChange).toHaveBeenCalledExactlyOnceWith(backupA.provider, backupA.id);
-    expect(events.filter((event) => event.type === "progress")).toEqual([]);
+    expect(events.filter((event) => event.type === "progress")).toMatchObject([
+      { modelRetry: true, text: expect.stringMatching(/.+/) },
+      { modelRetry: true, text: "" },
+    ]);
   });
 
   it("prunes new screenshots using the active backup image limit", async () => {
@@ -3969,7 +4036,7 @@ describe("Pi runtime token pacer hook", () => {
   const reply = () => stream(local, message(local, [{ type: "text", text: "Done." }], "stop"));
 
   it("reserves the prompt before the call and settles it with the reported tokens", async () => {
-    vi.stubEnv("ZEYLUNA_LOCAL_TOKENS_PER_MINUTE", "123456");
+    vi.stubEnv("RAKAZO_LOCAL_TOKENS_PER_MINUTE", "123456");
     const slot = { settle: vi.fn(), release: vi.fn() };
     const acquire = vi.spyOn(sharedTokenPacer, "acquire").mockResolvedValue({ slot, waitedMs: 0 });
     providerState.stream.mockImplementation(reply);
@@ -3987,7 +4054,7 @@ describe("Pi runtime token pacer hook", () => {
     const acquire = vi.spyOn(sharedTokenPacer, "acquire");
     providerState.stream.mockImplementation(reply);
     await run(localRequest());
-    vi.stubEnv("ZEYLUNA_LOCAL_TOKENS_PER_MINUTE", "123456");
+    vi.stubEnv("RAKAZO_LOCAL_TOKENS_PER_MINUTE", "123456");
     providerState.stream.mockImplementation(() =>
       stream(primary, message(primary, [{ type: "text", text: "Done." }], "stop")),
     );
@@ -3996,7 +4063,7 @@ describe("Pi runtime token pacer hook", () => {
   });
 
   it("frees the reservation when the call fails", async () => {
-    vi.stubEnv("ZEYLUNA_LOCAL_TOKENS_PER_MINUTE", "123456");
+    vi.stubEnv("RAKAZO_LOCAL_TOKENS_PER_MINUTE", "123456");
     const slot = { settle: vi.fn(), release: vi.fn() };
     vi.spyOn(sharedTokenPacer, "acquire").mockResolvedValue({ slot, waitedMs: 0 });
     providerState.stream.mockImplementation(() =>
@@ -4035,6 +4102,10 @@ describe("Pi runtime empty replies", () => {
 
     expect(providers()).toEqual([primary.provider, primary.provider, primary.provider]);
     expect(providerState.delay.mock.calls.map(([delay]) => delay)).toEqual([2_000, 8_000]);
+    expect(events.filter((event) => event.type === "progress" && event.modelRetry)).toMatchObject([
+      { text: expect.stringMatching(/.+/) },
+      { text: "" },
+    ]);
     expect(events.filter((event) => event.type === "text")).toEqual([
       { type: "text", text: "Recovered." },
     ]);
@@ -4086,6 +4157,27 @@ describe("Pi runtime empty replies", () => {
       { type: "text", text: "Recovered." },
     ]);
     expect(events.at(-1)).toEqual({ type: "done", text: "Recovered." });
+  });
+
+  it("keeps the retry line while the next attempt has only buffered whitespace", async () => {
+    vi.useFakeTimers();
+    const pending = new AssistantMessageEventStream();
+    providerState.stream
+      .mockImplementationOnce(() => stream(primary, message(primary, [], "stop")))
+      .mockImplementation(() => pending);
+    const events: AgentRuntimeEvent[] = [];
+    const result = run(request(), events);
+    const partial = message(primary, [{ type: "text", text: " " }], "stop");
+    pending.push({ type: "text_delta", contentIndex: 0, delta: " ", partial });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(providerState.stream).toHaveBeenCalledTimes(2);
+    const updates = () => events.filter((event) => event.type === "progress" && event.modelRetry);
+    expect(updates()).toMatchObject([{ text: expect.stringMatching(/.+/) }]);
+    const final = message(primary, [{ type: "text", text: " Done." }], "stop");
+    pending.push({ type: "done", reason: "stop", message: final });
+    pending.end(final);
+    await result;
+    expect(updates().at(-1)).toMatchObject({ text: "" });
   });
 
   it("sends held-back whitespace once when real text follows it", async () => {

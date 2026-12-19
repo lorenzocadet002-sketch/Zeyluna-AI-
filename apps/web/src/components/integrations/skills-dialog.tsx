@@ -1,8 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTimeout } from "@zeyluna/chat-ui/hooks";
-import type { CapabilityInstall, PluginMarketplaceEntry } from "@zeyluna/contracts";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
+import type { CapabilityInstall, PluginMarketplaceEntry } from "@rakazo/contracts";
 import {
   BUILD_A_PLUGIN_DOCS_URL,
   browseSkillPacks,
@@ -12,7 +10,7 @@ import {
   SKILL_DIRECTORY_DEBOUNCE_MS,
   skillDirectoryQuery,
   skillPacks,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import {
   Badge,
   Button,
@@ -27,7 +25,8 @@ import {
   Input,
   SectionHeading,
   Spinner,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, LayoutTemplate, Plus, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useSpaceQueries } from "../../lib/query/query";
@@ -221,7 +220,7 @@ export function SkillsDialog({
                           <span className="text-body-sm text-muted-foreground">
                             <Trans>Organization</Trans>
                           </span>
-                        ) : count && count > 1 ? (
+                        ) : description && count && count > 1 ? (
                           <Badge
                             variant="secondary"
                             className="rounded-full px-1.5 py-0 text-caption font-normal text-muted-foreground"
@@ -353,7 +352,7 @@ export function SkillsDialog({
                 skills.sh
               </SectionHeading>
               <p className="mb-2 text-body-sm text-muted-foreground">
-                <Trans>Not reviewed by Zeyluna AI. Review the source before adding.</Trans>
+                <Trans>Not reviewed by Rakazo. Review the source before adding.</Trans>
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {directoryResults.map((entry) => {

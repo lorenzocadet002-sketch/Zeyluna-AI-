@@ -1,5 +1,5 @@
 import { ph, t } from "@lingui/core/macro";
-import { AnalyticsAppVersion } from "@zeyluna/contracts";
+import { AnalyticsAppVersion } from "@rakazo/contracts";
 import * as Application from "expo-application";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";

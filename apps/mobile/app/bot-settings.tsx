@@ -1,6 +1,6 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { Bot, BotAvatarSet, ComputerMode, ThinkingLevel } from "@zeyluna/contracts";
+import type { Bot, BotAvatarSet, ComputerMode, ThinkingLevel } from "@rakazo/contracts";
 import {
   BOT_DESCRIPTION_MAX_LENGTH,
   BOT_INSTRUCTIONS_MAX_LENGTH,
@@ -9,7 +9,7 @@ import {
   memberLimits,
   parseWardrobe,
   resolveBotAvatarSet,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   botLookState,
   botModelKey,
@@ -17,10 +17,10 @@ import {
   DEFAULT_BOT_AVATAR_COLOR,
   isServerUnreachable,
   MODEL_SEARCH_THRESHOLD,
-} from "@zeyluna/core";
-import { localizeModelEntry } from "@zeyluna/i18n/model-provider";
-import { thinkingLevelLabel } from "@zeyluna/i18n/thinking-level";
-import { typeScale } from "@zeyluna/ui-tokens";
+} from "@rakazo/core";
+import { localizeModelEntry } from "@rakazo/i18n/model-provider";
+import { thinkingLevelLabel } from "@rakazo/i18n/thinking-level";
+import { typeScale } from "@rakazo/ui-tokens";
 import type { NativeStackNavigationProp } from "expo-router";
 import { Stack, useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import type { Voice } from "expo-speech";
@@ -32,6 +32,7 @@ import { AvatarPackPicker } from "../components/bots/avatar-pack-picker";
 import { BotAvatar } from "../components/bots/bot-avatar";
 import { BotContextCards } from "../components/bots/bot-context-cards";
 import { BotLookPicker } from "../components/bots/bot-look-picker";
+import { BotSharing } from "../components/bots/bot-sharing";
 import { MemorySuggestions } from "../components/bots/memory-suggestions";
 import { ProfileEditDialog } from "../components/bots/profile-edit-dialog";
 import { useComputerHomeVersionRows } from "../components/computers/computer-home-versions";
@@ -249,7 +250,7 @@ function BotSettings() {
     const connectChoice = connectChoices.find((choice) => choice.key === key);
     if (connectChoice) {
       const href = connectableCliHref(connectChoice, {
-        needsModel: me?.needsModel,
+        needsModel: me?.needsModel || me?.starterCredits,
         credentialCount: credentials.length,
       });
       if (href) router.push(href);
@@ -735,6 +736,14 @@ function BotSettings() {
                   value={conversationMode.value}
                 />
               </SettingsGroup>
+            ) : null}
+            {bot?.canManageAccess ? (
+              <BotSharing
+                key={bot.conversationMode}
+                botId={botId}
+                privateChats={conversationMode.value === "private"}
+                onFailed={saveFailed}
+              />
             ) : null}
             {changed?.readAloud || deviceVoiceEnabled ? (
               <SettingsGroup label={t`Voice`}>

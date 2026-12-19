@@ -3,9 +3,11 @@ import type {
   SandboxKindCapabilities,
   SandboxProvider,
   UnreferencedMachineRecords,
-} from "@zeyluna/adapter-kit";
-import type { ComputerProviderDescriptor, ComputerProviderField } from "@zeyluna/contracts";
+} from "@rakazo/adapter-kit";
+import type { ComputerProviderDescriptor, ComputerProviderField } from "@rakazo/contracts";
 import type { KubernetesSandboxOptions } from "../providers/computer/kubernetes/kubernetes-sandbox.js";
+
+export { linuxComputerBrowsers } from "@rakazo/core";
 
 export interface SandboxProviderOptions {
   hostComputerUrl?: string;
@@ -44,6 +46,7 @@ export interface SandboxProviderOptions {
   kubernetesComputerImage?: string;
   kubernetesCpuLimit?: string;
   kubernetesMemoryLimit?: string;
+  kubernetesEphemeralStorageLimit?: string;
   kubernetesPodAnnotations?: KubernetesSandboxOptions["podAnnotations"];
   kubernetesPodLabels?: KubernetesSandboxOptions["podLabels"];
   kubernetesReadyTimeoutMs?: number;

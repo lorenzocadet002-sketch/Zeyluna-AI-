@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { SIGNUP_SURFACE_HEADER } from "@zeyluna/contracts";
+import { SIGNUP_SURFACE_HEADER } from "@rakazo/contracts";
 import { Platform } from "react-native";
 import { authHeaders, currentApiBase, fetchMobileJson } from "../api/api";
 import { clearSpace } from "../api/api-server";
@@ -27,7 +27,7 @@ export async function continueWithSso(
       if (apiBase !== currentApiBase() || generation !== currentSessionGeneration())
         throw new Error(t`Could not continue`);
     };
-    const callbackURL = action === "sign-in" ? "zeyluna://sign-in" : "zeyluna://account";
+    const callbackURL = action === "sign-in" ? "rakazo://sign-in" : "rakazo://account";
     const headers = action === "sign-in" ? {} : await authHeaders();
     requireCurrentSession();
     const previous = action === "reauthenticate" ? await sessionUser(apiBase, headers) : undefined;
@@ -41,7 +41,7 @@ export async function continueWithSso(
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: "zeyluna://",
+          origin: "rakazo://",
           "x-skip-oauth-proxy": "true",
           [SIGNUP_SURFACE_HEADER]: Platform.OS,
           ...headers,
@@ -65,7 +65,13 @@ export async function continueWithSso(
     const stateCookie = response.headers
       .get("set-cookie")
       ?.match(/(?:^|,\s*)(?:__Secure-)?better-auth\.oauth_state=([^;,]*)/)?.[1];
-    if (stateCookie) params.set("oauthState", decodeURIComponent(stateCookie));
+    if (stateCookie) {
+      try {
+        params.set("oauthState", decodeURIComponent(stateCookie));
+      } catch {
+        throw new Error(t`Could not continue`);
+      }
+    }
     // Defer the new native module so password auth still works in older binaries.
     const { openAuthSessionAsync } = await import("expo-web-browser").catch(() => {
       throw new Error(t`Could not continue`);
@@ -77,7 +83,7 @@ export async function continueWithSso(
     if (result.type !== "success") return false;
     const callback = new URL(result.url);
     if (
-      callback.protocol !== "zeyluna:" ||
+      callback.protocol !== "rakazo:" ||
       callback.host !== new URL(callbackURL).host ||
       (callback.pathname && callback.pathname !== "/")
     )
@@ -115,7 +121,7 @@ export async function continueWithSso(
 async function sessionUser(apiBase: string, headers: Record<string, string>): Promise<string> {
   const { response, body, invalidJson } = await fetchMobileJson<{ user?: { id?: string } }>(
     `${apiBase}/api/auth/get-session`,
-    { headers: { origin: "zeyluna://", ...headers } },
+    { headers: { origin: "rakazo://", ...headers } },
     {},
   );
   if (!response.ok || typeof body?.user?.id !== "string" || invalidJson)

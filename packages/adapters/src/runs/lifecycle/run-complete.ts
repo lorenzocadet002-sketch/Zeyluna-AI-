@@ -2,8 +2,8 @@ import {
   DEFAULT_CONTEXT_STRATEGY,
   historyCompactJob,
   memoryRetainTurnJob,
-} from "@zeyluna/adapter-kit";
-import type { MessageBlock } from "@zeyluna/contracts";
+} from "@rakazo/adapter-kit";
+import type { MessageBlock } from "@rakazo/contracts";
 import {
   BACKGROUND_HELPER_TRIGGER,
   containsSecret,
@@ -14,8 +14,8 @@ import {
   quietDelegatedReplyBlocks,
   redactSecrets,
   withoutLastToolStepNotes,
-} from "@zeyluna/core";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/core";
+import { getLogger } from "@rakazo/logging";
 import { resolveBotWorkspacePath } from "../../computers/screens/computer-support.js";
 import {
   answeredSteeringMessageIds,
@@ -196,6 +196,9 @@ export async function completeRun(ctx: RunContext) {
     leaseFence: ctx.fence,
     outcome: "completed",
     blocks: visibleBlocks,
+    ...(ctx.state.routineScript && !containsSecret(ctx.state.routineScript, ctx.secrets)
+      ? { routineScript: ctx.state.routineScript }
+      : {}),
     routineItemNotes: ctx.state.routineItemNotes?.filter(
       ({ key }) => !containsSecret(key, ctx.secrets),
     ),

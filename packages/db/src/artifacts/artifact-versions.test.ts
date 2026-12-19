@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PrismaClient } from "../database/client.js";
-import { Prisma } from "../database/client.js";
 import {
   LISTED_ARTIFACT,
   resolveNextArtifactVersion,
   withResolvedArtifactVersion,
 } from "./artifact-versions.js";
+import type { PrismaClient } from "../database/client.js";
+import { Prisma } from "../database/client.js";
 
 function versionConflict(): Prisma.PrismaClientKnownRequestError {
   return new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
@@ -93,17 +93,15 @@ describe("resolveNextArtifactVersion", () => {
 
 function versioningClient(findPrevious: (...args: unknown[]) => unknown) {
   const order: string[] = [];
-  const queryRaw = vi
-    .fn()
-    .mockImplementation(async (sql: { strings: string[]; values: unknown[] }) => {
-      if (sql.strings.join(" ").includes("pg_advisory_xact_lock")) {
-        order.push("lock");
-        return [{ lock: "1" }];
-      }
-      order.push("read");
-      const row = await findPrevious(sql);
-      return row ? [row] : [];
-    });
+  const queryRaw = vi.fn().mockImplementation(async (sql: { strings: string[]; values: unknown[] }) => {
+    if (sql.strings.join(" ").includes("pg_advisory_xact_lock")) {
+      order.push("lock");
+      return [{ lock: "1" }];
+    }
+    order.push("read");
+    const row = await findPrevious(sql);
+    return row ? [row] : [];
+  });
   const tx = { $queryRaw: queryRaw };
   const transaction = vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx));
   return {

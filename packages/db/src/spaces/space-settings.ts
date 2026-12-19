@@ -1,5 +1,5 @@
-import type { SettingsScope, SpaceSetting } from "@zeyluna/contracts";
-import { SpaceSettingSchema } from "@zeyluna/contracts";
+import type { SettingsScope, SpaceSetting } from "@rakazo/contracts";
+import { SpaceSettingSchema } from "@rakazo/contracts";
 import type { PrismaClient } from "../database/client.js";
 import { Prisma } from "../database/client.js";
 import { withTransactionRetry } from "../database/transaction-retry.js";
@@ -138,6 +138,7 @@ async function copyAccountIntoSpace(tx: CopyClient, scope: Scope, setting: Space
           credentialId: row.credentialId,
           voiceId: row.voiceId,
           speechModel: row.speechModel,
+          realtimeModel: row.realtimeModel,
           isDefault: row.isDefault,
         })),
       });

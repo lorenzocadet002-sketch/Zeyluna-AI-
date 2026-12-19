@@ -37,11 +37,11 @@ afterEach(async () => {
 });
 
 async function plan(route = "/plan", currentTag = "v1.0.0") {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "zeyluna-command-output-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "rakazo-command-output-"));
   directories.push(dir);
-  await writeFile(path.join(dir, ".env"), `ZEYLUNA_IMAGE_TAG=${currentTag}\n`);
+  await writeFile(path.join(dir, ".env"), `RAKAZO_IMAGE_TAG=${currentTag}\n`);
   const app = createUpdaterApp({
-    ...resolveUpdaterConfig({ ZEYLUNA_DEPLOY_DIR: "/fixture", ZEYLUNA_UPDATER_TOKEN: token }),
+    ...resolveUpdaterConfig({ RAKAZO_DEPLOY_DIR: "/fixture", RAKAZO_UPDATER_TOKEN: token }),
     deployDir: dir,
     envFile: path.join(dir, ".env"),
   });

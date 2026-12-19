@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { BotAvatarSet } from "@zeyluna/contracts";
-import type { AvatarEyes, AvatarMotionMode, LogoAvatarActivity } from "@zeyluna/core";
+import type { BotAvatarSet } from "@rakazo/contracts";
+import type { AvatarEyes, AvatarMotionMode, LogoAvatarActivity } from "@rakazo/core";
 import {
   AVATAR_LID_CLOSE,
   AVATAR_MOTION_UNITS,
@@ -25,8 +25,8 @@ import {
   SHIPPED_BOT_AVATAR_EYES,
   SHIPPED_BOT_AVATAR_VIEWBOX,
   usesLogoAvatar,
-} from "@zeyluna/core";
-import { illustratedAvatar } from "@zeyluna/core/illustrated-avatar";
+} from "@rakazo/core";
+import { illustratedAvatar } from "@rakazo/core/illustrated-avatar";
 import { memo, useSyncExternalStore } from "react";
 import { Image, Pressable, View } from "react-native";
 import Animated, {
@@ -152,12 +152,12 @@ export const BotAvatar = memo(function BotAvatar(props: BotAvatarProps) {
     );
   }
   if (usesLogoAvatar(props)) {
-    return <ZeylunaBotAvatar {...props} />;
+    return <RakazoBotAvatar {...props} />;
   }
   return <LegacyBotAvatar {...props} />;
 });
 
-function ZeylunaBotAvatar({
+function RakazoBotAvatar({
   color,
   identity,
   size = 54,
@@ -174,7 +174,7 @@ function ZeylunaBotAvatar({
     (): LogoAvatarActivity => "idle",
   );
   const resolved = botAvatarActivity(
-    { color, avatarSet: "zeyluna" },
+    { color, avatarSet: "rakazo" },
     activity ??
       (composing && (liveActivity === "working" || liveActivity === "idle")
         ? "writing"

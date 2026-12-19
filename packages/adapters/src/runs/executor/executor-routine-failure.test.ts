@@ -1,15 +1,15 @@
-import type { NotificationMessage } from "@zeyluna/adapter-kit";
+import type { NotificationMessage } from "@rakazo/adapter-kit";
 import {
   ModelAccountError,
   SandboxAllowanceUsedError,
   SandboxProviderAccountError,
   SandboxRateLimitError,
   TransientModelError,
-} from "@zeyluna/adapter-kit";
-import { MODEL_REQUIRED_CONTEXT_ERROR, modelFallbackFailure } from "@zeyluna/core";
-import type * as DbModule from "@zeyluna/db";
-import { countUnreadInboxChats } from "@zeyluna/db";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { MODEL_REQUIRED_CONTEXT_ERROR, modelFallbackFailure } from "@rakazo/core";
+import type * as DbModule from "@rakazo/db";
+import { countUnreadInboxChats } from "@rakazo/db";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRunExecutor } from "./executor.js";
 import { executorDeps, fakeRuntime } from "./executor.test-support.js";
@@ -18,7 +18,7 @@ vi.mock("../../computers/computer-lifecycle.js", async (importOriginal) =>
   (await import("./executor.test-support.js")).fakeComputerLifecycle(importOriginal),
 );
 
-vi.mock("@zeyluna/db", async (importOriginal) => ({
+vi.mock("@rakazo/db", async (importOriginal) => ({
   ...(await importOriginal<typeof DbModule>()),
   countUnreadInboxChats: vi.fn(),
 }));
@@ -567,6 +567,14 @@ describe("retrying a routine run after a transient model failure", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it("waits for the provider reset unless the next occurrence covers it", async () => {
+    const error = new TransientModelError('429 {"headers":{"Retry-After":"1800"}}');
+    const { retries } = await failRun({ error });
+    expect(retries).toMatchObject([{ availableAt: new Date(NOW.getTime() + 30 * MINUTE) }]);
+    const covered = await failRun({ error, nextRunAt: new Date(NOW.getTime() + 50 * MINUTE) });
+    expect(covered.retries).toEqual([]);
+  });
+
   it("keeps the routine retry when finalization queues a human follow-up", async () => {
     const { retries } = await failRun({ error: overloaded(), continuationRunId: "follow-up" });
 
@@ -850,6 +858,7 @@ describe("running a routine retry", () => {
       expect(prisma.$transaction).not.toHaveBeenCalled();
       expect(send).toHaveBeenCalledExactlyOnceWith(
         {
+          alertPublishedAt: expect.any(Promise),
           kind: "failure",
           title: "Assistant failed",
           body: overloaded().message,

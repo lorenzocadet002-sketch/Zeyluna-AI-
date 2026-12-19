@@ -5,7 +5,7 @@ import type {
   ModelSettings,
   SpacePolicy,
   SpacePolicyView,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   canonicalPiProviderId,
   modelConnectionNames,
@@ -13,7 +13,7 @@ import {
   OPENAI_COMPATIBLE_PROVIDER_ID,
   selectCompatibleModelCredential,
   withConnectionName,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import { listSearch } from "../primitives/list-search.js";
 
 /** Bots that pick their own model ignore the space default and its changes. */
@@ -553,7 +553,11 @@ export function spacePolicySettings(
     }),
     allowTool: (key: string, on: boolean): SpacePolicy => ({
       ...policy,
-      allowedTools: on ? [...allowed, key] : allowed.filter((other) => other !== key),
+      allowedTools: on
+        ? allowed.includes(key)
+          ? allowed
+          : [...allowed, key]
+        : allowed.filter((other) => other !== key),
     }),
   };
 }

@@ -1,17 +1,17 @@
-import type { Actor, OnboardingChecklist, OnboardingChecklistStepId } from "@zeyluna/contracts";
+import type { Actor, OnboardingChecklist, OnboardingChecklistStepId } from "@rakazo/contracts";
 import {
   ONBOARDING_CHECKLIST_REWARD_CENTS,
   ONBOARDING_CHECKLIST_STEP_IDS,
-} from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import {
   connectionIn,
   grantOnboardingReward,
   isOnboardingRewardBillingEligible,
   onboardingRewardSource,
   personalOrOrganizationItemIn,
-} from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import type { RouterDeps } from "../router.js";
 
 const ONBOARDING_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;

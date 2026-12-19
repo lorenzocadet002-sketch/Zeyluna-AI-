@@ -5,21 +5,21 @@ import type {
   ByokTier,
   HeldCreditAmount,
   MODEL_CREDIT_AMOUNTS,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   ByokIntervalSchema,
   byokYearlySavingsPercent,
   creditAmountChoices,
   HeldCreditAmountSchema,
-} from "@zeyluna/contracts";
-import { tierPriceCents } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { tierPriceCents } from "@rakazo/core";
 import {
   formatBillingAmount,
   formatBillingPrice,
   formatMonthlyPrice,
   planUsageLabel,
-} from "@zeyluna/i18n/billing";
-import { tierComputerSummary } from "@zeyluna/i18n/computer-usage";
+} from "@rakazo/i18n/billing";
+import { tierComputerSummary } from "@rakazo/i18n/computer-usage";
 import {
   Select,
   SelectContent,
@@ -29,7 +29,7 @@ import {
   SelectValue,
   ToggleGroup,
   ToggleGroupItem,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 
 export type CreditAmount = (typeof MODEL_CREDIT_AMOUNTS)[number];
 

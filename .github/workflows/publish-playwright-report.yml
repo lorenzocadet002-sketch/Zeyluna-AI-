@@ -179,7 +179,7 @@ jobs:
                   "$review_path" \
                   "$changed_files_file"
             )"
-            marker="<!-- zeyluna-playwright-screenshots -->"
+            marker="<!-- rakazo-playwright-screenshots -->"
             comment_id="$(gh api --paginate --slurp \
               "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments?per_page=100" | \
               jq -r --arg marker "$marker" \
@@ -246,7 +246,7 @@ jobs:
     uses: ./.github/workflows/pr-screenshots.yml
     permissions:
       actions: read
-      contents: read
+      contents: write
       pull-requests: write
     with:
       head_sha: ${{ github.event.workflow_run.head_sha }}

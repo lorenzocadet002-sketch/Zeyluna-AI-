@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { CallState } from "../../lib/calls/call-session";
 import { endCall } from "../../lib/calls/call-session";
+import type { CallState } from "../../lib/calls/call-state";
 import { speechRate } from "../../lib/calls/speech-rate-preference";
 import { CallCard } from "./CallCard";
 
-vi.mock("@zeyluna/ui-web", () => ({
+vi.mock("@rakazo/ui-web", () => ({
   BotAvatar: () => null,
   cn: (...classes: unknown[]) => classes.filter(Boolean).join(" "),
   defaultBotAvatarValue: () => "",
@@ -79,7 +79,7 @@ it("changes the playback preference from the speaking call and reflects later ch
   try {
     expect(speed()?.textContent).toBe("1×");
     act(() => speed()!.click());
-    expect(localStorage.getItem("zeyluna.speech-rate")).toBe("1.25");
+    expect(localStorage.getItem("rakazo.speech-rate")).toBe("1.25");
     act(() => {
       speechRate.set(2);
     });

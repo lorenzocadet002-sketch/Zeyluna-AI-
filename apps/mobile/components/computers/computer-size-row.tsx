@@ -1,18 +1,19 @@
 import { MenuView } from "@expo/ui/community/menu";
 import { useLingui } from "@lingui/react/macro";
-import type { ComputerSize, ComputerSizeSetting } from "@zeyluna/contracts";
+import type { ComputerSize, ComputerSizeSetting } from "@rakazo/contracts";
 import {
   applySavedComputerSize,
   computerSizeOptions,
   pickComputerSize,
   SAME_AS_ACCOUNT_SIZE,
-} from "@zeyluna/contracts";
-import { writeSaved } from "@zeyluna/core/query";
-import { computerSizeLabel } from "@zeyluna/i18n/computer-usage";
+} from "@rakazo/contracts";
+import { writeSaved } from "@rakazo/core/query";
+import { computerSizeLabel } from "@rakazo/i18n/computer-usage";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
 import { selectedSpaceId } from "../../lib/api/api";
+import { usePurchasesAllowed } from "../../lib/billing/store-billing";
 import { queryClient, targetRpcQuery, useSave } from "../../lib/query/query";
 import type { SettingsTarget } from "../../lib/query/settings-target";
 import { SettingsRow } from "../settings/settings-group";
@@ -34,6 +35,7 @@ export function ComputerSizeRow({
   const router = useRouter();
   const read = computerSizeRead(target);
   const [changed, setChanged] = useState(false);
+  const purchasesAllowed = usePurchasesAllowed();
   const resize = useSave({
     target,
     stale: [read.queryKey],
@@ -55,11 +57,12 @@ export function ComputerSizeRow({
     if (pick.kind === "unchanged") return;
     if (pick.kind === "upgrade") {
       // Billing opens on the selected Space, so another Space's plan is only named.
-      const billsHere = target.scope === "account" || target.spaceId === selectedSpaceId();
+      const canUpgrade =
+        purchasesAllowed && (target.scope === "account" || target.spaceId === selectedSpaceId());
       Alert.alert(
         t`Your plan does not include this size.`,
         undefined,
-        billsHere
+        canUpgrade
           ? [
               { text: t`Cancel`, style: "cancel" },
               { text: t`Upgrade`, onPress: () => router.push("/billing") },

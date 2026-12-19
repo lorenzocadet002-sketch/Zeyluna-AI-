@@ -1,4 +1,4 @@
-import type { ProviderSettingsField } from "@zeyluna/contracts";
+import type { ProviderSettingsField } from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
 import {
   initialSettingsValues,

@@ -1,34 +1,39 @@
 # Generated from docker-compose.images.yml and docker-compose.standalone.overlay.yml by
 # `node infra/compose/build-standalone.mjs`. Do not edit.
 # Starts with no .env: the first start generates the secrets (docs/self-host.md#from-a-docker-panel).
-name: zeyluna
+name: rakazo
 services:
   postgres:
     image: ${POSTGRES_IMAGE:-postgres:16@sha256:e17e86066e5ef83e0952a9347f5c792b7ece00972e2aa787a6986f471b3dd3d5}
     restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
     security_opt:
       - no-new-privileges:true
     pids_limit: 512
     mem_limit: ${POSTGRES_MEMORY_LIMIT:-2g}
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-zeyluna}
+      POSTGRES_USER: ${POSTGRES_USER:-rakazo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
-      POSTGRES_DB: ${POSTGRES_DB:-zeyluna}
+      POSTGRES_DB: ${POSTGRES_DB:-rakazo}
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - secrets-postgres:/run/zeyluna-secrets:ro
+      - secrets-postgres:/run/rakazo-secrets:ro
     networks:
       - data
     healthcheck:
       test:
         - CMD-SHELL
-        - pg_isready -U ${POSTGRES_USER:-zeyluna} -d ${POSTGRES_DB:-zeyluna}
+        - pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-rakazo} -d ${POSTGRES_DB:-rakazo}
       interval: 5s
       timeout: 5s
       retries: 20
     entrypoint:
       - sh
-      - /run/zeyluna-secrets/start
+      - /run/rakazo-secrets/start
       - docker-entrypoint.sh
     command:
       - postgres
@@ -36,12 +41,17 @@ services:
       secrets:
         condition: service_completed_successfully
   computer:
-    image: ${ZEYLUNA_COMPUTER_IMAGE:-ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer}:${ZEYLUNA_COMPUTER_IMAGE_TAG:-latest}
+    image: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-latest}
     pull_policy: missing
     command:
       - "true"
     network_mode: none
     restart: "no"
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
   data-init:
     image: ${BUSYBOX_IMAGE:-busybox:1}
     command:
@@ -62,20 +72,31 @@ services:
       - +
     network_mode: none
     restart: "no"
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
     volumes:
       - appdata:/data
   supervisor:
-    image: ${ZEYLUNA_IMAGE:-ghcr.io/lorenzocadet002-sketch/zeyluna-ai/app}:${ZEYLUNA_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
     command:
       - pnpm
       - --filter
-      - "@zeyluna/sandbox-supervisor"
+      - "@rakazo/sandbox-supervisor"
       - start
     init: true
     user: root
     security_opt:
       - no-new-privileges:true
+      - label=disable
     pids_limit: 256
     mem_limit: 512m
     environment:
@@ -85,11 +106,11 @@ services:
       SUPERVISOR_HOST: 0.0.0.0
       SUPERVISOR_PORT: "7091"
       DOCKER_SOCKET: /var/run/docker.sock
-      ZEYLUNA_COMPUTER_IMAGE: ${ZEYLUNA_COMPUTER_IMAGE:-ghcr.io/lorenzocadet002-sketch/zeyluna-ai/computer}:${ZEYLUNA_COMPUTER_IMAGE_TAG:-latest}
-      ZEYLUNA_COMPUTER_MEMORY: ${ZEYLUNA_COMPUTER_MEMORY:-2g}
-      ZEYLUNA_COMPUTER_SWAP: ${ZEYLUNA_COMPUTER_SWAP:-0}
-      ZEYLUNA_COMPUTER_CPUS: ${ZEYLUNA_COMPUTER_CPUS:-2}
-      ZEYLUNA_COMPUTER_PIDS_LIMIT: ${ZEYLUNA_COMPUTER_PIDS_LIMIT:-2048}
+      RAKAZO_COMPUTER_IMAGE: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-latest}
+      RAKAZO_COMPUTER_MEMORY: ${RAKAZO_COMPUTER_MEMORY:-2g}
+      RAKAZO_COMPUTER_SWAP: ${RAKAZO_COMPUTER_SWAP:-0}
+      RAKAZO_COMPUTER_CPUS: ${RAKAZO_COMPUTER_CPUS:-2}
+      RAKAZO_COMPUTER_PIDS_LIMIT: ${RAKAZO_COMPUTER_PIDS_LIMIT:-2048}
       SANDBOX_COMMAND_TIMEOUT_MS: ${SANDBOX_COMMAND_TIMEOUT_MS:-300000}
       SANDBOX_TEAM_SCREEN_LIMIT: ${SANDBOX_TEAM_SCREEN_LIMIT:-0}
       SANDBOX_MAX_COMPUTERS_PER_SPACE: ${SANDBOX_MAX_COMPUTERS_PER_SPACE:-0}
@@ -114,7 +135,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - appdata:/data
-      - secrets-supervisor:/run/zeyluna-secrets:ro
+      - secrets-supervisor:/run/rakazo-secrets:ro
     networks:
       - app
     depends_on:
@@ -135,15 +156,20 @@ services:
       retries: 20
     entrypoint:
       - sh
-      - /run/zeyluna-secrets/start
+      - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   migrate:
-    image: ${ZEYLUNA_IMAGE:-ghcr.io/lorenzocadet002-sketch/zeyluna-ai/app}:${ZEYLUNA_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
     working_dir: /app/apps/api
     command:
       - pnpm
       - db:deploy
     restart: "no"
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -151,8 +177,9 @@ services:
     pids_limit: 256
     mem_limit: 1536m
     environment:
-      DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-zeyluna}
-      DATABASE_MIGRATION_URL: postgres://${POSTGRES_USER:-zeyluna}:${POSTGRES_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-zeyluna}
+      DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-rakazo}
+      DATABASE_MIGRATION_URL: postgres://${POSTGRES_USER:-rakazo}:${POSTGRES_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-rakazo}
+      RAKAZO_DEPLOYED_MIGRATIONS:
     networks:
       - data
     depends_on:
@@ -162,30 +189,36 @@ services:
         condition: service_completed_successfully
     entrypoint:
       - sh
-      - /run/zeyluna-secrets/start
+      - /run/rakazo-secrets/start
       - docker-entrypoint.sh
     volumes:
-      - secrets-migrate:/run/zeyluna-secrets:ro
+      - secrets-migrate:/run/rakazo-secrets:ro
   api:
-    image: ${ZEYLUNA_IMAGE:-ghcr.io/lorenzocadet002-sketch/zeyluna-ai/app}:${ZEYLUNA_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
     working_dir: /app/apps/api
     command:
       - node
       - --enable-source-maps
       - dist/index.js
+    stop_grace_period: 30s
     init: true
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
     pids_limit: 256
-    mem_limit: ${ZEYLUNA_API_MEMORY_LIMIT:-1536m}
+    mem_limit: ${RAKAZO_API_MEMORY_LIMIT:-1536m}
     extra_hosts:
       - host.docker.internal:host-gateway
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-zeyluna}
+      DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-rakazo}
       REALTIME_DATABASE_URL:
       DB_POOL_MAX:
       DATA_DIR: /data
@@ -218,16 +251,20 @@ services:
       REMOTE_DISK_OBJECT_ENDPOINT:
       WAKEUP_DRIVER: graphile
       AGENT_RUNTIME: pi
-      API_URL: ${API_URL:-${ZEYLUNA_PUBLIC_URL:-http://127.0.0.1:5173}}
+      API_URL: ${API_URL:-${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}}
       MAX_UPLOAD_SIZE_MB:
       MAX_ATTACHMENTS_PER_MESSAGE:
       WORKSPACE_SAVE_MAX_GB:
-      ZEYLUNA_UPDATE_RESTART_SUPERVISOR: ${ZEYLUNA_UPDATE_RESTART_SUPERVISOR:-}
+      RAKAZO_UPDATE_RESTART_SUPERVISOR:
       TICKET_BOARD_ENABLED:
       AUTH_RATE_LIMIT_ENABLED:
       USER_DEVICES_ENABLED:
-      ZEYLUNA_MESSAGE_USER_MAX_CHARS: ${ZEYLUNA_MESSAGE_USER_MAX_CHARS:-}
-      ZEYLUNA_BOT_MEMORY_MAX_KB: ${ZEYLUNA_BOT_MEMORY_MAX_KB:-}
+      RAKAZO_MESSAGE_USER_MAX_CHARS:
+      RAKAZO_BOT_MEMORY_MAX_KB:
+      RAKAZO_EMBEDDING_MODEL:
+      RAKAZO_EMBEDDING_BASE_URL:
+      RAKAZO_EMBEDDING_API_KEY:
+      RAKAZO_MAX_PARALLEL_SUBAGENTS:
       TEACH_RECORDING_TTL_MS:
       STUCK_WORK_NOTIFY_AFTER_MS:
       STUCK_WORK_EXPIRE_AFTER_MS:
@@ -243,13 +280,14 @@ services:
       EMAIL_FROM:
       EMAIL_REPLY_TO:
       EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
-      ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP: ${ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP:-}
+      RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP:
       EXPO_ACCESS_TOKEN:
       APNS_VOIP_KEY_ID:
       APNS_VOIP_TEAM_ID:
       APNS_VOIP_PRIVATE_KEY:
       APNS_VOIP_ENVIRONMENT:
       APNS_VOIP_BUNDLE_ID:
+      APNS_VOIP_ADDITIONAL_BUNDLE_IDS:
       SECRET_STORE: ${SECRET_STORE:-encrypted}
       INFISICAL_URL: ${INFISICAL_URL:-}
       INFISICAL_ALLOW_INSECURE_HTTP: ${INFISICAL_ALLOW_INSECURE_HTTP:-false}
@@ -290,35 +328,36 @@ services:
       PI_DEFAULT_MODEL:
       PI_DEFAULT_CREDENTIALS:
       PI_SESSION_RECORDING:
-      ZEYLUNA_LIVE_MODEL_CATALOG: ${ZEYLUNA_LIVE_MODEL_CATALOG:-}
+      RAKAZO_LIVE_MODEL_CATALOG:
       OPENROUTER_API_KEY:
       ANTHROPIC_API_KEY:
       TYPESAFE_API_KEY:
       MAX_TOOL_CALLS_PER_TURN:
+      CODE_MODE_DENO:
       MODEL_STREAM_MAX_RETRIES:
       MODEL_STREAM_TIMEOUT_MS:
       MODEL_CONNECT_TIMEOUT_MS:
       MODEL_CREDIT_OFFERINGS:
       MODEL_STREAM_IDLE_TIMEOUT_MS:
-      ZEYLUNA_LOCAL_MODELS: ${ZEYLUNA_LOCAL_MODELS:-}
-      ZEYLUNA_LOCAL_MODELS_URL: ${ZEYLUNA_LOCAL_MODELS_URL:-}
-      ZEYLUNA_LOCAL_MODELS_API_KEY: ${ZEYLUNA_LOCAL_MODELS_API_KEY:-}
-      ZEYLUNA_LOOPBACK_HOST: host.docker.internal
-      ZEYLUNA_LOCAL_VISION_MODELS: ${ZEYLUNA_LOCAL_VISION_MODELS:-}
-      ZEYLUNA_LOCAL_REASONING_MODELS: ${ZEYLUNA_LOCAL_REASONING_MODELS:-}
-      ZEYLUNA_LOCAL_CONTEXT_WINDOW: ${ZEYLUNA_LOCAL_CONTEXT_WINDOW:-}
-      ZEYLUNA_LOCAL_MAX_TOKENS: ${ZEYLUNA_LOCAL_MAX_TOKENS:-}
-      ZEYLUNA_LOCAL_TOKENS_PER_MINUTE: ${ZEYLUNA_LOCAL_TOKENS_PER_MINUTE:-}
-      ZEYLUNA_LOCAL_PROMPT_CACHE: ${ZEYLUNA_LOCAL_PROMPT_CACHE:-}
-      ZEYLUNA_OPENAI_COMPATIBLE_VISION_MODELS: ${ZEYLUNA_OPENAI_COMPATIBLE_VISION_MODELS:-}
-      ZEYLUNA_OPENAI_COMPAT_ALLOW_PUBLIC: ${ZEYLUNA_OPENAI_COMPAT_ALLOW_PUBLIC:-}
-      ZEYLUNA_OPENAI_COMPAT_PRIVATE_HOSTS: ${ZEYLUNA_OPENAI_COMPAT_PRIVATE_HOSTS:-}
-      ZEYLUNA_MODEL_PROVIDER_ALLOWLIST: ${ZEYLUNA_MODEL_PROVIDER_ALLOWLIST:-}
-      ZEYLUNA_AUTO_REVIEW_PROVIDER: ${ZEYLUNA_AUTO_REVIEW_PROVIDER:-}
-      ZEYLUNA_AUTO_REVIEW_MODEL: ${ZEYLUNA_AUTO_REVIEW_MODEL:-}
-      ZEYLUNA_AUTO_REVIEW_MIN_CONFIDENCE: ${ZEYLUNA_AUTO_REVIEW_MIN_CONFIDENCE:-}
-      ZEYLUNA_AUTO_REVIEW_TIMEOUT_MS: ${ZEYLUNA_AUTO_REVIEW_TIMEOUT_MS:-}
-      ZEYLUNA_CREDENTIAL_PROVIDER_ORIGINS: ${ZEYLUNA_CREDENTIAL_PROVIDER_ORIGINS:-}
+      RAKAZO_LOCAL_MODELS:
+      RAKAZO_LOCAL_MODELS_URL:
+      RAKAZO_LOCAL_MODELS_API_KEY:
+      RAKAZO_LOOPBACK_HOST: host.docker.internal
+      RAKAZO_LOCAL_VISION_MODELS:
+      RAKAZO_LOCAL_REASONING_MODELS:
+      RAKAZO_LOCAL_CONTEXT_WINDOW:
+      RAKAZO_LOCAL_MAX_TOKENS:
+      RAKAZO_LOCAL_TOKENS_PER_MINUTE:
+      RAKAZO_LOCAL_PROMPT_CACHE:
+      RAKAZO_OPENAI_COMPATIBLE_VISION_MODELS:
+      RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC:
+      RAKAZO_OPENAI_COMPAT_PRIVATE_HOSTS:
+      RAKAZO_MODEL_PROVIDER_ALLOWLIST:
+      RAKAZO_AUTO_REVIEW_PROVIDER:
+      RAKAZO_AUTO_REVIEW_MODEL:
+      RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE:
+      RAKAZO_AUTO_REVIEW_TIMEOUT_MS:
+      RAKAZO_CREDENTIAL_PROVIDER_ORIGINS:
       RELEASE_WATCH_EVAL_MODEL:
       FISH_TTS_MODEL:
       FISH_ASR_MODEL:
@@ -343,6 +382,7 @@ services:
       MEETING_SIGNING_KEY:
       MEETING_PUBLIC_ORIGIN:
       MEETING_LIVE_VOICE:
+      MEETING_CALENDAR_PROVIDER:
       MEETING_CALENDAR_CLIENT_ID:
       MEETING_CALENDAR_CLIENT_SECRET:
       MEETING_CALENDAR_WEBHOOK_SECRET:
@@ -454,7 +494,7 @@ services:
       RAILWAY_ENVIRONMENT_ID:
       RAILWAY_SANDBOX_REGION:
       RAILWAY_MAX_WORKSPACE_FILE_BYTES:
-      ZEYLUNA_COMPUTER_PROXY: ${ZEYLUNA_COMPUTER_PROXY:-}
+      RAKAZO_COMPUTER_PROXY:
       WUYING_ACCESS_KEY_ID:
       WUYING_ACCESS_KEY_SECRET:
       WUYING_DESKTOP_ID:
@@ -556,16 +596,14 @@ services:
       http_proxy: ${http_proxy:-${HTTP_PROXY:-}}
       https_proxy: ${https_proxy:-${HTTPS_PROXY:-}}
       no_proxy: ${no_proxy:-${NO_PROXY:-}}
-      ZEYLUNA_PROXY_CONNECT_BY_HOSTNAME_HOSTS: ${ZEYLUNA_PROXY_CONNECT_BY_HOSTNAME_HOSTS:-}
+      RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS:
       INGRESS_UPSTREAM_URL: http://api:${INGRESS_PORT:-3101}
       API_HOST: 0.0.0.0
       API_PORT:
       BETTER_AUTH_SECRET:
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-${ZEYLUNA_PUBLIC_URL:-http://127.0.0.1:5173}}
-      WEB_ORIGIN: ${WEB_ORIGIN:-${ZEYLUNA_PUBLIC_URL:-http://127.0.0.1:5173}}
-      ZEYLUNA_EXTRA_AUTH_ORIGINS: ${ZEYLUNA_EXTRA_AUTH_ORIGINS:-}
-      ZEYLUNA_HOST: ${ZEYLUNA_HOST:-localhost}
-      ZEYLUNA_ALLOWED_HOSTS: ${ZEYLUNA_ALLOWED_HOSTS:-}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}}
+      WEB_ORIGIN: ${WEB_ORIGIN:-${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}}
+      RAKAZO_EXTRA_AUTH_ORIGINS:
       AUTH_PASSWORD_ENABLED: ${AUTH_PASSWORD_ENABLED:-true}
       AUTH_BREACHED_PASSWORD_CHECK_ENABLED: ${AUTH_BREACHED_PASSWORD_CHECK_ENABLED:-false}
       PASSKEY_APPLE_APP_IDS:
@@ -589,17 +627,20 @@ services:
       APPLE_KEY_ID: ${APPLE_KEY_ID:-}
       APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
       APPLE_PRIVATE_KEY_FILE: ${APPLE_PRIVATE_KEY_FILE:-}
+      AUTH_ENROLLMENT_ORGANIZATION_ID: ${AUTH_ENROLLMENT_ORGANIZATION_ID:-}
       SCIM_BEARER_TOKEN: ${SCIM_BEARER_TOKEN:-}
       SIGNUPS_ENABLED:
-      ZEYLUNA_FIRST_ACCOUNT_SETUP: ${ZEYLUNA_FIRST_ACCOUNT_SETUP:-}
+      RAKAZO_FIRST_ACCOUNT_SETUP:
       SIGNUP_ALLOWLIST:
+      BLOCK_DISPOSABLE_EMAILS:
       SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET:-}
-      ZEYLUNA_DESKTOP_STACK_TOKEN: ${ZEYLUNA_DESKTOP_STACK_TOKEN:-}
-      ZEYLUNA_DESKTOP_PHONE_PAIRING: ${ZEYLUNA_DESKTOP_PHONE_PAIRING:-}
-      ZEYLUNA_GIT_SHA: ${ZEYLUNA_GIT_SHA:-}
+      RAKAZO_DESKTOP_STACK_TOKEN: ${RAKAZO_DESKTOP_STACK_TOKEN:-}
+      RAKAZO_DESKTOP_PHONE_PAIRING: ${RAKAZO_DESKTOP_PHONE_PAIRING:-}
+      RAKAZO_GIT_SHA:
       SENTRY_BROWSER_DSN: ${SENTRY_BROWSER_DSN:-}
       PRIVACY_POLICY_URL:
       INBOUND_EMAIL_SECRET:
+      STORE_BILLING_CONFIG:
       STRIPE_SECRET_KEY:
       STRIPE_WEBHOOK_SECRET:
       STRIPE_PRICE_ID:
@@ -607,24 +648,24 @@ services:
       CRISP_WEBSITE_ID:
       PLUGIN_SHARE_CARDS_URL:
       TEAM_CHAT_BOT_ID:
-      SLACK_ZEYLUNA_BOT_ID:
+      SLACK_RAKAZO_BOT_ID:
       SPACE_TEARDOWN_TIMEOUT_MS:
-      ZEYLUNA_MIN_CLIENT_BUILD: ${ZEYLUNA_MIN_CLIENT_BUILD:-}
-      ZEYLUNA_NAV_LINKS: ${ZEYLUNA_NAV_LINKS:-}
-      ZEYLUNA_ADMIN_EMAILS: ${ZEYLUNA_ADMIN_EMAILS:-}
+      RAKAZO_MIN_CLIENT_BUILD:
+      RAKAZO_NAV_LINKS:
+      RAKAZO_ADMIN_EMAILS:
       CREDIT_CODES:
       DEPLOYMENT_VOICE:
       VOICE_SUMMARY_MIN_CHARS:
       MAX_API_KEYS_PER_ACCOUNT:
       API_KEY_REQUESTS_PER_MINUTE:
-      ZEYLUNA_UPDATER_URL: ""
-      ZEYLUNA_UPDATER_TOKEN: ""
+      RAKAZO_UPDATER_URL: ""
+      RAKAZO_UPDATER_TOKEN: ""
     ports:
-      - 127.0.0.1:${ZEYLUNA_API_PORT:-3100}:3100
+      - 127.0.0.1:${RAKAZO_API_PORT:-3100}:3100
     volumes:
       - appdata:/data
       - ingress:/run/ingress
-      - secrets-api:/run/zeyluna-secrets:ro
+      - secrets-api:/run/rakazo-secrets:ro
     networks:
       - app
       - data
@@ -650,11 +691,16 @@ services:
       retries: 20
     entrypoint:
       - sh
-      - /run/zeyluna-secrets/start
+      - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   worker:
-    image: ${ZEYLUNA_IMAGE:-ghcr.io/lorenzocadet002-sketch/zeyluna-ai/app}:${ZEYLUNA_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
     working_dir: /app/apps/worker
     command:
       - node
@@ -677,12 +723,12 @@ services:
     cap_drop:
       - ALL
     pids_limit: 512
-    mem_limit: ${ZEYLUNA_WORKER_MEMORY_LIMIT:-2g}
+    mem_limit: ${RAKAZO_WORKER_MEMORY_LIMIT:-2g}
     extra_hosts:
       - host.docker.internal:host-gateway
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-zeyluna}
+      DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-rakazo}
       REALTIME_DATABASE_URL:
       DB_POOL_MAX:
       DATA_DIR: /data
@@ -715,16 +761,20 @@ services:
       REMOTE_DISK_OBJECT_ENDPOINT:
       WAKEUP_DRIVER: graphile
       AGENT_RUNTIME: pi
-      API_URL: ${API_URL:-${ZEYLUNA_PUBLIC_URL:-http://127.0.0.1:5173}}
+      API_URL: ${API_URL:-${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}}
       MAX_UPLOAD_SIZE_MB:
       MAX_ATTACHMENTS_PER_MESSAGE:
       WORKSPACE_SAVE_MAX_GB:
-      ZEYLUNA_UPDATE_RESTART_SUPERVISOR: ${ZEYLUNA_UPDATE_RESTART_SUPERVISOR:-}
+      RAKAZO_UPDATE_RESTART_SUPERVISOR:
       TICKET_BOARD_ENABLED:
       AUTH_RATE_LIMIT_ENABLED:
       USER_DEVICES_ENABLED:
-      ZEYLUNA_MESSAGE_USER_MAX_CHARS: ${ZEYLUNA_MESSAGE_USER_MAX_CHARS:-}
-      ZEYLUNA_BOT_MEMORY_MAX_KB: ${ZEYLUNA_BOT_MEMORY_MAX_KB:-}
+      RAKAZO_MESSAGE_USER_MAX_CHARS:
+      RAKAZO_BOT_MEMORY_MAX_KB:
+      RAKAZO_EMBEDDING_MODEL:
+      RAKAZO_EMBEDDING_BASE_URL:
+      RAKAZO_EMBEDDING_API_KEY:
+      RAKAZO_MAX_PARALLEL_SUBAGENTS:
       TEACH_RECORDING_TTL_MS:
       STUCK_WORK_NOTIFY_AFTER_MS:
       STUCK_WORK_EXPIRE_AFTER_MS:
@@ -740,13 +790,14 @@ services:
       EMAIL_FROM:
       EMAIL_REPLY_TO:
       EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
-      ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP: ${ZEYLUNA_SECRETS_ALLOW_PRIVATE_HTTP:-}
+      RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP:
       EXPO_ACCESS_TOKEN:
       APNS_VOIP_KEY_ID:
       APNS_VOIP_TEAM_ID:
       APNS_VOIP_PRIVATE_KEY:
       APNS_VOIP_ENVIRONMENT:
       APNS_VOIP_BUNDLE_ID:
+      APNS_VOIP_ADDITIONAL_BUNDLE_IDS:
       SECRET_STORE: ${SECRET_STORE:-encrypted}
       INFISICAL_URL: ${INFISICAL_URL:-}
       INFISICAL_ALLOW_INSECURE_HTTP: ${INFISICAL_ALLOW_INSECURE_HTTP:-false}
@@ -787,35 +838,36 @@ services:
       PI_DEFAULT_MODEL:
       PI_DEFAULT_CREDENTIALS:
       PI_SESSION_RECORDING:
-      ZEYLUNA_LIVE_MODEL_CATALOG: ${ZEYLUNA_LIVE_MODEL_CATALOG:-}
+      RAKAZO_LIVE_MODEL_CATALOG:
       OPENROUTER_API_KEY:
       ANTHROPIC_API_KEY:
       TYPESAFE_API_KEY:
       MAX_TOOL_CALLS_PER_TURN:
+      CODE_MODE_DENO:
       MODEL_STREAM_MAX_RETRIES:
       MODEL_STREAM_TIMEOUT_MS:
       MODEL_CONNECT_TIMEOUT_MS:
       MODEL_CREDIT_OFFERINGS:
       MODEL_STREAM_IDLE_TIMEOUT_MS:
-      ZEYLUNA_LOCAL_MODELS: ${ZEYLUNA_LOCAL_MODELS:-}
-      ZEYLUNA_LOCAL_MODELS_URL: ${ZEYLUNA_LOCAL_MODELS_URL:-}
-      ZEYLUNA_LOCAL_MODELS_API_KEY: ${ZEYLUNA_LOCAL_MODELS_API_KEY:-}
-      ZEYLUNA_LOOPBACK_HOST: host.docker.internal
-      ZEYLUNA_LOCAL_VISION_MODELS: ${ZEYLUNA_LOCAL_VISION_MODELS:-}
-      ZEYLUNA_LOCAL_REASONING_MODELS: ${ZEYLUNA_LOCAL_REASONING_MODELS:-}
-      ZEYLUNA_LOCAL_CONTEXT_WINDOW: ${ZEYLUNA_LOCAL_CONTEXT_WINDOW:-}
-      ZEYLUNA_LOCAL_MAX_TOKENS: ${ZEYLUNA_LOCAL_MAX_TOKENS:-}
-      ZEYLUNA_LOCAL_TOKENS_PER_MINUTE: ${ZEYLUNA_LOCAL_TOKENS_PER_MINUTE:-}
-      ZEYLUNA_LOCAL_PROMPT_CACHE: ${ZEYLUNA_LOCAL_PROMPT_CACHE:-}
-      ZEYLUNA_OPENAI_COMPATIBLE_VISION_MODELS: ${ZEYLUNA_OPENAI_COMPATIBLE_VISION_MODELS:-}
-      ZEYLUNA_OPENAI_COMPAT_ALLOW_PUBLIC: ${ZEYLUNA_OPENAI_COMPAT_ALLOW_PUBLIC:-}
-      ZEYLUNA_OPENAI_COMPAT_PRIVATE_HOSTS: ${ZEYLUNA_OPENAI_COMPAT_PRIVATE_HOSTS:-}
-      ZEYLUNA_MODEL_PROVIDER_ALLOWLIST: ${ZEYLUNA_MODEL_PROVIDER_ALLOWLIST:-}
-      ZEYLUNA_AUTO_REVIEW_PROVIDER: ${ZEYLUNA_AUTO_REVIEW_PROVIDER:-}
-      ZEYLUNA_AUTO_REVIEW_MODEL: ${ZEYLUNA_AUTO_REVIEW_MODEL:-}
-      ZEYLUNA_AUTO_REVIEW_MIN_CONFIDENCE: ${ZEYLUNA_AUTO_REVIEW_MIN_CONFIDENCE:-}
-      ZEYLUNA_AUTO_REVIEW_TIMEOUT_MS: ${ZEYLUNA_AUTO_REVIEW_TIMEOUT_MS:-}
-      ZEYLUNA_CREDENTIAL_PROVIDER_ORIGINS: ${ZEYLUNA_CREDENTIAL_PROVIDER_ORIGINS:-}
+      RAKAZO_LOCAL_MODELS:
+      RAKAZO_LOCAL_MODELS_URL:
+      RAKAZO_LOCAL_MODELS_API_KEY:
+      RAKAZO_LOOPBACK_HOST: host.docker.internal
+      RAKAZO_LOCAL_VISION_MODELS:
+      RAKAZO_LOCAL_REASONING_MODELS:
+      RAKAZO_LOCAL_CONTEXT_WINDOW:
+      RAKAZO_LOCAL_MAX_TOKENS:
+      RAKAZO_LOCAL_TOKENS_PER_MINUTE:
+      RAKAZO_LOCAL_PROMPT_CACHE:
+      RAKAZO_OPENAI_COMPATIBLE_VISION_MODELS:
+      RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC:
+      RAKAZO_OPENAI_COMPAT_PRIVATE_HOSTS:
+      RAKAZO_MODEL_PROVIDER_ALLOWLIST:
+      RAKAZO_AUTO_REVIEW_PROVIDER:
+      RAKAZO_AUTO_REVIEW_MODEL:
+      RAKAZO_AUTO_REVIEW_MIN_CONFIDENCE:
+      RAKAZO_AUTO_REVIEW_TIMEOUT_MS:
+      RAKAZO_CREDENTIAL_PROVIDER_ORIGINS:
       RELEASE_WATCH_EVAL_MODEL:
       FISH_TTS_MODEL:
       FISH_ASR_MODEL:
@@ -840,6 +892,7 @@ services:
       MEETING_SIGNING_KEY:
       MEETING_PUBLIC_ORIGIN:
       MEETING_LIVE_VOICE:
+      MEETING_CALENDAR_PROVIDER:
       MEETING_CALENDAR_CLIENT_ID:
       MEETING_CALENDAR_CLIENT_SECRET:
       MEETING_CALENDAR_WEBHOOK_SECRET:
@@ -951,7 +1004,7 @@ services:
       RAILWAY_ENVIRONMENT_ID:
       RAILWAY_SANDBOX_REGION:
       RAILWAY_MAX_WORKSPACE_FILE_BYTES:
-      ZEYLUNA_COMPUTER_PROXY: ${ZEYLUNA_COMPUTER_PROXY:-}
+      RAKAZO_COMPUTER_PROXY:
       WUYING_ACCESS_KEY_ID:
       WUYING_ACCESS_KEY_SECRET:
       WUYING_DESKTOP_ID:
@@ -1053,13 +1106,13 @@ services:
       http_proxy: ${http_proxy:-${HTTP_PROXY:-}}
       https_proxy: ${https_proxy:-${HTTPS_PROXY:-}}
       no_proxy: ${no_proxy:-${NO_PROXY:-}}
-      ZEYLUNA_PROXY_CONNECT_BY_HOSTNAME_HOSTS: ${ZEYLUNA_PROXY_CONNECT_BY_HOSTNAME_HOSTS:-}
-      WEB_ORIGIN: ${WEB_ORIGIN:-${ZEYLUNA_PUBLIC_URL:-http://127.0.0.1:5173}}
+      RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS:
+      WEB_ORIGIN: ${WEB_ORIGIN:-${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}}
       GRAPHILE_WORKER_CONCURRENCY:
       RUN_DRAIN_ENABLED:
     volumes:
       - appdata:/data
-      - secrets-worker:/run/zeyluna-secrets:ro
+      - secrets-worker:/run/rakazo-secrets:ro
     networks:
       - app
       - data
@@ -1076,11 +1129,16 @@ services:
         condition: service_completed_successfully
     entrypoint:
       - sh
-      - /run/zeyluna-secrets/start
+      - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   web:
-    image: ${ZEYLUNA_IMAGE:-ghcr.io/lorenzocadet002-sketch/zeyluna-ai/app}:${ZEYLUNA_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
     working_dir: /app/apps/web
     command:
       - node_modules/.bin/vite
@@ -1091,7 +1149,7 @@ services:
       - "5173"
     volumes:
       - webassets:/app/apps/web/asset-archive
-      - secrets-web:/run/zeyluna-secrets:ro
+      - secrets-web:/run/rakazo-secrets:ro
     init: true
     security_opt:
       - no-new-privileges:true
@@ -1103,18 +1161,18 @@ services:
       NODE_ENV: production
       RAYON_NUM_THREADS: "4"
       API_PROXY_TARGET: http://api:3100
-      ZEYLUNA_HOST: ${ZEYLUNA_HOST:-localhost}
-      ZEYLUNA_ALLOWED_HOSTS: ${ZEYLUNA_ALLOWED_HOSTS:-}
-      ZEYLUNA_DESKTOP_STACK_TOKEN: ${ZEYLUNA_DESKTOP_STACK_TOKEN:-}
-      ZEYLUNA_IMAGE_TAG: ${ZEYLUNA_IMAGE_TAG:-latest}
+      RAKAZO_HOST: ${RAKAZO_HOST:-localhost}
+      RAKAZO_ALLOWED_HOSTS: ${RAKAZO_ALLOWED_HOSTS:-}
+      RAKAZO_DESKTOP_STACK_TOKEN: ${RAKAZO_DESKTOP_STACK_TOKEN:-}
+      RAKAZO_IMAGE_TAG: ${RAKAZO_IMAGE_TAG:-latest}
       SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET:-}
-      ZEYLUNA_CSP_SCRIPT_SRC: ${ZEYLUNA_CSP_SCRIPT_SRC:-}
-      ZEYLUNA_CSP_CONNECT_SRC: ${ZEYLUNA_CSP_CONNECT_SRC:-}
-      ZEYLUNA_THEME: ${ZEYLUNA_THEME:-}
+      RAKAZO_CSP_SCRIPT_SRC: ${RAKAZO_CSP_SCRIPT_SRC:-}
+      RAKAZO_CSP_CONNECT_SRC: ${RAKAZO_CSP_CONNECT_SRC:-}
+      RAKAZO_THEME: ${RAKAZO_THEME:-}
       CRISP_WEBSITE_ID:
-      ZEYLUNA_PUBLIC_URL: ${ZEYLUNA_PUBLIC_URL:-}
+      RAKAZO_PUBLIC_URL: ${RAKAZO_PUBLIC_URL:-}
     ports:
-      - ${ZEYLUNA_WEB_BIND:-127.0.0.1}:${ZEYLUNA_WEB_PORT:-5173}:5173
+      - ${RAKAZO_WEB_BIND:-127.0.0.1}:${RAKAZO_WEB_PORT:-5173}:5173
     networks:
       - app
     depends_on:
@@ -1124,13 +1182,18 @@ services:
         condition: service_completed_successfully
     entrypoint:
       - sh
-      - /run/zeyluna-secrets/start
+      - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   tailscale-ingress:
     image: ${TAILSCALE_IMAGE:-tailscale/tailscale:v1.94.2@sha256:95e528798bebe75f39b10e74e7051cf51188ee615934f232ba7ad06a3390ffa1}
     profiles:
       - tailscale-ingress
     restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
     security_opt:
       - no-new-privileges:true
     environment:
@@ -1153,19 +1216,24 @@ services:
     profiles:
       - tailscale
     restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
     security_opt:
       - no-new-privileges:true
     environment:
       TS_AUTHKEY: ${TAILSCALE_AUTH_KEY:-}
-      TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-zeyluna}
+      TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-rakazo}
       TS_STATE_DIR: /var/lib/tailscale
       TS_USERSPACE: "true"
       TS_SERVE_CONFIG: /tmp/serve.json
-      ZEYLUNA_SERVE_CONFIG: '{"TCP": {"443": {"HTTPS": true}}, "Web": {"$${TS_CERT_DOMAIN}:443": {"Handlers": {"/": {"Proxy": "http://web:5173"}}}}}'
+      RAKAZO_SERVE_CONFIG: '{"TCP": {"443": {"HTTPS": true}}, "Web": {"$${TS_CERT_DOMAIN}:443": {"Handlers": {"/": {"Proxy": "http://web:5173"}}}}}'
     entrypoint:
       - /bin/sh
       - -c
-      - printf "%s" "$$ZEYLUNA_SERVE_CONFIG" > /tmp/serve.json && exec /usr/local/bin/containerboot
+      - printf "%s" "$$RAKAZO_SERVE_CONFIG" > /tmp/serve.json && exec /usr/local/bin/containerboot
     volumes:
       - tailscale-state:/var/lib/tailscale
     networks:
@@ -1180,7 +1248,7 @@ services:
       - |
         set -eu
         umask 077
-        for entry in $$ZEYLUNA_GENERATED_SECRETS; do
+        for entry in $$RAKAZO_GENERATED_SECRETS; do
           name=$${entry%%:*}
           rest=$${entry#*:}
           bytes=$${rest%%:*}
@@ -1192,21 +1260,21 @@ services:
         done
         sync
         find /services -mindepth 2 -delete
-        for entry in $$ZEYLUNA_GENERATED_SECRETS; do
+        for entry in $$RAKAZO_GENERATED_SECRETS; do
           name=$${entry%%:*}
           for service in $$(echo "$${entry##*:}" | tr , ' '); do
             cp "/secrets/$$name" "/services/$$service/$$name"
           done
         done
         for dir in /services/*; do
-          printf '%s' "$$ZEYLUNA_START" > "$$dir/start"
+          printf '%s' "$$RAKAZO_START" > "$$dir/start"
         done
         chown -R 1000:1000 /services
         chmod -R u=rX,go= /services
     environment:
-      ZEYLUNA_GENERATED_SECRETS: POSTGRES_PASSWORD:16:postgres,migrate POSTGRES_APP_PASSWORD:16:migrate,api,worker BETTER_AUTH_SECRET:32:api ENCRYPTION_KEY:32:api,worker SCREEN_PROXY_SECRET:32:api,web SANDBOX_SUPERVISOR_TOKEN:32:api,worker,supervisor
-      ZEYLUNA_START: |
-        for file in /run/zeyluna-secrets/*; do
+      RAKAZO_GENERATED_SECRETS: POSTGRES_PASSWORD:16:postgres,migrate POSTGRES_APP_PASSWORD:16:migrate,api,worker BETTER_AUTH_SECRET:32:api ENCRYPTION_KEY:32:api,worker SCREEN_PROXY_SECRET:32:api,web SANDBOX_SUPERVISOR_TOKEN:32:api,worker,supervisor
+      RAKAZO_START: |
+        for file in /run/rakazo-secrets/*; do
           name=$${file##*/}
           case $$name in '' | *[!A-Z0-9_]*) continue ;; esac
           eval "current=\$${$$name:-}"
@@ -1218,10 +1286,10 @@ services:
         case $${DATABASE_MIGRATION_URL-} in
           *://*:@*) export DATABASE_MIGRATION_URL="$${DATABASE_MIGRATION_URL%%:@*}:$$POSTGRES_PASSWORD@$${DATABASE_MIGRATION_URL#*:@}" ;;
         esac
-        if [ -n "$${ZEYLUNA_PUBLIC_URL-}" ]; then
-          host=$${ZEYLUNA_PUBLIC_URL#*://}
+        if [ -n "$${RAKAZO_PUBLIC_URL-}" ]; then
+          host=$${RAKAZO_PUBLIC_URL#*://}
           host=$${host%%[/?#]*}
-          export ZEYLUNA_ALLOWED_HOSTS="$${ZEYLUNA_ALLOWED_HOSTS:+$$ZEYLUNA_ALLOWED_HOSTS,}$${host%%:*}"
+          export RAKAZO_ALLOWED_HOSTS="$${RAKAZO_ALLOWED_HOSTS:+$$RAKAZO_ALLOWED_HOSTS,}$${host%%:*}"
         fi
         exec "$$@"
     network_mode: none

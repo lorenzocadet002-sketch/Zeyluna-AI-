@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
+import { deferred } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { deferred } from "@zeyluna/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -18,6 +18,22 @@ const messaging = vi.hoisted(() => ({
   channels: { list: vi.fn(async () => []), respond: vi.fn(), leave: vi.fn() },
   connections: { list: vi.fn(async () => []), respond: vi.fn(), revoke: vi.fn() },
   identities: { unlink: vi.fn(), setBot: vi.fn() },
+  personal: {
+    list: vi.fn(async () => ({ available: false, connections: [] })),
+    prepare: vi.fn(async () => ({
+      id: "0123456789abcdef0123456789abcdef",
+      webhookUrl:
+        "https://api.example.test/api/v1/messaging/webhook/linq-whatsapp/0123456789abcdef0123456789abcdef",
+    })),
+    save: vi.fn(),
+    remove: vi.fn(),
+  },
+  deployment: {
+    list: vi.fn(async (): Promise<unknown> => ({ available: false, providers: [] })),
+    save: vi.fn(),
+    setEnabled: vi.fn(),
+    remove: vi.fn(),
+  },
   link: {
     start: vi.fn(async () => ({
       code: "ABCD-2345",
@@ -48,7 +64,7 @@ vi.mock("../../lib/query/rpc", () => ({
   selectedSpaceId: () => null,
 }));
 vi.mock("./ExternalConversationSettings", () => ({ ExternalConversationSettings: () => null }));
-vi.mock("@zeyluna/ui-web", () => {
+vi.mock("@rakazo/ui-web", () => {
   const Pass = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   return {
     Button: ({
@@ -61,10 +77,38 @@ vi.mock("@zeyluna/ui-web", () => {
       </button>
     ),
     buttonVariants: () => "",
-    Dialog: Pass,
+    Dialog: ({ open, children }: { open?: boolean; children?: ReactNode }) =>
+      open === false ? null : <div>{children}</div>,
     DialogClose: Pass,
     DialogContent: Pass,
+    DialogDescription: Pass,
+    DialogFooter: Pass,
+    DialogHeader: Pass,
     DialogTitle: Pass,
+    Field: Pass,
+    FieldDescription: Pass,
+    FieldLabel: ({ children, htmlFor }: ComponentProps<"label">) => (
+      <label htmlFor={htmlFor}>{children}</label>
+    ),
+    Input: (props: ComponentProps<"input">) => <input {...props} />,
+    OptionSelect: ({
+      value,
+      options,
+      onValueChange,
+    }: {
+      value: string | null;
+      options: readonly { value: string; label: string }[];
+      onValueChange: (v: string) => void;
+    }) => (
+      <select value={value ?? ""} onChange={(e) => onValueChange(e.target.value)}>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    ),
+    useCopyText: () => [false, vi.fn(), false, vi.fn(), ""] as const,
     DropdownMenu: Pass,
     DropdownMenuContent: Pass,
     DropdownMenuGroup: Pass,
@@ -74,7 +118,7 @@ vi.mock("@zeyluna/ui-web", () => {
     DropdownMenuSubContent: Pass,
     SectionHeading: Pass,
     cn: (...classes: unknown[]) => classes.filter(Boolean).join(" "),
-    toast: { error: vi.fn() },
+    toast: { error: vi.fn(), success: vi.fn() },
     DropdownMenuTrigger: ({
       children,
       disabled,
@@ -172,6 +216,36 @@ function rowButton(app: string, label: string, detail = "") {
   if (!button) throw new Error(`no ${label} on ${app}`);
   return button;
 }
+
+it("opens the server setup form without any active chat apps", async () => {
+  messaging.status.mockResolvedValue({
+    ...statusWith([]),
+    providers: [],
+    canManageDeployment: true,
+  });
+  messaging.deployment.list.mockResolvedValueOnce({
+    available: true,
+    providers: [
+      {
+        provider: "telegram",
+        label: "Telegram",
+        configured: false,
+        enabled: false,
+        source: "none",
+        webhookUrl: "https://api.example.test/api/v1/messaging/webhook/telegram",
+        fields: [{ key: "botToken", label: "Bot token", required: true, secret: true }],
+      },
+    ],
+  });
+  await renderOverlay();
+  await act(async () => vi.advanceTimersByTimeAsync(1));
+  const setup = container.querySelector<HTMLButtonElement>(
+    '[data-testid="deployment-messaging-settings"] button',
+  );
+  expect(setup).not.toBeNull();
+  await act(async () => setup!.click());
+  expect(container.querySelector('input[type="password"]')).not.toBeNull();
+});
 
 function telegramItem() {
   return rowButton("Telegram", "Connect");

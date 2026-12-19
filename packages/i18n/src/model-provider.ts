@@ -1,8 +1,7 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { i18n } from "@lingui/core";
-import type { ModelCatalogEntry } from "@zeyluna/contracts";
-import { organizationModelProviders, providerDisplayName } from "@zeyluna/contracts";
-import { popularModelProvidersFirst } from "@zeyluna/core";
+import type { ModelCatalogEntry } from "@rakazo/contracts";
+import { organizationModelProviders, providerDisplayName } from "@rakazo/contracts";
+import { popularModelProvidersFirst } from "@rakazo/core";
 
 export function localizeModelEntry<
   T extends Pick<ModelCatalogEntry, "provider" | "subscriptionName" | "subscriptionNameId">,
@@ -45,8 +44,8 @@ export function modelApiKeyAdvice(): string {
 
 export function cliSelfHostSetupAdvice(): string {
   return i18n._({
-    id: "Self-hosting setup: install the CLI on the computer running Zeyluna AI, run this command to sign in, then select Verify.",
+    id: "Self-hosting setup: install the CLI on the computer running Rakazo, run this command to sign in, then select Verify.",
     message:
-      "Self-hosting setup: install the CLI on the computer running Zeyluna AI, run this command to sign in, then select Verify.",
+      "Self-hosting setup: install the CLI on the computer running Rakazo, run this command to sign in, then select Verify.",
   });
 }

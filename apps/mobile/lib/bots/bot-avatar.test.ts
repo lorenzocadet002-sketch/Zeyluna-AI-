@@ -1,4 +1,4 @@
-import { shippedBotAvatarShapePath } from "@zeyluna/core";
+import { shippedBotAvatarShapePath } from "@rakazo/core";
 import { describe, expect, it } from "vitest";
 import { mobileBotAvatarPresentation } from "./bot-avatar.js";
 

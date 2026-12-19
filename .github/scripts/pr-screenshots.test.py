@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import zipfile
 from unittest import mock
 
 SCRIPT = pathlib.Path(__file__).with_name("pr-screenshots.py").resolve()
@@ -18,6 +19,9 @@ spec = importlib.util.spec_from_file_location("pr_screenshots", SCRIPT)
 assert spec and spec.loader
 shots = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(shots)
+spec = importlib.util.spec_from_file_location("media", SCRIPT.with_name("pr-review-media.py"))
+media = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(media)
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 16
 BASE = "https://example.com/pr-agent/1/abc"
@@ -107,7 +111,7 @@ class SelectTest(unittest.TestCase):
 
     def test_captions_are_plain_text(self):
         [(_, _, caption)] = self.select(
-            [{"file": "01-chat.png", "caption": "![x](y) <img src=x> @someone\n<!-- zeyluna-pr-screenshots:end -->"}]
+            [{"file": "01-chat.png", "caption": "![x](y) <img src=x> @someone\n<!-- rakazo-pr-screenshots:end -->"}]
         )
         self.assertIsNone(re.search(r"(?<!\\)[<>\[\]()!@]", caption))
         self.assertNotIn(shots.END, caption)
@@ -257,7 +261,7 @@ class EfficiencyTest(unittest.TestCase):
         return {"state": "open", "head": {"sha": self.sha}, "body": body}
 
     def test_author_markers_and_images_cannot_skip_assessment(self):
-        body = f"{shots.START}\n<!-- screenshot-commit:{self.sha} -->\n![Chat](https://example.com/a.png)\n{shots.END}\n<!-- zeyluna-screenshot-reviewed:{self.sha} -->"
+        body = f"{shots.START}\n<!-- screenshot-commit:{self.sha} -->\n![Chat](https://example.com/a.png)\n{shots.END}\n<!-- rakazo-screenshot-reviewed:{self.sha} -->"
         self.assertFalse(shots.obsolete(self.pr(body), self.sha))
         with mock.patch.object(shots, "api", return_value=[{"artifacts": []}]):
             self.assertFalse(shots.assessed("example/repo", "1", self.sha))
@@ -267,7 +271,7 @@ class EfficiencyTest(unittest.TestCase):
         self.assertTrue(shots.obsolete(self.pr(""), "b" * 40))
 
     def test_evidence_requires_publisher_and_current_commit(self):
-        body = f"<!-- zeyluna-playwright-screenshots -->\n<!-- screenshot-commit:{self.sha} -->\nGallery"
+        body = f"<!-- rakazo-playwright-screenshots -->\n<!-- screenshot-commit:{self.sha} -->\nGallery"
         comment = {"user": {"login": "github-actions[bot]"}, "body": body}
         pages = [[{**comment, "user": {"login": "someone"}}], [comment]]
         self.assertEqual(shots.evidence(pages, self.sha), body)
@@ -303,7 +307,7 @@ class SourcesReadyTest(unittest.TestCase):
     repo = "example/repo"
 
     def preview(self, **overrides):
-        return [[{"user": {"login": "github-actions[bot]"}, "body": "<!-- zeyluna-preview -->\n" + shots.commit_marker(self.sha), **overrides}]]
+        return [[{"user": {"login": "github-actions[bot]"}, "body": "<!-- rakazo-preview -->\n" + shots.commit_marker(self.sha), **overrides}]]
 
     def artifacts(self, source="e2e", **overrides):
         return [{"artifacts": [{"name": f"pr-screenshot-{source}-{self.sha}", "expired": False, "workflow_run": {"id": 1}, **overrides}]}]
@@ -325,7 +329,7 @@ class SourcesReadyTest(unittest.TestCase):
             self.assertFalse(shots.sources_ready(self.repo, "1", self.sha))
 
     def test_author_and_stale_preview_comments_do_not_prove_deployment(self):
-        for overrides in ({"user": {"login": "contributor"}}, {"body": "<!-- zeyluna-preview -->\n" + shots.commit_marker("b" * 40)}):
+        for overrides in ({"user": {"login": "contributor"}}, {"body": "<!-- rakazo-preview -->\n" + shots.commit_marker("b" * 40)}):
             with self.subTest(overrides=overrides), mock.patch.object(shots, "api", return_value=self.preview(**overrides)) as api:
                 self.assertFalse(shots.sources_ready(self.repo, "1", self.sha))
                 self.assertEqual(api.call_count, 1)
@@ -386,13 +390,85 @@ class CodexConfigTest(unittest.TestCase):
             self.assertNotIn("browser_evaluate", allowed)
             self.assertNotIn("browser_file_upload", allowed)
             self.assertEqual(config["mcp_servers"]["playwright"]["default_tools_approval_mode"], "approve")
-            self.assertEqual(json.loads((root / "schema.json").read_text())["required"], ["screenshots", "complete", "blocker"])
+            self.assertEqual(json.loads((root / "schema.json").read_text())["required"], ["screenshots", "complete", "blocker", "video"])
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
                 self.assertEqual(shots.main(["x", "contract"]), 0)
             generated = dict(line.split("=", 1) for line in output.getvalue().splitlines())
             self.assertEqual(generated["tools"].split(","), [f"mcp__playwright__{tool}" for tool in allowed])
             self.assertEqual(json.loads(generated["schema"]), adapter.SCHEMA)
+
+
+class VisualReviewTest(unittest.TestCase):
+    def test_comparisons_must_come_from_a_replay_of_this_head(self):
+        base, head = "a" * 40, "b" * 40
+        artifact = {"name": f"views-{base}-{head}", "size_in_bytes": 123,
+                    "expired": False, "workflow_run": {"id": 8}, "id": 9}
+        run = {"path": ".github/workflows/replay-ui.yml", "head_sha": head, "event": "pull_request"}
+        for override, expected in [({}, 9), ({"head_sha": base}, None), ({"event": "push"}, None),
+                                   ({"path": ".github/workflows/other.yml"}, None)]:
+            with self.subTest(override=override), mock.patch.object(
+                shots, "api", side_effect=[{"artifacts": [artifact]}, run | override]
+            ):
+                self.assertEqual(shots.replay_artifact("org/repo", base, head), expected)
+
+    def test_replay_limits_apply_before_any_file_is_imported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            archive = root / "views.zip"
+            for case in ("duplicate", "count", "expanded"):
+                with self.subTest(case=case):
+                    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as files:
+                        files.writestr("view-1-before.png", PNG)
+                        if case == "duplicate":
+                            with self.assertWarns(UserWarning):
+                                files.writestr("view-1-before.png", PNG + b"changed")
+                        elif case == "count":
+                            for i in range(32):
+                                files.writestr(str(i), b"")
+                        else:
+                            for i in range(1, 4):
+                                files.writestr(f"view-{i}.webm", bytes(17_000_000))
+                    with self.assertRaises(ValueError):
+                        media.gallery(archive, root / case)
+                    self.assertFalse((root / case).exists())
+
+    def test_untrusted_archive_only_exposes_numbered_comparisons(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            gallery = root / "views"
+            with zipfile.ZipFile(root / "views.zip", "w") as archive:
+                archive.writestr("../escape.png", PNG)
+                archive.writestr("index.html", "<script>")
+                archive.writestr("view-1-before.png", PNG)
+                archive.writestr("view-1-after.png", PNG)
+                archive.writestr("view-2-before.png", PNG)
+                archive.writestr("view-2-after.png", PNG + b"changed")
+                archive.writestr("view-2.webm", b"fake")
+                archive.writestr("view-2.crop", "744:80:0:0")
+            media.gallery(root / "views.zip", gallery)
+            page = (gallery / "index.html").read_text()
+            self.assertFalse((root / "escape.png").exists())
+            self.assertNotIn("<script>", page)
+            self.assertNotIn("view-1", page)
+            self.assertIn("view-2.webm", page)
+            media.clip(gallery, {"video": "view-2.webm", "screenshots": [{"file": "view-1-after.png"}]}, root / "demo.mp4")
+            self.assertFalse((root / "demo.mp4").exists())
+
+    def test_identical_pair_is_absent_from_description_and_artifact(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            for name in ("original.png", "same.png"):
+                (root / name).write_bytes(PNG)
+            (root / "new.png").write_bytes(PNG + b"new")
+            result = {"complete": True, "screenshots": [
+                {"file": "same.png", "before": "original.png"}, {"file": "new.png"},
+            ]}
+            out = root / "out"
+            self.assertEqual(shots.main(["x", "prepare", json.dumps(result), str(root), BASE, str(out)]), 0)
+            self.assertEqual((out / "uploads.txt").read_text(), "new.png\n")
+            self.assertIn("(./new.png)", (out / "review.md").read_text())
+            self.assertNotIn("same.png", (out / "section.md").read_text())
 
 
 class CliTest(unittest.TestCase):
@@ -404,7 +480,7 @@ class CliTest(unittest.TestCase):
             result = json.dumps({"complete": True, "screenshots": [{"file": "01-chat.png", "caption": "Chat"}]})
             self.assertEqual(shots.main(["x", "prepare", result, str(root / "shots"), BASE, str(root / "out")]), 0)
             self.assertEqual((root / "out" / "uploads.txt").read_text(), "01-chat.png\n")
-            (root / "shots" / "00-main.png").write_bytes(PNG)
+            (root / "shots" / "00-main.png").write_bytes(PNG + b"base")
             paired = json.dumps({"complete": True, "screenshots": [{"file": "01-chat.png", "before": "00-main.png", "caption": "Chat"}]})
             self.assertEqual(shots.main(["x", "prepare", paired, str(root / "shots"), BASE, str(root / "o3")]), 0)
             self.assertEqual((root / "o3" / "uploads.txt").read_text(), "00-main.png\n01-chat.png\n")
@@ -458,7 +534,7 @@ class GalleryHelperTest(unittest.TestCase):
             with self.subTest(commit=commit), tempfile.TemporaryDirectory() as directory:
                 root = pathlib.Path(directory)
                 marker = f"<!-- screenshot-commit:{commit} -->" if commit else ""
-                body = f"<!-- zeyluna-playwright-screenshots -->\n{marker}\n[Open screenshot gallery]({gallery})"
+                body = f"<!-- rakazo-playwright-screenshots -->\n{marker}\n[Open screenshot gallery]({gallery})"
                 gh = root / "gh"
                 gh.write_text(f"""#!/usr/bin/env bash
 if [[ "$1" == pr ]]; then

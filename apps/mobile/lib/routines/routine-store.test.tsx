@@ -1,13 +1,18 @@
 // @vitest-environment jsdom
-import type { Routine } from "@zeyluna/contracts";
-import { flush } from "@zeyluna/core/test-async";
+import type { Routine } from "@rakazo/contracts";
+import { flush } from "@rakazo/core/test-async";
 import { act, createElement } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { rpc } from "../api/api";
 import { queryClient, rpcQuery } from "../query/query";
-import { saveBotRoutine, useBotRoutines, WebhookKeyForbiddenError } from "./routine-store";
+import {
+  loadBotRoutines,
+  saveBotRoutine,
+  useBotRoutines,
+  WebhookKeyForbiddenError,
+} from "./routine-store";
 
 vi.mock("../api/api", () => ({
   rpc: vi.fn(),
@@ -105,4 +110,21 @@ it("distinguishes webhook key forbidden from routine save forbidden", async () =
   );
   expect(error).toBe(routineForbidden);
   expect(error).not.toBeInstanceOf(WebhookKeyForbiddenError);
+});
+
+it("aborts the retry delay immediately when the query is cancelled", async () => {
+  vi.useFakeTimers();
+  try {
+    vi.mocked(rpc).mockClear();
+    vi.mocked(rpc).mockRejectedValueOnce(new Error("transient failure"));
+    const pending = loadBotRoutines("bot-1");
+    await vi.waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
+
+    await queryClient.cancelQueries({ queryKey: key, exact: true });
+    await pending;
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(rpc).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
 });

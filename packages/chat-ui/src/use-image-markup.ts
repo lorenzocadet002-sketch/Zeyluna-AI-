@@ -1,12 +1,12 @@
-import type { ImageMark, ImageMarkPoint, RpcInput } from "@zeyluna/contracts";
+import type { ImageMark, ImageMarkPoint, RpcInput } from "@rakazo/contracts";
 import {
   extendImageMark,
   finishedImageMark,
   IMAGE_MARKS_MAX,
   imageMarkupMessage,
-} from "@zeyluna/contracts";
-import { newClientId } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+} from "@rakazo/contracts";
+import { newClientId } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import { useEffect, useRef, useState } from "react";
 
 /** The picture being marked up and where it is shown. */

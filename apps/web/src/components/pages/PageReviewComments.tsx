@@ -1,14 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import type { PageComment, PageReview, PageSectionAnchor } from "@zeyluna/contracts";
-import type { PageCommentSubmission } from "@zeyluna/core";
+import type { PageComment, PageReview, PageSectionAnchor } from "@rakazo/contracts";
+import type { PageCommentSubmission } from "@rakazo/core";
 import {
   ensureAiDataConsent,
   pageCommentActions,
   pageCommentSubmission,
   pageSectionChoices,
-} from "@zeyluna/core";
-import { pageCommentStatusLabel } from "@zeyluna/i18n/page-review";
+} from "@rakazo/core";
+import { pageCommentStatusLabel } from "@rakazo/i18n/page-review";
 import {
   Button,
   DropdownMenu,
@@ -23,7 +22,8 @@ import {
   PopoverTrigger,
   Spinner,
   Textarea,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { Ellipsis, MessageSquare } from "lucide-react";
 import { useRef, useState } from "react";
 import { promptDataConsent } from "../../lib/calls/voice-consent";

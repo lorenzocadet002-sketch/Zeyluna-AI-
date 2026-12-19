@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { McpServer } from "@zeyluna/contracts";
+import type { McpServer } from "@rakazo/contracts";
 import {
   captureScreenshot,
   completeOnboarding,
@@ -7,36 +7,12 @@ import {
   rpc,
   signup,
 } from "../helpers/helpers";
-
-const server: McpServer = {
-  id: "mcp-agents-server",
-  spaceId: "mcp-agents-workspace",
-  slug: "search-console",
-  name: "Search Console",
-  description: "",
-  transport: "streamable_http",
-  endpoint: "https://mcp.search-console.test/mcp",
-  command: null,
-  hasArgs: false,
-  envKeys: [],
-  fileKeys: [],
-  headerKeys: [],
-  hasSecret: false,
-  oauthStatus: "none",
-  oauthClientId: null,
-  health: { status: "ok", message: null, toolCount: 7, checkedAt: "2026-10-30T00:00:00.000Z" },
-  enabled: true,
-  verbatimResults: false,
-  allBots: true,
-  revision: 1,
-  createdAt: "2026-10-30T00:00:00.000Z",
-  updatedAt: "2026-10-30T00:00:00.000Z",
-};
+import { searchConsoleServer as server } from "./mcp-server-fixture";
 
 test("a server the user adds reaches every bot until they pick some", async ({
   page,
 }, testInfo) => {
-  await signup(page, `mcp-agents-${Date.now()}@zeyluna.test`, "password12", "MCP agents");
+  await signup(page, `mcp-agents-${Date.now()}@rakazo.test`, "password12", "MCP agents");
   await completeOnboarding(page);
   const writer = await rpc<{ id: string }>(page, "bots/create", {
     name: "Writer",
@@ -99,7 +75,7 @@ test("a server the user adds reaches every bot until they pick some", async ({
 
 test("shows each server's bots and state with several bots", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
-  await signup(page, `mcp-states-${Date.now()}@zeyluna.test`, "password12", "MCP states");
+  await signup(page, `mcp-states-${Date.now()}@rakazo.test`, "password12", "MCP states");
   await completeOnboarding(page);
   const bots: Record<string, string> = {};
   for (const name of ["Writer", "Researcher", "Support", "Ops", "Designer", "Sales"]) {
@@ -202,12 +178,13 @@ test("shows each server's bots and state with several bots", async ({ page }, te
 });
 
 test("sets a server tool's approval before any bot uses it", async ({ page }, testInfo) => {
-  await signup(page, `mcp-tools-${Date.now()}@zeyluna.test`, "password12", "MCP tools");
+  await signup(page, `mcp-tools-${Date.now()}@rakazo.test`, "password12", "MCP tools");
   await completeOnboarding(page);
+  const shared = { ...server, organization: true, manageable: true, organizationTools: null };
   await page
     .context()
     .route("**/rpc/mcp/servers/list", (route) =>
-      route.fulfill({ contentType: "application/json", body: JSON.stringify({ json: [server] }) }),
+      route.fulfill({ contentType: "application/json", body: JSON.stringify({ json: [shared] }) }),
     );
   const tools = [
     {
@@ -250,6 +227,13 @@ test("sets a server tool's approval before any bot uses it", async ({ page }, te
       }),
     );
   await captureScreenshot(page, testInfo, "mcp-tool-permissions");
+  await toolView.getByRole("button", { name: "Edit organization access" }).click();
+  await toolView.getByRole("checkbox", { name: "Allow all current and future tools" }).click();
+  await toolView.getByRole("checkbox", { name: "Search analytics" }).click();
+  await expect(toolView.getByRole("checkbox", { name: "Submit sitemap" })).not.toBeChecked();
+  await captureScreenshot(page, testInfo, "mcp-organization-tools");
+  await toolView.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(permission).toHaveText("Block");
   await toolView.getByRole("button", { name: "Back", exact: true }).click();
   await expect(toolEntry).toBeFocused();
 });

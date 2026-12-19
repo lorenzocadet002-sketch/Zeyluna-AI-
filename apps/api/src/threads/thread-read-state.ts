@@ -1,12 +1,12 @@
 import { ORPCError } from "@orpc/server";
-import type { Actor } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { Actor } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import {
   markThreadReadFor,
   markThreadUnreadFromFor,
   setThreadSnoozeFor,
   setThreadUnreadFor,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import type { ThreadTarget } from "./thread-target.js";
 
 /** The actor's own read state for a chat. */
@@ -14,16 +14,12 @@ function readerOf(actor: Actor, target: ThreadTarget) {
   return { threadId: target.threadId, spaceId: actor.spaceId, userId: actor.userId };
 }
 
-/**
- * Marks the chat read up to the client's displayed sequence (or latest). Returns the seq they
- * had read up to before, or null when it wasn't unread for them or nothing new arrived.
- */
 export function markThreadRead(
   prisma: PrismaClient,
   actor: Actor,
   target: ThreadTarget,
   options: { displayedSeq?: number } = {},
-): Promise<number | null> {
+) {
   return markThreadReadFor(prisma, readerOf(actor, target), options);
 }
 

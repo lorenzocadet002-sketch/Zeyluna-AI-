@@ -1,4 +1,4 @@
-import type { SignInProvider } from "@zeyluna/contracts";
+import type { SignInProvider } from "@rakazo/contracts";
 
 /** Provider-owned brand assets; clients only render neutral vector data. */
 export function socialPresentation(id: string): SignInProvider["presentation"] {

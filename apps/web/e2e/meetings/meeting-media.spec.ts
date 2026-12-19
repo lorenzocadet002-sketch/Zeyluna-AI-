@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { expect, test } from "@playwright/test";
-import { browserMeetingMediaEmulator } from "@zeyluna/api/test-meeting-media";
-import { deferred } from "@zeyluna/core/test-async";
+import { browserMeetingMediaEmulator } from "@rakazo/api/test-meeting-media";
+import { deferred } from "@rakazo/core/test-async";
 import { captureScreenshot } from "../helpers/helpers";
 
 type MeetingAudioProbe = typeof window & {
@@ -70,15 +69,15 @@ mediaTest(
     });
 
     await page.goto(media.url());
-    await expect(page.getByRole("heading", { name: "Atlas · Zeyluna AI" })).toBeVisible();
-    await expect(page.getByRole("img", { name: "Zeyluna AI" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Atlas · Rakazo" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Rakazo" })).toBeVisible();
 
     const restored = page.waitForEvent("load");
     await page.evaluate(() =>
       window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
     );
     await restored;
-    await expect(page.getByRole("heading", { name: "Atlas · Zeyluna AI" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Atlas · Rakazo" })).toBeVisible();
     await page.waitForFunction(() => (window as MeetingAudioProbe).workletReady === true);
     const firstReply = page.waitForResponse(
       (response) => response.url().endsWith("/turn") && response.status() === 200,

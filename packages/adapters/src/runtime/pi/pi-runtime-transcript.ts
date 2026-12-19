@@ -1,10 +1,11 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { Message } from "@earendil-works/pi-ai";
-import { getLogger } from "@zeyluna/logging";
+import { getLogger } from "@rakazo/logging";
 import { z } from "zod";
 import { withoutSavedToolEvidence } from "../../runs/turn/turn-checkpoint.js";
 import { USE_TOOL } from "../../tools/builtin.tool-definition.js";
 import { RECALLED_MEMORY_LEAD } from "../context/runtime-context.prompt.js";
+import type { TurnCache } from "../context/turn-cache.js";
+import { TurnCacheSchema } from "../context/turn-cache.js";
 
 /**
  * A finished turn as its last request sent it, and the reply, stored with that reply. The bot's
@@ -13,6 +14,7 @@ import { RECALLED_MEMORY_LEAD } from "../context/runtime-context.prompt.js";
  */
 interface TurnTranscript {
   version: 1;
+  cache?: TurnCache;
   /** The history messages the turn stands for: its prompt and steering it took up. */
   represents: string[];
   messages: Message[];
@@ -25,7 +27,7 @@ const MAX_TRANSCRIPT_CHARS = 256_000;
 
 type Part = Exclude<Message["content"], string>[number];
 
-type Tagged = Message & { zeylunaHistory?: true; zeylunaMessageId?: string };
+type Tagged = Message & { rakazoHistory?: true; rakazoMessageId?: string };
 
 function isRecall(message: Tagged): boolean {
   const content = message.content;
@@ -35,20 +37,20 @@ function isRecall(message: Tagged): boolean {
       : (content.find((part) => part.type === "text")?.text ?? "");
   return (
     message.role === "user" &&
-    Boolean(message.zeylunaHistory) &&
-    !message.zeylunaMessageId &&
+    Boolean(message.rakazoHistory) &&
+    !message.rakazoMessageId &&
     text.startsWith(`${RECALLED_MEMORY_LEAD} `)
   );
 }
 
-/** What the provider sees of a message: no Zeyluna AI tags, and no tool details it is never sent. */
+/** What the provider sees of a message: no Rakazo tags, and no tool details it is never sent. */
 function sentForm(message: Message): Message {
-  const { zeylunaHistory, zeylunaMessageId, zeylunaCreatedAt, ...rest } = message as Tagged & {
-    zeylunaCreatedAt?: string;
+  const { rakazoHistory, rakazoMessageId, rakazoCreatedAt, ...rest } = message as Tagged & {
+    rakazoCreatedAt?: string;
   };
-  void zeylunaHistory;
-  void zeylunaMessageId;
-  void zeylunaCreatedAt;
+  void rakazoHistory;
+  void rakazoMessageId;
+  void rakazoCreatedAt;
   const kept = withoutSavedToolEvidence(rest as Message);
   if (kept.role !== "toolResult") return kept;
   const { details, ...result } = kept as Message & { details?: unknown };
@@ -66,16 +68,17 @@ export function captureTurnTranscript(
   reply: Message | undefined,
   represents: readonly string[],
   promptId?: string,
+  cache?: TurnCache,
 ): string | undefined {
   if (!sent || reply?.role !== "assistant" || reply.stopReason !== "stop") return undefined;
   if (reply.content.some((part) => part.type === "toolCall")) return undefined;
   if (!reply.content.some((part) => part.type === "text" && part.text.trim())) return undefined;
   const tagged = sent as readonly Tagged[];
-  const lastHistory = tagged.findLastIndex((message) => Boolean(message.zeylunaMessageId));
+  const lastHistory = tagged.findLastIndex((message) => Boolean(message.rakazoMessageId));
   // The instructions lead every request on their own; the turn starts after them.
   let start = tagged.findIndex(
     (message, index) =>
-      index > lastHistory && !message.zeylunaHistory && (message.role as string) !== "system",
+      index > lastHistory && !message.rakazoHistory && (message.role as string) !== "system",
   );
   if (start < 0) return undefined;
   const promptAt = start;
@@ -88,11 +91,15 @@ export function captureTurnTranscript(
   if (hasImage) return undefined;
   const transcript: TurnTranscript = {
     version: 1,
+    cache,
     represents: [...represents],
     messages,
     ...(promptId ? { prompt: { at: promptAt - start, id: promptId } } : {}),
   };
-  const serialized = JSON.stringify(transcript);
+  let serialized = JSON.stringify(transcript);
+  // The optional hint must never cost a turn its full-fidelity replay.
+  if (cache && serialized.length > MAX_TRANSCRIPT_CHARS)
+    serialized = JSON.stringify({ ...transcript, cache: undefined });
   return serialized.length > MAX_TRANSCRIPT_CHARS ? undefined : serialized;
 }
 
@@ -129,6 +136,7 @@ const StoredMessage = z.discriminatedUnion("role", [
 
 const StoredTurnSchema = z.object({
   version: z.literal(1),
+  cache: TurnCacheSchema.optional().catch(undefined),
   represents: z.array(z.string()),
   // A turn ends in the model's reply; one that does not is not a turn this runtime wrote.
   messages: z
@@ -138,7 +146,7 @@ const StoredTurnSchema = z.object({
   prompt: z.object({ at: z.number().int().nonnegative(), id: z.string() }).optional(),
 });
 
-type StoredTurn = Pick<TurnTranscript, "represents" | "messages" | "prompt">;
+type StoredTurn = Pick<TurnTranscript, "represents" | "messages" | "prompt" | "cache">;
 
 /** A stored turn's messages and the history it stands for, or none when it cannot be read. */
 export function readTurnTranscript(serialized: string | undefined): StoredTurn | undefined {
@@ -152,6 +160,7 @@ export function readTurnTranscript(serialized: string | undefined): StoredTurn |
   const turn = parsed?.success
     ? {
         represents: parsed.data.represents,
+        cache: parsed.data.cache,
         messages: parsed.data.messages as unknown as Message[],
         ...(parsed.data.prompt ? { prompt: parsed.data.prompt } : {}),
       }

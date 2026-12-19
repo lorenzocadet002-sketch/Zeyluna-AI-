@@ -14,15 +14,16 @@ import type {
   UnreferencedMachine,
   UnreferencedMachineRecords,
   WorkspaceExportLimits,
-} from "@zeyluna/adapter-kit";
-import { SandboxFileTooLargeError } from "@zeyluna/adapter-kit";
-import { abortableDelay, withAbort } from "@zeyluna/core";
-import { boundedSandboxCommandTimeoutMs } from "@zeyluna/core/node/sandbox-command";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { SandboxFileTooLargeError } from "@rakazo/adapter-kit";
+import { abortableDelay, withAbort } from "@rakazo/core";
+import { boundedSandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
+import { getLogger } from "@rakazo/logging";
 import {
   installPageBrowserCommand,
   privatePageInput,
 } from "../../../browser/page-browser-install.js";
+import { ComputerPreparation } from "../../../computers/computer-preparation.js";
 import { writePortableFilesInBatches } from "../../../computers/computer-workspace.js";
 import {
   deleteUnreferencedMachine,
@@ -120,7 +121,7 @@ export class DaytonaSandboxProvider extends LinuxDesktopSandbox implements Sandb
     Promise<{ sandbox: DaytonaSandbox; started: boolean }>
   >();
   private readonly workspaceRoots = new Map<string, string>();
-  private readonly prepared = new Set<string>();
+  private readonly preparations = new ComputerPreparation("Daytona workspace");
   protected readonly desktops = new LinuxDesktop({
     environment: async (computer) => {
       const sandbox = await this.box(computer);
@@ -208,7 +209,6 @@ export class DaytonaSandboxProvider extends LinuxDesktopSandbox implements Sandb
       return url.toString();
     },
   });
-  private readonly preparations = new Map<string, Promise<void>>();
   private readonly screenPreviews = new Map<
     string,
     { url: string; token: string; expiresAt: number; viewPort: number }
@@ -270,14 +270,14 @@ export class DaytonaSandboxProvider extends LinuxDesktopSandbox implements Sandb
 
     // The unique name lets a create that fails after Daytona accepted it find and delete the
     // sandbox: it never auto-stops or auto-deletes, so a leaked one bills until removed.
-    const name = `zeyluna-${randomUUID()}`;
+    const name = `rakazo-${randomUUID()}`;
     let sandbox: DaytonaSandbox;
     try {
       sandbox = await this.client.create(
         {
           name,
           ...(this.snapshotName ? { snapshot: this.snapshotName } : {}),
-          labels: { botId: request.botId, zeyluna: "computer" },
+          labels: { botId: request.botId, rakazo: "computer" },
           envVars: { VNC_RESOLUTION: "1280x800" },
           autoStopInterval: 0,
           autoDeleteInterval: -1,
@@ -590,17 +590,13 @@ export class DaytonaSandboxProvider extends LinuxDesktopSandbox implements Sandb
     if (cached) return cached;
     const home = (await sandbox.getUserHomeDir()) ?? (await sandbox.getWorkDir());
     if (!home) throw new Error("Daytona did not report a sandbox home directory");
-    const root = path.posix.join(home, "zeyluna-home");
+    const root = path.posix.join(home, "rakazo-home");
     if (this.boxes.get(sandbox.id) === sandbox) this.workspaceRoots.set(sandbox.id, root);
     return root;
   }
 
   private async prepareWorkspace(sandbox: DaytonaSandbox): Promise<void> {
-    if (this.prepared.has(sandbox.id)) return;
-    const pending = this.preparations.get(sandbox.id);
-    if (pending) return pending;
-    let preparation!: Promise<void>;
-    preparation = (async () => {
+    return this.preparations.prepare(sandbox.id, async () => {
       const root = await this.workspaceRoot(sandbox);
       const result = await sandbox.process.executeCommand(`mkdir -p -- ${shellQuote(root)}`);
       if (result.exitCode !== 0) {
@@ -633,17 +629,7 @@ export class DaytonaSandboxProvider extends LinuxDesktopSandbox implements Sandb
           provider: "daytona",
           outcome: "install_failed",
         });
-      if (this.preparations.get(sandbox.id) !== preparation) {
-        throw new Error("Daytona workspace preparation was invalidated during teardown");
-      }
-      this.prepared.add(sandbox.id);
-    })().finally(() => {
-      if (this.preparations.get(sandbox.id) === preparation) {
-        this.preparations.delete(sandbox.id);
-      }
     });
-    this.preparations.set(sandbox.id, preparation);
-    return preparation;
   }
 
   private async writeFiles(sandbox: DaytonaSandbox, files: readonly PortableFile[]): Promise<void> {
@@ -727,8 +713,7 @@ export class DaytonaSandboxProvider extends LinuxDesktopSandbox implements Sandb
     this.checkedAt.delete(id);
     this.connections.delete(id);
     this.workspaceRoots.delete(id);
-    this.prepared.delete(id);
-    this.preparations.delete(id);
+    this.preparations.forget(id);
     for (const key of [...this.screenPreviews.keys()]) {
       if (key.startsWith(`${id}:`)) this.screenPreviews.delete(key);
     }

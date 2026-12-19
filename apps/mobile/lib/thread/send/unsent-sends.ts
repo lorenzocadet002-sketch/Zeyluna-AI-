@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { isModelRequiredSendError } from "@zeyluna/core";
+import { isModelRequiredSendError } from "@rakazo/core";
 import { Alert, AppState } from "react-native";
 import type { RpcArgs } from "../../api/api";
 import {
@@ -116,13 +116,24 @@ export function prepareUnsentSends(): Promise<void> {
 // Configure the wipe before bootstrap can replace credentials or the saved server.
 configureUnsentSends({
   foregroundCalendarDeviceKey,
+  seedImagePreview: async (target, artifactId, mimeType, source) => {
+    const generation = currentSessionGeneration();
+    const selectionId = selectedSpaceId();
+    const { seedImageArtifactPreview } = await import("../../artifacts/artifact-open");
+    await seedImageArtifactPreview(target, artifactId, mimeType, {
+      ...source,
+      expectedScope: source.expectedScope
+        ? { ...source.expectedScope, selectionId, generation }
+        : undefined,
+    });
+  },
   request: async (proc, body, options, spaceId) => {
     const generation = currentSessionGeneration();
     const context = await captureApiRequestContext();
     if (generation !== currentSessionGeneration()) throw new Error("Session changed");
     const headers = { ...context.headers };
-    if (spaceId) headers["x-zeyluna-space-id"] = spaceId;
-    else delete headers["x-zeyluna-space-id"];
+    if (spaceId) headers["x-rakazo-space-id"] = spaceId;
+    else delete headers["x-rakazo-space-id"];
     return rpc(
       proc,
       ...([body, { ...options, requestContext: { ...context, headers } }] as RpcArgs<typeof proc>),

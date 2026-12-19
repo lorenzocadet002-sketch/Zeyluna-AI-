@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -14,20 +13,21 @@ import type {
   UnreferencedMachine,
   UnreferencedMachineRecords,
   WorkspaceExportLimits,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   SandboxFileTooLargeError,
   SandboxRateLimitError,
   SandboxUnavailableError,
   WorkspaceTooLargeError,
-} from "@zeyluna/adapter-kit";
-import { withAbort } from "@zeyluna/core";
-import { boundedSandboxCommandTimeoutMs } from "@zeyluna/core/node/sandbox-command";
+} from "@rakazo/adapter-kit";
+import { withAbort } from "@rakazo/core";
+import { boundedSandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
 import {
   BASE_SNAPSHOT_BUILD_TIMEOUT_MS,
   BaseSnapshotCache,
   computerSnapshotName,
 } from "../../../computers/computer-base-snapshot.js";
+import { ComputerPreparation } from "../../../computers/computer-preparation.js";
 import { batchesOf, writePortableFilesInBatches } from "../../../computers/computer-workspace.js";
 import {
   deleteUnreferencedMachine,
@@ -69,10 +69,10 @@ import {
 
 const DISPLAY_START = 20;
 const HOME = "/home/boxd";
-const WORKSPACE = `${HOME}/zeyluna-home`;
+const WORKSPACE = `${HOME}/rakazo-home`;
 const BROWSER_PROFILES = `${WORKSPACE}/.browser-profiles`;
 /** Outside the workspace so checkpoints never carry it. */
-const COMMAND_ENV = `${HOME}/.zeyluna-command-env`;
+const COMMAND_ENV = `${HOME}/.rakazo-command-env`;
 /** The desktop gateway serves every screen and terminal on this port, each behind its own token. */
 const SCREEN_PORT = 6100;
 const SCREEN_PROXY = "screen";
@@ -144,11 +144,7 @@ export class BoxdSandboxProvider extends LinuxDesktopSandbox implements SandboxP
   private readonly client: BoxdSandboxClient;
   private readonly org: string | undefined;
   private readonly machines: UnreferencedMachineRecords | undefined;
-  private readonly prepared = new Set<string>();
-  private readonly preparations = new Map<
-    string,
-    { controller: AbortController; done: Promise<void> }
-  >();
+  private readonly preparations = new ComputerPreparation("boxd computer");
   private readonly screens = new Map<string, string>();
   private readonly baseSnapshot = new BaseSnapshotCache({
     provider: "boxd",
@@ -203,13 +199,13 @@ export class BoxdSandboxProvider extends LinuxDesktopSandbox implements SandboxP
       }
     }
     const fromSnapshot = await this.computerSnapshot(context.signal);
-    const name = `zeyluna-${randomUUID().replaceAll("-", "").slice(0, 20)}`;
+    const name = `rakazo-${randomUUID().replaceAll("-", "").slice(0, 20)}`;
     const params = {
       name,
       ...(this.org ? { org: this.org } : {}),
       // Bots run untrusted code: no boxd credentials inside, and no route to other machines.
       isolated: true,
-      // Zeyluna AI's idle sleep stops the computer; boxd's own counts only network traffic and would
+      // Rakazo's idle sleep stops the computer; boxd's own counts only network traffic and would
       // freeze a long command that prints nothing.
       config: { autoSuspendTimeout: 0 },
     };
@@ -246,7 +242,7 @@ export class BoxdSandboxProvider extends LinuxDesktopSandbox implements SandboxP
     // A save already in progress, from another process or an earlier run, may finish it.
     if ((await this.settledSnapshot(name, signal)) === "ready") return { name, built: false };
     const machine = await this.client.machines.create({
-      name: `zeyluna-snapshot-${randomUUID().replaceAll("-", "").slice(0, 12)}`,
+      name: `rakazo-snapshot-${randomUUID().replaceAll("-", "").slice(0, 12)}`,
       ...(this.org ? { org: this.org } : {}),
       isolated: true,
       config: { autoSuspendTimeout: 0 },
@@ -290,16 +286,10 @@ export class BoxdSandboxProvider extends LinuxDesktopSandbox implements SandboxP
 
   async prepare(computer: ComputerRef, context: AdapterContext): Promise<void> {
     const id = this.id(computer);
-    if (this.prepared.has(id)) return;
+    if (this.preparations.isReady(id)) return;
     context.signal.throwIfAborted();
-    const pending = this.preparations.get(id);
-    if (pending) return withAbort(pending.done, context.signal);
-    // Shared by every caller, so it runs on its own timeouts rather than one caller's signal, and
-    // stops when the machine is stopped or destroyed so it cannot wake the machine again.
-    const controller = new AbortController();
-    const { signal } = controller;
-    const preparation = { controller, done: Promise.resolve() };
-    preparation.done = (async () => {
+    // One caller can stop waiting without cancelling setup for everyone else.
+    const done = this.preparations.prepare(id, async (signal) => {
       await this.ensureRunning(id, signal);
       // Added now so its certificate, about 20 seconds for a new machine, is ready by the first
       // screen. A machine created from a snapshot does not get proxies passed to create.
@@ -320,15 +310,8 @@ export class BoxdSandboxProvider extends LinuxDesktopSandbox implements SandboxP
           cause: new Error(commandFailure(result)),
         });
       }
-      if (this.preparations.get(id) !== preparation) {
-        throw new Error("boxd computer preparation was invalidated during teardown");
-      }
-      this.prepared.add(id);
-    })().finally(() => {
-      if (this.preparations.get(id) === preparation) this.preparations.delete(id);
     });
-    this.preparations.set(id, preparation);
-    return withAbort(preparation.done, context.signal);
+    return withAbort(done, context.signal);
   }
 
   async *execute(
@@ -473,7 +456,7 @@ export class BoxdSandboxProvider extends LinuxDesktopSandbox implements SandboxP
   /** Suspends the machine with its memory and disk; the next command wakes it in milliseconds. */
   async stop(computer: ComputerRef) {
     const id = this.id(computer);
-    this.cancelPreparation(id);
+    this.preparations.cancelPending(id);
     try {
       const machine = await this.client.machines.get(id);
       if (machine.status === "running") await this.client.machines.pause(id);
@@ -715,14 +698,8 @@ export class BoxdSandboxProvider extends LinuxDesktopSandbox implements SandboxP
   }
 
   private forget(id: string): void {
-    this.prepared.delete(id);
-    this.cancelPreparation(id);
+    this.preparations.forget(id);
     this.screens.delete(id);
-  }
-
-  private cancelPreparation(id: string): void {
-    this.preparations.get(id)?.controller.abort();
-    this.preparations.delete(id);
   }
 }
 

@@ -1,8 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ConversationMode, ScratchpadItem } from "@zeyluna/contracts";
-import { shownOpenWork } from "@zeyluna/core";
-import { writeSaved } from "@zeyluna/core/query";
+import type { ConversationMode, ScratchpadItem } from "@rakazo/contracts";
+import { shownOpenWork } from "@rakazo/core";
+import { writeSaved } from "@rakazo/core/query";
 import {
   Button,
   Checkbox,
@@ -11,7 +10,8 @@ import {
   CollapsibleTrigger,
   Input,
   SectionHeading,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Plus, Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { openWorkFoldedPreference } from "../../lib/preferences/open-work-folded-pref";

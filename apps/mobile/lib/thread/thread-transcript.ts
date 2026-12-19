@@ -5,7 +5,7 @@ import {
   projectBotMentions,
   projectMessageReactions,
   shouldShowBotSenderName,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { useMemo, useRef, useState } from "react";
 import type { MobileMessage } from "../api/mobile-types";
 import {

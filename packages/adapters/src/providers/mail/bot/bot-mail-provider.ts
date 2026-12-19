@@ -12,10 +12,10 @@ import type {
   MailThreadStateInput,
   MailThreadSummary,
   TransactionalEmailProvider,
-} from "@zeyluna/adapter-kit";
-import { BotEmailRecipientSchema } from "@zeyluna/contracts";
-import { ClientError, matchesSearchQuery, redactSecrets } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import { BotEmailRecipientSchema } from "@rakazo/contracts";
+import { ClientError, matchesSearchQuery, redactSecrets } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import {
   contentEncryptionOf,
   createRowId,
@@ -23,8 +23,8 @@ import {
   Prisma,
   reserveBotEmailSend,
   storedEmailAttachments,
-} from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import {
   effectiveThreadId,
   makeOutboundMessageId,

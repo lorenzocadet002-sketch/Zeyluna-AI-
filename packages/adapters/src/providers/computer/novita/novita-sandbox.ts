@@ -1,6 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { SandboxRateLimitError } from "@zeyluna/adapter-kit";
-import { isTimeoutError } from "@zeyluna/core";
+import { SandboxRateLimitError } from "@rakazo/adapter-kit";
+import { isTimeoutError } from "@rakazo/core";
 import { sandboxIdleMs } from "../../../computers/computer-idle.js";
 import type {
   CommandResult,
@@ -129,7 +129,11 @@ export function novitaSdk(
   load: () => Promise<NovitaApi> = () => nativeNovitaApi(apiKey),
 ): RemoteDesktopSdk {
   let loaded: Promise<NovitaApi> | undefined;
-  const api = () => (loaded ??= load());
+  const api = () =>
+    (loaded ??= load().catch((error: unknown) => {
+      loaded = undefined;
+      throw error;
+    }));
   const safetyPause = async (id: string) => {
     // Fence other API/worker instances before suspending a process whose stop is uncertain.
     try {

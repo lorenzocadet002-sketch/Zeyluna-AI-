@@ -17,7 +17,7 @@ import {
 
 let dir: string;
 beforeEach(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "zeyluna-move-"));
+  dir = await mkdtemp(path.join(tmpdir(), "rakazo-move-"));
 });
 afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
@@ -130,10 +130,10 @@ describe("settleStackWhenNeeded", () => {
 
 const target = (dataDir: string) => ({
   cli: "/usr/local/bin/container",
-  container: "zeyluna-postgres",
+  container: "rakazo-postgres",
   env: { PATH: "/usr/bin:/bin" },
-  user: "zeyluna",
-  database: "zeyluna",
+  user: "rakazo",
+  database: "rakazo",
   dataDir,
   signal: new AbortController().signal,
   onLine: () => undefined,
@@ -184,14 +184,14 @@ describe("moveDockerStack", () => {
           : `${call.binary} ${call.args.slice(0, 3).join(" ")}`.trim(),
       ),
     ).toEqual([
-      "compose docker-compose.images.yml --project-name zeyluna-desktop stop web",
-      "compose docker-compose.images.yml --project-name zeyluna-desktop start postgres",
-      "compose docker-compose.images.yml --project-name zeyluna-desktop exec -T",
-      "/usr/local/bin/container exec --interactive zeyluna-postgres",
+      "compose docker-compose.images.yml --project-name rakazo-desktop stop web",
+      "compose docker-compose.images.yml --project-name rakazo-desktop start postgres",
+      "compose docker-compose.images.yml --project-name rakazo-desktop exec -T",
+      "/usr/local/bin/container exec --interactive rakazo-postgres",
       "pipe",
-      "compose docker-compose.images.yml --project-name zeyluna-desktop ps --all",
+      "compose docker-compose.images.yml --project-name rakazo-desktop ps --all",
       `cp abc123:/data/. ${dataDir}`,
-      "compose docker-compose.images.yml --project-name zeyluna-desktop stop",
+      "compose docker-compose.images.yml --project-name rakazo-desktop stop",
     ]);
     expect(calls[3]?.input).toContain("CREATE ROLE rakazo_app NOLOGIN NOSUPERUSER NOBYPASSRLS");
     const [from, to] = piped[0]!;
@@ -209,14 +209,14 @@ describe("moveDockerStack", () => {
       args: [
         "exec",
         "--interactive",
-        "zeyluna-postgres",
+        "rakazo-postgres",
         "pg_restore",
         "--no-owner",
         "--exit-on-error",
         "-U",
-        "zeyluna",
+        "rakazo",
         "-d",
-        "zeyluna",
+        "rakazo",
       ],
       env: { PATH: "/usr/bin:/bin" },
     });

@@ -1,13 +1,12 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { AgentImportFile } from "@zeyluna/contracts";
+import type { AgentImportFile } from "@rakazo/contracts";
 import {
   AGENT_IMPORT_MAX_FILES,
   BOT_INSTRUCTIONS_MAX_LENGTH,
+  RAKAZO_BOT_EXPORT_PATH,
+  RAKAZO_EXPORT_MAX_BYTES,
   ROUTINE_NAME_MAX_LENGTH,
-  ZEYLUNA_BOT_EXPORT_PATH,
-  ZEYLUNA_EXPORT_MAX_BYTES,
-} from "@zeyluna/contracts";
-import { expectLinearTime } from "@zeyluna/contracts/test-timing";
+} from "@rakazo/contracts";
+import { expectLinearTime } from "@rakazo/contracts/test-timing";
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { parseSkillMd } from "../skills/agent-skill.js";
@@ -26,17 +25,17 @@ import {
   mcpServerImportable,
   parseAgentImport,
   parseDotEnv,
+  RAKAZO_BOTS_EXPORT_MAX,
+  rakazoBotExportPaths,
+  rakazoRoutineName,
   readAgentImportConfig,
   readAgentImportFolder,
-  readZeylunaBotArchive,
-  readZeylunaBotExport,
+  readRakazoBotArchive,
+  readRakazoBotExport,
   renameSkillMd,
   resolveAgentImportNames,
-  spendZeylunaReadBudget,
+  spendRakazoReadBudget,
   stripAgentImportSecrets,
-  ZEYLUNA_BOTS_EXPORT_MAX,
-  zeylunaBotExportPaths,
-  zeylunaRoutineName,
 } from "./index.js";
 
 const skill = (name: string, description: string, body = "Steps.\n") =>
@@ -1220,7 +1219,7 @@ describe("reading a chosen folder", () => {
   });
 });
 
-describe("a Zeyluna AI bot's export", () => {
+describe("a Rakazo bot's export", () => {
   const exported = {
     version: 1,
     exportedAt: "2026-11-20T09:00:00.000Z",
@@ -1257,37 +1256,37 @@ describe("a Zeyluna AI bot's export", () => {
   };
 
   it("keeps only what an import uses, saying the files and history stay behind", () => {
-    const read = readZeylunaBotExport(JSON.stringify(exported));
+    const read = readRakazoBotExport(JSON.stringify(exported));
     expect(read).not.toHaveProperty("files");
     expect(read).not.toHaveProperty("history");
     expect(read.leftOut).toEqual(["files", "history"]);
     expect(
-      readZeylunaBotExport(JSON.stringify({ ...exported, files: [], history: [] })).leftOut,
+      readRakazoBotExport(JSON.stringify({ ...exported, files: [], history: [] })).leftOut,
     ).toEqual([]);
   });
 
   it("identifies bot exports from a newer version", () => {
-    expect(() => readZeylunaBotExport(JSON.stringify({ ...exported, version: 2 }))).toThrow(
+    expect(() => readRakazoBotExport(JSON.stringify({ ...exported, version: 2 }))).toThrow(
       "newer_version",
     );
   });
 
   it("refuses more routines than an import can select", () => {
     const routines = Array.from({ length: AGENT_IMPORT_MAX_FILES + 1 }, () => exported.routines[0]);
-    expect(() => readZeylunaBotExport(JSON.stringify({ ...exported, routines }))).toThrow(
+    expect(() => readRakazoBotExport(JSON.stringify({ ...exported, routines }))).toThrow(
       "too_large",
     );
   });
 
-  it("refuses versioned JSON without a Zeyluna AI export manifest", () => {
-    expect(() => readZeylunaBotExport('{"version":2}')).toThrow("not_export");
+  it("refuses versioned JSON without a Rakazo export manifest", () => {
+    expect(() => readRakazoBotExport('{"version":2}')).toThrow("not_export");
   });
 
   const budget = () => ({ bytes: AGENT_IMPORT_ARCHIVE_LIMITS.archiveBytes });
 
   it("reads each export in a .zip of them, past another app's settings and other JSON", async () => {
     const otter = { ...exported, bot: { ...exported.bot, name: "Otter" } };
-    const entries = await readZeylunaBotArchive(
+    const entries = await readRakazoBotArchive(
       zipSync({
         "juniper-export.json": strToU8(JSON.stringify(exported)),
         "otter-export.json": strToU8(JSON.stringify(otter)),
@@ -1297,23 +1296,23 @@ describe("a Zeyluna AI bot's export", () => {
       budget(),
     );
     expect(entries.map((entry) => [entry.path, "exported" in entry && entry.exported])).toEqual([
-      ["juniper-export.json", readZeylunaBotExport(JSON.stringify(exported))],
-      ["otter-export.json", readZeylunaBotExport(JSON.stringify(otter))],
+      ["juniper-export.json", readRakazoBotExport(JSON.stringify(exported))],
+      ["otter-export.json", readRakazoBotExport(JSON.stringify(otter))],
     ]);
   });
 
   it("refuses a .zip that holds no export", async () => {
     const files = { "garden-notes.json": strToU8('{"title":"Garden notes"}') };
-    await expect(readZeylunaBotArchive(zipSync(files), budget())).rejects.toThrow("not_export");
+    await expect(readRakazoBotArchive(zipSync(files), budget())).rejects.toThrow("not_export");
   });
 
   it("refuses a .zip with more exports than one export holds, before reading any", async () => {
     const json = strToU8(JSON.stringify(exported));
     const files = Object.fromEntries(
-      Array.from({ length: ZEYLUNA_BOTS_EXPORT_MAX + 1 }, (_, i) => [`bot-${i}-export.json`, json]),
+      Array.from({ length: RAKAZO_BOTS_EXPORT_MAX + 1 }, (_, i) => [`bot-${i}-export.json`, json]),
     );
     const shared = budget();
-    await expect(readZeylunaBotArchive(zipSync(files), shared)).rejects.toMatchObject({
+    await expect(readRakazoBotArchive(zipSync(files), shared)).rejects.toMatchObject({
       name: "AgentImportArchiveError",
       reason: "too_large",
     });
@@ -1322,13 +1321,13 @@ describe("a Zeyluna AI bot's export", () => {
 
   it("does not count other JSON against how many exports one .zip may hold", async () => {
     const files: Record<string, Uint8Array> = Object.fromEntries(
-      Array.from({ length: ZEYLUNA_BOTS_EXPORT_MAX + 1 }, (_, i) => [
+      Array.from({ length: RAKAZO_BOTS_EXPORT_MAX + 1 }, (_, i) => [
         `notes/${i}.json`,
         strToU8("{}"),
       ]),
     );
     files["juniper-export.json"] = strToU8(JSON.stringify(exported));
-    const entries = await readZeylunaBotArchive(zipSync(files), budget());
+    const entries = await readRakazoBotArchive(zipSync(files), budget());
     expect(entries.map((entry) => entry.path)).toEqual(["juniper-export.json"]);
   });
 
@@ -1336,21 +1335,21 @@ describe("a Zeyluna AI bot's export", () => {
     const json = JSON.stringify(exported);
     const zipped = zipSync({ "juniper-export.json": strToU8(json) });
     const zipFirst = { bytes: json.length * 1.5 };
-    expect(await readZeylunaBotArchive(zipped, zipFirst)).toHaveLength(1);
-    expect(() => spendZeylunaReadBudget(zipFirst, json.length)).toThrow(AgentImportArchiveError);
+    expect(await readRakazoBotArchive(zipped, zipFirst)).toHaveLength(1);
+    expect(() => spendRakazoReadBudget(zipFirst, json.length)).toThrow(AgentImportArchiveError);
     const fileFirst = { bytes: json.length * 1.5 };
-    spendZeylunaReadBudget(fileFirst, json.length);
-    await expect(readZeylunaBotArchive(zipped, fileFirst)).rejects.toThrow(AgentImportArchiveError);
+    spendRakazoReadBudget(fileFirst, json.length);
+    await expect(readRakazoBotArchive(zipped, fileFirst)).rejects.toThrow(AgentImportArchiveError);
   });
 
   it("refuses an export too large to read without spending what its neighbours need", async () => {
     const json = JSON.stringify(exported);
     const zipped = zipSync({
-      "bramble-export.json": strToU8("x".repeat(ZEYLUNA_EXPORT_MAX_BYTES + 1)),
+      "bramble-export.json": strToU8("x".repeat(RAKAZO_EXPORT_MAX_BYTES + 1)),
       "juniper-export.json": strToU8(json),
     });
     const shared = { bytes: json.length };
-    const entries = await readZeylunaBotArchive(zipped, shared);
+    const entries = await readRakazoBotArchive(zipped, shared);
     expect(entries.map((entry) => [entry.path, "error" in entry && entry.error.message])).toEqual([
       ["bramble-export.json", "too_large"],
       ["juniper-export.json", false],
@@ -1373,7 +1372,7 @@ describe("a Zeyluna AI bot's export", () => {
       zipped[at] = zipped[at]! ^ 1;
     }
     expect(
-      (await readZeylunaBotArchive(zipped, budget())).map((entry) => [
+      (await readRakazoBotArchive(zipped, budget())).map((entry) => [
         entry.path,
         "error" in entry && entry.error.message,
       ]),
@@ -1428,7 +1427,7 @@ describe("a Zeyluna AI bot's export", () => {
       view.setUint16(at + 10, 12, true);
     });
     expect(
-      (await readZeylunaBotArchive(zipped, budget())).map((entry) => [
+      (await readRakazoBotArchive(zipped, budget())).map((entry) => [
         entry.path,
         "error" in entry && entry.error.message,
       ]),
@@ -1447,7 +1446,7 @@ describe("a Zeyluna AI bot's export", () => {
       view.setUint16(at + 8, view.getUint16(at + 8, true) | 1, true);
     });
     expect(
-      (await readZeylunaBotArchive(zipped, budget())).map((entry) => [
+      (await readRakazoBotArchive(zipped, budget())).map((entry) => [
         entry.path,
         "error" in entry && entry.error.message,
       ]),
@@ -1461,7 +1460,7 @@ describe("a Zeyluna AI bot's export", () => {
       "notes.json": strToU8('{"title": "Garden'),
     });
     expect(
-      (await readZeylunaBotArchive(zipped, budget())).map((entry) => [
+      (await readRakazoBotArchive(zipped, budget())).map((entry) => [
         entry.path,
         "error" in entry && entry.error.message,
       ]),
@@ -1473,7 +1472,7 @@ describe("a Zeyluna AI bot's export", () => {
 
   it("names each zipped export once, as a file any system can save", () => {
     expect(
-      zeylunaBotExportPaths([
+      rakazoBotExportPaths([
         "Juniper",
         "juniper",
         "../Otter",
@@ -1507,7 +1506,7 @@ describe("a Zeyluna AI bot's export", () => {
 
   it("shortens imported routine names to the creation limit", () => {
     const name = "Water the garden ".repeat(6);
-    expect(zeylunaRoutineName({ ...exported.routines[0]!, name }, 0)).toBe(
+    expect(rakazoRoutineName({ ...exported.routines[0]!, name }, 0)).toBe(
       name.slice(0, ROUTINE_NAME_MAX_LENGTH),
     );
   });
@@ -1515,12 +1514,12 @@ describe("a Zeyluna AI bot's export", () => {
   it("imports the instructions verbatim and hands schedules a save refuses to the chat", () => {
     const parsed = plan([
       {
-        path: ZEYLUNA_BOT_EXPORT_PATH,
-        content: JSON.stringify(readZeylunaBotExport(JSON.stringify(exported))),
+        path: RAKAZO_BOT_EXPORT_PATH,
+        content: JSON.stringify(readRakazoBotExport(JSON.stringify(exported))),
       },
     ]);
-    expect(parsed.source).toBe("zeyluna");
-    expect(importedInstructions("zeyluna", parsed.instructions)).toBe(exported.bot.instructions);
+    expect(parsed.source).toBe("rakazo");
+    expect(importedInstructions("rakazo", parsed.instructions)).toBe(exported.bot.instructions);
     // The seeded index holds nothing yet, so only the bot's own notes come over.
     expect(parsed.memory.map((item) => [item.path, item.content])).toEqual([
       ["beds.md", "Bed 3 gets afternoon shade.\n"],
@@ -1537,8 +1536,8 @@ describe("a Zeyluna AI bot's export", () => {
     const memory = [{ path: "Plans.MD", content: "Sow in March.\n" }];
     const parsed = plan([
       {
-        path: ZEYLUNA_BOT_EXPORT_PATH,
-        content: JSON.stringify(readZeylunaBotExport(JSON.stringify({ ...exported, memory }))),
+        path: RAKAZO_BOT_EXPORT_PATH,
+        content: JSON.stringify(readRakazoBotExport(JSON.stringify({ ...exported, memory }))),
       },
     ]);
     expect(parsed.memory.map((item) => item.path)).toEqual(["Plans.MD"]);
@@ -1548,8 +1547,8 @@ describe("a Zeyluna AI bot's export", () => {
     const memory = [{ path: "notes.md", content: " \n" }];
     const parsed = plan([
       {
-        path: ZEYLUNA_BOT_EXPORT_PATH,
-        content: JSON.stringify(readZeylunaBotExport(JSON.stringify({ ...exported, memory }))),
+        path: RAKAZO_BOT_EXPORT_PATH,
+        content: JSON.stringify(readRakazoBotExport(JSON.stringify({ ...exported, memory }))),
       },
     ]);
     expect(parsed.memory.map(({ path, content }) => ({ path, content }))).toEqual(memory);
@@ -1562,8 +1561,8 @@ describe("a Zeyluna AI bot's export", () => {
     ];
     const parsed = plan([
       {
-        path: ZEYLUNA_BOT_EXPORT_PATH,
-        content: JSON.stringify(readZeylunaBotExport(JSON.stringify({ ...exported, memory }))),
+        path: RAKAZO_BOT_EXPORT_PATH,
+        content: JSON.stringify(readRakazoBotExport(JSON.stringify({ ...exported, memory }))),
       },
     ]);
     expect(parsed.memory.map((item) => item.content)).toEqual(["Bed 3 gets afternoon shade.\n"]);
@@ -1578,8 +1577,8 @@ describe("a Zeyluna AI bot's export", () => {
     ];
     const parsed = plan([
       {
-        path: ZEYLUNA_BOT_EXPORT_PATH,
-        content: JSON.stringify(readZeylunaBotExport(JSON.stringify({ ...exported, routines }))),
+        path: RAKAZO_BOT_EXPORT_PATH,
+        content: JSON.stringify(readRakazoBotExport(JSON.stringify({ ...exported, routines }))),
       },
     ]);
     expect(parsed.leftovers.map((item) => item.title)).toEqual(["Routine 1"]);

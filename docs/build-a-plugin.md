@@ -1,10 +1,9 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Build a plugin
 
 ## Most plugins wrap an MCP server
 
 Host your tools, describe the connection in two JSON files, then publish them in a public
-GitHub repository. Zeyluna AI reads the plugin files; it never runs code from the repository.
+GitHub repository. Rakazo reads the plugin files; it never runs code from the repository.
 Start with the [MCP server example](../examples/plugins/mcp-server/README.md).
 
 ### 1. Host your server
@@ -65,7 +64,7 @@ names to string values. Use headers only for non-secret configuration, for examp
 or put them in the endpoint URL.
 
 - **OAuth:** users choose **Sign in** on the installed server and authorize in the browser.
-  Zeyluna AI discovers OAuth from the server; no OAuth fields belong in the plugin files.
+  Rakazo discovers OAuth from the server; no OAuth fields belong in the plugin files.
   If dynamic client registration is unavailable, users can supply their registered client ID
   and optional secret under **Manage MCP servers** → edit the server → **Advanced**.
 - **API key or bearer token:** users open **Integrations** → **+** → **Manage MCP servers**,
@@ -93,9 +92,9 @@ description: Search the connected documentation server. Use when the user asks h
 
 Use the actual tool names and workflows your server exposes. Skills require nonempty YAML
 `name` (up to 80 characters) and `description` (up to 2000). Keep skill names distinct from
-each other and from Zeyluna AI's built-in skills.
+each other and from Rakazo's built-in skills.
 
-### 4. Test in Zeyluna AI
+### 4. Test in Rakazo
 
 1. Publish your plugin files in a public GitHub repository. Private repositories and local
    folders are not supported sources.
@@ -112,18 +111,18 @@ preview again.
 
 ### 5. Submit to the marketplace
 
-1. Open [Submit a plugin](https://github.com/lorenzocadet002-sketch/zeyluna-ai), also linked from Integrations.
+1. Open [Submit a plugin](https://rakazo.com/plugins/submit/), also linked from Integrations.
 2. Enter the public GitHub repository or folder URL and your email. Review the name and
    description from the manifest and fill in anything missing.
 3. Add reviewer notes if access requires an invitation or there is a particular action to try.
-   To claim an existing integration page at the same time, paste its Zeyluna AI URL and enter
+   To claim an existing integration page at the same time, paste its Rakazo URL and enter
    a website to link and an email at that domain.
 
 Every submission is reviewed and the result is emailed to you. Approval checks the plugin
 preview and remote endpoint safety, requires at least one skill or MCP server, and refuses
 unsupported or invalid parts. Approval lists the exact commit reviewed; later pushes do not
 automatically update the listing. Test changes and resubmit through the same form.
-The [submission API reference](https://github.com/lorenzocadet002-sketch/zeyluna-ai) covers submitting by API.
+The [submission API reference](https://rakazo.com/plugins/submit.md) covers submitting by API.
 
 ## Skills-only plugins
 
@@ -138,7 +137,7 @@ become skills that instruct the bot to call `run_subagent`.
 
 ## Compatibility and updates
 
-Zeyluna AI also reads Agent Plugins 1.0.0 and legacy `.cursor-plugin/plugin.json`,
+Rakazo also reads Agent Plugins 1.0.0 and legacy `.cursor-plugin/plugin.json`,
 `.grok-plugin/plugin.json`, `.claude-plugin/plugin.json` (Claude Code) or
 `.codex-plugin/plugin.json` (Codex) manifests, in that order when a plugin ships more than
 one. Legacy formats use `mcp.json` or `.mcp.json` and also

@@ -1,4 +1,3 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Logs and monitoring
 
 Collect logs, errors, traces and product analytics, and alert on security events and host
@@ -11,8 +10,8 @@ or `off` (default `info`). Production defaults to `LOG_FORMAT=json`; development
 unless you set `json` or `pretty`.
 
 Axiom is optional. Set both `AXIOM_TOKEN` and `AXIOM_DATASET` for ingest to one shared dataset.
-Services set `service.name` (`zeyluna-api`, `zeyluna-worker`, `zeyluna-sandbox-supervisor`,
-`zeyluna-updater`). A partial Axiom config logs a one-time warning and stays off. `AXIOM_EDGE` is a
+Services set `service.name` (`rakazo-api`, `rakazo-worker`, `rakazo-sandbox-supervisor`,
+`rakazo-updater`). A partial Axiom config logs a one-time warning and stays off. `AXIOM_EDGE` is a
 regional hostname; `AXIOM_EDGE_URL` must be https and wins when both are set.
 
 ## Computer usage events
@@ -86,7 +85,7 @@ the helper returned them. A call that could not finish counting tabs reports mem
 report failures without these measurements until the computer prepares the new helper.
 
 Use `sandbox.provider_ref` to find the VM in the provider dashboard and `sandbox.id` to find
-related Zeyluna AI failures. The memory figures include the whole guest, so check the process list
+related Rakazo failures. The memory figures include the whole guest, so check the process list
 when memory falls with the tab count steady. The samples cover page-tool activity.
 
 For example, chart both series for an affected sandbox in Axiom:
@@ -143,18 +142,22 @@ child commands do not receive them.
 
 ## Tracing
 
-Set `OTEL_EXPORTER_OTLP_ENDPOINT` on the worker to enable optional OpenTelemetry traces
-(for example, `http://otel-collector:4318`). The OTLP/HTTP exporter appends `/v1/traces`
-to the base endpoint and honors standard `OTEL_EXPORTER_OTLP_HEADERS` (comma-separated
-`key=value` pairs) and `OTEL_SERVICE_NAME` (default `zeyluna-worker`). Compose workers
-read these settings from `.env`. With an empty or unset endpoint, no tracing SDK loads
-or initializes. No collector or hosted service is required to run Zeyluna AI.
+To enable OpenTelemetry traces on the worker, set either endpoint in `.env`:
 
-Traces contain a `zeyluna.agent.run` span with `pi.ai.request` model-call spans and
+- `OTEL_EXPORTER_OTLP_ENDPOINT` is a base URL (for example, `http://otel-collector:4318`).
+  The OTLP/HTTP exporter appends `/v1/traces`.
+- `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` is the full trace URL. It takes precedence if both are set.
+
+The exporter honors `OTEL_EXPORTER_OTLP_HEADERS` (comma-separated `key=value` pairs),
+`OTEL_EXPORTER_OTLP_TRACES_HEADERS` and `OTEL_SERVICE_NAME` (default `rakazo-worker`).
+If both endpoints are empty or unset, the worker does not load or initialize the tracing SDK.
+No collector or hosted service is required to run Rakazo.
+
+Traces contain a `rakazo.agent.run` span with `pi.ai.request` model-call spans and
 `pi.agent.tool` steps, including duration, token usage, cost when known, and success/error
-status. Each span carries `zeyluna.bot.id`, `zeyluna.run.id`, and `zeyluna.routine.id`
+status. Each span carries `rakazo.bot.id`, `rakazo.run.id`, and `rakazo.routine.id`
 when the run belongs to a routine. Helper model calls inherit the same correlation.
-Pi 0.87.1 exposes built-in telemetry through its newer harness; Zeyluna AI’s legacy Agent
+Pi 0.87.1 exposes built-in telemetry through its newer harness; Rakazo’s legacy Agent
 adapter maps its model and tool lifecycle through the same Pi telemetry contract.
 
 Prompt, response, tool arguments and tool results are excluded by default.
@@ -162,9 +165,6 @@ Prompt, response, tool arguments and tool results are excluded by default.
 appropriate retention/access controls, since this content can contain secrets or personal
 data. Unknown attributes and exception messages/stacks stay excluded. Export is batched,
 best effort, and flushed when the worker shuts down; collector failures do not fail runs.
-
-The standard `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` and `OTEL_EXPORTER_OTLP_TRACES_HEADERS` are
-also passed through, for a collector that takes traces at a different address.
 
 Traces are sent as JSON. For a collector that accepts only protobuf, set
 `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, or `OTEL_EXPORTER_OTLP_TRACES_PROTOCOL` to choose
@@ -198,7 +198,7 @@ mobile analytics SDK, autocapture, session replay, or third-party script.
 
 API request logs include `client.os` and `client.app_version` when available. Product
 events captured during that request inherit `os` and `appVersion`. Desktop uses the
-installed Zeyluna AI version, mobile uses the store version plus the update suffix when
+installed Rakazo version, mobile uses the store version plus the update suffix when
 available, and web uses the bundle build ID. The bundle ID is also logged separately
 as `client.build`. Background work and external browser callbacks may have no app
 version. Client-reported fields are for diagnostics only.
@@ -215,6 +215,12 @@ The server uses receipt time if the client clock differs by more than five minut
 - `desktop_sso_callback_received` means the app accepted the matching return before
   exchanging the code. Older desktop builds can only report this after the exchange.
 - `desktop_sso_completed` means the app reported success and the page is navigating.
+- `desktop_sso_cancelled` means the page left the flow or a new attempt replaced it. Abrupt shutdown can still leave a start without an outcome.
+- `desktop_sso_setup_failed` means the app could not prepare a valid sign-in request.
+- `desktop_sso_handoff_failed` covers rejection by the desktop app during request validation or browser launch.
+- `desktop_sso_invalid_code` means the return carried `INVALID_SIGN_IN_CODE`. The provider can return it directly, or the desktop app can set it when the code is missing or the session exchange fails.
+- `desktop_sso_return_ambiguous` means an older shell returned a destination that already contained the same error. Exclude it from confirmed failures.
+- `desktop_sso_return_failed` means the callback carried another error, including a local cookie store failure (`SESSION_INSTALL_FAILED`) after a successful exchange.
 - `desktop_sso_timed_out` means the five-minute wait elapsed. A closed browser can
   also cause this. Cancelling or replacing an attempt does not count as a timeout.
 
@@ -242,7 +248,7 @@ Operators read recent events through server-side database/log tooling. For examp
 
 ```bash
 docker compose --env-file .env -f infra/compose/docker-compose.prod.yml exec postgres \
-  psql -U zeyluna -d zeyluna -c 'SELECT "createdAt", type, ip, "userId", "userAgent", metadata
+  psql -U rakazo -d rakazo -c 'SELECT "createdAt", type, ip, "userId", "userAgent", metadata
   FROM security_events ORDER BY "createdAt" DESC LIMIT 50'
 ```
 
@@ -302,7 +308,7 @@ GROUP BY 1, 2, bucket(<window>) HAVING count(*) > <failure_limit>;
 ```
 
 If a key may have been exposed, preserve the relevant events, isolate the affected workload
-and have the key owner revoke the key at the provider. Disconnecting it in Zeyluna AI only stops
+and have the key owner revoke the key at the provider. Disconnecting it in Rakazo only stops
 future use through that connection. Check provider usage, notify affected owners, and replace
 the key after securing the workload. Verify the new connection and review any further alerts.
 For a subscription, revoke the provider authorization and sign in again.
@@ -359,54 +365,54 @@ WHERE (c."security.event.type" LIKE 'credential.%'
 
 ## Host checks and alerts
 
-Monitoring is opt-in. Install `host-alert.py` as `/usr/local/sbin/zeyluna-host-alert` and
-`check-host.sh` as `/usr/local/sbin/zeyluna-host-check`, and `check-services.py` as
-`/usr/local/sbin/zeyluna-check-services` (all executable), then install the supplied host-check service
-and timer and enable `zeyluna-host-check.timer`. Checks run every five minutes and report low disk
+Monitoring is opt-in. Install `host-alert.py` as `/usr/local/sbin/rakazo-host-alert` and
+`check-host.sh` as `/usr/local/sbin/rakazo-host-check`, and `check-services.py` as
+`/usr/local/sbin/rakazo-check-services` (all executable), then install the supplied host-check service
+and timer and enable `rakazo-host-check.timer`. Checks run every five minutes and report low disk
 space, failed backups, a verified backup older than 36 hours, missing configured IPv4 SSH rules, or
 installed updates waiting for a reboot.
-To also check API and worker containers, set `ZEYLUNA_MONITOR_COMPOSE_PROJECT` in `backup.env` to
-the Compose project name (`zeyluna-prod` for production). The worker probe checks heartbeat and
+To also check API and worker containers, set `RAKAZO_MONITOR_COMPOSE_PROJECT` in `backup.env` to
+the Compose project name (`rakazo-prod` for production). The worker probe checks heartbeat and
 reconciliation freshness. Leave the variable unset if container monitoring is managed elsewhere.
 
-The dedicated-volume check is enabled only by `ZEYLUNA_BACKUP_REQUIRE_VOLUME=1` in `backup.env`.
+The dedicated-volume check is enabled only by `RAKAZO_BACKUP_REQUIRE_VOLUME=1` in `backup.env`.
 Identical alerts are suppressed for a day; recovery sends a separate notification.
 
 Alerts go to the system journal by default; no external service is required. For optional Slack
-delivery, create a root-only `/etc/zeyluna/alerts.json` containing
+delivery, create a root-only `/etc/rakazo/alerts.json` containing
 `{"slack_webhook":"https://hooks.slack.com/services/REPLACE/ME/SECRET"}`. Never commit this file.
-To notify immediately on backup failure, also install `zeyluna-backup-alert.service` and copy
-`infra/systemd/zeyluna-backup-alerts.conf.example` to
-`/etc/systemd/system/zeyluna-backup.service.d/alerts.conf`. Run `systemctl daemon-reload` after
+To notify immediately on backup failure, also install `rakazo-backup-alert.service` and copy
+`infra/systemd/rakazo-backup-alerts.conf.example` to
+`/etc/systemd/system/rakazo-backup.service.d/alerts.conf`. Run `systemctl daemon-reload` after
 installing units or drop-ins. The base backup service does not require the monitoring tools.
 
 ## Host audit trail
 
-`harden-host.sh` installs audit rules for writes to SSH keys, sudoers, accounts, `/etc/zeyluna`, the
+`harden-host.sh` installs audit rules for writes to SSH keys, sudoers, accounts, `/etc/rakazo`, the
 deployment's `.env`, `/usr/local/sbin`, systemd units, cron, and the Docker daemon config. A rule
 whose directory does not exist yet, such as the `.env` before the first clone, is skipped with a
 notice; rerun the script once it exists. Anyone with root can wipe local logs, so the record only
 helps once it has left the host.
 
-To ship it, create a root-only `/etc/zeyluna/audit-ship.env` and put the sink's token in
-`/etc/zeyluna/audit-ship.token`, then rerun `harden-host.sh`. Only then does it install `audit-ship.py`
-as `/usr/local/sbin/zeyluna-audit-ship` and enable `zeyluna-audit-ship.service`. The sink is any HTTPS
+To ship it, create a root-only `/etc/rakazo/audit-ship.env` and put the sink's token in
+`/etc/rakazo/audit-ship.token`, then rerun `harden-host.sh`. Only then does it install `audit-ship.py`
+as `/usr/local/sbin/rakazo-audit-ship` and enable `rakazo-audit-ship.service`. The sink is any HTTPS
 endpoint that accepts a JSON array of events with a bearer token, for example Axiom's
 `https://api.axiom.co/v1/datasets/<dataset>/ingest`.
 
 ```env
-ZEYLUNA_AUDIT_SINK_URL=https://ingest.example.com/v1/events
+RAKAZO_AUDIT_SINK_URL=https://ingest.example.com/v1/events
 # Optional: name the SSH keys you expect (fingerprints from `ssh-keygen -lf key.pub`).
-ZEYLUNA_AUDIT_KNOWN_KEYS=SHA256:replace-with-fingerprint=laptop SHA256:replace-with-fingerprint=ci
-# Optional: ZEYLUNA_AUDIT_TOKEN_FILE (default /etc/zeyluna/audit-ship.token), ZEYLUNA_AUDIT_HOST
-# (default: the hostname), and ZEYLUNA_AUDIT_HEARTBEAT_SECONDS (default 10800, three hours).
+RAKAZO_AUDIT_KNOWN_KEYS=SHA256:replace-with-fingerprint=laptop SHA256:replace-with-fingerprint=ci
+# Optional: RAKAZO_AUDIT_TOKEN_FILE (default /etc/rakazo/audit-ship.token), RAKAZO_AUDIT_HOST
+# (default: the hostname), and RAKAZO_AUDIT_HEARTBEAT_SECONDS (default 10800, three hours).
 ```
 
 Use a token that can only write to that one destination, so a compromised host cannot read or delete
 what it already sent. The shipper follows `/var/log/auth.log` and the audit log and sends `ssh.login`
 (with `key_name`, `unknown` for keys not listed), `ssh.failed`, `sudo.command`, `su`,
 `identity.change`, and `file.change` (with the rule's `watch` key and the changed `paths`), plus a
-`shipper.heartbeat` on start and every `ZEYLUNA_AUDIT_HEARTBEAT_SECONDS`. Every
+`shipper.heartbeat` on start and every `RAKAZO_AUDIT_HEARTBEAT_SECONDS`. Every
 event carries `event`, `host`, `source`, `message`, and `_time`. Offsets advance only after the sink
 accepts a batch, and failures retry with backoff, so events arrive at least once. On first start it
 ships the current auth log and starts the audit log at its end. With monitoring installed, the host

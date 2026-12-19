@@ -76,17 +76,22 @@ def assert_file_chooser_portals():
             return
         time.sleep(0.1)
     raise AssertionError(
-        f"file-chooser portal daemons not running: {', '.join(missing)}; see /tmp/zeyluna/portal.log and /tmp/zeyluna/portal-gtk.log"
+        f"file-chooser portal daemons not running: {', '.join(missing)}; see /tmp/rakazo/portal.log and /tmp/rakazo/portal-gtk.log"
     )
 
 
-def assert_browser_cookies(commands, bot):
+def assert_browser_cookies(commands, bot, path=None):
     pages = []
     for _ in range(100):
         try:
             with urlopen(f"http://127.0.0.1:{commands['debug' + bot]}/json/list", timeout=1) as response:
                 pages = json.load(response)
-            if any(f"bot_{bot}=saved" in page.get("title", "") for page in pages):
+            # Restored tabs can already have the cookie while the requested page is still opening.
+            if any(
+                page.get("url", "").endswith("/" + (path or bot))
+                and f"bot_{bot}=saved" in page.get("title", "")
+                for page in pages
+            ):
                 assert all(f"bot_{other}=saved" not in page.get("title", "") for page in pages for other in "abc" if other != bot), pages
                 return
         except OSError:
@@ -121,7 +126,7 @@ def main():
     assert b"101 Switching Protocols" in response, response
     old_targets = [
         line.split(": ", 1)[1].strip().split(":", 1)[1]
-        for file in Path("/tmp/zeyluna/desktop-targets").glob("*")
+        for file in Path("/tmp/rakazo/desktop-targets").glob("*")
         for line in file.read_text().splitlines()
         if line.startswith(("view-a: ", "control-a: "))
     ]
@@ -134,7 +139,7 @@ def main():
     login.write_text("preserved-after-browser-restart")
     # Reopen the same bot after Chromium stops, before any checkpoint/release.
     key = profile.name.removeprefix("chromium-bot-")
-    pid = int(Path(f"/tmp/zeyluna/browser-pid-{key}").read_text())
+    pid = int(Path(f"/tmp/rakazo/browser-pid-{key}").read_text())
     os.kill(pid, 15)
     for _ in range(100):
         if not Path(f"/proc/{pid}/cmdline").exists():
@@ -188,13 +193,13 @@ def main():
     run(commands, "ensureb")
     commands["readb"] = commands["openb"].replace("/b </dev/null", "/read </dev/null")
     run(commands, "readb")
-    assert_browser_cookies(commands, "b")
+    assert_browser_cookies(commands, "b", "read")
     run(commands, "stopb")
     run(commands, "stopc")
     run(commands, "ensurea")
     commands["reada"] = commands["opena"].replace("/a </dev/null", "/read </dev/null")
     run(commands, "reada")
-    assert_browser_cookies(commands, "a")
+    assert_browser_cookies(commands, "a", "read")
     assert login.read_text() == "preserved-after-browser-restart"
     run(commands, "opena")
     assert_browser_cookies(commands, "a")

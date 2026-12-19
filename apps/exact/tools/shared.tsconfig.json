@@ -8,7 +8,7 @@
     "rootDir": "../../../packages",
     "outDir": "../shared/.declarations",
     "paths": {
-      "@zeyluna/contracts": ["../../../packages/contracts/src/index.ts"]
+      "@rakazo/contracts": ["../../../packages/contracts/src/index.ts"]
     }
   },
   "files": [
@@ -65,7 +65,7 @@
     "../../../packages/core/src/agent-import/index.ts",
     "../../../packages/contracts/src/bots/bot.ts",
     "../../../packages/core/src/agent-import/document.ts",
-    "../../../packages/core/src/agent-import/zeyluna-export.ts",
+    "../../../packages/core/src/agent-import/rakazo-export.ts",
     "../../../packages/core/src/agent-import/selection.ts",
     "../../../packages/core/src/agent-import/setup.ts",
     "../../../packages/core/src/runs/tool-activity.ts",

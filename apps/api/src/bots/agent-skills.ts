@@ -6,10 +6,10 @@ import {
   MAX_SKILL_FILES_BYTES,
   renameSkillInRoutines,
   signalRenamedRoutines,
-} from "@zeyluna/adapters";
-import type { Actor, AgentSkill, AgentSkillSource } from "@zeyluna/contracts";
-import { UpdateAgentSkillInput } from "@zeyluna/contracts";
-import type { SkillSource } from "@zeyluna/core";
+} from "@rakazo/adapters";
+import type { Actor, AgentSkill, AgentSkillSource } from "@rakazo/contracts";
+import { UpdateAgentSkillInput } from "@rakazo/contracts";
+import type { SkillSource } from "@rakazo/core";
 import {
   buildSkillMd,
   ClientError,
@@ -17,11 +17,12 @@ import {
   isSkillReadOnly,
   mergeBuiltinSkills,
   parseSkillMd,
-} from "@zeyluna/core";
-import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   AVAILABILITY_SELECT,
   assertNameFreeWhereAvailable,
+  availableSkillsIn,
   IsolationError,
   isUniqueViolation,
   JsonObject,
@@ -30,14 +31,13 @@ import {
   Prisma,
   personalOrManagedOrganizationItemIn,
   personalOrOrganizationItemIn,
-  personalOrOrganizationItemListIn,
   readJsonColumn,
   requireManagedOrganizationId,
   runAsSystemInTransaction,
   spaceAvailability,
   TransactionConflictError,
   withTransactionRetry,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { z } from "zod";
 import { userAddedAvailability } from "../spaces/name-claims.js";
 import {
@@ -175,7 +175,7 @@ export function createAgentSkillsService(
 
   async function visible(actor: Actor, skillId: string, db: Prisma.TransactionClient = prisma) {
     const row = await db.agentSkill.findFirst({
-      where: { id: skillId, ...personalOrOrganizationItemIn(actor) },
+      where: { id: skillId, ...(await availableSkillsIn(db, actor)) },
       omit: { files: true },
       include: { availableIn: AVAILABILITY_SELECT },
     });
@@ -185,7 +185,7 @@ export function createAgentSkillsService(
 
   async function listAvailableRows(actor: Actor) {
     return prisma.agentSkill.findMany({
-      where: await personalOrOrganizationItemListIn(prisma, actor),
+      where: await availableSkillsIn(prisma, actor),
       omit: { files: true },
       include: { availableIn: AVAILABILITY_SELECT },
       orderBy: LIST_ORDER,
@@ -194,7 +194,7 @@ export function createAgentSkillsService(
 
   async function listAvailableRowsWithoutContent(actor: Actor) {
     const rows = await prisma.agentSkill.findMany({
-      where: await personalOrOrganizationItemListIn(prisma, actor),
+      where: await availableSkillsIn(prisma, actor),
       omit: { files: true, content: true },
       include: { availableIn: AVAILABILITY_SELECT },
       orderBy: LIST_ORDER,

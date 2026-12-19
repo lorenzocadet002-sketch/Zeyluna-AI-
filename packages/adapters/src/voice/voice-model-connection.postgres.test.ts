@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { OAuthCredential } from "@earendil-works/pi-ai";
-import { VoiceAccountError } from "@zeyluna/adapter-kit";
-import { asSystem, createDb, runAsTenant } from "@zeyluna/db";
+import { VoiceAccountError } from "@rakazo/adapter-kit";
+import { asSystem, createDb, runAsTenant } from "@rakazo/db";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { serializeModelSecret } from "../models/model-secret.js";
 import { EncryptedSecretStore } from "../secrets/secrets.js";
@@ -42,6 +42,9 @@ describePostgres("voice through a Grok sign-in (PostgreSQL contract)", () => {
     });
     await fixture.space.create({
       data: { id, organizationId: id, name: "Voice test", isDefault: true },
+    });
+    await fixture.member.create({
+      data: { id, organizationId: id, userId: id, role: "owner", createdAt: new Date() },
     });
     const credential: OAuthCredential = {
       type: "oauth",

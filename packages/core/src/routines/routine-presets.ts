@@ -9,7 +9,7 @@ export {
   ROUTINE_WATCH_MIN_MINUTES,
   routineEventTriggers,
   routineWatchNarrowable,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 export { wallClock, zonedDateTime } from "../primitives/time.js";
 export {
   applyMcpEventFilterEdits,

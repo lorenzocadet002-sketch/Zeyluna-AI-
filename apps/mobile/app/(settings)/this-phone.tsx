@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { APP_USAGE_TODAY } from "@zeyluna/contracts";
+import { APP_USAGE_TODAY } from "@rakazo/contracts";
 import { Alert, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {

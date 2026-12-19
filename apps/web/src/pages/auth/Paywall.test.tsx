@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { i18n } from "@lingui/core";
-import { flush } from "@zeyluna/core/test-async";
+import { flush } from "@rakazo/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -30,7 +30,7 @@ vi.mock("./Auth", () => ({
     onSubmit: (event: { preventDefault: () => void }) => void;
   }) => <form onSubmit={(event) => onSubmit(event)}>{children}</form>,
 }));
-vi.mock("@zeyluna/ui-web", () => {
+vi.mock("@rakazo/ui-web", () => {
   const Button = ({
     variant: _variant,
     size: _size,
@@ -125,6 +125,7 @@ it.each([
     call: pinned.purchaseCredits,
   },
 ])("sends the $name plan choice to the space whose prices it shows", async (variant) => {
+  vi.stubGlobal("rakazoDesktop", {});
   const page = await renderPaywall({
     funding: null,
     canManage: true,
@@ -135,6 +136,7 @@ it.each([
     ...variant.status,
   });
   await page.click(`button[aria-label="${variant.label}"]`);
+  expect(variant.call).toHaveBeenCalledWith(expect.objectContaining({ client: "desktop" }));
   expect(variant.call).toHaveBeenCalledTimes(1);
   expect(Object.values(selected).every((call) => call.mock.calls.length === 0)).toBe(true);
   page.cleanup();

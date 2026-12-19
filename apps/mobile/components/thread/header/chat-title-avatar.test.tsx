@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
 import { act, createElement } from "react";
@@ -148,8 +147,8 @@ it("draws an ordinary avatar static while its bot writes, so it stays a picture"
   expect(avatar()?.getAttribute("data-motion")).toBe("static");
 });
 
-it("draws a Zeyluna AI logo avatar static while its bot writes, so its clock never starts", () => {
-  const logoBot = { ...helper, color: "#10B981", avatarSet: "zeyluna" } as MobileBot;
+it("draws a Rakazo logo avatar static while its bot writes, so its clock never starts", () => {
+  const logoBot = { ...helper, color: "#10B981", avatarSet: "rakazo" } as MobileBot;
   setSearchInbox([space("space-1", [logoBot], true)]);
   render(undefined, { status: "running", composing: true });
   expect(avatar()?.getAttribute("data-motion")).toBe("static");

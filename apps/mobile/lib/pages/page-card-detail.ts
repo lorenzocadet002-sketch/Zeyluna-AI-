@@ -1,4 +1,4 @@
-import type { PageDetail } from "@zeyluna/contracts";
+import type { PageDetail } from "@rakazo/contracts";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAppForeground } from "../platform/app-foreground";

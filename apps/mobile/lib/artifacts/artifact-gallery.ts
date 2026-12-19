@@ -1,5 +1,5 @@
-import type { MessageBlock } from "@zeyluna/contracts";
-import { artifactPreviewKind } from "@zeyluna/contracts";
+import type { MessageBlock } from "@rakazo/contracts";
+import { artifactPreviewKind } from "@rakazo/contracts";
 import { isInlineImageMimeType } from "../messages/inline-image";
 
 export type ArtifactGalleryItem = {

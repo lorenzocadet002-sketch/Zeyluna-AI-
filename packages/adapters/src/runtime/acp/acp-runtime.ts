@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -12,9 +11,10 @@ import type {
   AgentRunRequest,
   AgentRuntime,
   AgentRuntimeEvent,
-} from "@zeyluna/adapter-kit";
-import { abortableDelay, pollUntil } from "@zeyluna/core";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { DEFAULT_THINKING_LEVEL } from "@rakazo/contracts";
+import { abortableDelay, clampCatalogThinkingLevel, pollUntil } from "@rakazo/core";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import { isTerminatingReplyResult, terminatingReplyText } from "../../approvals/approval-effect.js";
 import { cliEnv, privateFolder } from "../../cli-models/cli-process.js";
 import type { PersonalCliAccessCheck } from "../../cli-models/personal-access.js";
@@ -36,6 +36,11 @@ import { fallbackSystemPrompt } from "../runtime.prompt.js";
 import type { AcpAgentDescriptor } from "./acp-agent.js";
 import type { AcpConnection } from "./acp-connection.js";
 import { AcpRequestError, startAcpAgent } from "./acp-connection.js";
+import {
+  extractAcpThinkingLevels,
+  findAcpConfigOption,
+  flattenAcpOptionValues,
+} from "./acp-probe.js";
 import type { AgentSession } from "./acp-sessions.js";
 import {
   claimSession,
@@ -50,8 +55,8 @@ import {
 import { contentHash, turnText } from "./acp-turn.js";
 import { unknownToolText } from "./acp-turn.prompt.js";
 
-/** The MCP server name the CLI sees Zeyluna AI's tools under. */
-export const ACP_TOOL_SERVER = "zeyluna";
+/** The MCP server name the CLI sees Rakazo's tools under. */
+export const ACP_TOOL_SERVER = "rakazo";
 
 /**
  * A CLI-run bot has one model, the CLI's, so there is no separate computer mode to switch into:
@@ -71,11 +76,15 @@ const MAX_REMEMBERED_REPLIES = 200;
 /** How long a turn that ends early waits for the CLI to settle its cancelled prompt. */
 const CANCEL_GRACE_MS = 3_000;
 
-const agentFolder = privateFolder("zeyluna-agent-cli", false);
+const agentFolder = privateFolder("rakazo-agent-cli", false);
 
 let toolHostModels: Models | undefined;
 
 type Update = Record<string, unknown>;
+
+type SessionOwner = "chat" | "routine" | "helper" | "parallel";
+type SessionRetention = "temporary" | "cached" | "dropped";
+type TurnProgress = "preparing" | "sent" | "acknowledged" | "completed";
 
 interface AcpAgentRuntimeOptions {
   accessCheck?: PersonalCliAccessCheck;
@@ -84,9 +93,9 @@ interface AcpAgentRuntimeOptions {
 /**
  * Runs the turns of the deployment model `descriptor` names through that agent CLI over the Agent
  * Client Protocol; every other model keeps running on `fallback`. The CLI runs the bot's loop with
- * its own tools off: it gets Zeyluna AI's instructions as its system prompt and Zeyluna AI's tools through
- * a loopback MCP endpoint, where each call runs the way any Zeyluna AI tool call runs, approvals and
- * pauses included. Zeyluna AI stores and shows the chat as it does for any bot.
+ * its own tools off: it gets Rakazo's instructions as its system prompt and Rakazo's tools through
+ * a loopback MCP endpoint, where each call runs the way any Rakazo tool call runs, approvals and
+ * pauses included. Rakazo stores and shows the chat as it does for any bot.
  */
 export function acpAgentRuntime(
   fallback: AgentRuntime,
@@ -160,7 +169,7 @@ export function acpAgentRuntime(
   return runtime;
 }
 
-/** The CLI used a tool of its own, which Zeyluna AI keeps off. */
+/** The CLI used a tool of its own, which Rakazo keeps off. */
 class OwnToolUseError extends Error {}
 
 class TurnAborted extends Error {}
@@ -175,7 +184,7 @@ async function runAcpTurn(
 ): Promise<void> {
   const refusal = options.accessCheck
     ? await options.accessCheck()
-    : `${descriptor.label} runs only inside the Zeyluna AI API and worker.`;
+    : `${descriptor.label} runs only inside the Rakazo API and worker.`;
   if (refusal) throw new Error(refusal);
   signal.throwIfAborted();
 
@@ -189,8 +198,7 @@ async function runAcpTurn(
   // A routine beside the chat reads only its recent messages, so it neither needs nor grows the
   // chat's session. It keeps one of its own for its run only while it waits for approval.
   const besideChat = request.recentRoutineHistory === true;
-  let routineSession: AgentSession | undefined;
-  let waitsForApproval = () => false;
+  let routine: { session: AgentSession; host: ToolHost } | undefined;
   const key = besideChat
     ? sessionKey(descriptor.id, request.botId, `${request.threadId}:${request.runId}`)
     : chatKey;
@@ -199,27 +207,20 @@ async function runAcpTurn(
     createHash("sha256").update(`${descriptor.id}\0${request.botId}`).digest("hex").slice(0, 24),
   );
   await mkdir(cwd, { recursive: true, mode: 0o700 });
-  const files = await mkdtemp(join(tmpdir(), "zeyluna-agent-cli-turn-"));
+  const files = await mkdtemp(join(tmpdir(), "rakazo-agent-cli-turn-"));
 
   const toolBudget = toolCallBudgetFor(request.runId, 0);
   let connection: AcpConnection | undefined;
   let closeToolServer: (() => Promise<void>) | undefined;
   let sessionId: string | undefined;
   let cancelled = false;
-  /** The prompt the CLI is still answering, if the turn ends before it does. */
-  let inFlight: Promise<Update> | undefined;
-  let sentPrompt = false;
-  let replied = false;
+  const turnState: { progress: TurnProgress; inFlight?: Promise<Update> } = {
+    progress: "preparing",
+  };
   let replyText = "";
-  /** A session this turn started, and whether the chat kept it; one it did not keep is removed. */
-  let createdSession = false;
-  let cachedSession = false;
-  /** The chat's session this turn stopped using, which is removed like a helper's. */
-  let droppedSession = false;
+  let retention: SessionRetention = "temporary";
   /** The final reply a tool that ends the turn carries. */
   let terminatedReply: string | undefined;
-  /** The CLI reported something about the new message, so it has it. */
-  let promptHeard = false;
   let violation: Error | undefined;
   /** How the CLI removes a session, where it can. */
   let endSession: string | undefined;
@@ -230,17 +231,22 @@ async function runAcpTurn(
   };
   // Two turns of one chat at once (a group chat can run several) must not share a session: the
   // second gets one of its own from the chat history, removed afterwards like a helper's.
-  const ownsChatSession = !oneShot && claimSession(key);
+  const owner: SessionOwner = oneShot
+    ? "helper"
+    : !claimSession(key)
+      ? "parallel"
+      : besideChat
+        ? "routine"
+        : "chat";
+  const claimed = owner === "chat" || owner === "routine";
   // Taken as the turn starts: only replies written before then can be in its history.
-  const includeOwnReplies = ownsChatSession && takeReplyElsewhere(key);
-  const disposable = !ownsChatSession;
-  const known = ownsChatSession ? findSession(key) : undefined;
+  const includeOwnReplies = claimed && takeReplyElsewhere(key);
+  const known = claimed ? findSession(key) : undefined;
   // The model the CLI runs must see images too: a separate computer-use model, which a run may also
   // have, is not one this runtime switches to.
   const seesImages = agentCliModelSeesImages(descriptor, request.model.id);
   try {
     const host = toolHost(request, context, signal, push, cancelTurn, toolBudget);
-    waitsForApproval = () => host.pausePending;
     const agentTools = toAgentTools(
       request.tools.filter(
         (tool) => !(seesImages ? MODE_SWITCH_TOOLS : SCREEN_TOOLS).has(tool.name),
@@ -257,7 +263,7 @@ async function runAcpTurn(
     let thinking = false;
     let replaying = false;
 
-    // One call at a time, as Zeyluna AI's tools expect where one call can change what the next acts on
+    // One call at a time, as Rakazo's tools expect where one call can change what the next acts on
     // or pause the turn.
     let toolsDone: Promise<unknown> = Promise.resolve();
     const callTool = (name: string, args: Record<string, unknown>): Promise<CallToolResult> => {
@@ -308,7 +314,7 @@ async function runAcpTurn(
 
     const refuse = (reason: string) => {
       violation ??= new OwnToolUseError(
-        `${descriptor.label} tried to use its own tools (${reason}), which Zeyluna AI keeps off. The turn was stopped.`,
+        `${descriptor.label} tried to use its own tools (${reason}), which Rakazo keeps off. The turn was stopped.`,
       );
       cancelTurn();
       // After any answer the agent is owed has gone out.
@@ -349,7 +355,7 @@ async function runAcpTurn(
             : typeof update.name === "string"
               ? update.name
               : undefined;
-          // Every call the CLI reports must be one of Zeyluna AI's; anything else means its own
+          // Every call the CLI reports must be one of Rakazo's; anything else means its own
           // tools were not off after all.
           if (update.sessionUpdate === "tool_call" || name !== undefined) {
             if (!name || !ownToolCalls.has(name)) refuse(name ?? "an unnamed tool");
@@ -388,7 +394,7 @@ async function runAcpTurn(
       {
         onNotification(method, params) {
           if (method === "session/update" && params.sessionId === sessionId) {
-            if (inFlight) promptHeard = true;
+            if (turnState.inFlight) turnState.progress = "acknowledged";
             const update = params.update;
             if (update && typeof update === "object") onUpdate(update as Update);
           }
@@ -398,7 +404,7 @@ async function runAcpTurn(
             if (
               !sessionId ||
               params.sessionId !== sessionId ||
-              !inFlight ||
+              !turnState.inFlight ||
               cancelled ||
               signal.aborted ||
               violation
@@ -481,11 +487,12 @@ async function runAcpTurn(
         if (sessionCapabilities.resume) {
           opened = await step(agent.request<Update>("session/resume", resume));
         } else {
-          // Loading replays the session's history as updates; Zeyluna AI already shows it.
+          // Loading replays the session's history as updates; Rakazo already shows it.
           replaying = true;
           opened = await step(agent.request<Update>("session/load", resume));
         }
         sessionId = session.id;
+        retention = "cached";
       } catch (error) {
         // The CLI no longer has the session; anything else ends the turn.
         if (!isMissingSession(error, descriptor)) throw error;
@@ -507,10 +514,24 @@ async function runAcpTurn(
         throw new Error(`${descriptor.label} did not start a session.`);
       }
       sessionId = opened.sessionId;
-      createdSession = true;
     }
     const activeSessionId = sessionId!;
-    await selectModel(agent, activeSessionId, opened, request.model.id, descriptor, step);
+    const configOptions = await selectModel(
+      agent,
+      activeSessionId,
+      opened,
+      request.model.id,
+      descriptor,
+      step,
+    );
+    await selectThinkingLevel(
+      agent,
+      activeSessionId,
+      configOptions,
+      request.model.thinkingLevel,
+      request.model.reasoning,
+      step,
+    );
 
     const fresh = !session;
     const current: AgentSession = session ?? {
@@ -538,10 +559,10 @@ async function runAcpTurn(
       });
     }
     current.usedAt = Date.now();
-    if (besideChat) routineSession = current;
-    else if (ownsChatSession) {
+    if (besideChat) routine = { session: current, host };
+    else if (owner === "chat") {
       keepSession(key, current);
-      cachedSession = true;
+      retention = "cached";
     }
 
     const send = async (prompt: Update[]) => {
@@ -549,15 +570,16 @@ async function runAcpTurn(
         sessionId: activeSessionId,
         prompt,
       });
-      inFlight = prompting;
-      sentPrompt = true;
+      turnState.inFlight = prompting;
+      // Follow-up prompts for shell results do not reset acknowledgement of the message.
+      if (turnState.progress === "preparing") turnState.progress = "sent";
       try {
         return await step(prompting);
       } catch (error) {
         if (violation) throw violation;
         throw error;
       } finally {
-        if (inFlight === prompting) inFlight = undefined;
+        if (turnState.inFlight === prompting) turnState.inFlight = undefined;
       }
     };
     let response = await send(turn.blocks);
@@ -590,7 +612,7 @@ async function runAcpTurn(
         `${descriptor.label} reached its limit of steps in one turn before it finished.`,
       );
     }
-    // Only a finished turn, or one Zeyluna AI cancelled itself, is complete.
+    // Only a finished turn, or one Rakazo cancelled itself, is complete.
     if (stopReason !== "end_turn" && !(stopReason === "cancelled" && cancelled)) {
       throw new Error(`${descriptor.label} stopped the turn before it finished.`);
     }
@@ -617,7 +639,7 @@ async function runAcpTurn(
       push({ type: "text", text });
       replyText += text;
     }
-    replied = true;
+    turnState.progress = "completed";
     // So the chat's session can tell its own replies from those written elsewhere.
     if (replyText.trim()) {
       current.replies.add(contentHash(replyText.trim()));
@@ -629,21 +651,18 @@ async function runAcpTurn(
     // Helpers read the answer from here.
     push(replyText.trim() ? { type: "done", text: replyText } : { type: "done" });
   } catch (error) {
-    if (error instanceof TurnAborted || (signal.aborted && !violation)) {
-      // Stopped before the CLI said anything about the new message: it may never have received
-      // it, so the next turn starts over from the chat rather than skip what it was sent.
-      if (ownsChatSession && sentPrompt && !promptHeard) {
-        forgetSession(key);
-        droppedSession = true;
-      }
-      return;
-    }
-    // A failed turn may have left the session short of what it was sent, so the next turn
-    // starts over from the chat. A helper never used the chat's session.
-    if (ownsChatSession && sentPrompt) {
+    const aborted = error instanceof TurnAborted || (signal.aborted && !violation);
+    // A failed prompt can leave the CLI short of the chat history. On cancellation an update
+    // confirms it received the message, so that session can still continue.
+    if (
+      claimed &&
+      turnState.progress !== "preparing" &&
+      (!aborted || turnState.progress === "sent")
+    ) {
       forgetSession(key);
-      droppedSession = true;
+      retention = "dropped";
     }
+    if (aborted) return;
     if (violation) throw violation;
     if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
       throw new Error(descriptor.notInstalled);
@@ -660,29 +679,32 @@ async function runAcpTurn(
     throw error;
   } finally {
     if (besideChat) {
-      if (routineSession && waitsForApproval()) {
-        keepSession(key, routineSession);
-        cachedSession = true;
+      if (routine?.host.pausePending) {
+        keepSession(key, routine.session);
+        if (claimed && retention !== "dropped") retention = "cached";
       } else {
         forgetSession(key);
-        droppedSession = true;
+        retention = "dropped";
       }
     }
     releaseToolCallBudget(request.runId, false);
     // A turn that ended before sending its message leaves the note for the next one.
-    if (includeOwnReplies && !sentPrompt) noteReplyElsewhere(key);
+    if (includeOwnReplies && turnState.progress === "preparing") noteReplyElsewhere(key);
     // A turn beside the chat's own wrote a reply its session never saw; the next turn sends it.
     // A routine may have written to the chat, an approval card say, even when it never replied.
-    if ((besideChat && sentPrompt) || (replied && !ownsChatSession && !oneShot)) {
+    if (
+      (besideChat && turnState.progress !== "preparing") ||
+      (owner === "parallel" && turnState.progress === "completed")
+    ) {
       noteReplyElsewhere(chatKey);
     }
     if (connection) {
       // Give a cancelled turn a moment to settle so the CLI saves the session cleanly.
-      if (inFlight && sessionId) {
+      if (turnState.inFlight && sessionId) {
         if (!cancelled) connection.notify("session/cancel", { sessionId });
         const grace = new AbortController();
         const settled = await Promise.race([
-          bestEffort("Settle the agent CLI's cancelled prompt", inFlight),
+          bestEffort("Settle the agent CLI's cancelled prompt", turnState.inFlight),
           abortableDelay(CANCEL_GRACE_MS, grace.signal),
         ]);
         grace.abort();
@@ -693,11 +715,7 @@ async function runAcpTurn(
         );
       }
       // A helper's or a parallel turn's session, or one never kept, is removed however the turn ended.
-      if (
-        (disposable || droppedSession || (createdSession && !cachedSession)) &&
-        sessionId &&
-        endSession
-      ) {
+      if (retention !== "cached" && sessionId && endSession) {
         const ending = bestEffort(
           "Remove the agent CLI's helper session",
           connection.request(endSession, { sessionId }),
@@ -710,7 +728,7 @@ async function runAcpTurn(
     }
     await closeToolServer?.();
     // Only once the CLI is gone may the chat's next turn continue its session.
-    if (ownsChatSession) releaseSession(key);
+    if (claimed) releaseSession(key);
     await bestEffort(
       "Remove the agent CLI's turn files",
       rm(files, { recursive: true, force: true }),
@@ -784,35 +802,52 @@ async function selectModel(
   modelId: string,
   descriptor: AcpAgentDescriptor,
   step: <T>(work: Promise<T>) => Promise<T>,
-): Promise<void> {
-  const options = Array.isArray(opened?.configOptions) ? (opened.configOptions as Update[]) : [];
-  const choice = options.find((option) => option.category === "model" || option.id === "model");
+): Promise<unknown> {
+  const choice = findAcpConfigOption(opened?.configOptions, "model");
   // Running on whatever the CLI defaults to would spend the plan on a model nobody chose.
   if (!choice) throw new Error(`${descriptor.label} offers no model choice for its sessions.`);
-  if (choice.currentValue === modelId) return;
-  const values = flattenValues(choice.options);
+  if (choice.currentValue === modelId) return opened?.configOptions;
+  const values = flattenAcpOptionValues(choice.options);
   if (values.length && !values.includes(modelId)) {
     throw new Error(
       `${descriptor.label} on this server has no model "${modelId}". Set PI_DEFAULT_MODEL to one of: ${values.slice(0, 20).join(", ")}${values.length > 20 ? `, and ${values.length - 20} more the CLI lists` : ""}.`,
     );
   }
-  await step(
-    agent.request("session/set_config_option", {
+  const updated = await step(
+    agent.request<Update>("session/set_config_option", {
       sessionId,
       configId: choice.id,
       value: modelId,
     }),
   );
+  // Only trust configOptions returned for the newly selected model; never reuse the prior model's.
+  return Array.isArray(updated?.configOptions) ? updated.configOptions : undefined;
 }
 
-function flattenValues(options: unknown): string[] {
-  if (!Array.isArray(options)) return [];
-  return options.flatMap((option: Update) =>
-    Array.isArray(option?.options)
-      ? flattenValues(option.options)
-      : typeof option?.value === "string"
-        ? [option.value]
-        : [],
+/** Sets the session's thinking effort when the CLI exposes a `thought_level` config option. */
+async function selectThinkingLevel(
+  agent: AcpConnection,
+  sessionId: string,
+  configOptions: unknown,
+  thinkingLevel: AgentRunRequest["model"]["thinkingLevel"],
+  reasoning: AgentRunRequest["model"]["reasoning"],
+  step: <T>(work: Promise<T>) => Promise<T>,
+): Promise<void> {
+  const choice = findAcpConfigOption(configOptions, "thought_level");
+  if (!choice || typeof choice.id !== "string") return;
+  const values = extractAcpThinkingLevels(configOptions);
+  if (values.length === 0) return;
+  const requested = thinkingLevel ?? (reasoning === false ? "off" : DEFAULT_THINKING_LEVEL);
+  const target = values.includes(requested)
+    ? requested
+    : clampCatalogThinkingLevel(requested, values);
+  if (!target || choice.currentValue === target) return;
+  await step(
+    agent.request("session/set_config_option", {
+      sessionId,
+      configId: choice.id,
+      value: target,
+    }),
   );
 }
 

@@ -1,4 +1,4 @@
-import type { AvatarWardrobe } from "@zeyluna/contracts";
+import type { AvatarWardrobe } from "@rakazo/contracts";
 import { ellipse, line, pair, path as svgPath } from "./avatar-svg.js";
 
 const ink = "#211c30",

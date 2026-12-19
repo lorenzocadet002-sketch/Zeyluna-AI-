@@ -1,5 +1,5 @@
-import { SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
-import * as adapters from "@zeyluna/adapters";
+import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
+import * as adapters from "@rakazo/adapters";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   availableModel,

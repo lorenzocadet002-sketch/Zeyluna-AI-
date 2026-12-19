@@ -1,18 +1,17 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type {
   AccountSecurity,
   AuthCapabilities,
   SignupAttribution,
   SIGNUP_SURFACE_HEADER as SignupSurfaceHeader,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   EXACT_SIGN_IN_CALLBACK_URL,
   signInProviderGroups,
   signInProviders,
-} from "@zeyluna/contracts/auth";
-import { parseLabs } from "@zeyluna/contracts/labs";
-import { signupRequiresEmailVerification } from "@zeyluna/core/signup-policy";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+} from "@rakazo/contracts/auth";
+import { parseLabs } from "@rakazo/contracts/labs";
+import { signupRequiresEmailVerification } from "@rakazo/core/signup-policy";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import * as z from "zod";
 import type { Result, Sources, Storage, Store } from "../../app.contract.d.ts";
 import {
@@ -314,8 +313,8 @@ const SIGN_IN_ERRORS: Record<string, string> = {
   account_not_linked: "Sign in with your password first, then link this account in settings.",
 };
 
-// Exact bundles only types from @zeyluna/contracts; typing the literal against it keeps them in step.
-const SIGNUP_SURFACE_HEADER: typeof SignupSurfaceHeader = "x-zeyluna-signup-surface";
+// Exact bundles only types from @rakazo/contracts; typing the literal against it keeps them in step.
+const SIGNUP_SURFACE_HEADER: typeof SignupSurfaceHeader = "x-rakazo-signup-surface";
 
 /** The sign-up surface the server records, as web and mobile send it. */
 function signupSurface(platform: string): NonNullable<SignupAttribution["surface"]> {
@@ -398,7 +397,7 @@ function sameSession(store: Store, base: string, token: string): boolean {
 }
 
 export const IDENTITY_SIGN_IN_UNAVAILABLE =
-  "Open Zeyluna AI Exact on iPhone or Mac to confirm your identity.";
+  "Open Rakazo Exact on iPhone or Mac to confirm your identity.";
 
 export function supportsIdentitySignIn(platform: string): boolean {
   return platform === "ios" || platform === "macos";

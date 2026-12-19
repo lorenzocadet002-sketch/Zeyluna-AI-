@@ -4,11 +4,11 @@ import type {
   SpacePolicy,
   SpacePolicyView,
   SpaceToolKind,
-} from "@zeyluna/contracts";
-import { canonicalPiProviderId, spaceToolKey } from "@zeyluna/contracts";
-import { ClientError, installedPluginParts } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { isSpaceOwner, readSpacePolicy, runAsSystem, sharingOrganizationId } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import { canonicalPiProviderId, spaceToolKey } from "@rakazo/contracts";
+import { ClientError, installedPluginParts } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { isSpaceOwner, readSpacePolicy, runAsSystem, sharingOrganizationId } from "@rakazo/db";
 import { installConfig } from "../integrations/plugin-installs.js";
 
 type Scope = Pick<Actor, "spaceId" | "userId">;

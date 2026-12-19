@@ -1,9 +1,9 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { CapabilityInstall, McpServer, McpServerConnection } from "@zeyluna/contracts";
-import { mcpServerConnection, mcpServerNeedsSignIn } from "@zeyluna/contracts";
-import { mcpPresetSite } from "@zeyluna/core";
-import { mcpServerStatusLabel } from "@zeyluna/i18n/plugin-catalog";
+import type { CapabilityInstall, McpServer, McpServerConnection } from "@rakazo/contracts";
+import { mcpServerConnection, mcpServerNeedsSignIn } from "@rakazo/contracts";
+import { mcpPresetSite } from "@rakazo/core";
+import { mcpServerStatusLabel } from "@rakazo/i18n/plugin-catalog";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";

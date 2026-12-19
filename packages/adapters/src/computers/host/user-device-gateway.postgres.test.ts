@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
-import type { PrismaClient } from "@zeyluna/db";
-import { asSystem, createDb, installSecurityEventStore } from "@zeyluna/db";
+import type { PrismaClient } from "@rakazo/db";
+import { asSystem, createDb, installSecurityEventStore } from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { UserDeviceSocket } from "./user-device-gateway.js";
 import {

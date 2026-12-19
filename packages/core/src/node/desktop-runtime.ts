@@ -1,7 +1,15 @@
 import { createHash } from "node:crypto";
 import { isIPv4 } from "node:net";
 import path from "node:path";
+import { shellQuote } from "../primitives/shell-quote.js";
+
+export { shellQuote } from "../primitives/shell-quote.js";
+
+export { optionalBrowserCache } from "./browser-launch.js";
+
+import { assignedBrowserProfiles, browserExecLines } from "./browser-launch.js";
 import { browserReadyCommand } from "./browser-ready.js";
+import { controlX11vncLines } from "./control-x11vnc.js";
 import { TERMINAL_SERVER_PROGRAM } from "./terminal-server.js";
 // Each live Chrome needs a private debugger port. This is the TCP address-space
 // boundary, not a product limit on bots or saved browser profiles.
@@ -16,7 +24,7 @@ export const BROWSER_APPLICATIONS = new Set([
   "firefox",
   "google-chrome",
   "google-chrome-stable",
-  "zeyluna-browser",
+  "rakazo-browser",
 ]);
 export interface DesktopEnvironment {
   homeDir: string;
@@ -28,21 +36,21 @@ export interface DesktopEnvironment {
   bindHost?: string;
 }
 export const DEFAULT_DESKTOP_ENV: DesktopEnvironment = {
-  homeDir: "/home/zeyluna",
-  workspaceDir: "/home/zeyluna",
-  browserProfilesDir: "/home/zeyluna/.browser-profiles",
+  homeDir: "/home/rakazo",
+  workspaceDir: "/home/rakazo",
+  browserProfilesDir: "/home/rakazo/.browser-profiles",
   displayStart: 1,
   bindHost: "127.0.0.1",
   preservePrimaryDisplay: true,
 };
 /** Rebuildable tool caches live outside the saved home. Tools create these under /tmp. */
 export const COMPUTER_CACHE_ENV = {
-  XDG_CACHE_HOME: "/tmp/zeyluna-cache/xdg",
-  npm_config_cache: "/tmp/zeyluna-cache/npm",
-  PIP_CACHE_DIR: "/tmp/zeyluna-cache/pip",
-  PLAYWRIGHT_BROWSERS_PATH: "/tmp/zeyluna-cache/ms-playwright",
-  UV_CACHE_DIR: "/tmp/zeyluna-cache/uv",
-  GOMODCACHE: "/tmp/zeyluna-cache/go-mod",
+  XDG_CACHE_HOME: "/tmp/rakazo-cache/xdg",
+  npm_config_cache: "/tmp/rakazo-cache/npm",
+  PIP_CACHE_DIR: "/tmp/rakazo-cache/pip",
+  PLAYWRIGHT_BROWSERS_PATH: "/tmp/rakazo-cache/ms-playwright",
+  UV_CACHE_DIR: "/tmp/rakazo-cache/uv",
+  GOMODCACHE: "/tmp/rakazo-cache/go-mod",
 };
 
 function gatewayHost(host = "127.0.0.1") {
@@ -105,9 +113,6 @@ function quoteLayout(value: string) {
     .map((part) => (/^\$\{desktop_[a-z_]+\}$/.test(part) ? `"${part}"` : shellQuote(part)))
     .join("");
 }
-export function shellQuote(value: string) {
-  return `'${value.replaceAll("'", `'"'"'`)}'`;
-}
 
 function browserKeyForScreen(screenId: string) {
   return createHash("sha256").update(screenId).digest("hex").slice(0, 32);
@@ -118,7 +123,7 @@ export function browserProfilePathForScreen(screenId: string, env = DEFAULT_DESK
 }
 
 function browserPidPathForScreen(screenId: string) {
-  return `/tmp/zeyluna/browser-pid-${browserKeyForScreen(screenId)}`;
+  return `/tmp/rakazo/browser-pid-${browserKeyForScreen(screenId)}`;
 }
 
 function browserRunningFunction(profile: string, pidFile: string) {
@@ -184,7 +189,7 @@ function browserRunningFunction(profile: string, pidFile: string) {
 }
 
 export function browserLauncherPath(displayNumber: number | string) {
-  return `/tmp/zeyluna/browser-launch-${displayNumber}`;
+  return `/tmp/rakazo/browser-launch-${displayNumber}`;
 }
 
 // Bookworm installs the portal backends as flat files. Same paths as the boot script.
@@ -193,12 +198,12 @@ const DESKTOP_PORTAL_GTK = "/usr/libexec/xdg-desktop-portal-gtk";
 
 function screenSessionPaths(displayNumber: string) {
   return {
-    bus: `/tmp/zeyluna/dbus-session-${displayNumber}`,
-    dbusPid: `/tmp/zeyluna/dbus-pid-${displayNumber}`,
-    portalPid: `/tmp/zeyluna/portal-pid-${displayNumber}`,
-    gtkPid: `/tmp/zeyluna/portal-gtk-pid-${displayNumber}`,
-    portalLog: `/tmp/zeyluna/portal-${displayNumber}.log`,
-    gtkLog: `/tmp/zeyluna/portal-gtk-${displayNumber}.log`,
+    bus: `/tmp/rakazo/dbus-session-${displayNumber}`,
+    dbusPid: `/tmp/rakazo/dbus-pid-${displayNumber}`,
+    portalPid: `/tmp/rakazo/portal-pid-${displayNumber}`,
+    gtkPid: `/tmp/rakazo/portal-gtk-pid-${displayNumber}`,
+    portalLog: `/tmp/rakazo/portal-${displayNumber}.log`,
+    gtkLog: `/tmp/rakazo/portal-gtk-${displayNumber}.log`,
   };
 }
 
@@ -395,27 +400,27 @@ function browserSessionBusLines(index: number | undefined, env: DesktopEnvironme
   if (index === 0) {
     return [
       // biome-ignore lint/suspicious/noTemplateCurlyInString: generated shell parameter expansion
-      'if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -r /tmp/zeyluna/dbus-session ]; then . /tmp/zeyluna/dbus-session; fi',
+      'if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -r /tmp/rakazo/dbus-session ]; then . /tmp/rakazo/dbus-session; fi',
     ];
   }
   if (index === undefined) {
     return [
       `if [ "$desktop_display" = "${env.displayStart}" ]; then`,
       // biome-ignore lint/suspicious/noTemplateCurlyInString: generated shell parameter expansion
-      '  if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -r /tmp/zeyluna/dbus-session ]; then . /tmp/zeyluna/dbus-session; fi',
+      '  if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -r /tmp/rakazo/dbus-session ]; then . /tmp/rakazo/dbus-session; fi',
       "else",
-      "  screen_bus=/tmp/zeyluna/dbus-session-$desktop_display",
+      "  screen_bus=/tmp/rakazo/dbus-session-$desktop_display",
       '  if [ -r "$screen_bus" ]; then . "$screen_bus"; else unset DBUS_SESSION_BUS_ADDRESS; fi',
       "  unset screen_bus",
       "fi",
     ];
   }
-  const bus = `/tmp/zeyluna/dbus-session-${env.displayStart + index}`;
+  const bus = `/tmp/rakazo/dbus-session-${env.displayStart + index}`;
   return [`if [ -r ${bus} ]; then . ${bus}; else unset DBUS_SESSION_BUS_ADDRESS; fi`];
 }
 
 function browserEgressPath(screenId: string) {
-  return `/tmp/zeyluna/browser-egress-${browserKeyForScreen(screenId)}`;
+  return `/tmp/rakazo/browser-egress-${browserKeyForScreen(screenId)}`;
 }
 
 function clearBrowserEgressCommand(screenId: string, keepLease = false) {
@@ -429,7 +434,7 @@ function clearBrowserEgressCommand(screenId: string, keepLease = false) {
       ? `  egress_lease=$(sed -n '1p' ${file}); printf '%s\\n' "$egress_lease" >${file}`
       : `  rm -f -- ${file}`,
     '  if [ -n "$egress_pid" ] && [ -n "$egress_instance" ]; then',
-    '    zeyluna-browser-egress --stop "$egress_pid" "$egress_instance" 2>/dev/null || true',
+    '    rakazo-browser-egress --stop "$egress_pid" "$egress_instance" 2>/dev/null || true',
     "  fi",
     "fi",
   ].join("\n");
@@ -449,20 +454,17 @@ function browserLauncherCommand(
       ? // biome-ignore lint/suspicious/noTemplateCurlyInString: generated shell parameter expansion
         ['desktop_display="${0##*-}"', "desktop_debug=$((9221 + desktop_display))"]
       : []),
-    "browser=$(command -v zeyluna-browser || command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)",
     `export DISPLAY=${layout.display} HOME=${shellQuote(env.homeDir)}`,
-    'if [[ ! -v ZEYLUNA_BROWSER_PROXY_PAC_URL || -z "$ZEYLUNA_BROWSER_PROXY_PAC_URL" ]]; then',
+    'if [[ ! -v RAKAZO_BROWSER_PROXY_PAC_URL || -z "$RAKAZO_BROWSER_PROXY_PAC_URL" ]]; then',
     `  if [ -f ${shellQuote(browserEgressPath(screenId))} ]; then`,
-    `    ZEYLUNA_BROWSER_PROXY_PAC_URL=$(sed -n '3p' ${shellQuote(browserEgressPath(screenId))})`,
-    "    export ZEYLUNA_BROWSER_PROXY_PAC_URL",
+    `    RAKAZO_BROWSER_PROXY_PAC_URL=$(sed -n '3p' ${shellQuote(browserEgressPath(screenId))})`,
+    "    export RAKAZO_BROWSER_PROXY_PAC_URL",
     "  fi",
     "fi",
     // The boot portal draws on displayStart; other screens use their own portal bus
     // and must not fall back to the image's boot bus.
     ...browserSessionBusLines(index, env),
-    // The image preloads libnss_wrapper so arbitrary UIDs resolve. Chromium's
-    // process stays up with these flags while that library is loaded, and the
-    // debugging port never opens. Drop only that entry for this exec.
+    // Chromium's debugger cannot start with libnss_wrapper preloaded. Keep other entries.
     // biome-ignore lint/suspicious/noTemplateCurlyInString: generated shell parameter expansion
     'if [ -n "${LD_PRELOAD:-}" ]; then',
     '  _kept=""',
@@ -482,13 +484,7 @@ function browserLauncherCommand(
     '  if [ -n "$_kept" ]; then export LD_PRELOAD="$_kept"; else unset LD_PRELOAD; fi',
     "  unset _kept _rest _entry",
     "fi",
-    // zeyluna-browser owns the full Chromium flag set (and derives the debugger port from DISPLAY);
-    // passing those flags here too duplicates every flag in Chromium's argv.
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: generated shell parameter expansion
-    'case "${browser##*/}" in',
-    `  zeyluna-browser) exec "$browser" --user-data-dir=${profile} "$@" ;;`,
-    `  *) exec "$browser" --test-type --no-sandbox --disable-dev-shm-usage --disable-gpu --enable-unsafe-swiftshader --no-first-run --no-default-browser-check --disable-session-crashed-bubble --hide-crash-restore-bubble --password-store=basic --restore-last-session --start-maximized --remote-debugging-address=127.0.0.1 --remote-debugging-port=${layout.debugPort} --user-data-dir=${profile} "$@" ;;`,
-    "esac",
+    ...browserExecLines(profile, layout.debugPort),
   ].join("\n");
 }
 
@@ -550,10 +546,7 @@ export function browserCloseProgram() {
 
 /** Exit status of a browser stop that found a browser open on the profile again. */
 export const BROWSER_STILL_RUNNING_EXIT = 76;
-/**
- * The screen did not come up this time: its display, browser, or viewer did not start, or the
- * computer lacks the viewer tools until it is prepared. Asking again later can succeed.
- */
+/** The display, browser or viewer is not ready. Asking again later can succeed. */
 export const SCREEN_NOT_READY_EXIT = 77;
 
 export function stopBrowserCommand(screenId: string, env = DEFAULT_DESKTOP_ENV) {
@@ -581,8 +574,8 @@ export function stopBrowserProfileCommand(profile: string, pidFile: string) {
   ].join("\n");
 }
 
-function stopProfileDirectoriesCommand(profileList: string) {
-  const placeholder = "ZEYLUNA_INTERNAL_PROFILE";
+function stopProfileDirectoriesCommand(profileList?: string) {
+  const placeholder = "RAKAZO_INTERNAL_PROFILE";
   const stop = stopBrowserProfileCommand(placeholder, '"$pid_file"')
     .replaceAll(shellQuote(`--user-data-dir=${placeholder}`), '"--user-data-dir=$profile"')
     .replaceAll(shellQuote(placeholder), '"$profile"');
@@ -590,15 +583,15 @@ function stopProfileDirectoriesCommand(profileList: string) {
     "set -eu",
     "failed=0",
     "running=0",
-    "mkdir -p /tmp/zeyluna",
-    `for profile in ${profileList}; do`,
+    "mkdir -p /tmp/rakazo",
+    ...(profileList ? [`for profile in ${profileList}; do`] : assignedBrowserProfiles),
     '  [ -d "$profile" ] || continue',
     '  case "$profile" in',
     // biome-ignore lint/suspicious/noTemplateCurlyInString: shell parameter expansion
     "    */chromium-bot-*) hash=${profile##*chromium-bot-} ;;",
     '    *) hash=$(basename -- "$profile") ;;',
     "  esac",
-    '  pid_file="/tmp/zeyluna/browser-pid-$hash"',
+    '  pid_file="/tmp/rakazo/browser-pid-$hash"',
     `  bash -eu -c ${shellQuote(`profile=$1; pid_file=$2;\n${stop}`)} desktop "$profile" "$pid_file" || { [ "$?" -eq ${BROWSER_STILL_RUNNING_EXIT} ] && running=1 || failed=1; }`,
     "done",
     '[ "$failed" -eq 0 ] || exit 1',
@@ -611,11 +604,8 @@ export function stopAllDesktopBrowsersCommand(env = DEFAULT_DESKTOP_ENV) {
   return stopProfileDirectoriesCommand(`${shellQuote(env.browserProfilesDir)}/chromium-bot-*`);
 }
 
-/**
- * Close every durable Chromium profile before Docker stops the container.
- * Screen assignments live only in the supervisor process, and PID 1 exits as soon as Xvfb
- * dies, so a stop that skips Browser.close SIGKILLs Chrome before cookie databases flush.
- */
+export const stopAssignedBrowsersCommand = () => stopProfileDirectoriesCommand();
+// Close all durable profiles before Docker stops Xvfb so Chromium can flush cookies.
 export function quiesceBrowserProfilesCommand(env = DEFAULT_DESKTOP_ENV) {
   const root = shellQuote(env.browserProfilesDir);
   return stopProfileDirectoriesCommand(
@@ -646,7 +636,7 @@ export function resetDesktopRuntimeCommand(env = DEFAULT_DESKTOP_ENV) {
     "sleep 0.1",
     `pkill -KILL -f ${shellQuote(gatewayPattern)} || true`,
     stopAllDesktopBrowsersCommand(env),
-    "for marker in /tmp/zeyluna/browser-profile-*; do",
+    "for marker in /tmp/rakazo/browser-profile-*; do",
     '  [ -f "$marker" ] || continue',
     // biome-ignore lint/suspicious/noTemplateCurlyInString: generated shell parameter expansion
     "  display=${marker##*-}",
@@ -657,11 +647,11 @@ export function resetDesktopRuntimeCommand(env = DEFAULT_DESKTOP_ENV) {
     "done",
     // Retire the default image's legacy primary VNC process too.
     "pkill -f '^([^ ]*/)?x11vnc .* -rfbport 5900( |$)' || true",
-    `rm -f ${TARGETS}/view-* ${TARGETS}/control-* /tmp/zeyluna/browser-pid-* /tmp/zeyluna/browser-profile-* /tmp/zeyluna/browser-launch-*`,
+    `rm -f ${TARGETS}/view-* ${TARGETS}/control-* /tmp/rakazo/browser-pid-* /tmp/rakazo/browser-profile-* /tmp/rakazo/browser-launch-*`,
   ].join("\n");
 }
 
-const TARGETS = "/tmp/zeyluna/desktop-targets";
+const TARGETS = "/tmp/rakazo/desktop-targets";
 
 // Menu exec strings run through `/bin/sh -c`, where `#` starts a comment; rgb:a/b/c keeps
 // hex colors intact. infra/sandboxes/computer/fluxbox.menu carries the same entry.
@@ -671,11 +661,11 @@ export const TERMINAL_MENU_COMMAND =
 
 // Keep fixed mapping files present: TokenFile may be reading the directory concurrently.
 function revokeTargetCommand(kind: "view" | "control" | "terminal", display: number | string) {
-  return `mkdir -p ${TARGETS}; : >/tmp/zeyluna/${kind}-target-next-${display}; mv /tmp/zeyluna/${kind}-target-next-${display} ${TARGETS}/${kind}-${display}`;
+  return `mkdir -p ${TARGETS}; : >/tmp/rakazo/${kind}-target-next-${display}; mv /tmp/rakazo/${kind}-target-next-${display} ${TARGETS}/${kind}-${display}`;
 }
 
 function stopVncCommand(kind: "view" | "control", layout: DesktopLayout) {
-  const socketPrefix = `/tmp/zeyluna/sockets/${kind}-${layout.displayNumber}-`;
+  const socketPrefix = `/tmp/rakazo/sockets/${kind}-${layout.displayNumber}-`;
   const pattern = quoteLayout(`^([^ ]*/)?x11vnc .* -unixsock ${socketPrefix}[^ ]+( |$)`);
   return [
     `pkill -f ${pattern} || true`,
@@ -687,14 +677,14 @@ function stopVncCommand(kind: "view" | "control", layout: DesktopLayout) {
   ].join("\n");
 }
 
-const TERMINAL_SERVER = "/tmp/zeyluna/zeyluna-terminal.py";
+const TERMINAL_SERVER = "/tmp/rakazo/rakazo-terminal.py";
 
 function terminalServerPattern(socket: string) {
   return `^([^ ]*/)?python[0-9.]* (-I )?${TERMINAL_SERVER} ${socket}( |$)`;
 }
 
 function stopTerminalCommand(layout: DesktopLayout) {
-  const socketPrefix = `/tmp/zeyluna/sockets/terminal-${layout.displayNumber}-`;
+  const socketPrefix = `/tmp/rakazo/sockets/terminal-${layout.displayNumber}-`;
   const pattern = quoteLayout(terminalServerPattern(`${socketPrefix}[^ ]+`));
   return [
     revokeTargetCommand("terminal", layout.displayNumber),
@@ -702,7 +692,7 @@ function stopTerminalCommand(layout: DesktopLayout) {
     `pkill -f ${pattern} || true`,
     `for i in $(seq 1 10); do pgrep -f ${pattern} >/dev/null || break; sleep 0.1; done`,
     `pkill -KILL -f ${pattern} || true`,
-    `rm -rf ${socketPrefix}* /tmp/zeyluna/terminal-state-${layout.displayNumber}`,
+    `rm -rf ${socketPrefix}* /tmp/rakazo/terminal-state-${layout.displayNumber}`,
   ].join("\n");
 }
 
@@ -719,19 +709,19 @@ function gatewayCommand(port: string, host = "127.0.0.1") {
     proxyEnvironmentCommand(),
     `mkdir -p ${TARGETS}`,
     // This lock only covers gateway startup; desktop startup remains independent.
-    `exec 10>/tmp/zeyluna/gateway-${port}.lock; flock -w 120 10`,
+    `exec 10>/tmp/rakazo/gateway-${port}.lock; flock -w 120 10`,
     `if ! pgrep -f ${gatewayPattern} >/dev/null || ! (echo >/dev/tcp/${probeHost}/${port}) >/dev/null 2>&1; then`,
     // Older images boot a single-screen gateway on this port. Retire it under the startup lock.
     `  pkill -f ${portPattern} || true`,
     `  for i in $(seq 1 20); do if ! (echo >/dev/tcp/${probeHost}/${port}) >/dev/null 2>&1; then break; fi; sleep 0.1; done`,
     `  if (echo >/dev/tcp/${probeHost}/${port}) >/dev/null 2>&1; then echo 'screen gateway port is busy' >&2; exit 1; fi`,
-    `  nohup "$proxy" --heartbeat=30 --web="$web" --token-plugin=TokenFile --token-source=${TARGETS} ${host}:${port} 8>&- 9>&- 10>&- </dev/null >/tmp/zeyluna/gateway-${port}.log 2>&1 &`,
+    `  nohup "$proxy" --heartbeat=30 --web="$web" --token-plugin=TokenFile --token-source=${TARGETS} ${host}:${port} 8>&- 9>&- 10>&- </dev/null >/tmp/rakazo/gateway-${port}.log 2>&1 &`,
     "fi",
     `for i in $(seq 1 50); do (echo >/dev/tcp/${probeHost}/${port}) >/dev/null 2>&1 && break; sleep 0.1; done`,
     `flock -u 10; exec 10>&-`,
     `if ! (echo >/dev/tcp/${probeHost}/${port}) >/dev/null 2>&1; then`,
     "  echo 'screen gateway did not start' >&2",
-    `  tail -c 2000 /tmp/zeyluna/gateway-${port}.log >&2 || true`,
+    `  tail -c 2000 /tmp/rakazo/gateway-${port}.log >&2 || true`,
     `  exit ${SCREEN_NOT_READY_EXIT}`,
     "fi",
   ].join("\n");
@@ -764,7 +754,7 @@ function renderStopScreenTransportsCommand(index: number | undefined, env = DEFA
     stopVncCommand("view", layout),
     stopVncCommand("control", layout),
     stopTerminalCommand(layout),
-    `rm -f /tmp/zeyluna/control-token-${layout.displayNumber}`,
+    `rm -f /tmp/rakazo/control-token-${layout.displayNumber}`,
   ].join("\n");
 }
 
@@ -780,7 +770,7 @@ function renderStopExtraScreenCommand(
     // Stop every client before touching browser state or recycling the display.
     renderStopScreenTransportsCommand(index, env),
     stopBrowserCommand(screenId, env),
-    `rm -f /tmp/zeyluna/browser-profile-${layout.displayNumber} ${browserLauncherPath(layout.displayNumber)}`,
+    `rm -f /tmp/rakazo/browser-profile-${layout.displayNumber} ${browserLauncherPath(layout.displayNumber)}`,
     ...renderStopScreenSessionCommand(index, env),
     ...(index === 0 && env.preservePrimaryDisplay
       ? []
@@ -818,7 +808,7 @@ function renderEnsureScreenCommand(
 ) {
   const layout = commandLayout(index, env);
   const fluxHome = `/tmp/fluxbox-home-${layout.displayNumber}`;
-  const log = `/tmp/zeyluna/screen-${layout.displayNumber}`;
+  const log = `/tmp/rakazo/screen-${layout.displayNumber}`;
   const profile = browserProfilePathForScreen(screenId, env);
   const pidFile = browserPidPathForScreen(screenId);
   const setupDisplay =
@@ -832,15 +822,15 @@ function renderEnsureScreenCommand(
           // so leave the display and window manager running.
           `mkdir -p ${fluxHome}/.fluxbox`,
           // Keep apps a derived image adds to its menu; its browser entries open this screen's browser.
-          `{ [ -r /etc/zeyluna/fluxbox/menu ] && sed "s#{zeyluna-browser\\([ }]\\)#{${browserLauncherPath(layout.displayNumber)}\\1#g" /etc/zeyluna/fluxbox/menu || printf '[begin] (Desktop)\\n[exec] (Browser) {%s}\\n[exec] (Terminal) {%s}\\n[end]\\n' ${browserLauncherPath(layout.displayNumber)} ${shellQuote(TERMINAL_MENU_COMMAND)}; } >${fluxHome}/.fluxbox/menu`,
+          `{ [ -r /etc/rakazo/fluxbox/menu ] && sed "s#{rakazo-browser\\([ }]\\)#{${browserLauncherPath(layout.displayNumber)}\\1#g" /etc/rakazo/fluxbox/menu || printf '[begin] (Desktop)\\n[exec] (Browser) {%s}\\n[exec] (Terminal) {%s}\\n[end]\\n' ${browserLauncherPath(layout.displayNumber)} ${shellQuote(TERMINAL_MENU_COMMAND)}; } >${fluxHome}/.fluxbox/menu`,
           `if ! xdpyinfo -display ${layout.display} >/dev/null 2>&1; then`,
-          `  mkdir -p /tmp/zeyluna ${fluxHome}/.fluxbox /tmp/.X11-unix`,
+          `  mkdir -p /tmp/rakazo ${fluxHome}/.fluxbox /tmp/.X11-unix`,
           `  rm -f /tmp/.X${layout.displayNumber}-lock /tmp/.X11-unix/X${layout.displayNumber}`,
           `  nohup Xvfb ${layout.display} -screen 0 1280x800x24 -ac +extension RANDR +render -noreset -nolisten tcp 8>&- 9>&- </dev/null >${log}-xvfb.log 2>&1 &`,
           `  for i in $(seq 1 100); do xdpyinfo -display ${layout.display} >/dev/null 2>&1 && break; sleep 0.1; done`,
           `  if ! xdpyinfo -display ${layout.display} >/dev/null 2>&1; then echo 'computer display did not start' >&2; tail -c 2000 ${log}-xvfb.log >&2 || true; exit ${SCREEN_NOT_READY_EXIT}; fi`,
-          `  if [ -f /etc/zeyluna/fluxbox/init ]; then cp /etc/zeyluna/fluxbox/init ${fluxHome}/.fluxbox/init; else printf "session.screen0.toolbar.visible: false\\n" >${fluxHome}/.fluxbox/init; fi`,
-          `  cp /etc/zeyluna/fluxbox/apps ${fluxHome}/.fluxbox/apps 2>/dev/null || true`,
+          `  if [ -f /etc/rakazo/fluxbox/init ]; then cp /etc/rakazo/fluxbox/init ${fluxHome}/.fluxbox/init; else printf "session.screen0.toolbar.visible: false\\n" >${fluxHome}/.fluxbox/init; fi`,
+          `  cp /etc/rakazo/fluxbox/apps ${fluxHome}/.fluxbox/apps 2>/dev/null || true`,
           `  printf '\\nsession.menuFile: %s\\n' ${fluxHome}/.fluxbox/menu >>${fluxHome}/.fluxbox/init`,
           // A stock image's style sets its wallpaper through fbsetbg, which opens an error dialog
           // on the screen when no wallpaper tool is installed. Paint the computer image's color.
@@ -851,9 +841,9 @@ function renderEnsureScreenCommand(
           "fi",
         ];
   const targetFile = `${TARGETS}/view-${layout.displayNumber}`;
-  const socket = `/tmp/zeyluna/sockets/view-${layout.displayNumber}-\${desktop_view_token}`;
+  const socket = `/tmp/rakazo/sockets/view-${layout.displayNumber}-\${desktop_view_token}`;
   const setupView = [
-    `mkdir -p ${TARGETS} /tmp/zeyluna/sockets`,
+    `mkdir -p ${TARGETS} /tmp/rakazo/sockets`,
     // The viewer takes no keys: -repeat leaves X key autorepeat to the control process, which
     // turns it off while a person types. Without it the viewer turns autorepeat back on, and a
     // key-up delayed on the network repeats the key. Replace a viewer started without it.
@@ -867,8 +857,8 @@ function renderEnsureScreenCommand(
     // TokenFile, which reloads the directory on each handshake.
     `desired=$(printf '%s: unix_socket:%s\\n' "$desktop_view_token" ${socket})`,
     `if [ ! -f ${targetFile} ] || [ "$(cat ${targetFile})" != "$desired" ]; then`,
-    `  printf '%s\\n' "$desired" >/tmp/zeyluna/view-target-next-${layout.displayNumber}`,
-    `  mv /tmp/zeyluna/view-target-next-${layout.displayNumber} ${targetFile}`,
+    `  printf '%s\\n' "$desired" >/tmp/rakazo/view-target-next-${layout.displayNumber}`,
+    `  mv /tmp/rakazo/view-target-next-${layout.displayNumber} ${targetFile}`,
     "fi",
     gatewayCommand(layout.viewPort, layout.bindHost),
   ];
@@ -878,14 +868,14 @@ function renderEnsureScreenCommand(
     `desktop_view_token=${shellQuote(viewToken)}`,
     '[[ "$desktop_view_token" =~ ^[a-zA-Z0-9_-]{1,64}$ ]] || exit 75',
     proxyEnvironmentCommand(),
-    `mkdir -p /tmp/zeyluna`,
+    `mkdir -p /tmp/rakazo`,
     `printf %s ${shellQuote(browserLauncherCommand(index, screenId, env))} >${browserLauncherPath(layout.displayNumber)}`,
     `chmod 700 ${browserLauncherPath(layout.displayNumber)}`,
     ...setupDisplay,
     `xdpyinfo -display ${layout.display} >/dev/null 2>&1 || { echo 'computer display is not running' >&2; exit 1; }`,
-    `mkdir -p /tmp/zeyluna ${shellQuote(path.posix.dirname(profile))}`,
+    `mkdir -p /tmp/rakazo ${shellQuote(path.posix.dirname(profile))}`,
     ...browserRunningFunction(profile, pidFile),
-    `printf %s ${shellQuote(profile)} >/tmp/zeyluna/browser-profile-${layout.displayNumber}`,
+    `printf %s ${shellQuote(profile)} >/tmp/rakazo/browser-profile-${layout.displayNumber}`,
     ...renderStartScreenSessionCommand(index, env),
     "launch_browser() {",
     `  ${prepareBrowserProfileCommand(screenId, env)}`,
@@ -893,7 +883,13 @@ function renderEnsureScreenCommand(
     `  nohup ${browserLauncherPath(layout.displayNumber)} 8>&- 9>&- </dev/null >${log}-browser.log 2>&1 & launched=$!`,
     `  printf %s "$launched" >${pidFile}`,
     "}",
-    ...browserReadyCommand(layout.debugPort, pidFile, `${log}-browser.log`, SCREEN_NOT_READY_EXIT),
+    ...browserReadyCommand(
+      layout.debugPort,
+      pidFile,
+      `${log}-browser.log`,
+      SCREEN_NOT_READY_EXIT,
+      shellQuote(profile),
+    ),
     ...setupView,
     `for i in $(seq 1 50); do (echo >/dev/tcp/${gatewayProbeHost(layout.bindHost)}/${layout.viewPort}) >/dev/null 2>&1 && exit 0; sleep 0.1; done`,
     "echo 'screen view port did not open' >&2",
@@ -906,7 +902,7 @@ export function interactiveScreenCommand(
   controlToken?: string,
   layout: DesktopLayout = screenPorts(0),
 ) {
-  const tokenFile = `/tmp/zeyluna/control-token-${layout.displayNumber}`;
+  const tokenFile = `/tmp/rakazo/control-token-${layout.displayNumber}`;
   const targetFile = `${TARGETS}/control-${layout.displayNumber}`;
   const stopProcesses = [
     "set -eu",
@@ -921,20 +917,19 @@ export function interactiveScreenCommand(
     return [
       `if [ -f ${tokenFile} ] && [ "$(cat ${tokenFile})" = ${shellQuote(controlToken)} ]; then`,
       stopProcesses,
-      "printf 'ZEYLUNA_CONTROL_RELEASED\\n'",
+      "printf 'RAKAZO_CONTROL_RELEASED\\n'",
       "fi",
     ].join("\n");
   }
   if (!controlToken) throw new Error("interactive screen requires a control token");
-  const socket = `/tmp/zeyluna/sockets/control-${layout.displayNumber}-${browserKeyForScreen(controlToken)}`;
+  const socket = `/tmp/rakazo/sockets/control-${layout.displayNumber}-${browserKeyForScreen(controlToken)}`;
   const process = quoteLayout(`^([^ ]*/)?x11vnc .* -unixsock ${socket}( |$)`);
   return [
     "set -eu",
     `if ! { [ -f ${tokenFile} ] && [ "$(cat ${tokenFile})" = ${shellQuote(controlToken)} ] && [ -S ${socket} ] && pgrep -f ${process} >/dev/null; }; then`,
     stopProcesses,
-    `mkdir -p ${TARGETS} /tmp/zeyluna/sockets`,
-    // A person is typing here: shorter polling and batching show input sooner.
-    `nohup x11vnc -display ${layout.display} -forever -shared -nopw -rfbport 0 -unixsock ${socket} -xkb -ncache 0 -wait 5 -defer 5 8>&- 9>&- </dev/null >/tmp/zeyluna/x11vnc-control-${layout.displayNumber}.log 2>&1 &`,
+    `mkdir -p ${TARGETS} /tmp/rakazo/sockets`,
+    ...controlX11vncLines(layout, socket),
     `for i in $(seq 1 50); do [ -S ${socket} ] && pgrep -f ${process} >/dev/null && break; sleep 0.1; done`,
     `[ -S ${socket} ] && pgrep -f ${process} >/dev/null || exit 1`,
     `printf %s ${shellQuote(controlToken)} >${tokenFile}`,
@@ -942,8 +937,8 @@ export function interactiveScreenCommand(
     // Repair missing/empty routes even when the input-capable process is already alive.
     `desired=$(printf '%s: unix_socket:%s\\n' ${shellQuote(controlToken)} ${socket})`,
     `if [ ! -f ${targetFile} ] || [ "$(cat ${targetFile})" != "$desired" ]; then`,
-    `  printf '%s\\n' "$desired" >/tmp/zeyluna/control-target-next-${layout.displayNumber}`,
-    `  mv /tmp/zeyluna/control-target-next-${layout.displayNumber} ${targetFile}`,
+    `  printf '%s\\n' "$desired" >/tmp/rakazo/control-target-next-${layout.displayNumber}`,
+    `  mv /tmp/rakazo/control-target-next-${layout.displayNumber} ${targetFile}`,
     "fi",
     gatewayCommand(layout.controlPort, layout.bindHost),
   ].join("\n");
@@ -978,10 +973,10 @@ export function startTerminalCommand(
 ) {
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(terminalToken)) throw new Error("invalid terminal token");
   const display = layout.displayNumber;
-  const tokenFile = `/tmp/zeyluna/control-token-${display}`;
-  const socket = `/tmp/zeyluna/sockets/terminal-${display}-${browserKeyForScreen(controlToken)}`;
+  const tokenFile = `/tmp/rakazo/control-token-${display}`;
+  const socket = `/tmp/rakazo/sockets/terminal-${display}-${browserKeyForScreen(controlToken)}`;
   const target = `${TARGETS}/terminal-${display}`;
-  const next = `/tmp/zeyluna/terminal-target-next-${display}`;
+  const next = `/tmp/rakazo/terminal-target-next-${display}`;
   const entry = `printf '%s: unix_socket:%s\\n' ${shellQuote(terminalToken)} ${socket}`;
   return [
     // Callers differ (the Docker supervisor runs plain `bash -c`); an unpublished token must
@@ -992,11 +987,11 @@ export function startTerminalCommand(
     `  { cat ${target} 2>/dev/null || true; ${entry}; } >${next}`,
     "else",
     stopTerminalCommand(layout),
-    `  mkdir -p ${TARGETS} /tmp/zeyluna/sockets`,
+    `  mkdir -p ${TARGETS} /tmp/rakazo/sockets`,
     // Displays share the program file; replace it whole so a starting server never reads half.
     `  printf %s ${shellQuote(TERMINAL_SERVER_PROGRAM)} >${TERMINAL_SERVER}.$$`,
     `  mv ${TERMINAL_SERVER}.$$ ${TERMINAL_SERVER}`,
-    `  HOME=${shellQuote(env.homeDir)} nohup python3 -I ${TERMINAL_SERVER} ${socket} ${shellQuote(cwd)} /tmp/zeyluna/terminal-state-${display} 8>&- 9>&- </dev/null >/tmp/zeyluna/terminal-${display}.log 2>&1 &`,
+    `  HOME=${shellQuote(env.homeDir)} nohup python3 -I ${TERMINAL_SERVER} ${socket} ${shellQuote(cwd)} /tmp/rakazo/terminal-state-${display} 8>&- 9>&- </dev/null >/tmp/rakazo/terminal-${display}.log 2>&1 &`,
     `  for i in $(seq 1 50); do [ -S ${socket} ] && break; sleep 0.1; done`,
     `  [ -S ${socket} ] || exit 1`,
     `  ${entry} >${next}`,
@@ -1005,8 +1000,8 @@ export function startTerminalCommand(
   ].join("\n");
 }
 
-const REGISTRY = "/tmp/zeyluna/desktop-assignments";
-const TOKEN_PLACEHOLDER = "ZEYLUNA_INTERNAL_VIEW_TOKEN";
+const REGISTRY = "/tmp/rakazo/desktop-assignments";
+const TOKEN_PLACEHOLDER = "RAKAZO_INTERNAL_VIEW_TOKEN";
 
 function registryLockCommand(screenId: string) {
   return [
@@ -1058,12 +1053,12 @@ export function configureBrowserEgressCommand(
     ...acceptLeaseCommand(leaseId),
     ...acceptLeaseCommand(leaseId, false, readBrowserEgressLease(screenId)),
     "flock -u 9; exec 9>&-",
-    `if [ -n "\${ZEYLUNA_BROWSER_PROXY_PAC_URL:-}" ]; then exit ${BROWSER_EGRESS_PROXY_CONFIGURED_EXIT}; fi`,
-    "command -v zeyluna-browser >/dev/null && command -v zeyluna-browser-egress >/dev/null || exit 78",
+    `if [ -n "\${RAKAZO_BROWSER_PROXY_PAC_URL:-}" ]; then exit ${BROWSER_EGRESS_PROXY_CONFIGURED_EXIT}; fi`,
+    "command -v rakazo-browser >/dev/null && command -v rakazo-browser-egress >/dev/null || exit 78",
     clearBrowserEgressCommand(screenId, true),
     stopBrowserCommand(screenId, env),
     `rm -f -- ${marker}`,
-    `exec zeyluna-browser-egress ${marker}`,
+    `exec rakazo-browser-egress ${marker}`,
   ].join("\n");
 }
 
@@ -1107,7 +1102,7 @@ for slot in pathlib.Path(sys.argv[1]).glob("*.slot"):
         with slot.open() as source: used.add(int(source.readline()))
     except ValueError: pass
 # A damaged assignment must not make a live display available to another bot.
-for marker in pathlib.Path("/tmp/zeyluna").glob("browser-profile-*"):
+for marker in pathlib.Path("/tmp/rakazo").glob("browser-profile-*"):
     display = marker.name.rsplit("-", 1)[-1]
     if display.isascii() and display.isdigit(): used.add(int(display) - ${env.displayStart})
 index = 0
@@ -1133,7 +1128,7 @@ print(index)
         ]
       : []),
     `bash -eu -c ${shellQuote(renderEnsureScreenCommand(undefined, screenId, TOKEN_PLACEHOLDER, env).replace(shellQuote(TOKEN_PLACEHOLDER), '"$2"'))} desktop "$index" "$view_token"`,
-    'printf "ZEYLUNA_DESKTOP=%s:%s\\n" "$index" "$view_token"',
+    'printf "RAKAZO_DESKTOP=%s:%s\\n" "$index" "$view_token"',
   ].join("\n");
 }
 
@@ -1193,7 +1188,7 @@ export function releaseDesktopCommand(
           `bash -eu -c ${shellQuote(renderStopExtraScreenCommand(undefined, screenId, env))} desktop "$index"`,
           clearBrowserEgressCommand(screenId),
           // Report Chromium stopped even if clearing the slot fails.
-          'printf "ZEYLUNA_DESKTOP_RELEASED=%s\\n" "$index"',
+          'printf "RAKAZO_DESKTOP_RELEASED=%s\\n" "$index"',
           'exec 9>"$dir/.lock"',
           "flock -w 120 9",
           'rm -f -- "$slot"',

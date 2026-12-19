@@ -1,13 +1,13 @@
-import type { AgentHomeStore, JobPublisher, SandboxProvider } from "@zeyluna/adapter-kit";
-import type { MeetingCalendarService, MeetingService } from "@zeyluna/adapters";
+import type { AgentHomeStore, JobPublisher, SandboxProvider } from "@rakazo/adapter-kit";
+import type { MeetingCalendarService, MeetingService } from "@rakazo/adapters";
 import {
   deleteRetiredMemberComputers,
   expireComputerControl,
   stopCancelledGroupRuns,
   wakeRun,
-} from "@zeyluna/adapters";
-import type { PrismaClient, SpaceDeparture, ThreadEvents } from "@zeyluna/db";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapters";
+import type { PrismaClient, SpaceDeparture, ThreadEvents } from "@rakazo/db";
+import { bestEffort, getLogger } from "@rakazo/logging";
 
 /**
  * After someone leaves a Space, is removed, or deletes their account: tell clients their runs

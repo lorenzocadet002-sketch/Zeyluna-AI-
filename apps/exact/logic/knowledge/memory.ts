@@ -1,9 +1,9 @@
-import type { MemoryDocument } from "@zeyluna/contracts";
+import type { MemoryDocument } from "@rakazo/contracts";
 import {
   isDeletableMemoryDocument,
   isEmptyBotMemory,
   omittedMemoryKilobytes,
-} from "@zeyluna/contracts/bot-memory";
+} from "@rakazo/contracts/bot-memory";
 import type { Result, Sources, Store } from "../../app.contract.d.ts";
 import { ApiError, reply, rpc } from "../api/client.ts";
 

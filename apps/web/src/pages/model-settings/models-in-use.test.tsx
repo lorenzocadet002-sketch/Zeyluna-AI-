@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { i18n } from "@lingui/core";
+import type { ModelCatalogEntry } from "@rakazo/contracts";
+import { deferred, flush } from "@rakazo/core/test-async";
 import { notifyManager, QueryClient } from "@tanstack/react-query";
-import type { ModelCatalogEntry } from "@zeyluna/contracts";
-import { deferred, flush } from "@zeyluna/core/test-async";
 import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { QueryUserProvider } from "../../lib/query/query";
@@ -65,7 +65,7 @@ let root: ReturnType<typeof createQueryRoot>;
 let queryClient: QueryClient;
 beforeEach(() => {
   vi.stubGlobal("fetch", async (request: Request, init: RequestInit) => {
-    const id = new Headers(init.headers).get("x-zeyluna-space-id");
+    const id = new Headers(init.headers).get("x-rakazo-space-id");
     if (id !== "a" && id !== "b") throw new Error("Missing Space");
     const path = new URL(request.url).pathname.slice("/rpc/".length);
     const routes: Record<string, (input?: unknown) => unknown> = clients[id];
@@ -254,19 +254,6 @@ it("offers a thinking level only where the model has levels, and saves it", asyn
   expect(clients.a["bots/update"]).toHaveBeenCalledWith({ botId: "b1", thinkingLevel: "high" });
 });
 
-it("re-reads current state on Refresh", async () => {
-  clients.a["bots/list"].mockResolvedValue([bot("b1", "Archie")]);
-  await render("space");
-  await open();
-  expect(rowTexts()).toEqual(["ArchieMiniFollows main model"]);
-
-  clients.a["bots/list"].mockResolvedValue([
-    bot("b1", "Archie", { modelProvider: "openrouter", modelId: "chat" }),
-  ]);
-  await click([...host.querySelectorAll("button")].find((node) => node.textContent === "Refresh"));
-  expect(rowTexts()).toEqual(["ArchieChat"]);
-});
-
 it("saves two different bots even if the first update is still pending", async () => {
   clients.a["bots/list"].mockResolvedValue([bot("b1", "Archie"), bot("b2", "Scout")]);
   const first = deferred();
@@ -303,22 +290,6 @@ it("keeps only the locked Space's bots and routines read-only, even for its owne
   expect(locked.querySelector("button")).toBeNull();
   await pick("Change model for Scout", "Chat");
   expect(clients.b["bots/update"]).toHaveBeenCalledWith(expect.objectContaining({ botId: "b2" }));
-});
-
-it("keeps a pending edit disabled through Refresh", async () => {
-  clients.a["bots/list"].mockResolvedValue([bot("b1", "Archie")]);
-  const update = deferred();
-  clients.a["bots/update"].mockReturnValueOnce(update.promise);
-  await render("space");
-  await open();
-  await pick("Change model for Archie", "Chat");
-  await click([...host.querySelectorAll("button")].find((node) => node.textContent === "Refresh"));
-  const button = host.querySelector<HTMLButtonElement>(
-    'button[aria-label="Change model for Archie"]',
-  );
-  const disabled = button?.disabled;
-  await act(async () => update.resolve());
-  expect(disabled).toBe(true);
 });
 
 it("waits for Space policy before offering edits", async () => {
@@ -429,7 +400,8 @@ it("shows inherited thinking without turning it into a routine override", async 
   expect(host.querySelector('button[aria-label="Digest options"]')).toBeNull();
   clients.a["spacePolicy/get"].mockResolvedValue({ model });
   clients.a["bots/list"].mockResolvedValue([bot("b1", "Archie", { thinkingLevel: "low" })]);
-  await click([...host.querySelectorAll("button")].find((node) => node.textContent === "Refresh"));
+  await open();
+  await open();
   expect(rowTexts().filter((text) => text?.includes("Thinking: Low"))).toHaveLength(2);
   expect(host.querySelector('button[aria-label="Archie options"]')).toBeNull();
   clients.a["spacePolicy/get"].mockResolvedValue({ model: { ...model, modelId: "mini" } });
@@ -440,7 +412,8 @@ it("shows inherited thinking without turning it into a routine override", async 
       thinkingLevel: "low",
     }),
   ]);
-  await click([...host.querySelectorAll("button")].find((node) => node.textContent === "Refresh"));
+  await open();
+  await open();
   expect(rowTexts()).toHaveLength(2);
   expect(rowTexts().join(" ")).not.toContain("Thinking:");
 });

@@ -1,11 +1,11 @@
-import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   appendEventInTransaction,
   createThreadMessageInTransaction,
   isUniqueViolation,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 
 /**
  * A computer past its limit that still cannot be saved and stopped keeps running until someone

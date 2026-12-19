@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { BackgroundJobHandlers, JobPublisher, JobQueueOrder } from "@zeyluna/adapter-kit";
-import { runContinueJob } from "@zeyluna/adapter-kit";
-import { deferred, flush } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
-import { currentDbContext } from "@zeyluna/db";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+import type { BackgroundJobHandlers, JobPublisher, JobQueueOrder } from "@rakazo/adapter-kit";
+import { runContinueJob } from "@rakazo/adapter-kit";
+import { deferred, flush } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
+import { currentDbContext } from "@rakazo/db";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { InMemoryRealtimeFanout } from "../../notifications/realtime.js";
 import { RunExecutionHost } from "../lifecycle/run-execution.js";

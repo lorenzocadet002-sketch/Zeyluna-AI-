@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHmac } from "node:crypto";
 
 export const BOT_ID = "6519d6a7-e46f-4ab0-83a6-6539700c2c4a";
@@ -38,7 +37,7 @@ export class RecallMeetingEmulator {
     { id: 100, name: "Alex Rivera", is_host: true, email: "alex@example.test" },
     { id: 101, name: "Sam Chen", is_host: false },
     { id: 102, name: "Jordan Lee", is_host: false },
-    { id: 103, name: "Atlas · Zeyluna AI", is_host: false },
+    { id: 103, name: "Atlas · Rakazo", is_host: false },
   ];
   participantEvents: unknown[] = [
     { action: "join", participant: { id: 100 }, timestamp: at(0) },

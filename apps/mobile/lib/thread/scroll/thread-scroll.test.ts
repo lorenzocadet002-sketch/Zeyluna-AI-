@@ -1,11 +1,11 @@
-import type { ThreadMessage } from "@zeyluna/contracts";
-import type { ThreadScrollState } from "@zeyluna/core";
+import type { ThreadMessage } from "@rakazo/contracts";
+import type { ThreadScrollState } from "@rakazo/core";
 import {
   expandPeerReplies,
   foldPeerReplies,
   peerExchangeLines,
   reconcileThreadScrollState,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { describe, expect, it } from "vitest";
 import {
   isOwnThreadMessage,

@@ -6,8 +6,8 @@ vi.mock("../../api/session", () => ({
 }));
 
 import { i18n } from "@lingui/core";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import type { ReactNode } from "react";
 import { act, createElement, useEffect } from "react";
 import type { Root } from "react-dom/client";
@@ -48,19 +48,24 @@ const group: MobileGroup = {
 };
 vi.mock("../../layout/side-insets", () => ({ useSideInsets: () => ({}) }));
 vi.mock("../../api/api", () => ({
+  selectedSpaceId: () => "space-a",
+  currentApiBase: () => "https://example.test",
   captureApiRequestContext: async () => ({ apiBase: "https://example.test", headers: {} }),
   rpc: (procedure: string, ...args: unknown[]) =>
-    procedure === "spaces/list"
-      ? Promise.resolve({ spaces: spaces.ids.map((id) => ({ id })) })
-      : procedure.startsWith("groups/")
-        ? groupRpc(procedure, ...args)
-        : rpc(procedure, ...args),
+    procedure === "organizations/list"
+      ? Promise.resolve({ organizations: [] })
+      : procedure === "spaces/list"
+        ? Promise.resolve({ spaces: spaces.ids.map((id) => ({ id })) })
+        : procedure.startsWith("groups/")
+          ? groupRpc(procedure, ...args)
+          : rpc(procedure, ...args),
 }));
 vi.mock("../../api/api-server", () => ({
   selectSpace,
 }));
 vi.mock("expo-router", () => ({
   useRouter: () => ({ push }),
+  useLocalSearchParams: () => ({}),
   useNavigation: () => navigation,
   useFocusEffect: (effect: () => (() => void) | undefined) => {
     focus.current = effect;
@@ -200,10 +205,18 @@ describe("archived chat read failures", () => {
       ]);
       rpc.mockResolvedValueOnce({});
       await act(async () => alert.mock.calls[0]![2][1].onPress());
-      expect(selectSpace).toHaveBeenCalledWith(bot.spaceId);
+      expect(rpc).toHaveBeenLastCalledWith(
+        "threads/get",
+        { botId: bot.id },
+        expect.objectContaining({
+          requestContext: expect.objectContaining({
+            headers: { "x-rakazo-space-id": bot.spaceId },
+          }),
+        }),
+      );
       expect(push).toHaveBeenCalledWith({
         pathname: "/thread",
-        params: { botId: bot.id, name: bot.name, readOnly: "1" },
+        params: { botId: bot.id, name: bot.name, readOnly: "1", spaceId: bot.spaceId },
       });
       // The chat finds the archived bot in the roster, so its title is complete at once.
       expect(addToSearchInbox).toHaveBeenCalledWith(
@@ -240,6 +253,7 @@ describe("archived chat read failures", () => {
           focus.current!();
         });
       await act(async () => finishRead.resolve({}));
+      expect(selectSpace).not.toHaveBeenCalled();
       expect(closeSettingsSheet).not.toHaveBeenCalled();
       expect(push).not.toHaveBeenCalled();
     },
@@ -333,7 +347,7 @@ describe("archived chat read failures", () => {
       "bots/restore",
       { botId: bot.id },
       expect.objectContaining({
-        requestContext: expect.objectContaining({ headers: { "x-zeyluna-space-id": bot.spaceId } }),
+        requestContext: expect.objectContaining({ headers: { "x-rakazo-space-id": bot.spaceId } }),
       }),
     );
     expect(container.textContent).toBe("No archived chats");
@@ -395,7 +409,7 @@ describe("archived chat read failures", () => {
       { groupId: group.id },
       expect.objectContaining({
         requestContext: expect.objectContaining({
-          headers: { "x-zeyluna-space-id": group.spaceId },
+          headers: { "x-rakazo-space-id": group.spaceId },
         }),
       }),
     );
@@ -520,7 +534,7 @@ describe("archived chat read failures", () => {
     const removal = deferred<{ ok: true }>();
     rpc.mockImplementation(async (procedure, _input, options) => {
       if (procedure === "bots/listArchived") {
-        return options.requestContext.headers["x-zeyluna-space-id"] === "space-a"
+        return options.requestContext.headers["x-rakazo-space-id"] === "space-a"
           ? [bot, other]
           : [];
       }
@@ -528,7 +542,7 @@ describe("archived chat read failures", () => {
       return [];
     });
     groupRpc.mockImplementation(async (_procedure, _input, options) => {
-      if (options.requestContext.headers["x-zeyluna-space-id"] === "space-b")
+      if (options.requestContext.headers["x-rakazo-space-id"] === "space-b")
         throw new Error("offline");
       return [group];
     });
@@ -554,7 +568,7 @@ describe("archived chat read failures", () => {
     const active = { id: "active-bot", name: "Active" };
     const context = {
       apiBase: "https://example.test",
-      headers: { "x-zeyluna-space-id": "space-a" },
+      headers: { "x-rakazo-space-id": "space-a" },
     };
     const removal = deferred<{ ok: true }>();
     rpc.mockResolvedValueOnce([{ id: "active-group", name: "Active group" }]);
@@ -577,7 +591,7 @@ describe("archived chat read failures", () => {
     const active = { id: "active-bot", name: "Active" };
     const context = {
       apiBase: "https://example.test",
-      headers: { "x-zeyluna-space-id": "space-a" },
+      headers: { "x-rakazo-space-id": "space-a" },
     };
     rpc.mockResolvedValueOnce([]);
     await confirmDeleteBot(active, vi.fn(), () => true, context);

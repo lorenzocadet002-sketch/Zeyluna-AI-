@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import type { Collection, CollectionField, CollectionRecord } from "@zeyluna/contracts";
-import { defaultCollectionFields } from "@zeyluna/contracts";
+import type { Collection, CollectionField, CollectionRecord } from "@rakazo/contracts";
+import { defaultCollectionFields } from "@rakazo/contracts";
 import {
   Badge,
   Button,
@@ -22,12 +21,17 @@ import {
   SheetTitle,
   Switch,
   toast,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { IconTooltip } from "../../components/IconTooltip";
-import { collectionRecordTitle, formatFieldValue } from "../../components/views/record-format";
+import {
+  collectionRecordTitle,
+  fieldDateKey,
+  formatFieldValue,
+} from "../../components/views/record-format";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 
 export function CreateCollectionDialog({
@@ -294,13 +298,14 @@ function RecordFieldEditor({
       </Field>
     );
   }
+  const day = field.type === "date" && typeof value === "string" ? fieldDateKey(value) : null;
   return (
     <Field>
       <FieldLabel htmlFor={id}>{field.name}</FieldLabel>
       <Input
         id={id}
         type={field.type === "number" ? "number" : field.type === "date" ? "date" : "text"}
-        value={value === undefined || value === null ? "" : String(value)}
+        value={value === undefined || value === null ? "" : (day ?? String(value))}
         onChange={(e) =>
           onChange(
             field.type === "number"

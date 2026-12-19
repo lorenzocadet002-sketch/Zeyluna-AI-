@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import type { SkillRecord } from "@zeyluna/core";
-import { expandSkillReferencesInPrompt } from "@zeyluna/core";
-import type { Prisma, PrismaClient } from "@zeyluna/db";
-import { runAsSystem } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+import type { SkillRecord } from "@rakazo/core";
+import { expandSkillReferencesInPrompt } from "@rakazo/core";
+import type { Prisma, PrismaClient } from "@rakazo/db";
+import { runAsSystem } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { advisoryLock } from "../locks/advisory-lock.js";
 
 function promptFingerprint(text: string): string {
@@ -35,7 +35,8 @@ export function lockOwnerComputerApproval(tx: Prisma.TransactionClient, userId: 
 }
 
 /**
- * The bot's routines that outside events start (a webhook, email, git push or chat-app message).
+ * The bot's routines that outside events start (a webhook, email, git push or chat-app
+ * message).
  * Those runs can leave text the bot's later runs read, so while any is on, no routine of that bot
  * gets its owner's computer.
  */
@@ -159,6 +160,7 @@ export async function routineRunUsesOwnerComputer(
           groupThread: !thread || thread.groupId !== null,
           botEventRoutines: eventRoutines.size > 0,
           approved: routine.computerPromptHash,
+          // With computer access the assembler uses this exact text and skips skill expansion.
           current: task ? promptFingerprint(task.prompt) : null,
         });
   if (refused) {

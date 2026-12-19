@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@zeyluna/db";
+import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import type { Auth } from "./index.js";
 import { mcpOAuthAccess } from "./mcp-oauth.js";
@@ -14,13 +14,13 @@ describe("mcpOAuthAccess requestRetryAfter", () => {
     } as unknown as PrismaClient;
 
     const access = mcpOAuthAccess({} as Auth, prisma, {
-      resource: "https://zeyluna.test/mcp",
-      issuer: "https://zeyluna.test",
-      consentPage: "https://zeyluna.test/oauth/consent",
+      resource: "https://rakazo.test/mcp",
+      issuer: "https://rakazo.test",
+      consentPage: "https://rakazo.test/oauth/consent",
     });
     const grant = {
       userId: "user-1",
-      email: "user@zeyluna.test",
+      email: "user@rakazo.test",
       clientId: "client-1",
       stillActive: async () => true,
     };
@@ -58,16 +58,16 @@ describe("mcpOAuthAccess requestRetryAfter", () => {
       {} as Auth,
       prisma,
       {
-        resource: "https://zeyluna.test/mcp",
-        issuer: "https://zeyluna.test",
-        consentPage: "https://zeyluna.test/oauth/consent",
+        resource: "https://rakazo.test/mcp",
+        issuer: "https://rakazo.test",
+        consentPage: "https://rakazo.test/oauth/consent",
       },
       240,
     );
     await expect(
       access.requestRetryAfter({
         userId: "user-1",
-        email: "user@zeyluna.test",
+        email: "user@rakazo.test",
         clientId: "client-1",
         stillActive: async () => true,
       }),

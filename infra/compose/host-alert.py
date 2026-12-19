@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
 """Send deduplicated operational alerts using a root-owned Slack webhook config."""
 
 import fcntl
@@ -16,8 +15,8 @@ from pathlib import Path
 def notify(
     key,
     message,
-    config_path=Path("/etc/zeyluna/alerts.json"),
-    state_dir=Path("/var/lib/zeyluna/alerts"),
+    config_path=Path("/etc/rakazo/alerts.json"),
+    state_dir=Path("/var/lib/rakazo/alerts"),
 ):
     state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     state_file = state_dir / (hashlib.sha256(key.encode()).hexdigest() + ".json")
@@ -40,7 +39,7 @@ def _deliver(key, message, config_path, state_file):
     reminder = bool(message) and now - previous.get("sent_at", 0) >= 86400
     if not changed and not reminder:
         return
-    text = ("Zeyluna AI alert: " + message) if message else ("Zeyluna AI recovered: " + key)
+    text = ("Rakazo alert: " + message) if message else ("Rakazo recovered: " + key)
     try:
         config = json.loads(config_path.read_text())
     except FileNotFoundError:

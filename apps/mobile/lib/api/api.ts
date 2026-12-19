@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
-import type { RpcInput, RpcOutput, RpcPath, ThreadSnapshot } from "@zeyluna/contracts";
-import { CLIENT_UPDATE_REQUIRED_STATUS, parseServerHeaders } from "@zeyluna/contracts";
+import type { RpcInput, RpcOutput, RpcPath, ThreadSnapshot } from "@rakazo/contracts";
+import { CLIENT_UPDATE_REQUIRED_STATUS, parseServerHeaders } from "@rakazo/contracts";
 import {
   aiDataUsesForProcedure,
   cancelResponseBody,
@@ -11,9 +11,9 @@ import {
   parseRetryAfter,
   readBoundedJsonResponse,
   withAbort,
-} from "@zeyluna/core";
-import { identityLabels } from "@zeyluna/i18n/identity-display";
-import { clientCorrelationHeaders, responseCorrelation } from "@zeyluna/logging/monitoring";
+} from "@rakazo/core";
+import { identityLabels } from "@rakazo/i18n/identity-display";
+import { clientCorrelationHeaders, responseCorrelation } from "@rakazo/logging/monitoring";
 import * as SecureStore from "expo-secure-store";
 import { followSelectedSpace, selectedSpaceChanged } from "../billing/referral";
 import {
@@ -40,8 +40,8 @@ import {
 } from "./session";
 import { errorText } from "./user-error";
 
-export const SPACE_KEY = "zeyluna.space_id";
-export const SPACE_ROLLBACK_KEY = "zeyluna.space_rollback";
+export const SPACE_KEY = "rakazo.space_id";
+export const SPACE_ROLLBACK_KEY = "rakazo.space_rollback";
 const RPC_TIMEOUT_MS = 8_000;
 export const MAX_MOBILE_AUTH_RESPONSE_BYTES = 256 * 1024;
 /** Inbox bootstrap reads safe to replay without a Space header during auth recovery. */
@@ -172,19 +172,18 @@ export async function authHeaders(
   return {
     ...clientBuild.headers(),
     ...(token ? { authorization: `Bearer ${token}` } : {}),
-    ...(spaceId ? { "x-zeyluna-space-id": spaceId } : {}),
+    ...(spaceId ? { "x-rakazo-space-id": spaceId } : {}),
   };
 }
 export type ApiRequestContext = {
+  selectionGeneration?: number;
   sessionGeneration?: number;
   apiBase: string;
   headers: Record<string, string>;
 };
 /** Keeps consent prompts separate across servers and the selected Space. */
 export function aiConsentCoalesceKey(requestContext: ApiRequestContext): string {
-  return [requestContext.apiBase, requestContext.headers["x-zeyluna-space-id"] ?? ""].join(
-    "\u0000",
-  );
+  return [requestContext.apiBase, requestContext.headers["x-rakazo-space-id"] ?? ""].join("\u0000");
 }
 const aiConsentListeners = new Set<() => void>();
 /** Runs after a consent prompt's Allow is saved, so whatever shows the permissions reads them again. */
@@ -208,6 +207,7 @@ export async function captureApiRequestContext(
   spaceId: string | null = selectedSpaceId(),
 ): Promise<ApiRequestContext> {
   const generation = currentSessionGeneration();
+  const selectionGeneration = spaceSelectionGeneration;
   const apiBase = currentApiBase();
   const headers = await authHeaders(spaceId);
   if (apiBase !== currentApiBase()) {
@@ -215,7 +215,7 @@ export async function captureApiRequestContext(
   }
   if (generation !== currentSessionGeneration())
     throw new Error(t`Something went wrong. Try again.`);
-  return { apiBase, headers, sessionGeneration: generation };
+  return { apiBase, headers, sessionGeneration: generation, selectionGeneration };
 }
 /** Revoking other sessions also refuses this one until the replacement is saved. */
 let passwordChangesInFlight = 0;
@@ -223,6 +223,15 @@ export function passwordChangeInFlight() {
   return passwordChangesInFlight > 0;
 }
 const headerRecord = (headers: HeadersInit | undefined) => Object.fromEntries(new Headers(headers));
+export async function rejectAccountSession(context: ApiRequestContext) {
+  if (
+    context.headers.authorization &&
+    context.apiBase === currentApiBase() &&
+    context.sessionGeneration === currentSessionGeneration() &&
+    !passwordChangesInFlight
+  )
+    await rejectSession();
+}
 export async function fetchAuthenticatedAccountJson<T>(
   path: string,
   init: RequestInit,
@@ -233,19 +242,11 @@ export async function fetchAuthenticatedAccountJson<T>(
     `${context.apiBase}${path}`,
     {
       ...init,
-      headers: { ...headerRecord(init.headers), origin: "zeyluna://", ...context.headers },
+      headers: { ...headerRecord(init.headers), origin: "rakazo://", ...context.headers },
     },
     context.apiBase,
     async (response, signal) => {
-      if (
-        response.status === 401 &&
-        context.headers.authorization &&
-        context.apiBase === currentApiBase() &&
-        context.sessionGeneration === currentSessionGeneration() &&
-        !passwordChangesInFlight
-      ) {
-        await rejectSession();
-      }
+      if (response.status === 401) await rejectAccountSession(context);
       if (!response.ok || init.method === "DELETE") {
         cancelResponseBody(response);
         return { response, body: invalidJsonFallback };
@@ -311,7 +312,7 @@ async function withMobileResponse<T>(
     clearTimeout(timer);
   }
 }
-const PENDING_SIGN_OUT_KEY = "zeyluna.pending_sign_out";
+const PENDING_SIGN_OUT_KEY = "rakazo.pending_sign_out";
 /**
  * Better-auth expires a session 7 days after its last use, and the signed-out session is not used
  * again; 30 days also covers longer server overrides.
@@ -549,7 +550,7 @@ export async function sendAsSession(
         credentials: "omit",
         headers: {
           "content-type": "application/json",
-          origin: "zeyluna://",
+          origin: "rakazo://",
           authorization: `Bearer ${record.token}`,
           ...clientBuild.headers(),
           ...record.headers,
@@ -733,12 +734,12 @@ async function request(
             ),
           options.timeoutMs ?? RPC_TIMEOUT_MS,
         );
-  // Bind recovery to the Space + selection epoch this request was sent with:
-  // a 401 arriving after the user switched Spaces — including A → B → A —
-  // belongs to a stale request and must not touch the current selection.
-  const requestHeaders = consentContext?.headers ?? (await authHeaders());
-  const requestSpaceId = requestHeaders["x-zeyluna-space-id"];
   try {
+    // Bind recovery to the Space + selection epoch this request was sent with:
+    // a 401 arriving after the user switched Spaces — including A → B → A —
+    // belongs to a stale request and must not touch the current selection.
+    const requestHeaders = consentContext?.headers ?? (await authHeaders());
+    const requestSpaceId = requestHeaders["x-rakazo-space-id"];
     if (
       consentContext?.sessionGeneration !== undefined &&
       consentContext.sessionGeneration !== currentSessionGeneration()
@@ -753,7 +754,7 @@ async function request(
           method: "POST",
           headers: {
             "content-type": "application/json",
-            origin: "zeyluna://",
+            origin: "rakazo://",
             ...requestHeaders,
             ...correlation,
           },
@@ -800,6 +801,14 @@ async function request(
         | undefined;
       const message = errorText(typeof error?.message === "string" ? error.message : "");
       const unauthorized = res.status === 401;
+      // A pinned chat can recover the current selection, never a later one or another Space.
+      const canRecover =
+        !options.requestContext ||
+        ((proc === "threads/get" || proc === "threads/head") &&
+          requestApiBase === currentApiBase() &&
+          options.requestContext.sessionGeneration === currentSessionGeneration() &&
+          options.requestContext.selectionGeneration === spaceSelectionGeneration &&
+          (requestSpaceId ?? null) === selectedSpaceId());
       // Without a Space header a 401 means the server no longer accepts the
       // session itself; Space recovery below probes the same way. Clearing it
       // bumps the session generation, so only the first rejection of a session
@@ -808,20 +817,19 @@ async function request(
       if (
         unauthorized &&
         !requestSpaceId &&
+        !controller.signal.aborted &&
+        requestApiBase === currentApiBase() &&
         requestHeaders.authorization &&
-        !options.requestContext &&
+        canRecover &&
         !passwordChangesInFlight &&
         requestSessionGeneration === currentSessionGeneration()
       ) {
         await rejectSession();
       }
-      // After a delete where SecureStore could not clear the stale id, restart
-      // reloads it and the first RPCs 401. Probe once without a Space header:
-      // success means the selection was inaccessible (clear it); failure means
-      // the session itself is bad (restore the selection; it stays until
-      // sign-in resets it). Never replay a mutation against the default
-      // Space — only safe reads may retry as themselves; other procs probe
-      // with spaces/list, then fail the original call.
+      // A stale Space id in SecureStore can cause a 401 on restart. Probe without it
+      // to distinguish lost Space access from a bad session. Restore the selection
+      // if the session is bad. Only retry safe reads. For mutations, probe with
+      // spaces/list and fail the original call to avoid writing to the default Space.
       const previousSpaceId = selectedSpaceId();
       // Clear stale selection records, then re-persist a Space selected while
       // cleanup was in flight: check-then-clear cannot be atomic on
@@ -847,7 +855,7 @@ async function request(
         requestSpaceId &&
         selectedSpaceId() === requestSpaceId &&
         spaceSelectionGeneration === requestSpaceGeneration &&
-        !options.requestContext &&
+        canRecover &&
         !options.skipSpaceAuthRecovery
       ) {
         cachedSpaceId = "";
@@ -857,6 +865,7 @@ async function request(
         // of starting a second full timeout behind the first request.
         const recoveryOptions: RpcOptions = {
           ...options,
+          requestContext: undefined,
           timeoutMs: null,
           signal: controller.signal,
           skipSpaceAuthRecovery: true,

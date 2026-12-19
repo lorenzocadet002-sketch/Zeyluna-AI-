@@ -1,10 +1,10 @@
-import type { MessageAuthor, MessageBlock, ReplyPreview, ReplyQuote } from "@zeyluna/contracts";
+import type { MessageAuthor, MessageBlock, ReplyPreview, ReplyQuote } from "@rakazo/contracts";
 import {
   MessageAuthorSchema,
   peerReceiptMarksUnread,
   ReplyPreviewSchema,
   ReplyQuotesSchema,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import { isQuestionAskBlock } from "../asks/ask-kind.js";
 import { displayName } from "../bots/display-name.js";
 import type { ThreadItem, VoiceChatMessage } from "../calls/voice-chat-groups.js";

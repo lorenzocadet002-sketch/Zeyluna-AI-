@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import * as z from "zod";
 import { ExportManifestSchema } from "../account/account-export.js";
 import { BOT_DESCRIPTION_MAX_LENGTH, BOT_NAME_MAX_LENGTH } from "../bots/bot.js";
@@ -20,16 +19,16 @@ export const AGENT_IMPORT_MAX_PATH_LENGTH = 300;
 export const GROK_BOT_EXPORT_PATH = "grok-bot-export.json";
 /** A Bot with many full-text skills writes more than one Markdown file may hold. */
 export const GROK_BOT_EXPORT_MAX_LENGTH = 1_000_000;
-/** The one path a Zeyluna AI bot import sends: the chosen export, without what stays behind. */
-export const ZEYLUNA_BOT_EXPORT_PATH = "zeyluna-bot-export.json";
-export const ZEYLUNA_EXPORT_MAX_BYTES = 16 * 1024 * 1024;
-const EXPORT_PATHS: ReadonlySet<string> = new Set([GROK_BOT_EXPORT_PATH, ZEYLUNA_BOT_EXPORT_PATH]);
+/** The one path a Rakazo bot import sends: the chosen export, without what stays behind. */
+export const RAKAZO_BOT_EXPORT_PATH = "rakazo-bot-export.json";
+export const RAKAZO_EXPORT_MAX_BYTES = 16 * 1024 * 1024;
+const EXPORT_PATHS: ReadonlySet<string> = new Set([GROK_BOT_EXPORT_PATH, RAKAZO_BOT_EXPORT_PATH]);
 
 /**
  * A bot's Export as an import sends it. Its workspace files and chat history never leave the
  * device; `leftOut` names which of them the export had.
  */
-export const ZeylunaBotImportSchema = ExportManifestSchema.pick({ version: true }).extend({
+export const RakazoBotImportSchema = ExportManifestSchema.pick({ version: true }).extend({
   // As many as a create may tick.
   memory: ExportManifestSchema.shape.memory.max(AGENT_IMPORT_MAX_FILES),
   routines: ExportManifestSchema.shape.routines.max(AGENT_IMPORT_MAX_FILES),
@@ -39,7 +38,7 @@ export const ZeylunaBotImportSchema = ExportManifestSchema.pick({ version: true 
   }),
   leftOut: z.array(z.enum(["files", "history"])).max(2),
 });
-export type ZeylunaBotImport = z.infer<typeof ZeylunaBotImportSchema>;
+export type RakazoBotImport = z.infer<typeof RakazoBotImportSchema>;
 
 /** The only non-Markdown files an import may send, optionally under the chosen folder's name. */
 const AGENT_IMPORT_CONFIG_PATH =
@@ -97,12 +96,12 @@ export const AgentImportSourceSchema = z.enum([
   "document",
   "template",
   "grok_bot",
-  "zeyluna",
+  "rakazo",
 ]);
 export type AgentImportSource = z.infer<typeof AgentImportSourceSchema>;
 
 /**
- * Why an item may not work in Zeyluna AI. Items with a warning start unticked;
+ * Why an item may not work in Rakazo. Items with a warning start unticked;
  * `unsupported_command` cannot run at all and cannot be selected.
  */
 export const AgentImportWarningSchema = z.enum([
@@ -220,10 +219,9 @@ export const AgentImportSkipReasonSchema = z.enum([
   "reconnect",
   /** Text that looks like it holds a key, with no box to tick it by. */
   "contains_key",
-  /** Kept by the bot it was exported from: a Zeyluna AI bot's workspace files and chat history. */
+  /** Kept by the bot it was exported from: a Rakazo bot's workspace files and chat history. */
   "not_copied",
 ]);
-export type AgentImportSkipReason = z.infer<typeof AgentImportSkipReasonSchema>;
 
 /** What the import cannot create itself. The new bot is asked to set it up in its chat. */
 export const AgentImportLeftoverSchema = z.object({
@@ -258,7 +256,14 @@ export const AgentImportPlanSchema = z.object({
   apiKeys: z.array(AgentImportApiKeySchema),
   leftovers: z.array(AgentImportLeftoverSchema).default([]),
   workspaceFiles: z.array(AgentImportWorkspaceFileSchema).default([]),
-  skipped: z.array(z.object({ path: z.string(), reason: AgentImportSkipReasonSchema })),
+  skipped: z.array(
+    z.object({
+      path: z.string(),
+      reason: AgentImportSkipReasonSchema,
+      // Existing clients parse a closed reason enum and ignore extra fields.
+      blockedByOrganization: z.boolean().optional(),
+    }),
+  ),
 });
 export type AgentImportPlan = z.infer<typeof AgentImportPlanSchema>;
 

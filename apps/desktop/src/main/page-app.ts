@@ -1,8 +1,7 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import type { PageAbility } from "@zeyluna/contracts";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+import type { PageAbility } from "@rakazo/contracts";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import type { BrowserWindow, MessageBoxOptions } from "electron";
 import { app, clipboard, dialog, Notification, nativeTheme, shell } from "electron";
 import { desktop } from "./desktop-state.js";
@@ -33,7 +32,7 @@ import { pageAppDeepLink } from "./windows/deep-link.js";
 import { revealSecondInstanceWindow } from "./windows/second-instance.js";
 import { systemWindowBackground } from "./windows/window-options.js";
 
-/** Set when a Windows or Linux launcher started Zeyluna AI as this app; macOS apps are bundles. */
+/** Set when a Windows or Linux launcher started Rakazo as this app; macOS apps are bundles. */
 const launchedId = launchedPageAppId(process.argv, process.platform);
 const appData = app.getPath("appData");
 const configFile = path.join(
@@ -55,7 +54,7 @@ registerPageAppScheme();
 
 /**
  * Removes this app. Its data goes only with a revoked token: otherwise its token stays, and
- * Zeyluna AI, finding the bundle or launcher gone, tries the revoke again on its next start.
+ * Rakazo, finding the bundle or launcher gone, tries the revoke again on its next start.
  */
 async function removeSelf(revoked: boolean) {
   // An app whose bundle or launcher could not be removed stays usable: its data goes only
@@ -159,11 +158,11 @@ async function start() {
       pageAppMenu({
         name: title,
         win: current,
-        canOpenInZeyluna: botId !== null,
-        openInZeyluna: () => {
+        canOpenInRakazo: botId !== null,
+        openInRakazo: () => {
           if (botId === null) return;
           const link = pageAppDeepLink(server, botId, pageId);
-          void bestEffort("open page in Zeyluna AI", shell.openExternal(link));
+          void bestEffort("open page in Rakazo", shell.openExternal(link));
         },
         reload: () => controller.refresh(true),
         uninstall: () => void uninstall(),

@@ -1,7 +1,7 @@
 import type { OAuthCredential } from "@earendil-works/pi-ai";
-import type { SecretStore } from "@zeyluna/adapter-kit";
-import type { PlanLimits, PlanLimitsStatus, PlanLimitWindow } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { SecretStore } from "@rakazo/adapter-kit";
+import type { PlanLimits, PlanLimitsStatus, PlanLimitWindow } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import { readModelCredential } from "../models/model-credential-read.js";
 import {
   modelProviderAllowed,

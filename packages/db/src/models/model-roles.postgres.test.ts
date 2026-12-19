@@ -1,4 +1,4 @@
-import { modelRoleChoiceKey } from "@zeyluna/contracts";
+import { modelRoleChoiceKey } from "@rakazo/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
@@ -41,7 +41,7 @@ describePostgres("model roles (PostgreSQL)", () => {
       data: {
         id: userId,
         name: "Model Roles",
-        email: `${userId}@zeyluna.test`,
+        email: `${userId}@rakazo.test`,
         emailVerified: false,
       },
     });
@@ -82,6 +82,25 @@ describePostgres("model roles (PostgreSQL)", () => {
     await prisma.organization.deleteMany({ where: { id: organizationId } });
     await prisma.user.deleteMany({ where: { id: userId } });
     await close();
+  });
+
+  it("does not reuse or erase a hidden connection when saving managed choices", async () => {
+    const personal = { provider: "azure", modelId: "gpt-5", credentialId: anthropic };
+    await updateModelRole(prisma, scope, "main", { backups: [personal] });
+    const where = { id: organizationId };
+    await prisma.organization.update({ where, data: { allowPersonalModels: false } });
+    try {
+      const primary = { provider: "azure", modelId: "gpt-5" };
+      const saved = await updateModelRole(prisma, scope, "main", { primary, backups: [] });
+      expect(saved.primary).not.toHaveProperty("credentialId");
+      expect(saved.backups).toEqual([]);
+      expect(await getModelRole(prisma, scope, "main")).toMatchObject({
+        primary,
+        backups: [personal],
+      });
+    } finally {
+      await prisma.organization.update({ where, data: { allowPersonalModels: true } });
+    }
   });
 
   it.each(["account", "space"] as const)(

@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@zeyluna/chat-ui/hooks";
-import type { Bot } from "@zeyluna/contracts";
-import { nextIncomingCall, respondToIncomingCall } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging/best-effort";
-import { BotAvatar, Button, defaultBotAvatarValue } from "@zeyluna/ui-web";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
+import type { Bot } from "@rakazo/contracts";
+import { nextIncomingCall, respondToIncomingCall } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
+import { BotAvatar, Button, defaultBotAvatarValue } from "@rakazo/ui-web";
 import { Phone, PhoneOff } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { beginCallAnswer } from "../../lib/calls/call-activity";
@@ -69,6 +69,9 @@ export function IncomingCall({
   ready,
   deviceVoice,
   transcribe,
+  realtime,
+  realtimeOnly,
+  liveFallbacks,
   onAnswered,
 }: {
   bots: readonly (Pick<Bot, "id" | "name" | "color" | "avatarSet" | "incomingCall"> & {
@@ -77,6 +80,9 @@ export function IncomingCall({
   ready: boolean;
   deviceVoice?: SpeechSynthesisVoice;
   transcribe?: boolean;
+  realtime?: boolean;
+  realtimeOnly?: boolean;
+  liveFallbacks?: boolean;
   onAnswered: (botId: string) => void;
 }) {
   const { t } = useLingui();
@@ -176,7 +182,7 @@ export function IncomingCall({
     const finishAnswer = beginCallAnswer();
     try {
       const answered = await respondToIncomingCall(call, () =>
-        rpc.threads.answerCall(target, { context }),
+        rpc.threads.answerCall({ ...target, answerKey: crypto.randomUUID() }, { context }),
       );
       // The page reloads for another session: a hang-up now would carry that session's cookie.
       if (isLeavingSession()) return;
@@ -186,6 +192,12 @@ export function IncomingCall({
         void bestEffort("close superseded incoming call", rpc.threads.endCall(target, { context }));
         return;
       }
+      const { answerKey } = answered;
+      const settle = (started: boolean) => {
+        if (!answerKey) return;
+        const settled = started ? rpc.threads.confirmCallAnswer : rpc.threads.releaseCallAnswer;
+        void bestEffort("settle an answered call", settled({ ...target, answerKey }, { context }));
+      };
       startCall({
         botId: bot.id,
         botName: bot.name,
@@ -193,8 +205,11 @@ export function IncomingCall({
         botAvatarSet: bot.avatarSet,
         deviceVoice,
         transcribe,
+        realtime,
+        realtimeOnly,
+        liveFallbacks,
         autoLanguage: callAutoLanguage.get(),
-        answered: { callId: call.callId, opening: answered.opening },
+        answered: { callId: call.callId, opening: answered.opening, settle },
         threadId: bot.threadId,
       });
       onAnswered(bot.id);

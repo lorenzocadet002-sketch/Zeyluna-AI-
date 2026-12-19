@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { MEETING_MEDIA_PATH } from "@zeyluna/adapters/meeting-media";
-import { deferred } from "@zeyluna/core/test-async";
-import { getLogger } from "@zeyluna/logging";
+import { MEETING_MEDIA_PATH } from "@rakazo/adapters/meeting-media";
+import { deferred } from "@rakazo/core/test-async";
+import { getLogger } from "@rakazo/logging";
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
 import { MAX_MEETING_AUDIO_BYTES, MEETING_SAMPLE_RATE } from "./meeting-audio.js";
@@ -12,7 +11,7 @@ import {
 } from "./meeting-media.test-support.js";
 
 function fixture() {
-  const emulator = createMeetingMediaEmulator("https://zeyluna.example.test");
+  const emulator = createMeetingMediaEmulator("https://rakazo.example.test");
   const app = new Hono();
   emulator.bridge.mount(app);
   const token = new URL(emulator.url()).hash.slice(1);
@@ -33,7 +32,9 @@ describe("meeting media bridge", () => {
     const { emulator, app, session, turn } = fixture();
     const page = await app.request(MEETING_MEDIA_PATH);
     expect(page.headers.get("referrer-policy")).toBe("no-referrer");
-    expect(await page.text()).toContain('alt="Zeyluna AI"');
+    // Recall delivers meeting audio to getUserMedia through a blob: worker.
+    expect(page.headers.get("content-security-policy")).toContain("worker-src 'self' blob:;");
+    expect(await page.text()).toContain('alt="Rakazo"');
     expect(await (await session()).json()).toEqual({ botName: "Atlas", voice: true });
 
     const response = await turn();
@@ -104,7 +105,7 @@ describe("meeting media bridge", () => {
         },
         { highWaterMark: 0 },
       );
-      const request = new Request(`https://zeyluna.example.test${MEETING_MEDIA_PATH}/turn`, {
+      const request = new Request(`https://rakazo.example.test${MEETING_MEDIA_PATH}/turn`, {
         method: "POST",
         headers,
         body,
@@ -139,7 +140,7 @@ describe("meeting media bridge", () => {
       },
       { highWaterMark: 0 },
     );
-    const request = new Request(`https://zeyluna.example.test${MEETING_MEDIA_PATH}/turn`, {
+    const request = new Request(`https://rakazo.example.test${MEETING_MEDIA_PATH}/turn`, {
       method: "POST",
       headers,
       body,

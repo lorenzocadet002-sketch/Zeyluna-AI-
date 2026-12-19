@@ -1,7 +1,7 @@
-import { avatarDesignerRefusal, imageGenerationAvailable } from "@zeyluna/adapters";
-import { AVATAR_DESIGNER_PREFIX } from "@zeyluna/contracts";
-import { ClientError } from "@zeyluna/core";
-import { mayCreateBots } from "@zeyluna/db";
+import { avatarDesignerRefusal, imageGenerationAvailable } from "@rakazo/adapters";
+import { AVATAR_DESIGNER_PREFIX } from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
+import { mayCreateBots } from "@rakazo/db";
 import type { RouterContext } from "./context.js";
 
 class DesignerConflictError extends ClientError {

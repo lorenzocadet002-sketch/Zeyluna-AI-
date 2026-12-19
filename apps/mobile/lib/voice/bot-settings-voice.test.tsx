@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
+import { BOT_COLORS, BOT_SETTINGS_SECTIONS } from "@rakazo/contracts";
+import { deferred } from "@rakazo/core/test-async";
 import { notifyManager } from "@tanstack/react-query";
-import { BOT_COLORS, BOT_SETTINGS_SECTIONS } from "@zeyluna/contracts";
-import { deferred } from "@zeyluna/core/test-async";
 import * as Notifications from "expo-notifications";
 import type { ComponentProps, ReactNode } from "react";
 import { act, createElement, useEffect } from "react";
@@ -22,7 +22,7 @@ const mocks = vi.hoisted(() => ({
   autoSpeak: false,
   dailyCheckIns: undefined as boolean | undefined,
   fleetManagement: false,
-  avatarSet: undefined as "organic" | "zeyluna" | undefined,
+  avatarSet: undefined as "organic" | "rakazo" | undefined,
   focus: undefined as string | undefined,
   os: "ios",
   work: [] as unknown[],
@@ -69,7 +69,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async () => ({
     apiBase: "https://api.example.test",
     sessionGeneration: 1,
-    headers: { "x-zeyluna-space-id": "space-a" },
+    headers: { "x-rakazo-space-id": "space-a" },
   }),
   rpc: async (procedure: string, input?: unknown) => {
     if (procedure === "bots/update") {
@@ -88,6 +88,7 @@ vi.mock("../api/api", () => ({
     }
     if (
       [
+        "bots/distribute",
         "bots/setComputer",
         "scratchpad/create",
         "scratchpad/update",
@@ -97,6 +98,17 @@ vi.mock("../api/api", () => ({
       ].includes(procedure)
     )
       return mocks.rpc(procedure, input);
+    if (procedure === "bots/getAccess")
+      return {
+        access: "space",
+        members: [],
+        spaceMembers: [],
+        updatedAt: "revision",
+        organizationSharing: {
+          spaceName: "Support",
+          people: [{ userId: "colleague", name: "Alex", email: "alex@example.com" }],
+        },
+      };
     if (procedure === "bots/get") {
       await mocks.loadBot();
       return {
@@ -398,6 +410,25 @@ describe("bot settings device voice menu", () => {
   };
   const menu = () => container.querySelector('[data-menu="Device voice"]');
 
+  it("adds a colleague only after confirming the Space and email", async () => {
+    mocks.saved = { canManageAccess: true, conversationMode: "private" };
+    await render();
+    const choice = container.querySelector<HTMLButtonElement>(
+      '[data-menu="Organization members"] button[data-state]',
+    );
+    await act(async () => choice!.click());
+    expect(mocks.rpc).not.toHaveBeenCalledWith("bots/distribute", expect.anything());
+    const [title, , actions] = mocks.alert.mock.calls.at(-1)!;
+    expect(title).toContain("alex@example.com");
+    expect(title).toContain("Support");
+    await act(async () => actions[1].onPress());
+    expect(mocks.rpc).toHaveBeenCalledWith("bots/distribute", {
+      botId: "bot-fixture",
+      userId: "colleague",
+      expectedUpdatedAt: "revision",
+    });
+  });
+
   it("hides read aloud and permission switches for a bot on the defaults", async () => {
     mocks.crossSpaceCommunication = true;
     mocks.fleetManagement = true;
@@ -654,15 +685,15 @@ describe("bot settings device voice menu", () => {
     expect(option("Original").dataset.state).toBe("on");
     expect(mocks.rpc).not.toHaveBeenCalled();
     await act(async () => option("Minimal").click());
-    mocks.rpc.mockResolvedValueOnce({ avatarSet: "zeyluna" });
+    mocks.rpc.mockResolvedValueOnce({ avatarSet: "rakazo" });
     await act(async () => headerButton("Save")!.click());
     expect(mocks.rpc).toHaveBeenCalledWith("bots/update", {
       botId: "bot-fixture",
-      avatarSet: "zeyluna",
+      avatarSet: "rakazo",
     });
     act(() => root.unmount());
     root = createRoot(container);
-    mocks.avatarSet = "zeyluna";
+    mocks.avatarSet = "rakazo";
     await render();
     await act(async () =>
       container.querySelector<HTMLButtonElement>('[aria-label="Edit avatar"]')!.click(),
@@ -930,15 +961,13 @@ describe("bot settings device voice menu", () => {
       {
         request: {
           identifier: "direct-chat",
-          content: {
-            data: { "zeyluna.botId": "bot-fixture", "zeyluna.threadId": "thread-fixture" },
-          },
+          content: { data: { "rakazo.botId": "bot-fixture", "rakazo.threadId": "thread-fixture" } },
         },
       },
       {
         request: {
           identifier: "group-chat",
-          content: { data: { "zeyluna.botId": "bot-fixture", "zeyluna.threadId": "group-thread" } },
+          content: { data: { "rakazo.botId": "bot-fixture", "rakazo.threadId": "group-thread" } },
         },
       },
     ] as never);

@@ -1,5 +1,4 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { getLogger } from "@zeyluna/logging";
+import { getLogger } from "@rakazo/logging";
 import type { MessagingPlatform } from "../../../messaging/chat-sdk-surface.js";
 import type { MessagingMountContext } from "../../../messaging/messaging-platform-descriptor.js";
 import { defineMessagingPlatform } from "../../../messaging/messaging-platform-descriptor.js";
@@ -65,7 +64,7 @@ const PHOTON_NAMED_PROJECT = /^PHOTON_PROJECT_ID_([A-Z0-9]+)$/;
  * Extra Photon projects from PHOTON_PROJECT_ID_<NAME> plus
  * PHOTON_PROJECT_SECRET_<NAME> (and optionally PHOTON_WEBHOOK_SECRET_<NAME>).
  * Photon gives each person a different number in each project, so one person
- * can link a different Zeyluna AI bot to each, as with named Telegram bots.
+ * can link a different Rakazo bot to each, as with named Telegram bots.
  * <NAME> is letters and digits only and becomes the provider id
  * `photon-<name>` (lowercased), which also names its webhook route.
  */

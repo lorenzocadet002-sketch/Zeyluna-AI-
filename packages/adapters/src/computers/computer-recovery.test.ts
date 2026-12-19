@@ -2,10 +2,10 @@ import { randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { AdapterContext, SandboxProvider } from "@zeyluna/adapter-kit";
-import { SandboxDamagedError } from "@zeyluna/adapter-kit";
-import type * as Db from "@zeyluna/db";
-import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
+import type { AdapterContext, SandboxProvider } from "@rakazo/adapter-kit";
+import { SandboxDamagedError } from "@rakazo/adapter-kit";
+import type * as Db from "@rakazo/db";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DesktopSandboxProvider } from "../providers/computer/desktop/desktop-sandbox.js";
 import { FakeSandboxProvider } from "../providers/computer/fake/fake-sandbox.js";
@@ -22,7 +22,7 @@ import {
 } from "./computer-lifecycle.js";
 
 // The plan's size is read from billing, which these Prisma doubles do not model.
-vi.mock("@zeyluna/db", async (importOriginal) => ({
+vi.mock("@rakazo/db", async (importOriginal) => ({
   ...(await importOriginal<typeof Db>()),
   planComputerSize: vi.fn(async () => "standard"),
   planComputerStart: vi.fn(async () => ({ size: "standard", trial: false })),
@@ -36,13 +36,14 @@ const context = {
   botId: "bot",
   signal: new AbortController().signal,
 } satisfies AdapterContext;
+const rollbackContext = { ...context, signal: expect.objectContaining({ aborted: false }) };
 const roots: string[] = [];
 afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
 });
 
 async function fixture(provider: "fake" | "desktop" = "fake") {
-  const root = await mkdtemp(path.join(tmpdir(), "zeyluna-recovery-"));
+  const root = await mkdtemp(path.join(tmpdir(), "rakazo-recovery-"));
   roots.push(root);
   const sandbox: SandboxProvider =
     provider === "desktop" ? new DesktopSandboxProvider({ root }) : new FakeSandboxProvider();
@@ -114,6 +115,7 @@ async function fixture(provider: "fake" | "desktop" = "fake") {
 function objectHome(root: string, revision: string | null = null) {
   const stored: StoredHome = {
     storageId: "home",
+    restoreId: null,
     revision,
     key: { id: "key", spaceId: "space", version: 1, key: randomBytes(32) },
   };
@@ -124,14 +126,30 @@ function objectHome(root: string, revision: string | null = null) {
     advance: async (_homeKey, _storageId, from, to, publication) => {
       if (stored.revision !== from) return false;
       await publication?.writeProposal();
-      stored.revision = to;
+      if (!publication?.recoveryOf) stored.revision = to;
       return true;
     },
     prune: async () => [],
     versions: async () => undefined,
     restore: async () => undefined,
     revisions: async () => new Map(),
-    kinds: async () => new Map(),
+    withCacheLock: (key, work) =>
+      work(
+        () => records.cacheState(key),
+        async () => false,
+      ),
+    cacheState: async () => ({
+      id: "computer",
+      spaceId: "space",
+      userId: "user",
+      providerRef: null,
+      updatedAt: new Date(0),
+      kind: "desktop",
+      state: "stopped",
+      storageId: stored.storageId,
+      storedRevision: stored.revision,
+      restoreId: stored.restoreId,
+    }),
   };
   const host = (dir: string) => new ObjectAgentHomeStore(path.join(root, dir), storage, records);
   return Object.assign(host("object-homes"), { otherHost: () => host("other-host") });
@@ -202,7 +220,7 @@ describe("computer recovery preserves live work", () => {
 
     await provisionComputer({ ...deps, home }, row.id, context);
 
-    expect(hydrate).toHaveBeenCalledWith("bot", { keepLiveCache: false });
+    expect(hydrate).toHaveBeenCalledWith("bot", { mount: "fresh" });
     expect(hydrate.mock.invocationCallOrder[0]).toBeLessThan(
       provision.mock.invocationCallOrder[0]!,
     );
@@ -221,7 +239,7 @@ describe("computer recovery preserves live work", () => {
 
     await provisionComputer({ ...deps, home }, row.id, context);
 
-    expect(hydrate).toHaveBeenCalledWith("bot", { keepLiveCache: false });
+    expect(hydrate).toHaveBeenCalledWith("bot", { mount: "fresh" });
     expect(hydrate.mock.invocationCallOrder[0]).toBeLessThan(
       provision.mock.invocationCallOrder[0]!,
     );
@@ -322,7 +340,7 @@ describe("computer recovery preserves live work", () => {
     ).rejects.toThrow("Computer host changed while it was starting");
     expect(stop).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ kind: "docker", fresh: false }),
-      context,
+      rollbackContext,
     );
     expect(destroy).not.toHaveBeenCalled();
     expect(row).toMatchObject({ state: "error", providerRef: first.providerRef });
@@ -351,7 +369,10 @@ describe("computer recovery preserves live work", () => {
     );
     expect(provision).toHaveBeenCalledTimes(2);
     expect(hydrate).not.toHaveBeenCalled();
-    expect(stop).toHaveBeenLastCalledWith(expect.objectContaining({ kind: "docker" }), context);
+    expect(stop).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: "docker" }),
+      rollbackContext,
+    );
     expect(row.state).toBe("error");
   });
 

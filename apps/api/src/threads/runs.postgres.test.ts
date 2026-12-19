@@ -1,11 +1,11 @@
-import type { Actor } from "@zeyluna/contracts";
+import type { Actor } from "@rakazo/contracts";
 import {
   createDb,
   createRepos,
   provisionMessagingIdentity,
   runAsSystem,
   runAsTenant,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { describe, expect, it } from "vitest";
 import { listSpaceRuns } from "./runs.js";
 import { resolveThreadTarget } from "./thread-target.js";

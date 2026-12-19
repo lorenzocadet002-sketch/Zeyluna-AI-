@@ -1,11 +1,11 @@
-appId: com.zeyluna.app
+appId: com.rakazo.app
 name: Settings
 ---
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
-      ZEYLUNA_ACTIVE_EMAIL: ${ZEYLUNA_SCREENSHOT_EMAIL}
-- openLink: "zeyluna:///account"
+      RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
+- openLink: "rakazo:///account"
 - extendedWaitUntil:
     visible: "General"
     timeout: 15000
@@ -15,14 +15,14 @@ name: Settings
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 01-account
-- openLink: "zeyluna:///computers"
+- openLink: "rakazo:///computers"
 - extendedWaitUntil:
     visible: "No paired computers"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 01-computers-empty
-- openLink: "zeyluna:///account"
+- openLink: "rakazo:///account"
 - extendedWaitUntil:
     visible: "General"
     timeout: 15000
@@ -38,14 +38,14 @@ name: Settings
     timeout: 3000
 - takeScreenshot: 03-general-dark
 - tapOn: "System"
-- openLink: "zeyluna:///profile"
+- openLink: "rakazo:///profile"
 - extendedWaitUntil:
     visible: ".*Change password.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 03-profile
-- openLink: "zeyluna:///change-password"
+- openLink: "rakazo:///change-password"
 - extendedWaitUntil:
     visible: "Current password"
     timeout: 15000
@@ -69,14 +69,14 @@ name: Settings
     timeout: 3000
 - takeScreenshot: 05-password-mismatch
 - tapOn: "Back"
-- openLink: "zeyluna:///models"
+- openLink: "rakazo:///models"
 - extendedWaitUntil:
     visible: "Main model"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 06-models
-- openLink: "zeyluna:///integrations"
+- openLink: "rakazo:///integrations"
 - extendedWaitUntil:
     visible: "Search apps"
     timeout: 15000
@@ -104,7 +104,7 @@ name: Settings
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 08-mcp-server
-- openLink: "zeyluna:///integrations"
+- openLink: "rakazo:///integrations"
 - extendedWaitUntil:
     visible:
       id: "tool-source"
@@ -117,49 +117,49 @@ name: Settings
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 08-tool-source
-- openLink: "zeyluna:///voice"
+- openLink: "rakazo:///voice"
 - extendedWaitUntil:
     visible: ".*This device.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 09-voice
-- openLink: "zeyluna:///agent-import"
+- openLink: "rakazo:///agent-import"
 - extendedWaitUntil:
     visible: "Choose .zip or export file"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 09b-agent-import
-- openLink: "zeyluna:///ai-data-sharing"
+- openLink: "rakazo:///ai-data-sharing"
 - extendedWaitUntil:
     visible: "AI data sharing"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 10-ai-data-sharing
-- openLink: "zeyluna:///labs"
+- openLink: "rakazo:///labs"
 - extendedWaitUntil:
     visible: "Tasks"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 10b-labs
-- openLink: "zeyluna:///routine?botId=${ZEYLUNA_SCREENSHOT_BOT_ID}&botName=Researcher&routineId=${ZEYLUNA_SCREENSHOT_ROUTINE_ID}"
+- openLink: "rakazo:///routine?botId=${RAKAZO_SCREENSHOT_BOT_ID}&botName=Researcher&routineId=${RAKAZO_SCREENSHOT_ROUTINE_ID}"
 - extendedWaitUntil:
     visible: ".*Weekly fixture review.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 11-routine
-- openLink: "zeyluna:///routine-runs?routineId=${ZEYLUNA_SCREENSHOT_ROUTINE_ID}&botName=Researcher"
+- openLink: "rakazo:///routine-runs?routineId=${RAKAZO_SCREENSHOT_ROUTINE_ID}&botName=Researcher"
 - extendedWaitUntil:
     visible: ".*Run history.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 11b-routine-runs
-- openLink: "zeyluna:///bot-settings?botId=${ZEYLUNA_SCREENSHOT_BOT_ID}"
+- openLink: "rakazo:///bot-settings?botId=${RAKAZO_SCREENSHOT_BOT_ID}"
 - scrollUntilVisible:
     element: "Advanced"
     direction: DOWN
@@ -168,7 +168,7 @@ name: Settings
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 12-bot-settings
-- openLink: "zeyluna:///bot-profile?botId=${ZEYLUNA_SCREENSHOT_BOT_ID}&name=Researcher"
+- openLink: "rakazo:///bot-profile?botId=${RAKAZO_SCREENSHOT_BOT_ID}&name=Researcher"
 - extendedWaitUntil:
     visible: ".*Routines.*"
     timeout: 15000
@@ -190,14 +190,14 @@ name: Settings
     timeout: 3000
 - takeScreenshot: 14-bot-delete-warning
 - tapOn: "Cancel"
-- openLink: "zeyluna:///group-settings?groupId=${ZEYLUNA_SCREENSHOT_GROUP_ID}"
+- openLink: "rakazo:///group-settings?groupId=${RAKAZO_SCREENSHOT_GROUP_ID}"
 - extendedWaitUntil:
     visible: ".*Delete group.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 15-group-settings
-- openLink: "zeyluna:///computer?botId=${ZEYLUNA_SCREENSHOT_BOT_ID}&name=Researcher"
+- openLink: "rakazo:///computer?botId=${RAKAZO_SCREENSHOT_BOT_ID}&name=Researcher"
 - extendedWaitUntil:
     visible: ".*Take control.*|.*Open computer.*"
     timeout: 20000
@@ -210,7 +210,7 @@ name: Settings
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 16-computer
-- openLink: "zeyluna:///profile"
+- openLink: "rakazo:///profile"
 - scrollUntilVisible:
     element: ".*Delete account.*"
     direction: DOWN
@@ -224,7 +224,7 @@ name: Settings
     timeout: 3000
 - takeScreenshot: 17-delete-prompt
 - tapOn: "Cancel"
-- openLink: "zeyluna:///general"
+- openLink: "rakazo:///general"
 - extendedWaitUntil:
     visible: "Language"
     timeout: 15000
@@ -235,14 +235,14 @@ name: Settings
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 18-language
-- openLink: "zeyluna:///app-icon"
+- openLink: "rakazo:///app-icon"
 - extendedWaitUntil:
     visible: "Sunglasses"
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 18b-app-icon
-- openLink: "zeyluna:///account"
+- openLink: "rakazo:///account"
 - scrollUntilVisible:
     element: "Artifacts"
     direction: DOWN
@@ -260,7 +260,7 @@ name: Settings
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 20-artifacts
-- openLink: "zeyluna:///general"
+- openLink: "rakazo:///general"
 - scrollUntilVisible:
     element: "Haptics"
     direction: UP

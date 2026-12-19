@@ -1,13 +1,13 @@
-import type { SpeechClip } from "@zeyluna/adapter-kit";
+import type { SpeechClip } from "@rakazo/adapter-kit";
 import {
   MEETING_MEDIA_PATH,
   meetingMediaPageUrl,
   meetingMediaSignature,
-} from "@zeyluna/adapters/meeting-media";
-import type { Actor } from "@zeyluna/contracts";
-import { isAbortError, isTimeoutError, pollUntil, requestDeadline } from "@zeyluna/core";
-import { timingSafeStringEqual } from "@zeyluna/core/node/secrets-guard";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapters/meeting-media";
+import type { Actor } from "@rakazo/contracts";
+import { isAbortError, isTimeoutError, pollUntil, requestDeadline } from "@rakazo/core";
+import { timingSafeStringEqual } from "@rakazo/core/node/secrets-guard";
+import { getLogger } from "@rakazo/logging";
 import type { Hono } from "hono";
 import * as z from "zod";
 import { parseJson, readBoundedBody, readBoundedBytes } from "../../http/http-body.js";
@@ -87,7 +87,7 @@ export function createMeetingMediaBridge(deps: {
         c.html(meetingPage, 200, {
           ...NO_STORE,
           "content-security-policy":
-            "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+            "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'",
           "permissions-policy": "microphone=(self), camera=()",
           "referrer-policy": "no-referrer",
         }),

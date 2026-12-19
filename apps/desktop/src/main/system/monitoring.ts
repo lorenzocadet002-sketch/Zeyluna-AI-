@@ -1,12 +1,12 @@
-import type * as ElectronSentry from "@sentry/electron/main";
-import { bestEffort } from "@zeyluna/logging";
-import type { ClientOperation, MonitoringConfig } from "@zeyluna/logging/monitoring";
+import { bestEffort } from "@rakazo/logging";
+import type { ClientOperation, MonitoringConfig } from "@rakazo/logging/monitoring";
 import {
   createClientErrorReporter,
   isMonitoringUserId,
   nativeMonitoringDsn,
   sanitizeMonitoringEvent,
-} from "@zeyluna/logging/monitoring";
+} from "@rakazo/logging/monitoring";
+import type * as ElectronSentry from "@sentry/electron/main";
 import { dialog } from "electron";
 import { configureNativeCrashReporting, disableNativeCrashReporting } from "./native-crashes.js";
 
@@ -36,7 +36,7 @@ const owners = new Map<string, ReturnType<typeof ElectronSentry.makeElectronTran
 /** A local or agent build would otherwise file its errors as the production release's. */
 export function desktopReportsErrors(
   packaged: boolean,
-  release = process.env.ZEYLUNA_DESKTOP_RELEASE,
+  release = process.env.RAKAZO_DESKTOP_RELEASE,
 ): boolean {
   return packaged && release === "1";
 }
@@ -63,11 +63,19 @@ export function installDesktopEarlyErrorReporting(): void {
 
 /** The SDK costs memory for the whole session, so it loads only once there is something to send. */
 function loadSdk(): Promise<typeof ElectronSentry> {
-  loading ??= import("@sentry/electron/main").then((Sentry) => {
-    if (!sdk) initSdk(Sentry);
-    sdk = Sentry;
-    return Sentry;
-  });
+  if (!loading) {
+    const pending = import("@sentry/electron/main")
+      .then((Sentry) => {
+        if (!sdk) initSdk(Sentry);
+        sdk = Sentry;
+        return Sentry;
+      })
+      .catch((error: unknown) => {
+        if (loading === pending) loading = undefined;
+        throw error;
+      });
+    loading = pending;
+  }
   return loading;
 }
 
@@ -78,10 +86,7 @@ function deliver(
   tags?: Record<string, string>,
 ): void {
   const send = async () => {
-    const Sentry = await loadSdk().catch((failure: unknown) => {
-      loading = undefined;
-      throw failure;
-    });
+    const Sentry = await loadSdk();
     if (current !== generation || activeEndpoint === undefined) return;
     activeTransport ??= Sentry.makeElectronTransport({ ...transportOptions!, url: activeEndpoint });
     Sentry.captureException(error, {
@@ -240,7 +245,7 @@ export function configureDesktopMonitoring(
     }
     try {
       sdkDsn = nativeMonitoringDsn(options.base, config.dsn, "desktop");
-      release = `zeyluna-desktop@${options.version}`;
+      release = `rakazo-desktop@${options.version}`;
       const url = new URL(sdkDsn);
       const project = url.pathname.split("/").pop()!;
       const prefix = url.pathname.slice(0, url.pathname.lastIndexOf("/"));

@@ -1,5 +1,5 @@
-import type { ThreadMessage } from "@zeyluna/contracts";
-import { canMarkMessageUnread, isDeliveryMessage, isPeerReceiptBlocks } from "@zeyluna/core";
+import type { ThreadMessage } from "@rakazo/contracts";
+import { canMarkMessageUnread, isDeliveryMessage, isPeerReceiptBlocks } from "@rakazo/core";
 
 type Point = { pageX: number; pageY: number };
 const REPLY_DISTANCE = 56;

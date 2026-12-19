@@ -1,12 +1,12 @@
 import { posix } from "node:path";
-import { ATTACHMENT_MAX_COUNT } from "@zeyluna/contracts";
+import { ATTACHMENT_MAX_COUNT } from "@rakazo/contracts";
 import {
   BOT_MESSAGE_MAX_LENGTH,
   BOT_MESSAGE_TOO_LONG,
   redactSecrets,
   resolveBotAddress,
-} from "@zeyluna/core";
-import { isPrivateBot } from "@zeyluna/db";
+} from "@rakazo/core";
+import { isPrivateBot } from "@rakazo/db";
 import {
   connectAgent,
   messageConnectedAgent,
@@ -21,6 +21,7 @@ import {
 } from "../../computers/screens/computer-support.js";
 import { messageBot, unresolvedBotError } from "../../messaging/bot-messages.js";
 import { startBackgroundHelper } from "../../tasks/background-helpers.js";
+import { stopBackgroundHelper } from "../../tasks/running-helpers.js";
 import type { RunContext } from "../assembly/run-context.js";
 import {
   canPostLongTaskHeadsUp,
@@ -307,6 +308,9 @@ export const messagingTools: ToolHandlers = {
       }),
     );
   },
+  async stop_subagent(ctx, call) {
+    return call.finish(await stopBackgroundHelper(ctx, String(call.args.id ?? "").trim()));
+  },
   async message_user(ctx, call) {
     const { args } = call;
     const { reply } = ctx.state;
@@ -344,7 +348,7 @@ export const messagingTools: ToolHandlers = {
       reply.workingNotes.length = 0;
       reply.lastDiscardedMidTurnNarration = text;
       await showNarrationStatus(ctx, text);
-      return call.finish(result);
+      return call.finish({ ...result, posted: false, reason: "working_status_only" });
     }
     if (!repeat) await publishInterimMessage(ctx, text, true);
     // The person already has this message; notes written before it are no longer a missing answer.
@@ -352,7 +356,9 @@ export const messagingTools: ToolHandlers = {
       reply.workingNotes.length = 0;
       reply.lastDiscardedMidTurnNarration = "";
     }
-    return call.finish(result);
+    return call.finish(
+      repeat ? { ...result, posted: false, reason: "already_posted" } : { ...result, posted: true },
+    );
   },
   async message_bot(ctx, call) {
     const { deps, run, bot } = ctx;

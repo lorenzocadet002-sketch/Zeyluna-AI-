@@ -1,4 +1,4 @@
-import type { ClientErrorKind } from "@zeyluna/core";
+import type { ClientErrorKind } from "@rakazo/core";
 
 const STATUS = {
   BAD_REQUEST: 400,

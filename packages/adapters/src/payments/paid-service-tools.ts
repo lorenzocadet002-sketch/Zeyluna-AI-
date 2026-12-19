@@ -5,15 +5,15 @@ import type {
   PaidService,
   PaidServiceCallResult,
   PaidServiceProvider,
-} from "@zeyluna/adapter-kit";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import type { PrismaClient } from "@rakazo/db";
 import {
   organizationForMember,
   recordModelCreditReceipt,
   recordUsage,
   reserveModelCredits,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { z } from "zod";
 
 /** Hosted calls are billed at the provider's cost plus this share. */

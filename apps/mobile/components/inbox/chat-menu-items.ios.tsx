@@ -1,7 +1,7 @@
 import { Button, Divider, Menu, Toggle } from "@expo/ui/swift-ui";
 import { labelStyle, tint } from "@expo/ui/swift-ui/modifiers";
 import { useLingui } from "@lingui/react/macro";
-import { SNOOZE_PRESETS, snoozePresetTime } from "@zeyluna/core";
+import { SNOOZE_PRESETS, snoozePresetTime } from "@rakazo/core";
 import { PlatformColor } from "react-native";
 import type { InboxRowAction } from "../../lib/inbox/inbox-swipe";
 import { INBOX_ROW_ACTIONS, inboxRowActions, SNOOZE_LABELS } from "../../lib/inbox/inbox-swipe";
@@ -50,6 +50,7 @@ export function ChatMenuItems({
   onEditSection,
   snoozed,
   onSnooze,
+  onReorder,
 }: ChatMenuProps) {
   const { t, i18n } = useLingui();
   const { leading } = inboxRowActions({ unread, pinned });
@@ -63,6 +64,9 @@ export function ChatMenuItems({
     <>
       {button(leading)}
       {button(pinned ? "unpin" : "pin")}
+      {onReorder ? (
+        <Button label={t`Reorder`} systemImage="arrow.up.arrow.down" onPress={onReorder} />
+      ) : null}
       {notifyOnFinish === undefined ? null : (
         <Button
           label={notifyOnFinish ? t`Silence notifications` : t`Resume notifications`}

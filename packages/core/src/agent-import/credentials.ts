@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /**
  * Text shaped like a well-known credential. Imported Markdown sometimes holds a key someone
  * pasted into a prompt or a note; an item with one starts unticked and says so, so it never
@@ -27,7 +26,7 @@ const SHAPES: { pattern: RegExp; random?: boolean }[] = [
   { pattern: /(?<![A-Za-z0-9])[rs]k_live_[A-Za-z0-9]{20,}/g },
   // Webhook signing secrets, including the ones this server gives task callbacks.
   { pattern: /(?<![A-Za-z0-9])whsec_[A-Za-z0-9+/]{24,}/g },
-  // Zeyluna AI server API keys and page-app tokens.
+  // Rakazo server API keys and page-app tokens.
   { pattern: /(?<![A-Za-z0-9])rk(?:z|pa)_[A-Za-z0-9_-]{20,}/g },
   { pattern: /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/g },
   { pattern: /\bbearer\s+([A-Za-z0-9._~+/-]{24,}=*)/gi, random: true },

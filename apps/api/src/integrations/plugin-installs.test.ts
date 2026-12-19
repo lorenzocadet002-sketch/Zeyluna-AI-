@@ -1,13 +1,13 @@
 import { createRouterClient } from "@orpc/server";
-import type { SecretStore } from "@zeyluna/adapter-kit";
+import type { SecretStore } from "@rakazo/adapter-kit";
 import {
   BUILTIN_AGENT_SKILLS,
   MCP_DYNAMIC_REGISTRATION_UNSUPPORTED,
   McpOAuthBroker,
   previewPluginInstall,
-} from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+} from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { createRouter } from "../router.js";
@@ -83,7 +83,12 @@ const unreachable = {
 function setup() {
   const prisma = {
     spacePolicy: { findUnique: async () => null, findMany: async () => [] },
-    space: { findUnique: vi.fn(async () => null) },
+    space: {
+      findUnique: vi.fn(async () => null),
+      findUniqueOrThrow: async () => ({
+        organization: { allowPersonalPlugins: true, allowPersonalMcp: true },
+      }),
+    },
     $executeRaw: vi.fn(),
     $queryRaw: vi.fn().mockResolvedValue([{ bypass: null }]),
     capabilityInstall: {
@@ -143,7 +148,7 @@ async function input() {
 }
 
 afterEach(() => {
-  installLogger(createLogger({ service: "zeyluna-api", level: "off", sinks: [] }));
+  installLogger(createLogger({ service: "rakazo-api", level: "off", sinks: [] }));
 });
 
 describe("confirmed plugin installation", () => {
@@ -245,7 +250,7 @@ describe("confirmed plugin installation", () => {
     async (label, error) => {
       const { deps, prisma } = setup();
       const sink = createTestSink();
-      installLogger(createLogger({ service: "zeyluna-api", sinks: [sink] }));
+      installLogger(createLogger({ service: "rakazo-api", sinks: [sink] }));
       await expect(
         installPlugin({ ...deps, fetcher: failingFetcher(error) }, actor, await input()),
       ).rejects.toMatchObject({
@@ -263,7 +268,7 @@ describe("confirmed plugin installation", () => {
     const { deps } = setup();
     const args = await input();
     const sink = createTestSink();
-    installLogger(createLogger({ service: "zeyluna-api", sinks: [sink] }));
+    installLogger(createLogger({ service: "rakazo-api", sinks: [sink] }));
     const dropped = failingFetcher(new Error("socket closed"));
     await expect(
       installPlugin({ ...deps, fetcher: dropped }, actor, args, AbortSignal.abort()),
@@ -660,6 +665,9 @@ describe("plugin RPC boundary", () => {
       digest,
       config: { parts: ["connector"], mcpServers: updated?.config.mcpServers },
     } as never);
+    prisma.space.findUniqueOrThrow = async () => ({
+      organization: { allowPersonalPlugins: true, allowPersonalMcp: false },
+    });
     const withSkills = await setPluginParts(
       { ...deps, inspectOAuth: inspectOAuthRequirements, removeServers: vi.fn() },
       actor,

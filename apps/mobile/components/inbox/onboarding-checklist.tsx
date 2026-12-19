@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
 import type {
   OnboardingChecklist as OnboardingChecklistData,
   OnboardingChecklistStepId,
-} from "@zeyluna/contracts";
-import { summarizeOnboardingChecklist } from "@zeyluna/contracts";
-import { bestEffort } from "@zeyluna/logging/best-effort";
-import { typeScale } from "@zeyluna/ui-tokens";
+} from "@rakazo/contracts";
+import { summarizeOnboardingChecklist } from "@rakazo/contracts";
+import { bestEffort } from "@rakazo/logging/best-effort";
+import { typeScale } from "@rakazo/ui-tokens";
+import { useQuery } from "@tanstack/react-query";
 import { useFocusEffect, useGlobalSearchParams, usePathname } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -14,12 +14,13 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { currentApiBase } from "../../lib/api/api";
 import { mobileTokens } from "../../lib/appearance/appearance";
+import { trackOnboardingChecklist } from "../../lib/native/analytics-surface";
 import { hapticSelection } from "../../lib/native/haptics";
 import { native, useThemedStyles } from "../../lib/native/native";
 import { queryClient, rpcQuery } from "../../lib/query/query";
 import { NativeSymbol } from "../native/native-symbol";
 
-const STORAGE_KEY = "zeyluna.onboarding-checklist";
+const STORAGE_KEY = "rakazo.onboarding-checklist";
 const RING_SIZE = 22;
 const RING_STROKE = 2.4;
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
@@ -165,6 +166,12 @@ export function useOnboardingChecklist({
 
   const data = checklist.data;
   const visible = Boolean(queryEnabled && data?.eligible && data.steps.length > 0);
+  const viewedUserRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!visible || !userId || viewedUserRef.current === userId) return;
+    viewedUserRef.current = userId;
+    trackOnboardingChecklist("viewed");
+  }, [visible, userId]);
   const layoutKey = visible
     ? `${expanded ? "open" : "closed"}:${data?.steps.length ?? 0}`
     : undefined;
@@ -173,12 +180,15 @@ export function useOnboardingChecklist({
     if (!userId) return;
     hapticSelection();
     setPrefsMap(saveChecklistPrefs(userId, { dismissed: true, expanded }));
+    trackOnboardingChecklist("dismissed");
   }, [userId, expanded]);
 
   const toggleExpanded = useCallback(() => {
     if (!userId) return;
     hapticSelection();
-    setPrefsMap(saveChecklistPrefs(userId, { dismissed: false, expanded: !expanded }));
+    const nextExpanded = !expanded;
+    setPrefsMap(saveChecklistPrefs(userId, { dismissed: false, expanded: nextExpanded }));
+    trackOnboardingChecklist(nextExpanded ? "expanded" : "collapsed");
   }, [userId, expanded]);
 
   return { visible, data, expanded, layoutKey, refresh, toggleExpanded, dismiss };
@@ -218,6 +228,7 @@ export function OnboardingChecklist({
 
   function handleStepPress(stepId: OnboardingChecklistStepId) {
     hapticSelection();
+    trackOnboardingChecklist("step_clicked", stepId);
     if (stepId === "first_message") onWriteMessage();
     else if (stepId === "connect_app") onOpenIntegrations();
     else if (stepId === "create_routine") onOpenRoutines();

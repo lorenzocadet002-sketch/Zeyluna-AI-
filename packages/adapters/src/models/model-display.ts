@@ -1,9 +1,9 @@
-import type { SecretStore } from "@zeyluna/adapter-kit";
-import { SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
-import { ModelCredentialSchema, ModelSettingsSchema } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
-import { Prisma, readJsonColumn } from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+import type { SecretStore } from "@rakazo/adapter-kit";
+import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
+import { ModelCredentialSchema, ModelSettingsSchema } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import { Prisma, readJsonColumn } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import * as z from "zod";
 import { credentialDigest } from "../secrets/credential-digest.js";
 import { isSealedSecret } from "../secrets/secrets.js";

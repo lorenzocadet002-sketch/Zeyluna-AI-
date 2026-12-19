@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { Message, PostableMarkdown } from "chat";
 import { z } from "zod";
 import type { MessagingPlatform } from "../../../messaging/chat-sdk-surface.js";
@@ -160,7 +159,7 @@ export function createLinqPlatform(
         ...(baseURL ? { baseURL } : {}),
       }) as unknown as LinqConcreteAdapter;
 
-      // Keep retry ownership with Zeyluna AI's outbox and bound each send to the shared send budget.
+      // Keep retry ownership with Rakazo's outbox and bound each send to the shared send budget.
       if (linq.apiClient) {
         const bounded = linq.apiClient.withOptions({
           maxRetries: 0,
@@ -174,7 +173,7 @@ export function createLinqPlatform(
         linq.apiClient = bounded;
       }
 
-      // Override parseMessage so Zeyluna AI enforces configured-line filtering, DM-only pilot scope,
+      // Override parseMessage so Rakazo enforces configured-line filtering, DM-only pilot scope,
       // and strict E.164 sender identity (the upstream adapter puts Linq's UUID in author.userId).
       const originalParse = linq.parseMessage.bind(linq);
       linq.parseMessage = (raw: unknown) => {

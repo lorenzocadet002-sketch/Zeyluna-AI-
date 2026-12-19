@@ -1,15 +1,15 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Self-hosting on restricted networks
 
 Use a mirror you control or pre-copy files when GitHub or container registries are unreachable.
 These settings change downloads; model and remote-computer providers still need network access.
 
-| Failure                            | Setting or action                                                                            |
-| ---------------------------------- | -------------------------------------------------------------------------------------------- |
-| Cannot fetch the installer         | Download it from your mirror or copy it locally                                              |
-| Cannot fetch Compose files         | `ZEYLUNA_DOWNLOAD_BASE`, `--local`, or `ZEYLUNA_DOWNLOAD_SKIP_EXISTING=1`                    |
-| Cannot pull app or computer images | `ZEYLUNA_IMAGE`, `ZEYLUNA_IMAGE_TAG`, `ZEYLUNA_COMPUTER_IMAGE`, `ZEYLUNA_COMPUTER_IMAGE_TAG` |
-| Cannot pull Postgres or busybox    | `POSTGRES_IMAGE`, `BUSYBOX_IMAGE`, or Docker daemon `registry-mirrors`                       |
+| Failure                            | Setting or action                                                                        |
+| ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| Cannot fetch the installer         | Download it from your mirror or copy it locally                                          |
+| Cannot fetch Compose files         | `RAKAZO_DOWNLOAD_BASE`, `--local`, or `RAKAZO_DOWNLOAD_SKIP_EXISTING=1`                  |
+| Cannot find the latest release     | `RAKAZO_IMAGE_TAG` set to a release such as `v0.8.0`, or the Compose file settings above |
+| Cannot pull app or computer images | `RAKAZO_IMAGE`, `RAKAZO_IMAGE_TAG`, `RAKAZO_COMPUTER_IMAGE`, `RAKAZO_COMPUTER_IMAGE_TAG` |
+| Cannot pull Postgres or busybox    | `POSTGRES_IMAGE`, `BUSYBOX_IMAGE`, or Docker daemon `registry-mirrors`                   |
 
 English | [简体中文](./zh-CN/self-host-restricted-network.md)
 
@@ -18,14 +18,14 @@ English | [简体中文](./zh-CN/self-host-restricted-network.md)
 When raw GitHub is unreachable, download the installer from your mirror:
 
 ```bash
-export ZEYLUNA_INSTALLER_URL=https://github.com/lorenzocadet002-sketch/zeyluna-ai
-export ZEYLUNA_DOWNLOAD_BASE=https://github.com/lorenzocadet002-sketch/zeyluna-ai
-mkdir -p zeyluna-ai && cd zeyluna-ai &&
-curl -fsSL -o zeyluna-install.sh "${ZEYLUNA_INSTALLER_URL}" &&
-bash zeyluna-install.sh --prepare-only
+export RAKAZO_INSTALLER_URL=https://example.com/mirror/rakazo/infra/compose/install-images.sh
+export RAKAZO_DOWNLOAD_BASE=https://example.com/mirror/rakazo/infra/compose
+mkdir -p rakazo && cd rakazo &&
+curl -fsSL -o install-images.sh "${RAKAZO_INSTALLER_URL}" &&
+bash install-images.sh --prepare-only
 ```
 
-`ZEYLUNA_INSTALLER_URL` selects the script for this curl command; `ZEYLUNA_DOWNLOAD_BASE` selects
+`RAKAZO_INSTALLER_URL` selects the script for this curl command; `RAKAZO_DOWNLOAD_BASE` selects
 the Compose files downloaded by that script. Set both when raw GitHub is blocked.
 
 ## Compose files
@@ -34,8 +34,8 @@ To mirror `docker-compose.images.yml` and `.env.images.example`, point the insta
 mirror of `infra/compose`:
 
 ```bash
-export ZEYLUNA_DOWNLOAD_BASE=https://github.com/lorenzocadet002-sketch/zeyluna-ai
-bash zeyluna-install.sh --prepare-only
+export RAKAZO_DOWNLOAD_BASE=https://example.com/mirror/rakazo/infra/compose
+bash install-images.sh --prepare-only
 ```
 
 Trailing slashes are trimmed; non-HTTPS bases are rejected. Downloads use bounded retries.
@@ -44,9 +44,9 @@ To reuse files already present in the working directory:
 
 ```bash
 # Place docker-compose.images.yml and .env.images.example in this directory first.
-bash zeyluna-install.sh --local --prepare-only
+bash install-images.sh --local --prepare-only
 # Equivalent environment setting:
-ZEYLUNA_DOWNLOAD_SKIP_EXISTING=1 bash zeyluna-install.sh --prepare-only
+RAKAZO_DOWNLOAD_SKIP_EXISTING=1 bash install-images.sh --prepare-only
 ```
 
 Missing files are still downloaded. `--prepare-only` creates `.env` without starting the stack;
@@ -56,7 +56,7 @@ For an offline installation, copy `docker-compose.images.yml` and `.env.images.e
 working directory and preload all required container images on the Docker host. Then run:
 
 ```bash
-bash zeyluna-install.sh --offline
+bash install-images.sh --offline
 ```
 
 `--offline` fails before calling Compose if either required file is missing, even when `.env`
@@ -77,10 +77,10 @@ After `--prepare-only`, set image overrides in `.env`. For mirrored Postgres or 
 (keep `--local` if using pre-copied Compose files):
 
 ```env
-ZEYLUNA_IMAGE=registry.example.com/mirror/zeyluna/app
-ZEYLUNA_IMAGE_TAG=latest
-ZEYLUNA_COMPUTER_IMAGE=registry.example.com/mirror/zeyluna/computer
-ZEYLUNA_COMPUTER_IMAGE_TAG=latest
+RAKAZO_IMAGE=registry.example.com/mirror/rakazo/app
+RAKAZO_IMAGE_TAG=latest
+RAKAZO_COMPUTER_IMAGE=registry.example.com/mirror/rakazo/computer
+RAKAZO_COMPUTER_IMAGE_TAG=latest
 POSTGRES_IMAGE=registry.example.com/library/postgres@sha256:<trusted-postgres-digest>
 BUSYBOX_IMAGE=registry.example.com/library/busybox@sha256:<trusted-busybox-digest>
 ```
@@ -103,7 +103,7 @@ replace the GHCR image overrides above.
 
 ## Digest-verified Hub mirror startup
 
-Run `bash zeyluna-install.sh --prepare-only` in the installation directory first (add `--local`
+Run `bash install-images.sh --prepare-only` in the installation directory first (add `--local`
 for pre-copied files). This prepares the Compose file and validates the required secrets without
 starting containers.
 

@@ -1,13 +1,13 @@
-import type { JobPublisher } from "@zeyluna/adapter-kit";
-import type { MeetingCalendarService, PushTokenStore } from "@zeyluna/adapters";
-import type { DirectoryAccountChange } from "@zeyluna/auth";
-import type { PrismaClient, SpaceDeparture, ThreadEvents } from "@zeyluna/db";
+import type { JobPublisher } from "@rakazo/adapter-kit";
+import type { MeetingCalendarService, PushTokenStore } from "@rakazo/adapters";
+import type { DirectoryAccountChange } from "@rakazo/auth";
+import type { PrismaClient, SpaceDeparture, ThreadEvents } from "@rakazo/db";
 import {
   cancelDeactivatedAccountRuns,
   leaveInvitedSpaces,
   recordSecurityEvent,
   runAsSystem,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import type { DeviceStore } from "../auth/user-devices.js";
 import { revokeUserDevices } from "../auth/user-devices.js";
 
@@ -124,6 +124,7 @@ export async function endDeactivatedAccess(deps: AccountStatusDeps, userId: stri
     () => revokeUserDevices(deps.devices, userId),
     () => deps.pushTokens.remove(userId),
     async () => deps.meetingCalendar?.disconnectUser(userId),
+    () => prisma.desktopPushDevice.deleteMany({ where: { userId } }),
     () => prisma.callPushDevice.deleteMany({ where: { userId } }),
     // A pending code would otherwise link a chat app to the account after this.
     () => prisma.messagingLinkCode.deleteMany({ where: { userId } }),

@@ -2,7 +2,7 @@ import * as z from "zod";
 import { SettingsScopeSchema } from "../settings-scope.js";
 
 export const AI_DISCLOSURE_VERSION = "2026-11-12";
-export const AI_PRIVACY_URL = "https://zeyluna.com/privacy/";
+export const AI_PRIVACY_URL = "https://rakazo.com/privacy/";
 export const AiDataUseSchema = z.enum(["model", "voice", "memory"]);
 export type AiDataUse = z.infer<typeof AiDataUseSchema>;
 export const AiConsentQuerySchema = z
@@ -13,6 +13,7 @@ export const AiConsentQuerySchema = z
     pageId: z.string().optional(),
     uses: z.array(AiDataUseSchema).optional(),
     /** A speech operation narrows consent to the recipient that receives its input. */
+    liveVoice: z.boolean().optional(),
     voiceOperation: z.enum(["synthesize", "transcribe"]).optional(),
     /** Which copy of the member's settings names the recipients; omitted means the one that applies. */
     settingsScope: SettingsScopeSchema.optional(),

@@ -5,10 +5,10 @@ import type {
   ConnectorEvent,
   ConnectorTool,
   ManagedConnectorProvider,
-} from "@zeyluna/adapter-kit";
-import { readResponseWithin } from "@zeyluna/core";
-import { isVitestRuntime } from "@zeyluna/core/node/test-runtime";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { readResponseWithin } from "@rakazo/core";
+import { isVitestRuntime } from "@rakazo/core/node/test-runtime";
+import { getLogger } from "@rakazo/logging";
 import { catalogToolPrefix } from "../../../approvals/approval-effect.js";
 import { accountIdentityFromResponse } from "../../../integrations/account-identity.js";
 import {
@@ -111,6 +111,13 @@ function securePipedreamConnectUrl(value: string): URL {
   return url;
 }
 
+/** Pipedream publishes its apps' actions and their effect hints itself, not the apps' servers. */
+export const PIPEDREAM_CONNECTOR_CAPABILITIES = {
+  discover: true,
+  oauth: true,
+  secretsBrokered: true,
+  vetsToolEffects: true,
+};
 class PipedreamHttpError extends Error {
   constructor(
     readonly status: number,
@@ -136,7 +143,7 @@ export class PipedreamConnector implements ManagedConnectorProvider {
       id: "pipedream",
       contractVersion: "1",
       adapterVersion: "0.1.0",
-      capabilities: { discover: true, oauth: true, secretsBrokered: true },
+      capabilities: PIPEDREAM_CONNECTOR_CAPABILITIES,
     };
   }
 

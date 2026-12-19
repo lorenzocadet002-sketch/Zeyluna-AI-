@@ -1,13 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useListSearch } from "@zeyluna/chat-ui/hooks";
+import { useListSearch } from "@rakazo/chat-ui/hooks";
 import type {
   ActionApprovalRule,
   ActionAutoReviewSettings,
   ApprovalMode,
   SettingsScope,
-} from "@zeyluna/contracts";
-import type { ApprovalRuleChoice } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import type { ApprovalRuleChoice } from "@rakazo/core";
 import {
   APPROVAL_RULE_EFFECTS,
   approvalRuleApplies,
@@ -15,9 +14,9 @@ import {
   approvalRuleEffectChoices,
   approvalRulePath,
   withSavedApprovalRule,
-} from "@zeyluna/core";
-import { writeSaved } from "@zeyluna/core/query";
-import { approvalRuleTitle } from "@zeyluna/i18n/approval-action";
+} from "@rakazo/core";
+import { writeSaved } from "@rakazo/core/query";
+import { approvalRuleTitle } from "@rakazo/i18n/approval-action";
 import {
   Button,
   Command,
@@ -32,7 +31,8 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   toast,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useSave, useSpaceQueries } from "../../lib/query/query";

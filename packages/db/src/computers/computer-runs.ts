@@ -1,5 +1,4 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { getLogger } from "@zeyluna/logging";
+import { getLogger } from "@rakazo/logging";
 import type { PrismaClient } from "../generated/prisma/client.js";
 
 /**
@@ -48,7 +47,7 @@ export async function recordComputerRunStart(
   startedAt: Date,
   previousEnd: ComputerRunEnd = "reconciled",
 ): Promise<void> {
-  // Host computers run on the user's own machine, and Electron, not Zeyluna AI, sees them stop.
+  // Host computers run on the user's own machine, and Electron, not Rakazo, sees them stop.
   if (computer.kind === "desktop") return;
   try {
     await prisma.$executeRaw`

@@ -4,7 +4,7 @@ import type {
   ConnectorEvent,
   ConnectorProvider,
   ConnectorTool,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 
 export interface DestinationRecord {
   id: string;

@@ -13,7 +13,7 @@ type AppearanceOptions = {
 };
 
 const appearanceControl = definePrimitive({
-  name: "zeyluna-appearance",
+  name: "rakazo-appearance",
   options: { value: "string", items: "value", onValueChange: "callback" },
   controlled: ["value"],
   state: ({ value }: AppearanceOptions) => ({ value }),

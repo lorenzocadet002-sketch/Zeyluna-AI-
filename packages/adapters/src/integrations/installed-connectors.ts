@@ -6,11 +6,11 @@ import type {
   ConnectorProvider,
   ConnectorTool,
   SecretStore,
-} from "@zeyluna/adapter-kit";
-import { ConnectionSetupError } from "@zeyluna/contracts";
-import { cancelResponseBody, MCP_SOURCE_PRESETS } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { allowedCapabilityInstallWhere, availableInSpace, itemSecretIn } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import { ConnectionSetupError } from "@rakazo/contracts";
+import { cancelResponseBody, MCP_SOURCE_PRESETS } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { allowedCapabilityInstallWhere, availableInSpace, itemSecretIn } from "@rakazo/db";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 import { readMcpApp } from "../mcp/mcp-app.js";
@@ -37,6 +37,7 @@ import {
   lazyCatalogTools,
   MAX_DESCRIPTION_LENGTH,
   resolveCatalogCall,
+  resolveInstalledAlias,
   SELECTED_SCHEMA_MAX_BYTES,
 } from "../tools/lazy-tool-catalog.js";
 import {
@@ -126,7 +127,7 @@ const ApiOperationSchema = z.object({
     .optional(),
 });
 
-const ApiConfigSchema = z.object({
+export const ApiConfigSchema = z.object({
   auth: AuthSchema,
   headers: PublicHeadersSchema,
   operations: z.array(ApiOperationSchema).min(1).max(100),
@@ -220,9 +221,8 @@ export class InstalledConnectorProvider implements ConnectorProvider {
   ): Promise<{ call: ConnectorCall; tool: ConnectorTool } | undefined> {
     if (!call.route && call.tool.startsWith("installed__")) {
       const entries = catalogEntries(await this.authorizedTools(context));
-      const entry = entries.find((candidate) => candidate.tool.name === call.tool);
-      if (!entry) return undefined;
-      return resolveCatalogCall({ ...call, args: { id: entry.id, arguments: call.args } }, entries);
+      // Only the current authorized catalog may supply the saved install's route.
+      return resolveInstalledAlias(call, entries);
     }
     // Wrappers have no resourceId; real tools always do.
     if (call.route?.resourceId || call.route?.toolName !== CATALOG_EXECUTE) return undefined;

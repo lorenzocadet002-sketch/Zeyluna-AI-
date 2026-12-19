@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,13 +15,13 @@ afterEach(() => {
 });
 
 describe("openCodeAgent", () => {
-  it("starts OpenCode with only the tool server allowed and Zeyluna AI's instructions as its prompt", async () => {
-    files = mkdtempSync(join(tmpdir(), "zeyluna-opencode-test-"));
+  it("starts OpenCode with only the tool server allowed and Rakazo's instructions as its prompt", async () => {
+    files = mkdtempSync(join(tmpdir(), "rakazo-opencode-test-"));
 
     const launch = await openCodeAgent.launch({
       files,
       instructions: "You are Pip.",
-      toolServer: "zeyluna",
+      toolServer: "rakazo",
       env: { PATH: "/usr/bin", HOME: "/home/operator" },
     });
 
@@ -38,22 +37,19 @@ describe("openCodeAgent", () => {
     expect(readdirSync(launch.env.OPENCODE_CONFIG_DIR!)).toEqual([]);
     expect(readdirSync(launch.env.XDG_CONFIG_HOME!)).toEqual([]);
     const config = JSON.parse(readFileSync(launch.env.OPENCODE_CONFIG!, "utf8"));
-    const permission = { "*": "deny", "zeyluna_*": "allow" };
+    const permission = { "*": "deny", "rakazo_*": "allow" };
     expect(config).toMatchObject({
       permission,
-      default_agent: "zeyluna",
-      agent: { zeyluna: { mode: "primary", prompt: "You are Pip.", permission } },
+      default_agent: "rakazo",
+      agent: { rakazo: { mode: "primary", prompt: "You are Pip.", permission } },
       plugins: ["-opencode.tool.skill"],
     });
   });
 
   it("reads a tool call's name from the title where older releases put it", () => {
     expect(
-      openCodeAgent.reportedToolName?.({
-        sessionUpdate: "tool_call",
-        title: "zeyluna_get_weather",
-      }),
-    ).toBe("zeyluna_get_weather");
+      openCodeAgent.reportedToolName?.({ sessionUpdate: "tool_call", title: "rakazo_get_weather" }),
+    ).toBe("rakazo_get_weather");
     expect(
       openCodeAgent.reportedToolName?.({ sessionUpdate: "tool_call_update", title: "Paris" }),
     ).toBeUndefined();

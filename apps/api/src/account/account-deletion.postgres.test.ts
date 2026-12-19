@@ -9,16 +9,16 @@ import type {
   JobPublisher,
   PortableFile,
   SandboxProvider,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   checkpointAndRecordComputerWorkspace,
   ObjectAgentHomeStore,
   PrismaAgentHomeRecords,
   sandboxNotFoundError,
   teamBrowserProfileName,
-} from "@zeyluna/adapters";
-import { ClientError } from "@zeyluna/core";
-import type { PrismaClient, SpaceKeyRecord, SpaceKeyStore } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import { ClientError } from "@rakazo/core";
+import type { PrismaClient, SpaceKeyRecord, SpaceKeyStore } from "@rakazo/db";
 import {
   asSystem,
   ContentKeyRing,
@@ -33,7 +33,7 @@ import {
   lockSpaceForContentCreation,
   runAsSystem,
   SpaceDeletionInProgressError,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryObjectStorage } from "../../../../packages/adapters/src/storage/object-storage.test-support.js";
 import type { SpaceDeletionDeps } from "../spaces/space-deletion.js";
@@ -92,7 +92,7 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
   /** Another API or worker host: same bucket and database, its own empty cache. */
   const freshHost = async () =>
     new ObjectAgentHomeStore(
-      await mkdtemp(path.join(tmpdir(), "zeyluna-account-delete-host-")),
+      await mkdtemp(path.join(tmpdir(), "rakazo-account-delete-host-")),
       storage,
       records,
     );
@@ -120,7 +120,7 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
   beforeEach(async () => {
     suffix = `${process.pid}-${Date.now()}-${randomBytes(3).toString("hex")}`;
     ids = fixtureIds(suffix);
-    root = await mkdtemp(path.join(tmpdir(), "zeyluna-account-delete-"));
+    root = await mkdtemp(path.join(tmpdir(), "rakazo-account-delete-"));
     storage = new MemoryObjectStorage();
     records = new PrismaAgentHomeRecords(system, memoryRing());
     home = new ObjectAgentHomeStore(root, storage, records);
@@ -148,7 +148,7 @@ describePostgres("account deletion on bot computers (PostgreSQL)", () => {
       data: [ids.leaver, ids.stayer].map((id) => ({
         id,
         name: id,
-        email: `${id}@zeyluna.test`,
+        email: `${id}@rakazo.test`,
         emailVerified: false,
       })),
     });
@@ -805,7 +805,7 @@ function memoryRing() {
 }
 
 async function staged(files: readonly string[]) {
-  const dir = await mkdtemp(path.join(tmpdir(), "zeyluna-account-delete-staging-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "rakazo-account-delete-staging-"));
   for (const name of files) {
     await mkdir(path.dirname(path.join(dir, name)), { recursive: true });
     await writeFile(path.join(dir, name), name);

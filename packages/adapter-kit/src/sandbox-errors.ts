@@ -1,10 +1,11 @@
 import {
   COMPUTER_ALLOWANCE_USED_ERROR,
   COMPUTER_DAMAGED_ERROR,
+  COMPUTER_DISK_TOO_LARGE_ERROR,
   COMPUTER_PROVIDER_UNAVAILABLE_ERROR,
   COMPUTER_RATE_LIMIT_ERROR,
   COMPUTER_START_FAILED_ERROR,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 
 /** The sandbox provider refused the request because an account rate limit or quota was hit. */
 export class SandboxRateLimitError extends Error {
@@ -147,10 +148,7 @@ export class SandboxDamagedError extends Error {
 export class SandboxDiskTooLargeError extends Error {
   readonly code = "SANDBOX_DISK_TOO_LARGE";
   constructor(options?: { cause?: unknown }) {
-    super(
-      "This computer's files are too large for it to start. Recover the computer to start again from its last save.",
-      options,
-    );
+    super(COMPUTER_DISK_TOO_LARGE_ERROR, options);
     this.name = "SandboxDiskTooLargeError";
   }
 }

@@ -1,11 +1,10 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // @vitest-environment jsdom
 
 import { i18n } from "@lingui/core";
+import { deferred, flush } from "@rakazo/core/test-async";
+import type * as UiWeb from "@rakazo/ui-web";
+import { toast } from "@rakazo/ui-web";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { deferred, flush } from "@zeyluna/core/test-async";
-import type * as UiWeb from "@zeyluna/ui-web";
-import { toast } from "@zeyluna/ui-web";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -63,7 +62,7 @@ vi.mock("../../lib/models/localized-provider-hint", () => ({
   localizedProviderHint: () => "API key",
   providerRowHint: () => null,
 }));
-vi.mock("@zeyluna/ui-web", async (importOriginal) => {
+vi.mock("@rakazo/ui-web", async (importOriginal) => {
   const actual = await importOriginal<UiWebModule>();
   const Pass = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   return {
@@ -697,16 +696,9 @@ it("keeps the computer-use model out of sight while the main model can see", asy
   try {
     expect(section("main").textContent).toContain("DeepSeek Chat");
     expect(view.container.querySelector('[data-testid="model-role-computer"]')).toBeNull();
-    // Someone who wants screen work on another model asks for it from the main model's menu.
+    // Someone who wants screen work on another model opens More models.
     await click(
-      section("main").querySelector(
-        '[data-testid="model-role-row-1"] button[aria-label$=" options"]',
-      ),
-    );
-    await click(
-      [...document.querySelectorAll('[role="menuitem"]')].find(
-        (entry) => entry.textContent === "Computer-use model…",
-      ),
+      view.container.querySelector('[data-testid="more-models-section"] button[aria-expanded]'),
     );
     expect(
       section("computer").querySelector('[data-testid="model-role-default"]')?.textContent,
@@ -827,6 +819,25 @@ it("connects the main model from the empty default row as the space default", as
     expect(models.setRole).not.toHaveBeenCalled();
     expect(models.role.mock.calls.length).toBeGreaterThan(loads);
     expect(titles(view.container)).toEqual([]);
+  } finally {
+    await view.unmount();
+  }
+});
+
+it("clears a refused key's message once a new key is typed", async () => {
+  models.connect.mockRejectedValueOnce(new Error("Incorrect API key provided"));
+  vi.mocked(rpc.me).mockResolvedValue({
+    ...account("deepseek", "deepseek-chat"),
+    needsModel: true,
+  });
+  const view = await renderSettings();
+  try {
+    await pick("Connect a model", "DeepSeek");
+    await typeInto(keyField(view.container), "sk-fixture-wrong");
+    await click(buttons(view.container, "Connect API key")[0]);
+    expect(view.container.textContent).toContain("Incorrect API key provided");
+    await typeInto(keyField(view.container), "sk-fixture-right");
+    expect(view.container.textContent).not.toContain("Incorrect API key provided");
   } finally {
     await view.unmount();
   }
@@ -1258,6 +1269,46 @@ it("hides a credential in a refused save's message", async () => {
     await click(buttons(view.container, "Save")[0]);
     expect(view.container.textContent).toContain("Incorrect API key provided: •••. Check the key.");
     expect(view.container.textContent).not.toContain("example-1234");
+  } finally {
+    await view.unmount();
+  }
+});
+
+it("leaves a refused save's message behind with its provider page", async () => {
+  models.connect.mockRejectedValue(new Error("In use by Helper"));
+  const view = await renderCompatible({
+    ...compatibleCredential,
+    enabledModelIds: ["model-a", "model-b"],
+  });
+  try {
+    await act(async () => {
+      modelCheckbox(view.container, "model-b").click();
+    });
+    await click(buttons(view.container, "Save")[0]);
+    expect(view.container.textContent).toContain("In use by Helper");
+    await click(view.container.querySelector('button[aria-label="Back"]'));
+    expect(view.container.textContent).not.toContain("In use by Helper");
+  } finally {
+    await view.unmount();
+  }
+});
+
+it("leaves a refused key's message behind with a connection form closed while it saves", async () => {
+  const finishSave = deferred<unknown>();
+  models.connect.mockImplementationOnce(() => finishSave.promise);
+  const view = await renderSettings();
+  try {
+    await click(buttons(view.container, "Add provider")[0]);
+    await choose("DeepSeek");
+    await typeInto(keyField(view.container), "sk-fixture-wrong");
+    await click(buttons(view.container, "Connect API key")[0]);
+    await click(
+      view.container.querySelector('[data-testid="model-connection"] button[aria-label="Close"]'),
+    );
+    await act(async () => {
+      finishSave.reject(new Error("Incorrect API key provided"));
+    });
+    expect(view.container.textContent).not.toContain("Incorrect API key provided");
   } finally {
     await view.unmount();
   }
@@ -2097,6 +2148,9 @@ it("shows localized errorText guidance instead of raw error.message when saving 
 
   const view = await renderSettings();
   try {
+    await click(
+      view.container.querySelector('[data-testid="more-models-section"] button[aria-expanded]'),
+    );
     const imageSection = await vi.waitFor(() => {
       const section = view.container.querySelector('[data-testid="model-role-image"]');
       expect(section).not.toBeNull();
@@ -2119,14 +2173,14 @@ it("probes, verifies, and connects a personal local CLI provider without asking 
       providerName: "Gemini (Antigravity CLI)",
       id: "antigravity-cli",
       label: "Gemini (Antigravity CLI)",
-      billing: "Uses your local Antigravity CLI sign-in and Google plan. Zeyluna AI does not pay.",
+      billing: "Uses your local Antigravity CLI sign-in and Google plan. Rakazo does not pay.",
       auth: "cli",
       authHint: "Gemini plan (local CLI)",
       subscription: true,
       placeholder: true,
       images: true,
       cliSetup: {
-        signInCommand: 'agy acp --gemini-dir "$HOME/.zeyluna-antigravity" --login',
+        signInCommand: 'agy acp --gemini-dir "$HOME/.rakazo-antigravity" --login',
       },
     },
   ]);
@@ -2163,7 +2217,7 @@ it("probes, verifies, and connects a personal local CLI provider without asking 
     );
     expect(view.container.textContent).toContain("Antigravity is not signed in.");
     expect(view.container.textContent).toContain(
-      'agy acp --gemini-dir "$HOME/.zeyluna-antigravity" --login',
+      'agy acp --gemini-dir "$HOME/.rakazo-antigravity" --login',
     );
     expect(view.container.querySelector("#model-api-key")).toBeNull();
 
@@ -2196,14 +2250,14 @@ it("ModelSettingsOverlay opens directly on an initial local CLI provider", async
       providerName: "Gemini (Antigravity CLI)",
       id: "antigravity-cli",
       label: "Gemini (Antigravity CLI)",
-      billing: "Uses your local Antigravity CLI sign-in and Google plan. Zeyluna AI does not pay.",
+      billing: "Uses your local Antigravity CLI sign-in and Google plan. Rakazo does not pay.",
       auth: "cli",
       authHint: "Gemini plan (local CLI)",
       subscription: true,
       placeholder: true,
       images: true,
       cliSetup: {
-        signInCommand: 'agy acp --gemini-dir "$HOME/.zeyluna-antigravity" --login',
+        signInCommand: 'agy acp --gemini-dir "$HOME/.rakazo-antigravity" --login',
       },
     },
   ]);
@@ -2225,7 +2279,7 @@ it("ModelSettingsOverlay opens directly on an initial local CLI provider", async
     );
     expect(view.container.textContent).toContain("Connect Gemini (Antigravity CLI)");
     expect(view.container.textContent).toContain(
-      'agy acp --gemini-dir "$HOME/.zeyluna-antigravity" --login',
+      'agy acp --gemini-dir "$HOME/.rakazo-antigravity" --login',
     );
     expect(onClearInitialProvider).toHaveBeenCalledOnce();
   } finally {

@@ -1,6 +1,6 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { artifactTypeLabel, matchesArtifactQuery } from "@zeyluna/core";
+import { artifactTypeLabel, matchesArtifactQuery } from "@rakazo/core";
 import {
   useFocusEffect,
   useIsFocused,

@@ -1,5 +1,5 @@
-import type { SecretStore } from "@zeyluna/adapter-kit";
-import { getLogger } from "@zeyluna/logging";
+import type { SecretStore } from "@rakazo/adapter-kit";
+import { getLogger } from "@rakazo/logging";
 
 /** Keep high-volume read telemetry out of the account audit log and the request's DB transaction. */
 export async function readModelCredential(

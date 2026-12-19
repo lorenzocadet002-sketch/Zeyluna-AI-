@@ -1,20 +1,19 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { JobPublisher } from "@zeyluna/adapter-kit";
+import type { JobPublisher } from "@rakazo/adapter-kit";
 import {
   messagingReplyJob,
   teamChatAmbientJob,
   teamChatEngageJob,
   teamChatEngageJobKey,
-} from "@zeyluna/adapter-kit";
-import type { AutomatedSenderPolicies } from "@zeyluna/contracts";
-import { ATTACHMENT_MAX_COUNT, AutomatedSenderPoliciesSchema } from "@zeyluna/contracts";
+} from "@rakazo/adapter-kit";
+import type { AutomatedSenderPolicies } from "@rakazo/contracts";
+import { ATTACHMENT_MAX_COUNT, AutomatedSenderPoliciesSchema } from "@rakazo/contracts";
 import {
   messageBlockForArtifact,
   promptTextForAttachments,
   teamChatAmbientPrompt,
   teamChatPrompt,
-} from "@zeyluna/core";
-import type { HeldLease, Prisma, PrismaClient, ThreadEvents } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { HeldLease, Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   assertLeaseHeld,
   heldLeases,
@@ -24,8 +23,8 @@ import {
   SpaceDeletionInProgressError,
   storedMessageBlocks,
   teamChatRunClientNonce,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { z } from "zod";
 import { wakeRun } from "../../runs/wakeups/wake-run.js";
 import {
@@ -251,7 +250,7 @@ export class TeamChat {
   constructor(private readonly deps: TeamChatDeps) {}
 
   /**
-   * Copies a message into the bot's Zeyluna AI thread before anything answers it. With `files`, the
+   * Copies a message into the bot's Rakazo thread before anything answers it. With `files`, the
    * receiving process stored its attachments; without, uploads an earlier attempt finished are
    * reused, since attachment fetchers do not survive a restart.
    */
@@ -267,7 +266,7 @@ export class TeamChat {
   ): Promise<void> {
     if (message.threadMessageId) return;
     const conversation = message.externalConversation;
-    if (!conversation.thread) throw new Error("Team chat conversation has no Zeyluna AI thread");
+    if (!conversation.thread) throw new Error("Team chat conversation has no Rakazo thread");
     const stored = files ?? (await this.storedFiles(message));
     const text =
       [message.content.trim(), ...stored.unavailable].filter(Boolean).join("\n") ||
@@ -358,7 +357,7 @@ export class TeamChat {
     if (!message || !from.includes(message.status)) return;
     const conversation = message.externalConversation;
     const thread = conversation.thread;
-    if (!thread) throw new Error("Team chat conversation has no Zeyluna AI thread");
+    if (!thread) throw new Error("Team chat conversation has no Rakazo thread");
     // A routine the previous release woke without claiming the message already answers it. Rows
     // it left stay in the database, so this goes only with a migration that settles them.
     if (await this.routineWoken(message)) {
@@ -705,7 +704,7 @@ export class TeamChat {
           content: read(message),
         })),
       });
-    // Voice note words stay out of the plaintext batch and reason columns; the live run gets the
+    // Voice note words stay out of the saved batch and reason; the live run gets the
     // spoken prompt in memory, and recovery rebuilds it from `batchContext.messageIds` + encrypted
     // `voiceTranscripts`. A configured sender's reason never quotes message words.
     const heard = judged.some((message) => voiceTranscriptsOf(message).length > 0);

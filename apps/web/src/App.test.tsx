@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import type { AuthCapabilities } from "@zeyluna/contracts";
-import { deferred, flush } from "@zeyluna/core/test-async";
+import type { AuthCapabilities } from "@rakazo/contracts";
+import { deferred, flush } from "@rakazo/core/test-async";
 import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -100,7 +100,7 @@ it.each([
       );
       expect(close).toHaveBeenCalledOnce();
       expect(container.textContent).toBe("You can close this window.");
-      expect(container.querySelector("[data-zeyluna-app-state]")).toBeNull();
+      expect(container.querySelector("[data-rakazo-app-state]")).toBeNull();
     } finally {
       await act(async () => root.unmount());
       close.mockRestore();

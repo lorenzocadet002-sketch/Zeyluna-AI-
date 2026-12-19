@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
+import type { McpSourcePreset } from "@rakazo/contracts";
+import type { CatalogMcpServer } from "@rakazo/core";
+import { addMenuPresets, customMcpServerInput, presetAuth } from "@rakazo/core";
 import type { QueryKey } from "@tanstack/react-query";
-import type { McpSourcePreset } from "@zeyluna/contracts";
-import type { CatalogMcpServer } from "@zeyluna/core";
-import { addMenuPresets, customMcpServerInput, presetAuth } from "@zeyluna/core";
 import { useRef, useState } from "react";
 import { errorText } from "../../lib/api/user-error";
 import { captureSessionScope } from "../../lib/api/verified-scope";

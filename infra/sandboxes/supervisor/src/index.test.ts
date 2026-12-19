@@ -4,8 +4,8 @@ import http from "node:http";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { resolveSupervisorToken } from "@zeyluna/core/node/secrets-guard";
-import { deferred } from "@zeyluna/core/test-async";
+import { resolveSupervisorToken } from "@rakazo/core/node/secrets-guard";
+import { deferred } from "@rakazo/core/test-async";
 import type Docker from "dockerode";
 import { describe, expect, it, vi } from "vitest";
 import { resolveDockerSocketPath } from "./context.js";
@@ -140,7 +140,7 @@ describe("computer screen readiness", () => {
 
 describe("sandbox supervisor Docker endpoint", () => {
   it("discovers the unprivileged Docker Desktop socket on macOS", () => {
-    const home = mkdtempSync(path.join(tmpdir(), "zeyluna-docker-home-"));
+    const home = mkdtempSync(path.join(tmpdir(), "rakazo-docker-home-"));
     try {
       expect(resolveDockerSocketPath({ HOME: home }, "darwin")).toBe("/var/run/docker.sock");
       const socket = path.join(home, ".docker", "run", "docker.sock");
@@ -299,8 +299,8 @@ describe("sandbox supervisor HTTP boundary", () => {
       headers: {
         authorization: `Bearer ${token}`,
         "content-type": "application/json",
-        "x-zeyluna-bot-id": "other-bot",
-        "x-zeyluna-space-id": "workspace",
+        "x-rakazo-bot-id": "other-bot",
+        "x-rakazo-space-id": "workspace",
       },
       body: JSON.stringify({
         botId: "bot",
@@ -344,15 +344,11 @@ describe("sandbox supervisor input containment", () => {
 
   it("accepts the legacy workspace label without weakening container identity", () => {
     expect(
-      hasComputerIdentity(
-        { "zeyluna.botId": "bot", "zeyluna.workspaceId": "space" },
-        "bot",
-        "space",
-      ),
+      hasComputerIdentity({ "rakazo.botId": "bot", "rakazo.workspaceId": "space" }, "bot", "space"),
     ).toBe(true);
     expect(
       hasComputerIdentity(
-        { "zeyluna.botId": "bot", "zeyluna.workspaceId": "other-space" },
+        { "rakazo.botId": "bot", "rakazo.workspaceId": "other-space" },
         "bot",
         "space",
       ),
@@ -360,9 +356,9 @@ describe("sandbox supervisor input containment", () => {
     expect(
       hasComputerIdentity(
         {
-          "zeyluna.botId": "bot",
-          "zeyluna.spaceId": "space",
-          "zeyluna.workspaceId": "other-space",
+          "rakazo.botId": "bot",
+          "rakazo.spaceId": "space",
+          "rakazo.workspaceId": "other-space",
         },
         "bot",
         "space",
@@ -385,8 +381,8 @@ describe("sandbox supervisor input containment", () => {
     ];
     const aimed = [{ kind: "scroll" as const, direction: "down" as const, x: 600, y: 420 }];
     const sideways = [{ kind: "scroll" as const, direction: "left" as const }];
-    const current = { [AIMED_SCROLL_CONTROL_LABEL]: "1", "zeyluna.botId": "bot" };
-    const older = { "zeyluna.botId": "bot" };
+    const current = { [AIMED_SCROLL_CONTROL_LABEL]: "1", "rakazo.botId": "bot" };
+    const older = { "rakazo.botId": "bot" };
     expect(controlHandlesActions(older, plain)).toBe(true);
     expect(controlHandlesActions(older, aimed)).toBe(false);
     expect(controlHandlesActions(older, sideways)).toBe(false);
@@ -430,20 +426,20 @@ describe("sandbox supervisor input containment", () => {
     });
   });
 
-  it.each([undefined, "/home/zeyluna/.browser-profiles/bot-test"])(
+  it.each([undefined, "/home/rakazo/.browser-profiles/bot-test"])(
     "opens workspace files in the assigned browser (profile=%s)",
     (profile) => {
       for (const [file, url] of [
-        ["screenshots/it's #1%.png", "file:///home/zeyluna/screenshots/it's%20%231%25.png"],
-        ["/image.png", "file:///home/zeyluna/image.png"],
-        ["screenshots/back\\slash.png", "file:///home/zeyluna/screenshots/back/slash.png"],
+        ["screenshots/it's #1%.png", "file:///home/rakazo/screenshots/it's%20%231%25.png"],
+        ["/image.png", "file:///home/rakazo/image.png"],
+        ["screenshots/back\\slash.png", "file:///home/rakazo/screenshots/back/slash.png"],
       ] as const) {
         expect(containerActionStep({ kind: "open", path: file }, ":2", profile)).toEqual({
           argv: [
             "env",
             "DISPLAY=:2",
-            ...(profile ? [`ZEYLUNA_BROWSER_PROFILE=${profile}`] : []),
-            "zeyluna-browser",
+            ...(profile ? [`RAKAZO_BROWSER_PROFILE=${profile}`] : []),
+            "rakazo-browser",
             url,
           ],
         });
@@ -456,7 +452,7 @@ describe("sandbox supervisor input containment", () => {
       expect(
         containerActionStep({ kind: "launch", application, uri: "https://example.com" }, ":2"),
       ).toEqual({
-        argv: ["env", "DISPLAY=:2", "zeyluna-browser", "https://example.com"],
+        argv: ["env", "DISPLAY=:2", "rakazo-browser", "https://example.com"],
       });
     }
     expect(containerActionStep({ kind: "launch", application: "xterm" }, ":3")).toEqual({
@@ -469,7 +465,7 @@ describe("sandbox supervisor input containment", () => {
 
   it("routes focus actions through the focus-or-launch wrapper", () => {
     expect(containerActionStep({ kind: "focus", application: "xterm" }, ":3")).toEqual({
-      argv: ["env", "DISPLAY=:3", "zeyluna-focus-or-launch", "xterm"],
+      argv: ["env", "DISPLAY=:3", "rakazo-focus-or-launch", "xterm"],
     });
     expect(
       containerActionStep(
@@ -480,8 +476,8 @@ describe("sandbox supervisor input containment", () => {
       argv: [
         "env",
         "DISPLAY=:2",
-        "zeyluna-focus-or-launch",
-        "zeyluna-browser",
+        "rakazo-focus-or-launch",
+        "rakazo-browser",
         "https://example.com",
       ],
     });
@@ -490,14 +486,14 @@ describe("sandbox supervisor input containment", () => {
       argv: [
         "env",
         "DISPLAY=:2",
-        `ZEYLUNA_BROWSER_PROFILE=${profile}`,
-        "zeyluna-focus-or-launch",
-        "zeyluna-browser",
+        `RAKAZO_BROWSER_PROFILE=${profile}`,
+        "rakazo-focus-or-launch",
+        "rakazo-browser",
       ],
     });
     // A non-browser application never receives the per-screen browser profile.
     expect(containerActionStep({ kind: "focus", application: "xterm" }, ":2", profile)).toEqual({
-      argv: ["env", "DISPLAY=:2", "zeyluna-focus-or-launch", "xterm"],
+      argv: ["env", "DISPLAY=:2", "rakazo-focus-or-launch", "xterm"],
     });
   });
 
@@ -506,7 +502,7 @@ describe("sandbox supervisor input containment", () => {
       expect(
         containerActionStep({ kind: "launch", application, uri: "https://example.com" }, ":2"),
       ).toEqual({
-        argv: ["env", "DISPLAY=:2", "zeyluna-browser", "https://example.com"],
+        argv: ["env", "DISPLAY=:2", "rakazo-browser", "https://example.com"],
       });
     }
     expect(containerActionStep({ kind: "launch", application: "XTerm" }, ":3")).toEqual({
@@ -522,8 +518,8 @@ describe("sandbox supervisor input containment", () => {
         argv: [
           "env",
           "DISPLAY=:2",
-          `ZEYLUNA_BROWSER_PROFILE=${profile}`,
-          "zeyluna-browser",
+          `RAKAZO_BROWSER_PROFILE=${profile}`,
+          "rakazo-browser",
           "https://example.com",
         ],
       },
@@ -535,7 +531,7 @@ describe("sandbox supervisor input containment", () => {
         argv: [
           "env",
           "DISPLAY=:2",
-          `ZEYLUNA_BROWSER_PROFILE=${profile}`,
+          `RAKAZO_BROWSER_PROFILE=${profile}`,
           "xdg-open",
           "https://example.com",
         ],
@@ -713,7 +709,7 @@ describe("sandbox supervisor input containment", () => {
     expect(terminalCommand("control", "terminal", "/work")).toContain("0.0.0.0:6080 8>&-");
     expect(interactiveScreenCommand(true, "lease-new")).not.toContain("sockets/view-1-");
     expect(interactiveScreenCommand(false, "lease-old")).toContain("= 'lease-old'");
-    expect(interactiveScreenCommand(false, "lease-old")).toContain("ZEYLUNA_CONTROL_RELEASED");
+    expect(interactiveScreenCommand(false, "lease-old")).toContain("RAKAZO_CONTROL_RELEASED");
   });
 
   it("assigns distinct screen indexes per Team bot and starts extra displays", () => {
@@ -771,8 +767,8 @@ describe("sandbox supervisor input containment", () => {
   it("resets stale managed screens without killing unrelated container jobs", () => {
     const command = resetManagedScreensCommand();
     expect(command).toContain("chromium-bot-*");
-    expect(command).toContain("for marker in /tmp/zeyluna/browser-profile-*");
-    expect(command).toContain("/tmp/zeyluna/browser-pid-*");
+    expect(command).toContain("for marker in /tmp/rakazo/browser-profile-*");
+    expect(command).toContain("/tmp/rakazo/browser-pid-*");
     expect(command).not.toContain("pkill -9 -1");
   });
 
@@ -785,12 +781,12 @@ describe("sandbox supervisor input containment", () => {
     expect(command).toContain(writer);
     expect(ensureScreenCommand(3, "writer", "view-token")).toContain(writer);
     expect(ensureScreenCommand(0, "researcher", "view-token")).toContain(researcher);
-    expect(command).not.toContain("/home/zeyluna/.browser-profiles/chromium/.");
-    expect(command).not.toContain(".zeyluna-base-generation");
+    expect(command).not.toContain("/home/rakazo/.browser-profiles/chromium/.");
+    expect(command).not.toContain(".rakazo-base-generation");
     expect(command).toContain("browser-pid-");
     expect(command).toContain("tr '\\0' '\\n' <\"/proc/$1/cmdline\"");
     expect(browserProfilePathForScreen("../../writer")).toMatch(
-      /^\/home\/zeyluna\/\.browser-profiles\/chromium-bot-[0-9a-f]+$/,
+      /^\/home\/rakazo\/\.browser-profiles\/chromium-bot-[0-9a-f]+$/,
     );
   });
 
@@ -1057,7 +1053,7 @@ describe("sandbox supervisor input containment", () => {
     expect(primary).not.toContain("websockify");
     expect(primary).toContain("sockets/view-1-");
     expect(primary).toContain("sockets/control-1-");
-    expect(primary).toContain("rm -f /tmp/zeyluna/control-token-1");
+    expect(primary).toContain("rm -f /tmp/rakazo/control-token-1");
     expect(primary).toContain("transport failed to stop");
 
     const extra = stopExtraScreenCommand(1, "researcher");
@@ -1076,7 +1072,7 @@ describe("sandbox supervisor input containment", () => {
     });
     expect(stop).toContain(`sockets/view-${index + 1}-`);
     expect(stop).toContain(`sockets/control-${index + 1}-`);
-    expect(stop).toContain(`rm -f /tmp/zeyluna/control-token-${index + 1}`);
+    expect(stop).toContain(`rm -f /tmp/rakazo/control-token-${index + 1}`);
     expect(stop).not.toContain("--user-data-dir");
     expect(stop).not.toContain("browser-profile-");
     expect(stop).not.toContain("browser-launch-");
@@ -1307,10 +1303,10 @@ describe("computer command identity", () => {
   it("gives commands the workspace user's home, PATH and package prefixes on the screen's display", () => {
     expect(computerCommandEnv({ display: ":2", debugPort: 9223 })).toEqual([
       "DISPLAY=:2",
-      "ZEYLUNA_CDP_PORT=9223",
-      "HOME=/home/zeyluna",
-      "PATH=/home/zeyluna/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-      "NPM_CONFIG_PREFIX=/home/zeyluna/.local",
+      "RAKAZO_CDP_PORT=9223",
+      "HOME=/home/rakazo",
+      "PATH=/home/rakazo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "NPM_CONFIG_PREFIX=/home/rakazo/.local",
       "PIP_USER=1",
     ]);
   });
@@ -1324,7 +1320,7 @@ describe("computer name recovery", () => {
       Config: { Labels: labels, Image: image },
     } as Docker.ContainerInspectInfo;
   }
-  const owned = { "zeyluna.botId": "bot", "zeyluna.spaceId": "space", "zeyluna.managed": "true" };
+  const owned = { "rakazo.botId": "bot", "rakazo.spaceId": "space", "rakazo.managed": "true" };
   function recovery(info: Docker.ContainerInspectInfo) {
     const remove = vi.fn().mockResolvedValue(undefined);
     const cleared = vi.fn();
@@ -1350,10 +1346,10 @@ describe("computer name recovery", () => {
   });
 
   it.each([
-    { ...owned, "zeyluna.botId": "other" },
-    { ...owned, "zeyluna.spaceId": "other" },
+    { ...owned, "rakazo.botId": "other" },
+    { ...owned, "rakazo.spaceId": "other" },
     {} as Record<string, string>,
-    { "zeyluna.botId": "bot", "zeyluna.spaceId": "space" },
+    { "rakazo.botId": "bot", "rakazo.spaceId": "space" },
   ])("preserves a non-owned name holder and the original error: %j", async (labels) => {
     const { reclaim, remove, cleared } = recovery(holder(labels, "unmanaged"));
     const create = vi.fn().mockRejectedValue(conflict);
@@ -1366,7 +1362,7 @@ describe("computer name recovery", () => {
   it("accepts the existing legacy identity and image management rule", () => {
     expect(
       isManagedComputer(
-        holder({ "zeyluna.botId": "bot", "zeyluna.workspaceId": "space" }),
+        holder({ "rakazo.botId": "bot", "rakazo.workspaceId": "space" }),
         "bot",
         "space",
         "computer",

@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 
 import { i18n } from "@lingui/core";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred, flush } from "@rakazo/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createQueryRoot as createRoot } from "../../lib/query/query-root.test-support";
 
 const toastError = vi.hoisted(() => vi.fn());
-vi.mock("@zeyluna/ui-web", () => {
+vi.mock("@rakazo/ui-web", () => {
   const Box = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   return {
     Button: (props: ComponentProps<"button">) => <button type="button" {...props} />,
@@ -49,6 +49,7 @@ vi.mock("../../components/spaces/SpaceMembersSettings", () => ({
 vi.mock("./SpacePolicySettings", () => ({ SpacePolicySettings: () => null }));
 
 const client = vi.hoisted(() => ({
+  spaceSettings: { browser: vi.fn(async () => null) },
   spaces: {},
   bots: { list: async (): Promise<{ id: string; name: string }[]> => [] },
 }));
@@ -136,6 +137,18 @@ afterEach(async () => {
 });
 
 describe("SpaceSettingsPanel", () => {
+  it("offers a retry when the browser setting cannot be read and hides it after an unsupported response", async () => {
+    root.queryClient.setDefaultOptions({ queries: { retry: false } });
+    client.spaceSettings.browser.mockRejectedValueOnce(new Error("offline"));
+    await render({});
+    await act(flush);
+    expect(button("Retry")).toBeDefined();
+    await click("Retry");
+    await act(flush);
+    expect(button("Retry")).toBeUndefined();
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+  });
+
   it("renames the space when its name field is left", async () => {
     const onRename = vi.fn(async () => undefined);
     await render({ onRename });

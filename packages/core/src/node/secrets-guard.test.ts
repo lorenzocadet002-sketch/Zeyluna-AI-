@@ -26,7 +26,7 @@ describe("secrets-guard", () => {
     expect(resolveAuthSecret({ NODE_ENV: "production", VITEST: "true" })).toBe(
       DEV_AUTH_SECRET_PLACEHOLDER,
     );
-    expect(resolveAuthSecret({ NODE_ENV: "production", ZEYLUNA_ALLOW_DEV_SECRETS: "1" })).toBe(
+    expect(resolveAuthSecret({ NODE_ENV: "production", RAKAZO_ALLOW_DEV_SECRETS: "1" })).toBe(
       DEV_AUTH_SECRET_PLACEHOLDER,
     );
   });
@@ -212,11 +212,11 @@ describe("secrets-guard", () => {
   it("requires the updater to use a dedicated token", () => {
     expect(() =>
       resolveUpdaterToken({ NODE_ENV: "test", BETTER_AUTH_SECRET: "custom-auth" }),
-    ).toThrow(/ZEYLUNA_UPDATER_TOKEN/);
+    ).toThrow(/RAKAZO_UPDATER_TOKEN/);
     expect(
       resolveUpdaterToken({
         NODE_ENV: "test",
-        ZEYLUNA_UPDATER_TOKEN: "updater-only",
+        RAKAZO_UPDATER_TOKEN: "updater-only",
         SANDBOX_SUPERVISOR_TOKEN: "supervisor-only",
         BETTER_AUTH_SECRET: "custom-auth",
       }),
@@ -224,28 +224,28 @@ describe("secrets-guard", () => {
     expect(() =>
       resolveUpdaterToken({
         NODE_ENV: "test",
-        ZEYLUNA_UPDATER_TOKEN: "custom-auth",
+        RAKAZO_UPDATER_TOKEN: "custom-auth",
         BETTER_AUTH_SECRET: "custom-auth",
       }),
     ).toThrow(/must differ/);
     expect(() =>
       resolveUpdaterToken({
         NODE_ENV: "test",
-        ZEYLUNA_UPDATER_TOKEN: "supervisor-only",
+        RAKAZO_UPDATER_TOKEN: "supervisor-only",
         SANDBOX_SUPERVISOR_TOKEN: "supervisor-only",
       }),
     ).toThrow(/must differ/);
     expect(() =>
       resolveUpdaterToken({
         NODE_ENV: "test",
-        ZEYLUNA_UPDATER_TOKEN: "screen-only",
+        RAKAZO_UPDATER_TOKEN: "screen-only",
         SCREEN_PROXY_SECRET: "screen-only",
       }),
     ).toThrow(/must differ/);
     expect(() =>
       resolveUpdaterToken({
         NODE_ENV: "production",
-        ZEYLUNA_UPDATER_TOKEN: "too-short",
+        RAKAZO_UPDATER_TOKEN: "too-short",
       }),
     ).toThrow(/at least 32 characters/);
   });
@@ -256,6 +256,7 @@ describe("secrets-guard", () => {
     expect(timingSafeStringEqual("secret-toke", "secret-token")).toBe(false);
     expect(timingSafeStringEqual("Secret-token", "secret-token")).toBe(false);
     expect(timingSafeStringEqual(undefined, "secret-token")).toBe(false);
+    expect(timingSafeStringEqual(undefined, "")).toBe(false);
     expect(timingSafeStringEqual("", "")).toBe(true);
   });
 
@@ -273,6 +274,8 @@ describe("secrets-guard", () => {
     expect(hasValidBearerToken("secret-token", "secret-token")).toBe(false);
     expect(hasValidBearerToken("Basic secret-token", "secret-token")).toBe(false);
     expect(hasValidBearerToken(undefined, "secret-token")).toBe(false);
+    expect(hasValidBearerToken(undefined, "")).toBe(false);
+    expect(hasValidBearerToken("Basic secret-token", "")).toBe(false);
   });
 });
 
@@ -283,7 +286,7 @@ describe("resolveContentEncryption", () => {
     expect(resolveContentEncryption({ NODE_ENV: "test" })).toBe(true);
     expect(resolveContentEncryption({ NODE_ENV: "development" })).toBe(false);
     expect(
-      resolveContentEncryption({ NODE_ENV: "production", ZEYLUNA_ALLOW_DEV_SECRETS: "1" }),
+      resolveContentEncryption({ NODE_ENV: "production", RAKAZO_ALLOW_DEV_SECRETS: "1" }),
     ).toBe(false);
   });
 

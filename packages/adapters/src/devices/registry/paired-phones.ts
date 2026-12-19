@@ -1,11 +1,11 @@
-import type { DeviceActionId, DevicePhone, UserPhoneSummary } from "@zeyluna/contracts";
+import type { DeviceActionId, DevicePhone, UserPhoneSummary } from "@rakazo/contracts";
 import {
   DeviceActionId as DeviceActionIds,
   DeviceActions,
   PAIRED_DEVICE_KIND,
-} from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
-import { recordSecurityEvent, runAsSystem } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import { recordSecurityEvent, runAsSystem } from "@rakazo/db";
 import { hashUserDeviceToken } from "../../computers/host/user-device-gateway.js";
 
 export type PairedPhone = { id: string; userId: string; platform: string; sessionId: string };

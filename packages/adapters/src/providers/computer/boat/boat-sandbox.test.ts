@@ -1,9 +1,8 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHash } from "node:crypto";
 import type * as TimersPromises from "node:timers/promises";
 import type { FileUrlResponse, SandboxStateEnum } from "@boatdev/sdk";
 import { FetchError, ResponseError } from "@boatdev/sdk";
-import type { ComputerRef, PortableFile, StreamedPortableFile } from "@zeyluna/adapter-kit";
+import type { ComputerRef, PortableFile, StreamedPortableFile } from "@rakazo/adapter-kit";
 import {
   SandboxDamagedError,
   SandboxDiskTooLargeError,
@@ -14,14 +13,14 @@ import {
   SandboxUnresponsiveError,
   WorkspaceSaveFailedError,
   WorkspaceTooLargeError,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   desktopWorkCommand,
   screenDisplayArgv,
   shellQuote,
-} from "@zeyluna/core/node/desktop-runtime";
-import { deferred } from "@zeyluna/core/test-async";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+} from "@rakazo/core/node/desktop-runtime";
+import { deferred } from "@rakazo/core/test-async";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { parse } from "shell-quote";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installPageBrowserCommand } from "../../../browser/page-browser-install.js";
@@ -175,7 +174,7 @@ describe("stopped workspace files", () => {
     expect(download).toHaveBeenCalledOnce();
   });
 
-  it("ignores earlier snapshots after a forced stop or a newer Zeyluna AI checkpoint", async () => {
+  it("ignores earlier snapshots after a forced stop or a newer Rakazo checkpoint", async () => {
     const download = vi.spyOn(FakeBoatApi.prototype, "getSnapshotFileRaw");
     const { api, computer, provider } = await boat();
     const bytes = new TextEncoder().encode("last saved content");
@@ -354,7 +353,7 @@ function exportAll(provider: BoatSandboxProvider, computer: ComputerRef, signal?
 
 function archivesLeft(api: FakeBoatApi, computer: ComputerRef): string[] {
   return [...api.files(computer.id).keys()].filter((path) =>
-    path.startsWith("/tmp/zeyluna-workspace-archive-"),
+    path.startsWith("/tmp/rakazo-workspace-archive-"),
   );
 }
 
@@ -657,7 +656,7 @@ describe("BoatSandboxProvider", () => {
         createSandboxRequest: {
           ttlSeconds: 7200,
           noEnv: true,
-          env: { ZEYLUNA_BOT_ID: "bot-a", ZEYLUNA_SANDBOX: "computer" },
+          env: { RAKAZO_BOT_ID: "bot-a", RAKAZO_SANDBOX: "computer" },
           from: BOAT_COMPUTER_SNAPSHOT,
         },
       },
@@ -668,7 +667,7 @@ describe("BoatSandboxProvider", () => {
     expect(
       command.mock.calls.some(([request]) =>
         "commandRequest" in request
-          ? request.commandRequest.command.includes("zeyluna-home/.browser-profiles")
+          ? request.commandRequest.command.includes("rakazo-home/.browser-profiles")
           : false,
       ),
     ).toBe(true);
@@ -692,7 +691,7 @@ describe("BoatSandboxProvider", () => {
     expect(parse(executeRequest?.command ?? "").at(-1)).toMatch(
       /; 'env' '-u' 'FAILED' '--' 'sh' '-c' '.*' 'sh' 'echo' 'hello'$/s,
     );
-    expect(executeRequest?.cwd).toBe("zeyluna-home/notes");
+    expect(executeRequest?.cwd).toBe("rakazo-home/notes");
 
     await provider.writeFile(
       computer,
@@ -725,7 +724,7 @@ describe("BoatSandboxProvider", () => {
     await readExport(provider.exportWorkspace(computer, context));
     const archive = command.mock.calls
       .map(([request]) => request.commandRequest)
-      .find((request) => request.command.includes("zeyluna-workspace-archive-"));
+      .find((request) => request.command.includes("rakazo-workspace-archive-"));
     expect(archive).toMatchObject({ detached: true });
     expect(archive).not.toHaveProperty("timeoutSeconds");
   });
@@ -754,7 +753,7 @@ describe("BoatSandboxProvider", () => {
     expect(commands.some((text) => text.includes("mkdir -p -m 700"))).toBe(true);
     const [written] = writeFile.mock.calls.map(([request]) => request.fileWriteRequest);
     const envFile = written?.path ?? "";
-    expect(envFile).toMatch(/^\/home\/user\/\.zeyluna-command-env\/[0-9a-f-]{36}$/);
+    expect(envFile).toMatch(/^\/home\/user\/\.rakazo-command-env\/[0-9a-f-]{36}$/);
     expect(Buffer.from(written?.content ?? "", "base64").toString("utf8")).toContain("fake-secret");
     // The same command opens, deletes, and loads the file before running argv.
     const run = parse(commands.find((text) => text.includes(envFile)) ?? "").at(-1);
@@ -900,10 +899,10 @@ describe("BoatSandboxProvider", () => {
     await expect(run()).rejects.toThrow("connection reset");
     const commands = command.mock.calls.map(([request]) => request.commandRequest.command);
     expect(commands.at(-1)).toMatch(
-      /^rm -f -- '\/home\/user\/\.zeyluna-command-env\/[0-9a-f-]{36}'$/,
+      /^rm -f -- '\/home\/user\/\.rakazo-command-env\/[0-9a-f-]{36}'$/,
     );
     expect(
-      [...api.files(computer.id).keys()].some((file) => file.includes(".zeyluna-command-env")),
+      [...api.files(computer.id).keys()].some((file) => file.includes(".rakazo-command-env")),
     ).toBe(false);
   });
 
@@ -1859,6 +1858,59 @@ describe("BoatSandboxProvider", () => {
       );
       expect(api.state(computer.id)).toBe("archived");
     });
+
+    it("forces a sandbox stuck in archiving past the stall threshold when discardUnsaved is set", async () => {
+      const origGet = FakeBoatApi.prototype.get;
+      let forceRequested = false;
+      let targetId: string | undefined;
+      let polls = 0;
+      const baseNow = Date.now();
+      const nowSpy = vi
+        .spyOn(Date, "now")
+        .mockImplementation(() => baseNow + (polls >= 3 ? 95_000 : 0));
+      try {
+        const stop = vi.spyOn(FakeBoatApi.prototype, "stop").mockImplementation(async function (
+          this: FakeBoatApi,
+          request,
+        ) {
+          if (request.stopRequest?.force) {
+            forceRequested = true;
+            return { sandbox: { id: request.sandboxId, state: "archived" } } as Awaited<
+              ReturnType<FakeBoatApi["stop"]>
+            >;
+          }
+          return { sandbox: { id: request.sandboxId, state: "archiving" } } as Awaited<
+            ReturnType<FakeBoatApi["stop"]>
+          >;
+        });
+        vi.spyOn(FakeBoatApi.prototype, "get").mockImplementation(async function (
+          this: FakeBoatApi,
+          ...args: Parameters<FakeBoatApi["get"]>
+        ) {
+          const res = await origGet.apply(this, args);
+          if (targetId && args[0].sandboxId === targetId) {
+            polls += 1;
+            return {
+              ...res,
+              sandbox: { ...res.sandbox, state: forceRequested ? "archived" : "archiving" },
+            };
+          }
+          return res;
+        });
+        const { provider, computer } = await boat();
+        targetId = computer.id;
+
+        await provider.stop(computer, context, { discardUnsaved: true });
+
+        expect(stop).toHaveBeenCalledExactlyOnceWith(
+          { sandboxId: computer.id, stopRequest: { force: true } },
+          { signal: context.signal },
+        );
+        expect(forceRequested).toBe(true);
+      } finally {
+        nowSpy.mockRestore();
+      }
+    });
   });
 
   describe("a sandbox Boat already stopped", () => {
@@ -2310,7 +2362,7 @@ describe("BoatSandboxProvider", () => {
     const [request, init] = fetchMock.mock.calls[0]!;
     const url = new URL(String(request));
     expect(url.pathname).toBe("/api/v1/sandboxes/bx_testbox2/artifacts");
-    expect(url.searchParams.get("path")).toBe(`/home/user/zeyluna-home/${filePath}`);
+    expect(url.searchParams.get("path")).toBe(`/home/user/rakazo-home/${filePath}`);
     expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer test-key");
     expect(init?.signal).toBe(context.signal);
   });
@@ -2369,7 +2421,7 @@ describe("BoatSandboxProvider", () => {
       [".browser-profiles/chrome/Default/History", large, false],
       ["bin/a tool", large, true],
     ] as const) {
-      const restored = api.files(computer.id).get(`/home/user/zeyluna-home/${path}`);
+      const restored = api.files(computer.id).get(`/home/user/rakazo-home/${path}`);
       expect(restored?.executable).toBe(executable);
       expect(Buffer.from(restored!.content).equals(expected)).toBe(true);
     }
@@ -2446,7 +2498,7 @@ describe("BoatSandboxProvider", () => {
       expect((error as Error).cause).toBeUndefined();
       expect((error as Error).stack).not.toContain(secret);
       expect(command).not.toHaveBeenCalled();
-      expect(api.files(computer.id).has("/home/user/zeyluna-home/large.bin")).toBe(false);
+      expect(api.files(computer.id).has("/home/user/rakazo-home/large.bin")).toBe(false);
     },
   );
 
@@ -2479,7 +2531,7 @@ describe("BoatSandboxProvider", () => {
     const files = api.files(computer.id);
     const expected: [string, Buffer, boolean][] = [];
     const put = (path: string, content: Buffer, executable = false) => {
-      files.set(`/home/user/zeyluna-home/${path}`, { content, executable });
+      files.set(`/home/user/rakazo-home/${path}`, { content, executable });
       expected.push([path, content, executable]);
     };
     for (let index = 0; index < 500; index++) {
@@ -2493,7 +2545,7 @@ describe("BoatSandboxProvider", () => {
     put("notes/tab\there/new\nline.txt", Buffer.from("odd"));
     put("unicode/café 日本語 🙂.txt", Buffer.from("unicode"));
     put(".browser-profiles/chrome/Default/History", Buffer.from("history"));
-    files.set("/home/user/zeyluna-home/.browser-profiles/chrome/Default/Cache/data_0", {
+    files.set("/home/user/rakazo-home/.browser-profiles/chrome/Default/Cache/data_0", {
       content: Buffer.from("cache"),
       executable: false,
     });
@@ -2525,7 +2577,7 @@ describe("BoatSandboxProvider", () => {
     expect(artifactRaw).not.toHaveBeenCalled();
     expect(createDownloadUrl).toHaveBeenCalledOnce();
     expect(createDownloadUrl.mock.calls[0]?.[0].fileUrlRequest.path).toMatch(
-      /^\/tmp\/zeyluna-workspace-archive-[0-9a-f-]+\.tar\.gz$/,
+      /^\/tmp\/rakazo-workspace-archive-[0-9a-f-]+\.tar\.gz$/,
     );
     expect(fetchMock).toHaveBeenCalledOnce();
     const [, init] = fetchMock.mock.calls[0]!;
@@ -2534,7 +2586,7 @@ describe("BoatSandboxProvider", () => {
     // Stopping the browsers, archiving, and removing the archive.
     expect(command).toHaveBeenCalledTimes(3);
     expect(command.mock.calls.at(-1)?.[0].commandRequest.command).toMatch(
-      /^rm -f -- '\/tmp\/zeyluna-workspace-archive-/,
+      /^rm -f -- '\/tmp\/rakazo-workspace-archive-/,
     );
     expect(archivesLeft(api, computer)).toEqual([]);
   });
@@ -2562,7 +2614,7 @@ describe("BoatSandboxProvider", () => {
     const read = FakeBoatApi.prototype.artifactRaw;
     const artifactRaw = vi.spyOn(FakeBoatApi.prototype, "artifactRaw");
     const { api, provider, computer } = await boat();
-    api.files(computer.id).set("/home/user/zeyluna-home/report.pdf", {
+    api.files(computer.id).set("/home/user/rakazo-home/report.pdf", {
       content: Buffer.from("slow but small"),
       executable: false,
     });
@@ -2586,7 +2638,7 @@ describe("BoatSandboxProvider", () => {
     const read = FakeBoatApi.prototype.artifactRaw;
     const artifactRaw = vi.spyOn(FakeBoatApi.prototype, "artifactRaw");
     const { api, provider, computer } = await boat();
-    api.files(computer.id).set("/home/user/zeyluna-home/report.pdf", {
+    api.files(computer.id).set("/home/user/rakazo-home/report.pdf", {
       content: Buffer.from("slow but small"),
       executable: false,
     });
@@ -2625,7 +2677,7 @@ describe("BoatSandboxProvider", () => {
 
   it("restores over read-only files a kept disk already holds", async () => {
     const { api, provider, computer } = await boat();
-    const pack = "/home/user/zeyluna-home/repo/.git/objects/pack/pack-1.idx";
+    const pack = "/home/user/rakazo-home/repo/.git/objects/pack/pack-1.idx";
     api.files(computer.id).set(pack, {
       content: Uint8Array.from([1]),
       executable: false,
@@ -2651,7 +2703,7 @@ describe("BoatSandboxProvider", () => {
 
     const listed = await provider.listFiles(
       computer,
-      "/home/user/zeyluna-home/home/user/zeyluna-home/notes",
+      "/home/user/rakazo-home/home/user/rakazo-home/notes",
       context,
     );
 
@@ -2659,7 +2711,7 @@ describe("BoatSandboxProvider", () => {
     const listing = command.mock.calls
       .map(([request]) => request.commandRequest.command)
       .find((text) => text.includes("directory="));
-    expect(listing).toMatch(/^directory=\W*\/home\/user\/zeyluna-home\/notes\W*$/m);
+    expect(listing).toMatch(/^directory=\W*\/home\/user\/rakazo-home\/notes\W*$/m);
   });
 
   it("lists a folder that is not there as empty", async () => {
@@ -2672,7 +2724,7 @@ describe("BoatSandboxProvider", () => {
     ["exit 1", { exitCode: 1, timedOut: false }, "could not list Boat workspace (exit 1)"],
     ["timeout", { exitCode: 124, timedOut: true }, "could not list Boat workspace (timed out)"],
   ])("reports a failed directory listing by its %s, not its output", async (_, ending, message) => {
-    const output = `${Buffer.from("/home/user/zeyluna-home/private.txt").toString("base64")}\tfile\t1\t0\n`;
+    const output = `${Buffer.from("/home/user/rakazo-home/private.txt").toString("base64")}\tfile\t1\t0\n`;
     const run = FakeBoatApi.prototype.command;
     vi.spyOn(FakeBoatApi.prototype, "command").mockImplementation(async function (
       this: FakeBoatApi,
@@ -2809,7 +2861,7 @@ describe("BoatSandboxProvider", () => {
           type: "command.finished",
           success: false,
           stdout: "",
-          stderr: `mkdir: cannot create directory '/tmp/zeyluna': ${failure}\n`,
+          stderr: `mkdir: cannot create directory '/tmp/rakazo': ${failure}\n`,
           exitCode: 1,
           timedOut: false,
         };
@@ -2828,7 +2880,7 @@ describe("BoatSandboxProvider", () => {
     ["timed out", { exitCode: 124, timedOut: true }, "timed out"],
     ["met an unreadable file", { exitCode: 3, timedOut: false }, "an entry could not be read"],
   ])("reports a workspace archive that %s without its output", async (_name, ending, status) => {
-    const output = "/home/user/zeyluna-home/private.txt\n";
+    const output = "/home/user/rakazo-home/private.txt\n";
     const run = FakeBoatApi.prototype.command;
     vi.spyOn(FakeBoatApi.prototype, "command").mockImplementation(async function (
       this: FakeBoatApi,
@@ -2857,7 +2909,7 @@ describe("BoatSandboxProvider", () => {
 
   it("fails an export whose archive download was cut short and removes the archive", async () => {
     const { api, provider, computer } = await boat();
-    api.files(computer.id).set("/home/user/zeyluna-home/notes.txt", {
+    api.files(computer.id).set("/home/user/rakazo-home/notes.txt", {
       content: Buffer.alloc(100_000, 7),
       executable: false,
     });
@@ -2872,7 +2924,7 @@ describe("BoatSandboxProvider", () => {
 
   it("stops the archive download with the caller's signal", async () => {
     const { api, provider, computer } = await boat();
-    api.files(computer.id).set("/home/user/zeyluna-home/notes.txt", {
+    api.files(computer.id).set("/home/user/rakazo-home/notes.txt", {
       content: Buffer.from("kept"),
       executable: false,
     });
@@ -2898,7 +2950,7 @@ describe("BoatSandboxProvider", () => {
     const { api, provider, computer } = await boat();
     const files = api.files(computer.id);
     for (const name of ["a", "b", "c"]) {
-      files.set(`/home/user/zeyluna-home/${name}.txt`, {
+      files.set(`/home/user/rakazo-home/${name}.txt`, {
         content: Buffer.alloc(10),
         executable: false,
       });
@@ -2919,7 +2971,7 @@ describe("BoatSandboxProvider", () => {
   it("refuses a capped read of a file over the artifact limit without downloading it", async () => {
     const download = vi.spyOn(FakeBoatApi.prototype, "createDownloadUrl");
     const { api, provider, computer } = await boat();
-    api.files(computer.id).set("/home/user/zeyluna-home/large.bin", {
+    api.files(computer.id).set("/home/user/rakazo-home/large.bin", {
       content: Buffer.alloc(BOAT_ARTIFACT_MAX_BYTES + 1),
       executable: false,
     });
@@ -2945,7 +2997,7 @@ describe("BoatSandboxProvider", () => {
       return { ...(await mint.call(this, request)), ...override } as FileUrlResponse;
     });
     const { api, provider, computer } = await boat();
-    api.files(computer.id).set("/home/user/zeyluna-home/large.bin", {
+    api.files(computer.id).set("/home/user/rakazo-home/large.bin", {
       content: Buffer.alloc(BOAT_ARTIFACT_MAX_BYTES + 1),
       executable: false,
     });
@@ -2965,7 +3017,7 @@ describe("BoatSandboxProvider", () => {
       const sink = createTestSink();
       installLogger(createLogger({ service: "test", level: "debug", sinks: [sink] }));
       const { api, provider, computer } = await boat();
-      api.files(computer.id).set("/home/user/zeyluna-home/large.bin", {
+      api.files(computer.id).set("/home/user/rakazo-home/large.bin", {
         content: Buffer.alloc(BOAT_ARTIFACT_MAX_BYTES + 1),
         executable: false,
       });
@@ -3010,7 +3062,7 @@ describe("BoatSandboxProvider", () => {
     const mintSpy = vi.spyOn(FakeBoatApi.prototype, "createDownloadUrl");
     const { api, provider, computer } = await boat();
     const content = Buffer.alloc(BOAT_ARTIFACT_MAX_BYTES + 1, 7);
-    api.files(computer.id).set("/home/user/zeyluna-home/large.bin", {
+    api.files(computer.id).set("/home/user/rakazo-home/large.bin", {
       content,
       executable: false,
     });
@@ -3071,7 +3123,7 @@ describe("BoatSandboxProvider", () => {
       return origMint.apply(this, args);
     });
     const { api, provider, computer } = await boat();
-    api.files(computer.id).set("/home/user/zeyluna-home/large.bin", {
+    api.files(computer.id).set("/home/user/rakazo-home/large.bin", {
       content: Buffer.alloc(BOAT_ARTIFACT_MAX_BYTES + 1),
       executable: false,
     });
@@ -3114,7 +3166,7 @@ describe("BoatSandboxProvider", () => {
       installLogger(createLogger({ service: "test", level: "debug", sinks: [sink] }));
       const mintSpy = vi.spyOn(FakeBoatApi.prototype, "createDownloadUrl");
       const { api, provider, computer } = await boat();
-      api.files(computer.id).set("/home/user/zeyluna-home/large.bin", {
+      api.files(computer.id).set("/home/user/rakazo-home/large.bin", {
         content: Buffer.alloc(BOAT_ARTIFACT_MAX_BYTES + 1),
         executable: false,
       });
@@ -3150,7 +3202,7 @@ describe("BoatSandboxProvider", () => {
     installLogger(createLogger({ service: "test", level: "debug", sinks: [sink] }));
     const mintSpy = vi.spyOn(FakeBoatApi.prototype, "createDownloadUrl");
     const { api, provider, computer } = await boat();
-    api.files(computer.id).set("/home/user/zeyluna-home/large.bin", {
+    api.files(computer.id).set("/home/user/rakazo-home/large.bin", {
       content: Buffer.alloc(BOAT_ARTIFACT_MAX_BYTES + 1),
       executable: false,
     });
@@ -3189,7 +3241,7 @@ describe("BoatSandboxProvider", () => {
       return origMint.apply(this, args);
     });
     const { api, provider, computer } = await boat();
-    api.files(computer.id).set("/home/user/zeyluna-home/large.bin", {
+    api.files(computer.id).set("/home/user/rakazo-home/large.bin", {
       content: Buffer.alloc(BOAT_ARTIFACT_MAX_BYTES + 1),
       executable: false,
     });
@@ -3214,7 +3266,7 @@ describe("BoatSandboxProvider", () => {
     const sink = createTestSink();
     installLogger(createLogger({ service: "test", level: "debug", sinks: [sink] }));
     const { api, provider, computer } = await boat();
-    api.files(computer.id).set("/home/user/zeyluna-home/large.bin", {
+    api.files(computer.id).set("/home/user/rakazo-home/large.bin", {
       content: Buffer.alloc(BOAT_ARTIFACT_MAX_BYTES + 1),
       executable: false,
     });
@@ -3249,7 +3301,7 @@ describe("BoatSandboxProvider", () => {
     installLogger(createLogger({ service: "test", level: "debug", sinks: [sink] }));
     const { api, provider, computer } = await boat();
     await provider.prepare(computer, context);
-    api.files(computer.id).set("/home/user/zeyluna-home/kept.txt", {
+    api.files(computer.id).set("/home/user/rakazo-home/kept.txt", {
       content: Buffer.from("kept"),
       executable: false,
     });
@@ -3287,7 +3339,7 @@ describe("BoatSandboxProvider", () => {
 
   it("reports a download that outlives its time limit as unresponsive", async () => {
     const { api, provider, computer } = await boat();
-    api.files(computer.id).set("/home/user/zeyluna-home/large.bin", {
+    api.files(computer.id).set("/home/user/rakazo-home/large.bin", {
       content: Buffer.alloc(BOAT_ARTIFACT_MAX_BYTES + 1),
       executable: false,
     });
@@ -3318,7 +3370,7 @@ describe("BoatSandboxProvider", () => {
 
   it("keeps a caller's cancellation of a download in progress", async () => {
     const { api, provider, computer } = await boat();
-    api.files(computer.id).set("/home/user/zeyluna-home/large.bin", {
+    api.files(computer.id).set("/home/user/rakazo-home/large.bin", {
       content: Buffer.alloc(BOAT_ARTIFACT_MAX_BYTES + 1),
       executable: false,
     });
@@ -3374,11 +3426,8 @@ describe("BoatSandboxProvider", () => {
   it("accepts empty files and files exactly at the download limit", async () => {
     const { api, provider, computer } = await boat();
     const files = api.files(computer.id);
-    files.set("/home/user/zeyluna-home/empty.bin", {
-      content: new Uint8Array(),
-      executable: false,
-    });
-    files.set("/home/user/zeyluna-home/exact.bin", {
+    files.set("/home/user/rakazo-home/empty.bin", { content: new Uint8Array(), executable: false });
+    files.set("/home/user/rakazo-home/exact.bin", {
       content: Uint8Array.from([0, 255]),
       executable: false,
     });
@@ -3512,7 +3561,7 @@ describe("BoatSandboxProvider", () => {
           "bot-a",
           undefined,
           0,
-          "DISPLAY=:20 ZEYLUNA_CDP_PORT=9241 HOME='/home/user/zeyluna-home' ZEYLUNA_BROWSER_ARGS_STDIN=1 ZEYLUNA_BROWSER_VM_MEMORY=1 /usr/local/bin/zeyluna-page-browser act",
+          "DISPLAY=:20 RAKAZO_CDP_PORT=9241 HOME='/home/user/rakazo-home' RAKAZO_BROWSER_ARGS_STDIN=1 RAKAZO_BROWSER_VM_MEMORY=1 /usr/local/bin/rakazo-page-browser act",
         ),
         input: `${JSON.stringify({ command: "act", actions: [fill] })}\n`,
       },
@@ -3763,7 +3812,7 @@ describe("Boat computer snapshot", () => {
   }
 
   it("names the snapshot after the setup it captures", () => {
-    expect(BOAT_COMPUTER_SNAPSHOT).toMatch(/^zeyluna-computer-[0-9a-f]{12}$/);
+    expect(BOAT_COMPUTER_SNAPSHOT).toMatch(/^rakazo-computer-[0-9a-f]{12}$/);
     expect(computerSnapshotName(["mkdir -p a", PREPARE_LINUX_DESKTOP])).not.toBe(
       computerSnapshotName(["mkdir -p b", PREPARE_LINUX_DESKTOP]),
     );
@@ -3777,7 +3826,7 @@ describe("Boat computer snapshot", () => {
     await new BoatSandboxProvider({ apiKey: "test-key" }, api).buildComputerSnapshot();
     const setup = scripts(command).join("\n");
     expect(setup).toContain("agent-browser-linux-");
-    expect(setup).not.toContain("zeyluna-page-browser");
+    expect(setup).not.toContain("rakazo-page-browser");
   });
 
   it("starts new computers from the ready snapshot with only their own env", async () => {
@@ -3791,7 +3840,7 @@ describe("Boat computer snapshot", () => {
       {
         ttlSeconds: 7200,
         noEnv: true,
-        env: { ZEYLUNA_BOT_ID: "bot-a", ZEYLUNA_SANDBOX: "computer" },
+        env: { RAKAZO_BOT_ID: "bot-a", RAKAZO_SANDBOX: "computer" },
         from: BOAT_COMPUTER_SNAPSHOT,
       },
       expect.objectContaining({ from: BOAT_COMPUTER_SNAPSHOT }),
@@ -3815,13 +3864,13 @@ describe("Boat computer snapshot", () => {
       await vi.waitFor(() => expect(remove).toHaveBeenCalledOnce());
       const third = await provision(provider);
 
-      const computers = api.creates.filter((request) => request.env?.ZEYLUNA_BOT_ID);
+      const computers = api.creates.filter((request) => request.env?.RAKAZO_BOT_ID);
       expect(computers.map((request) => request.from)).toEqual([
         undefined,
         undefined,
         BOAT_COMPUTER_SNAPSHOT,
       ]);
-      const builds = api.creates.filter((request) => !request.env?.ZEYLUNA_BOT_ID);
+      const builds = api.creates.filter((request) => !request.env?.RAKAZO_BOT_ID);
       expect(builds).toEqual([{ ttlSeconds: 1800, noEnv: true }]);
       const buildId = api.savedSnapshots.get(BOAT_COMPUTER_SNAPSHOT)?.sourceSandboxId;
       expect([first.id, second.id, third.id]).not.toContain(buildId);
@@ -3854,7 +3903,7 @@ describe("Boat computer snapshot", () => {
       {
         ttlSeconds: 7200,
         noEnv: true,
-        env: { ZEYLUNA_BOT_ID: "bot-a", ZEYLUNA_SANDBOX: "computer" },
+        env: { RAKAZO_BOT_ID: "bot-a", RAKAZO_SANDBOX: "computer" },
       },
     ]);
     expect(computer.id).toBe("bx_fake2");
@@ -3878,7 +3927,7 @@ describe("Boat computer snapshot", () => {
     const commands = command.mock.calls.map(([request]) => request.commandRequest.command);
     expect(commands.some((line) => /apt-get .*install/.test(line))).toBe(true);
     expect(commands.some((line) => line.includes("xdpyinfo -display :99"))).toBe(true);
-    expect(commands.join("\n")).not.toContain("ZEYLUNA_BOT_ID");
+    expect(commands.join("\n")).not.toContain("RAKAZO_BOT_ID");
 
     await expect(provider.buildComputerSnapshot()).resolves.toEqual({
       name: BOAT_COMPUTER_SNAPSHOT,

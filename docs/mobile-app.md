@@ -1,18 +1,17 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Mobile app
 
 Chat with your bots, answer their questions, watch their computers and take calls from your phone.
 
 ## Install
 
-- iPhone, iPhone Duo and iPad: [App Store](https://github.com/lorenzocadet002-sketch/zeyluna-ai).
-- Android: [Google Play](https://github.com/lorenzocadet002-sketch/zeyluna-ai).
+- iPhone, iPhone Duo and iPad: [App Store](https://apps.apple.com/app/rakazo/id6801531099).
+- Android: [Google Play](https://play.google.com/store/apps/details?id=com.rakazo.app).
 
 You can also choose **Get the mobile app** from the account menu in the web or desktop app.
 
 ## Sign in
 
-Sign in with your Zeyluna AI account. To use your own server instead, tap **Use a custom server** on
+Sign in with your rakazo.com account. To use your own server instead, tap **Use a custom server** on
 the sign-in screen and enter its address. For a server on your local network, follow
 [Connecting a phone on the same network](./self-host-clients.md#connecting-a-phone-on-the-same-network);
 over Tailscale, follow [Connecting a phone over Tailscale](./self-host-clients.md#connecting-a-phone-over-tailscale).
@@ -67,7 +66,7 @@ working status while a bot runs.
 
 ## Shortcuts and Siri
 
-On iPhone, Zeyluna AI adds actions to Shortcuts, Siri and the Action button:
+On iPhone, Rakazo adds actions to Shortcuts, Siri and the Action button:
 
 - **Message Bot** and **Ask Bot**: send a message. Ask Bot also returns the reply.
 - **Record Message**: talk, then pause or press again to send it to the bot whose chat you opened last.
@@ -77,10 +76,37 @@ On iPhone, Zeyluna AI adds actions to Shortcuts, Siri and the Action button:
 On Apple Watch, you can speak to a bot from any chat, and the **Talk to Bot** shortcut can be
 assigned to the Action button on Apple Watch Ultra.
 
+## Apple Watch
+
+With a [live voice provider](./voice-and-calls.md#set-up-a-voice-provider) connected, the waveform in
+a bot's chat starts a live call from the watch. So do **Talk to Bot** and a bot on the watch face.
+Without one, and for bots outside the Space the iPhone has open, they record a message. **Open App**
+on the watch face shows your chats.
+
+The call goes straight from the watch to your server, so it also works without the iPhone nearby,
+and goes on with your wrist down. Interrupt the bot by speaking, or tap the screen while it talks.
+
+If the bot needs your approval, the call says so. The request also appears on the watch while the
+iPhone is in reach.
+
+### What the watch keeps
+
+Your sign-in stays on the iPhone. For calls without it, the watch keeps in its own Keychain:
+
+- a key that only opens live calls, in the Space the iPhone has open. It lasts up to 30 days and no
+  longer than the iPhone's sign-in, and the iPhone renews it.
+- the [custom headers](./self-host-clients.md#connect-mobile-clients) you set for your server, if
+  any, since an access proxy would turn the watch away without them. They are sent to that server
+  only.
+
+The server refuses the key as soon as the iPhone's sign-in ends or you lose access to the Space. If
+you only switch to another Space or server on the iPhone, the watch can still call bots in the
+previous one until it next hears from the iPhone, which removes the key and the headers.
+
 ## Share to a bot
 
-On iOS, open another app's share sheet and choose **Zeyluna AI** to share text, a link, images or files.
+On iOS, open another app's share sheet and choose **Rakazo** to share text, a link, images or files.
 Pick a bot to open the chat with the shared content in the draft, then review it before sending.
 
-On Android, share text, images, audio, video, PDFs or files from another app to Zeyluna AI.
+On Android, share text, images, audio, video, PDFs or files from another app to Rakazo.
 Pick a bot to open the chat with the shared content in the draft, then review it before sending.

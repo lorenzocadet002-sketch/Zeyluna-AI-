@@ -1,10 +1,9 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 export const HE_MESSAGES: Record<string, string> = {
   "About {name}": "אודות {name}",
   "Check for Updates…": "בדיקת עדכונים…",
   "Computer Access…": "גישה למחשב…",
   "Revoke Local Computer Access": "ביטול הגישה למחשב המקומי",
-  "Change Zeyluna AI Server…": "החלפת שרת Zeyluna AI…",
+  "Change Rakazo Server…": "החלפת שרת Rakazo…",
   "Switch Server": "החלפת שרת",
   "Open Server in New Window": "פתיחת שרת בחלון חדש",
   "Add Server…": "הוספת שרת…",
@@ -12,7 +11,7 @@ export const HE_MESSAGES: Record<string, string> = {
   "Hide Others": "הסתרת אחרים",
   "Show All": "הצגת הכל",
   "Quick Ask": "שאלה מהירה",
-  "Open Zeyluna AI": "פתיחת Zeyluna AI",
+  "Open Rakazo": "פתיחת Rakazo",
   "Recent Bots": "בוטים אחרונים",
   "{name}, unread": "{name}, לא נקרא",
   "1 unread chat": "צ׳אט אחד שלא נקרא",
@@ -49,26 +48,31 @@ export const HE_MESSAGES: Record<string, string> = {
   "Checking for Updates…": "בודק עדכונים…",
   "Downloading Update…": "מוריד עדכון…",
   "Restart to Update…": "הפעלה מחדש לעדכון…",
-  "Downloading Zeyluna AI {version}…": "מוריד את Zeyluna AI {version}…",
-  "Zeyluna AI {version} is ready to install.": "Zeyluna AI {version} מוכן להתקנה.",
+  "Downloading Rakazo {version}…": "מוריד את Rakazo {version}…",
+  "Rakazo {version} is ready to install.": "Rakazo {version} מוכן להתקנה.",
   Restart: "הפעלה מחדש",
   Later: "אחר כך",
   "Could not install the update.": "לא ניתן היה להתקין את העדכון.",
   "Could not check for updates.": "לא ניתן היה לבדוק אם יש עדכונים.",
-  "Zeyluna AI is up to date.": "Zeyluna AI מעודכן.",
+  "Rakazo is up to date.": "Rakazo מעודכן.",
   "Version {version}": "גרסה {version}",
   "Automatic updates are turned off for this install.": "העדכונים האוטומטיים כבויים בהתקנה הזו.",
   "Automatic updates only run in an installed build.": "עדכונים אוטומטיים פועלים רק בגרסה מותקנת.",
   "No desktop releases are published for this build yet.":
     "עדיין לא פורסמו גרסאות שולחן עבודה עבור ה-build הזה.",
-  "Move Zeyluna AI to Applications to install updates.":
-    "יש להעביר את Zeyluna AI לתיקיית ״יישומים״ כדי להתקין עדכונים.",
+  "Move Rakazo to Applications to install updates.":
+    "יש להעביר את Rakazo לתיקיית ״יישומים״ כדי להתקין עדכונים.",
   "Free up disk space to install updates.": "יש לפנות מקום בדיסק כדי להתקין עדכונים.",
-  "This update could not be verified. Reinstall Zeyluna AI from a trusted download.":
-    "לא ניתן היה לאמת את העדכון הזה. יש להתקין מחדש את Zeyluna AI מהורדה מהימנה.",
+  "This update could not be verified. Reinstall Rakazo from a trusted download.":
+    "לא ניתן היה לאמת את העדכון הזה. יש להתקין מחדש את Rakazo מהורדה מהימנה.",
   "The update could not be completed. Try again later.":
     "לא ניתן היה להשלים את העדכון. כדאי לנסות שוב מאוחר יותר.",
   "Could not reach the update server.": "לא ניתן היה להתחבר לשרת העדכונים.",
+  "Let your voice provider read and control {app} while you talk?":
+    "לאפשר לספק השירות הקולי לקרוא את התוכן של {app} ולשלוט ביישום במהלך השיחה?",
+  "It will receive your audio and window text, and may see images of the whole app window.":
+    "הספק יקבל את השמע שלך ואת הטקסט שבחלון, וייתכן שיוכל לראות תמונות של חלון היישום כולו.",
+  "Start live control": "התחלת שליטה בזמן אמת",
   "Allow local computer access?": "לאפשר גישה למחשב המקומי?",
   "Allow bots to use this computer?": "לאפשר לבוטים להשתמש במחשב הזה?",
   "Let a bot browse through this computer?": "לאפשר לבוט לגלוש באינטרנט דרך המחשב הזה?",
@@ -86,14 +90,13 @@ export const HE_MESSAGES: Record<string, string> = {
     "כבר מתבצע ניסיון התחברות. יש לבטל אותו ולנסות שוב.",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "לא ניתן היה לפתוח התחברות בדפדפן. יש לסגור ניסיונות התחברות אחרים ולנסות שוב.",
-  "Sign-in callback rejected. Return to Zeyluna AI to retry.":
-    "תגובת ההתחברות נדחתה. יש לחזור ל-Zeyluna AI כדי לנסות שוב.",
-  "You can close this tab and return to Zeyluna AI.":
-    "אפשר לסגור את הכרטיסייה הזו ולחזור ל-Zeyluna AI.",
-  "Set up Zeyluna AI": "הגדרת Zeyluna AI",
-  "Quit Zeyluna AI": "יציאה מ-Zeyluna AI",
-  "Welcome to Zeyluna AI": "ברוכים הבאים ל-Zeyluna AI",
-  "Choose where Zeyluna AI runs.": "בחרו איפה Zeyluna AI יפעל.",
+  "Sign-in callback rejected. Return to Rakazo to retry.":
+    "תגובת ההתחברות נדחתה. יש לחזור ל-Rakazo כדי לנסות שוב.",
+  "You can close this tab and return to Rakazo.": "אפשר לסגור את הכרטיסייה הזו ולחזור ל-Rakazo.",
+  "Set up Rakazo": "הגדרת Rakazo",
+  "Quit Rakazo": "יציאה מ-Rakazo",
+  "Welcome to Rakazo": "ברוכים הבאים ל-Rakazo",
+  "Choose where Rakazo runs.": "בחרו איפה Rakazo יפעל.",
   Instance: "מופע",
   "This computer": "המחשב הזה",
   "Existing instance": "מופע קיים",
@@ -106,15 +109,15 @@ export const HE_MESSAGES: Record<string, string> = {
   Continue: "המשך",
   Retry: "ניסיון חוזר",
   "Getting ready…": "מתכוננים…",
-  "Downloading Zeyluna AI…": "מוריד את Zeyluna AI…",
-  "Starting Zeyluna AI…": "מפעיל את Zeyluna AI…",
+  "Downloading Rakazo…": "מוריד את Rakazo…",
+  "Starting Rakazo…": "מפעיל את Rakazo…",
   "Almost ready…": "כמעט מוכן…",
-  "Zeyluna AI is ready.": "Zeyluna AI מוכן.",
+  "Rakazo is ready.": "Rakazo מוכן.",
   "{size} downloaded": "הורדו {size}",
   "{done} of {total}": "{done} מתוך {total}",
   "Connecting…": "מתחבר…",
   "Checking…": "בודק…",
-  "Zeyluna AI answered at {url}.": "Zeyluna AI הגיב בכתובת {url}.",
+  "Rakazo answered at {url}.": "Rakazo הגיב בכתובת {url}.",
   "Enter a server address first.": "יש להזין קודם כתובת שרת.",
   "Could not save that address.": "לא ניתן היה לשמור את הכתובת הזו.",
   "Could not save that address. Try again.": "לא ניתן היה לשמור את הכתובת הזו. כדאי לנסות שוב.",
@@ -124,17 +127,16 @@ export const HE_MESSAGES: Record<string, string> = {
     "לא ניתן היה להפעיל את ה-Stack המקומי. כדאי לנסות שוב.",
   "Could not run the connection check. Try again.": "לא ניתן היה לבדוק את החיבור. כדאי לנסות שוב.",
   "Setup bridge unavailable.": "גשר ההגדרה לא זמין.",
-  "Setup could not start. Quit Zeyluna AI and try again.":
-    "לא ניתן היה להתחיל את ההגדרה. יש לצאת מ-Zeyluna AI ולנסות שוב.",
+  "Setup could not start. Quit Rakazo and try again.":
+    "לא ניתן היה להתחיל את ההגדרה. יש לצאת מ-Rakazo ולנסות שוב.",
   "Enter a server address.": "יש להזין כתובת שרת.",
   "Enter a valid http:// or https:// address.": "יש להזין כתובת http:// או https:// תקינה.",
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "יש להזין כתובת שרת תקינה. שרתים ציבוריים מחייבים HTTPS; מופע מקומי חדש חייב להשתמש ב-localhost.",
   "Invalid custom headers": "כותרות מותאמות אישית לא תקינות",
-  "That address redirects elsewhere. Enter the final Zeyluna AI server address.":
-    "הכתובת הזו מפנה למקום אחר. יש להזין את הכתובת הסופית של שרת Zeyluna AI.",
-  "That address did not respond like a Zeyluna AI server.":
-    "הכתובת הזו לא הגיבה כמו שרת Zeyluna AI.",
+  "That address redirects elsewhere. Enter the final Rakazo server address.":
+    "הכתובת הזו מפנה למקום אחר. יש להזין את הכתובת הסופית של שרת Rakazo.",
+  "That address did not respond like a Rakazo server.": "הכתובת הזו לא הגיבה כמו שרת Rakazo.",
   "The server answered with HTTP {status}.": "השרת הגיב עם HTTP {status}.",
   "Timed out reaching that address.": "תם הזמן לחיבור לכתובת הזו.",
   "Nothing is listening at that address yet.": "עדיין אין שום דבר שמאזין בכתובת הזו.",
@@ -143,8 +145,6 @@ export const HE_MESSAGES: Record<string, string> = {
   "Could not reach that address.": "לא ניתן היה להגיע לכתובת הזו.",
   "A connection attempt is already running.": "כבר מתבצע ניסיון חיבור.",
   "Could not open that server. {detail}": "לא ניתן היה לפתוח את השרת הזה. {detail}",
-  "Could not reconnect to the saved server. {detail}":
-    "לא ניתן היה להתחבר מחדש לשרת השמור. {detail}",
   "The server page did not become ready.": "דף השרת לא הגיע למצב מוכן.",
   "Page failed to load.": "טעינת הדף נכשלה.",
   "Renderer stopped ({reason}).": "תהליך העיבוד נעצר ({reason}).",
@@ -159,8 +159,8 @@ export const HE_MESSAGES: Record<string, string> = {
     "לא ניתן היה לשמור את ההגדרה. המופע הקודם שוחזר.",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "החיבור הצליח, אבל לא ניתן היה לשמור את ההגדרה להפעלה הבאה. יש ללחוץ שוב על ״המשך״.",
-  "The app-managed Zeyluna AI services are not ready. Retry setup.":
-    "שירותי Zeyluna AI שהאפליקציה מנהלת אינם מוכנים. יש לנסות את ההגדרה שוב.",
+  "The app-managed Rakazo services are not ready. Retry setup.":
+    "שירותי Rakazo שהאפליקציה מנהלת אינם מוכנים. יש לנסות את ההגדרה שוב.",
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
     "Docker מותקן, אבל Docker Compose חסר. יש להתקין את Docker Desktop או את docker-compose-plugin.",
   "Could not check Docker Compose. Check the output below, then retry.":
@@ -180,10 +180,10 @@ export const HE_MESSAGES: Record<string, string> = {
     "Docker הפסיק להגיב. יש להפעיל את Docker ולנסות שוב.",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Docker Compose חסר. יש להתקין את Docker Desktop או את docker-compose-plugin ולנסות שוב.",
-  "Downloading Zeyluna AI images failed. Check the output below, then retry.":
-    "הורדת האימג׳ים של Zeyluna AI נכשלה. יש לעיין בפלט שלמטה ולנסות שוב.",
-  "Zeyluna AI services did not start. Check the output below, then retry.":
-    "שירותי Zeyluna AI לא הופעלו. יש לעיין בפלט שלמטה ולנסות שוב.",
+  "Downloading Rakazo images failed. Check the output below, then retry.":
+    "הורדת האימג׳ים של Rakazo נכשלה. יש לעיין בפלט שלמטה ולנסות שוב.",
+  "Rakazo services did not start. Check the output below, then retry.":
+    "שירותי Rakazo לא הופעלו. יש לעיין בפלט שלמטה ולנסות שוב.",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "ה-Stack הופעל, אבל אפליקציית האינטרנט לא הגיבה. יש לנסות שוב ולעיין בפלט שלמטה.",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -209,15 +209,15 @@ export const HE_MESSAGES: Record<string, string> = {
   "Chat Details": "פרטי הצ׳אט",
   Help: "עזרה",
   "Keyboard Shortcuts": "קיצורי מקלדת",
-  "Downloading Zeyluna AI failed. Check the internet connection, then retry.":
-    "ההורדה של Zeyluna AI נכשלה. בדקו את החיבור לאינטרנט ונסו שוב.",
+  "Downloading Rakazo failed. Check the internet connection, then retry.":
+    "ההורדה של Rakazo נכשלה. בדקו את החיבור לאינטרנט ונסו שוב.",
   "Could not move your data from Docker. Check the output below, then retry.":
     "לא ניתן להעביר את הנתונים מ-Docker. בדקו את הפלט למטה ונסו שוב.",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "סביבת ההרצה של המחשבים שכבר פועלת ישנה מדי. עדכנו או סגרו אותה ונסו שוב.",
-  "Your Zeyluna AI data is in a different computer runtime. Quit the one running, then retry.":
-    "הנתונים שלכם ב-Zeyluna AI נמצאים בסביבת הרצה אחרת של המחשבים. סגרו את זו שפועלת ונסו שוב.",
-  "Run Zeyluna AI without Docker?": "להפעיל את Zeyluna AI בלי Docker?",
+  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
+    "הנתונים שלכם ב-Rakazo נמצאים בסביבת הרצה אחרת של המחשבים. סגרו את זו שפועלת ונסו שוב.",
+  "Run Rakazo without Docker?": "להפעיל את Rakazo בלי Docker?",
   "Your bots and data move over. Docker is stopped, not removed.":
     "הבוטים והנתונים שלכם יועברו. Docker ייעצר, לא יוסר.",
   Move: "העברה",
@@ -226,12 +226,11 @@ export const HE_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "הנתונים שלכם נשארים במחשב הזה.",
   "Connect to a server you or your team already run.":
     "התחברות לשרת שאתם או הצוות שלכם כבר מפעילים.",
-  "Zeyluna AI needs Docker Desktop to run on this computer.":
-    "Zeyluna AI צריך את Docker Desktop כדי לפעול במחשב הזה.",
-  "Zeyluna AI needs Docker to run on this computer.":
-    "Zeyluna AI צריך את Docker כדי לפעול במחשב הזה.",
-  "Docker Desktop is a free app that runs Zeyluna AI in the background. Install it and open it once.":
-    "Docker Desktop היא אפליקציה חינמית שמפעילה את Zeyluna AI ברקע. מתקינים ופותחים אותה פעם אחת.",
+  "Rakazo needs Docker Desktop to run on this computer.":
+    "Rakazo צריך את Docker Desktop כדי לפעול במחשב הזה.",
+  "Rakazo needs Docker to run on this computer.": "Rakazo צריך את Docker כדי לפעול במחשב הזה.",
+  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
+    "Docker Desktop היא אפליקציה חינמית שמפעילה את Rakazo ברקע. מתקינים ופותחים אותה פעם אחת.",
   "Install Docker Engine and start it.": "מתקינים את Docker Engine ומפעילים אותו.",
   "Download Docker Desktop": "הורדת Docker Desktop",
   "Install Docker": "התקנת Docker",
@@ -240,19 +239,19 @@ export const HE_MESSAGES: Record<string, string> = {
   "Starting {app}…": "{app} מופעל…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Docker מותקן אבל לא פועל. יש להפעיל את שירות Docker כדי להמשיך.",
-  "Zeyluna AI stopped unexpectedly.": "Zeyluna AI נעצר באופן בלתי צפוי.",
+  "Rakazo stopped unexpectedly.": "Rakazo נעצר באופן בלתי צפוי.",
   Reload: "טען מחדש",
   "Mac app control": "שליטה ביישומי Mac",
   "Set up Mac app control": "הגדרת שליטה ביישומי Mac",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Zeyluna AI in System Settings, then restart Zeyluna AI.":
-    "פקודות כבר פועלות. כדי להשתמש ביישומים, אפשרו ל-Zeyluna AI גישה לנגישות ולהקלטת מסך בהגדרות המערכת, ואז הפעילו מחדש את Zeyluna AI.",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
+    "פקודות כבר פועלות. כדי להשתמש ביישומים, אפשרו ל-Rakazo גישה לנגישות ולהקלטת מסך בהגדרות המערכת, ואז הפעילו מחדש את Rakazo.",
   "Open System Settings": "פתיחת הגדרות המערכת",
-  "Restart Zeyluna AI": "הפעלה מחדש של Zeyluna AI",
+  "Restart Rakazo": "הפעלה מחדש של Rakazo",
   "Not Now": "לא עכשיו",
-  "Restart Zeyluna AI to finish setup": "הפעילו מחדש את Zeyluna AI כדי להשלים את ההגדרה",
+  "Restart Rakazo to finish setup": "הפעילו מחדש את Rakazo כדי להשלים את ההגדרה",
   // Page apps
   "Keep on Top": "השאר למעלה",
-  "Open in Zeyluna AI": "פתח ב-Zeyluna AI",
+  "Open in Rakazo": "פתח ב-Rakazo",
   "Uninstall…": "הסר התקנה…",
   "Uninstall {name}?": "להסיר את {name}?",
   Uninstall: "הסר התקנה",
@@ -260,4 +259,62 @@ export const HE_MESSAGES: Record<string, string> = {
   "Allow {name} to show notifications?": "לאפשר ל-{name} להציג התראות?",
   "{name} was removed.": "{name} הוסר.",
   "Move to Trash": "העבר לפח",
+  "Share calendar names?": "לשתף את שמות לוחות השנה?",
+  "Share reminder list names?": "לשתף את שמות רשימות התזכורות?",
+  "Read calendar events?": "לקרוא אירועים מהיומן?",
+  "Add calendar event?": "להוסיף אירוע ליומן?",
+  Add: "הוספה",
+  "All day": "כל היום",
+  "Repeats every {interval} day(s)": "חוזר כל {interval} ימים",
+  "Repeats every {interval} week(s)": "חוזר כל {interval} שבועות",
+  "{count} occurrences": "{count} מופעים",
+  "Read reminders?": "לקרוא תזכורות?",
+  "Add reminder?": "להוסיף תזכורת?",
+  "Complete reminder?": "לסמן תזכורת כהושלמה?",
+  Complete: "סימון כהושלם",
+  "Search notes?": "לחפש בפתקים?",
+  "Read note?": "לקרוא את הפתק?",
+  "Add note?": "להוסיף פתק?",
+  "Read your messages?": "לקרוא את ההודעות שלך?",
+  "All conversations": "כל השיחות",
+  "Send this message?": "לשלוח את ההודעה הזו?",
+  Send: "שליחה",
+  "Search contacts?": "לחפש באנשי הקשר?",
+  "Search Mail?": "לחפש ב-Mail?",
+  Inbox: "דואר נכנס",
+  Sent: "דואר שנשלח",
+  "Read email?": "לקרוא דוא״ל?",
+  "To: {addresses}": "אל: {addresses}",
+  "Cc: {addresses}": "עותק: {addresses}",
+  "Create email draft?": "ליצור טיוטת דוא״ל?",
+  Create: "יצירה",
+  "Share your location?": "לשתף את המיקום שלך?",
+  Share: "שיתוף",
+  "Can't read this part of the screen.": "לא ניתן לקרוא את החלק הזה של המסך.",
+  "Click something to ask about it, or drag to select an area.":
+    "אפשר ללחוץ על פריט כדי לשאול עליו או לגרור כדי לבחור אזור.",
+  "Drag the app into the list and turn it on.": "יש לגרור את היישום לרשימה ולהפעיל את המתג שלו.",
+  "Return to Rakazo": "חזרה ל-Rakazo",
+  "Point and Ask works in other apps. Move Rakazo out of the way.":
+    "התכונה ״הצבעה ושאלה״ פועלת באפליקציות אחרות. יש להזיז את חלון Rakazo הצידה.",
+  "Can't tell which window is on top here.": "לא ניתן לדעת איזה חלון נמצא למעלה כאן.",
+  "Password fields can't be picked.": "לא ניתן לבחור שדות סיסמה.",
+  "Picking isn't available on this desktop. Press Enter to ask without picking.":
+    "בחירה אינה זמינה בשולחן העבודה הזה. יש להקיש Enter כדי לשאול בלי לבחור.",
+  "Point and Ask": "הצבעה ושאלה",
+  "Region of {app}": "אזור מתוך {app}",
+  Screen: "מסך",
+  "Screen region": "אזור במסך",
+  "This looks like a password or key, so it can't be picked.":
+    "זה נראה כמו סיסמה או מפתח, לכן לא ניתן לבחור בו.",
+  "This window is private, so it can't be picked.": "החלון הזה פרטי, לכן לא ניתן לבחור בו.",
+  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
+    "כדי לבחור אזור, יש לאשר את Rakazo בהגדרות מערכת > פרטיות ואבטחה > הקלטת מסך.",
+  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
+    "כדי לבחור, יש לאשר את Rakazo בהגדרות מערכת > פרטיות ואבטחה > נגישות.",
+  "Turn on accessibility support to pick.": "יש להפעיל תמיכה בנגישות כדי לבחור.",
+  "Can’t reach Rakazo Cloud": "לא ניתן להתחבר אל Rakazo Cloud",
+  "Can’t reach {host}": "לא ניתן להתחבר אל {host}",
+  "Reconnecting…": "מתחבר מחדש…",
+  "Switch server": "החלפת שרת",
 };

@@ -2,7 +2,7 @@ import dns from "node:dns";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createServer as createNetServer } from "node:net";
-import { ATTACHMENT_MAX_BASE64_LENGTH } from "@zeyluna/contracts";
+import { ATTACHMENT_MAX_BASE64_LENGTH } from "@rakazo/contracts";
 import { fetch as undiciFetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { toolCompletionAuditPayload } from "../runs/turn/tool-completion-audit.js";
@@ -697,6 +697,19 @@ describe("remote MCP tool result", () => {
     await expect(callTool(fetch)).resolves.toEqual({
       content: [],
       structuredContent: memory,
+      isError: false,
+    });
+  });
+
+  it("accepts array structuredContent and drops the text block that repeats it", async () => {
+    const pulls = [{ number: 1 }, { number: 2 }];
+    const fetch = toolResultFetch({
+      content: [{ type: "text", text: JSON.stringify(pulls) }],
+      structuredContent: pulls,
+    });
+    await expect(callTool(fetch)).resolves.toEqual({
+      content: [],
+      structuredContent: pulls,
       isError: false,
     });
   });

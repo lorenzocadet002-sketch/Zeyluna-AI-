@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -27,7 +26,7 @@ it("clears iOS share metadata without clearing staged attachments", () => {
 });
 
 function withTemplateProject(run) {
-  const directory = mkdtempSync(join(tmpdir(), "zeyluna-share-extension-"));
+  const directory = mkdtempSync(join(tmpdir(), "rakazo-share-extension-"));
   try {
     const file = join(directory, "project.pbxproj");
     writeFileSync(
@@ -53,10 +52,10 @@ it("names the pinned expo-sharing extension after the app", () => {
     });
     const original = readFileSync(join(directory, "Info.plist"), "utf8");
     expect(original).toContain("<string>$(PRODUCT_NAME)</string>");
-    const renamed = renameShareExtension(original, "Zeyluna AI");
-    expect(renamed).toMatch(/<key>CFBundleDisplayName<\/key>\s*<string>Zeyluna AI<\/string>/);
+    const renamed = renameShareExtension(original, "Rakazo");
+    expect(renamed).toMatch(/<key>CFBundleDisplayName<\/key>\s*<string>Rakazo<\/string>/);
     // The bundle name and everything else are untouched.
-    expect(renamed.replace("Zeyluna AI", "$(PRODUCT_NAME)")).toBe(original);
+    expect(renamed.replace("Rakazo", "$(PRODUCT_NAME)")).toBe(original);
   });
 });
 

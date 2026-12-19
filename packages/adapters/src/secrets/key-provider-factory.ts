@@ -1,10 +1,10 @@
-import type { KeyProvider } from "@zeyluna/adapter-kit";
+import type { KeyProvider } from "@rakazo/adapter-kit";
 import {
   LocalKeyProvider,
   lazyKeyProvider,
   masterKeysFromEnv,
   withLocalMasterKeys,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import {
   AwsKmsKeyProvider,
   awsKmsConfigFromEnv,
@@ -38,8 +38,9 @@ export function contentKeyProviderFromEnv(
   // Configuration errors surface at startup; local master keys are read on first use.
   const external = keyManagerFromEnv(env);
   if (!external) return undefined;
-  return lazyKeyProvider(() =>
-    withLocalMasterKeys(external, new LocalKeyProvider(masterKeysFromEnv(env))),
+  return lazyKeyProvider(
+    () => withLocalMasterKeys(external, new LocalKeyProvider(masterKeysFromEnv(env))),
+    external.wrapTimeoutMs,
   );
 }
 

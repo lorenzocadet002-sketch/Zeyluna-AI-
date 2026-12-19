@@ -1,5 +1,5 @@
-import type { AppBootstrap } from "@zeyluna/contracts";
-import { isReservedAppSegment } from "@zeyluna/core";
+import type { AppBootstrap } from "@rakazo/contracts";
+import { isReservedAppSegment } from "@rakazo/core";
 
 export function initialBootstrapTarget(path: string, desktop: boolean) {
   const pathname = path.split(/[?#]/)[0] ?? "";

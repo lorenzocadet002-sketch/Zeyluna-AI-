@@ -1,13 +1,13 @@
 import { createRouterClient } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { SAVED_LOGIN_UNREADABLE, VaultItemRefusedError, VaultRetryError } from "@zeyluna/adapters";
-import type { Actor, ProductEvent } from "@zeyluna/contracts";
-import { BLOCKED_ITEM_ANSWER, UNCHOSEN_ITEM_ANSWER } from "@zeyluna/contracts";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
-import { AnswerTooLongError } from "@zeyluna/db";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+import { SAVED_LOGIN_UNREADABLE, VaultItemRefusedError, VaultRetryError } from "@rakazo/adapters";
+import type { Actor, ProductEvent } from "@rakazo/contracts";
+import { BLOCKED_ITEM_ANSWER, UNCHOSEN_ITEM_ANSWER } from "@rakazo/contracts";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
+import { AnswerTooLongError } from "@rakazo/db";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { HEARTBEAT_MS, SESSION_RECHECK_MS } from "../router.js";
@@ -18,7 +18,7 @@ describe("thread answer delivery", () => {
     const answerRunInput = vi.fn().mockResolvedValue(true);
     const enqueue = vi.fn().mockRejectedValue(new Error("job broker unavailable"));
     const sink = createTestSink();
-    installLogger(createLogger({ service: "zeyluna-api", sinks: [sink] }));
+    installLogger(createLogger({ service: "rakazo-api", sinks: [sink] }));
     const prisma = {
       bot: {
         findFirst: vi.fn().mockResolvedValue({
@@ -39,12 +39,12 @@ describe("thread answer delivery", () => {
         screenProxySecret: "fake-test-secret",
         sandboxProvider: "fake",
       },
-      dataDir: "/tmp/zeyluna-router-test",
+      dataDir: "/tmp/rakazo-router-test",
     } as unknown as RouterDeps;
     const actor = {
       spaceId: "workspace-1",
       userId: "user-1",
-      email: "user@zeyluna.test",
+      email: "user@rakazo.test",
       isDeploymentOwner: true,
     } satisfies Actor;
     const handler = new RPCHandler(createRouter(deps));
@@ -81,7 +81,7 @@ describe("thread answer delivery", () => {
     expect(sink.events).toContainEqual(
       expect.objectContaining({ message: "run wake failed", "run.id": "run-1" }),
     );
-    installLogger(createLogger({ service: "zeyluna-api", level: "off", sinks: [] }));
+    installLogger(createLogger({ service: "rakazo-api", level: "off", sinks: [] }));
   });
 });
 
@@ -131,7 +131,7 @@ describe("answers the server can't save", () => {
         screenProxySecret: "fake-test-secret",
         sandboxProvider: "fake",
       },
-      dataDir: "/tmp/zeyluna-router-test",
+      dataDir: "/tmp/rakazo-router-test",
     } as unknown as RouterDeps;
     const actor = {
       spaceId: "workspace-1",
@@ -184,7 +184,7 @@ describe("secret request dismissal", () => {
         screenProxySecret: "fake-test-secret",
         sandboxProvider: "fake",
       },
-      dataDir: "/tmp/zeyluna-router-test",
+      dataDir: "/tmp/rakazo-router-test",
     } as unknown as RouterDeps;
     const actor = {
       spaceId: "workspace-1",
@@ -375,12 +375,12 @@ describe("thread stream authorization", () => {
       prisma,
       events: { follow: vi.fn(() => follow) },
       env: { webOrigin: "http://127.0.0.1:5173", screenProxySecret: "fake-test-secret" },
-      dataDir: "/tmp/zeyluna-router-test",
+      dataDir: "/tmp/rakazo-router-test",
     } as unknown as RouterDeps;
     const actor = {
       spaceId: "workspace-1",
       userId: "user-1",
-      email: "user@zeyluna.test",
+      email: "user@rakazo.test",
       isDeploymentOwner: true,
     } satisfies Actor;
     const stillAuthorized = vi.fn().mockResolvedValue(true);
@@ -389,6 +389,19 @@ describe("thread stream authorization", () => {
     });
     return { client, emit, follow, stillAuthorized };
   }
+
+  it("only streams personal card creation and updates to the requester", async () => {
+    const { client, emit } = threadStream();
+    const stream = await client.threads.subscribe({ botId: "bot-1", cursor: -1 });
+    const payload = (requestedByUserId: string) => ({
+      blocks: [{ kind: "app_connect", requestedByUserId, accountServerId: "personal" }],
+    });
+    emit(1, "", { payload: payload("other") });
+    emit(2, "", { type: "thread.message.updated", payload: payload("other") });
+    emit(3, "", { type: "thread.message.updated", payload: payload("user-1") });
+    await expect(stream.next()).resolves.toMatchObject({ value: { seq: 3 } });
+    await stream.return?.();
+  });
 
   it("stops delivering a busy thread once the session is revoked", async () => {
     const { client, emit, follow, stillAuthorized } = threadStream();
@@ -591,7 +604,7 @@ describe("threads.answerCall and threads.declineCall", () => {
     const actor = {
       spaceId: "space-1",
       userId: "user-1",
-      email: "user@zeyluna.test",
+      email: "user@rakazo.test",
       isDeploymentOwner: true,
     } satisfies Actor;
     const handler = new RPCHandler(createRouter(deps));
@@ -709,7 +722,7 @@ describe("threads.endCall", () => {
     const actor = {
       spaceId: "space-1",
       userId: "user-1",
-      email: "user@zeyluna.test",
+      email: "user@rakazo.test",
       isDeploymentOwner: true,
     } satisfies Actor;
     const handler = new RPCHandler(createRouter(deps));

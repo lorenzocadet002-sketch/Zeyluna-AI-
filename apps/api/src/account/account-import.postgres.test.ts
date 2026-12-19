@@ -7,14 +7,14 @@ import type {
   ArtifactStore,
   JobPublisher,
   SandboxProvider,
-} from "@zeyluna/adapter-kit";
-import { LocalAgentHomeStore } from "@zeyluna/adapters";
-import type { AccountExportRecord, Actor } from "@zeyluna/contracts";
-import { PAGE_SOURCE_MAX_BYTES } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
-import { asSystem, createDb, createOrganizationForUser } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import { LocalAgentHomeStore } from "@rakazo/adapters";
+import type { AccountExportRecord, Actor } from "@rakazo/contracts";
+import { PAGE_SOURCE_MAX_BYTES } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import { asSystem, createDb, createOrganizationForUser } from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { AccountImportError, importAccount } from "./account-import.js";
+import { importAccount } from "./account-import.js";
 import {
   buildArchive,
   chunked,
@@ -22,6 +22,7 @@ import {
   incompressibleBytes,
   manifestFor,
 } from "./account-import.test-support.js";
+import { AccountImportError } from "./account-import-archive.js";
 
 const databaseUrl = process.env.DATABASE_URL;
 const describePostgres = process.env.VERIFY_DATABASE && databaseUrl ? describe : describe.skip;
@@ -68,7 +69,7 @@ function sourceRecords(): AccountExportRecord[] {
       description: "",
       instructions: "",
       color: "#F5A03C",
-      avatarSet: "zeyluna",
+      avatarSet: "rakazo",
       notifyOnFinish: true,
       pinned: false,
       position: 0,
@@ -323,7 +324,7 @@ describePostgres("account import (PostgreSQL)", () => {
   const actor: Actor = {
     userId,
     spaceId: baseSpaceId,
-    email: `${userId}@zeyluna.test`,
+    email: `${userId}@rakazo.test`,
     isDeploymentOwner: false,
   };
   const stored = new Map<string, Uint8Array>();
@@ -393,7 +394,7 @@ describePostgres("account import (PostgreSQL)", () => {
     db = createDb(databaseUrl!, { encryptContent: true });
     prisma = db.prisma;
     system = asSystem(prisma);
-    root = await mkdtemp(path.join(tmpdir(), "zeyluna-account-import-"));
+    root = await mkdtemp(path.join(tmpdir(), "rakazo-account-import-"));
     home = new LocalAgentHomeStore(root);
     const now = new Date();
     await system.user.create({

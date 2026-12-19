@@ -1,22 +1,21 @@
-# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
-appId: com.zeyluna.app
-name: Zeyluna AI mobile smoke
+appId: com.rakazo.app
+name: Rakazo mobile smoke
 ---
 - launchApp:
     clearState: true
 
-- assertVisible: "Sign up for Zeyluna AI"
+- assertVisible: "Sign up for Rakazo"
 - assertVisible: "Name"
 - tapOn: "Sign in"
 - runFlow:
     when:
-      true: ${typeof ZEYLUNA_MOBILE_API_URL !== "undefined" && ZEYLUNA_MOBILE_API_URL != null && ZEYLUNA_MOBILE_API_URL.trim() !== ""}
+      true: ${typeof RAKAZO_MOBILE_API_URL !== "undefined" && RAKAZO_MOBILE_API_URL != null && RAKAZO_MOBILE_API_URL.trim() !== ""}
     file: helpers/server.yaml
-- assertVisible: "Sign in to Zeyluna AI"
+- assertVisible: "Sign in to Rakazo"
 - tapOn: "Email"
-- inputText: ${ZEYLUNA_E2E_EMAIL}
+- inputText: ${RAKAZO_E2E_EMAIL}
 - tapOn: "Password"
-- inputText: ${ZEYLUNA_E2E_PASSWORD}
+- inputText: ${RAKAZO_E2E_PASSWORD}
 - hideKeyboard
 - tapOn: "Sign in"
 
@@ -33,9 +32,9 @@ name: Zeyluna AI mobile smoke
     visible: "Message…"
     timeout: 30000
 - tapOn: "Message…"
-- inputText: ${ZEYLUNA_E2E_MESSAGE}
+- inputText: ${RAKAZO_E2E_MESSAGE}
 - pressKey: Enter
-- assertVisible: ${ZEYLUNA_E2E_MESSAGE}
+- assertVisible: ${RAKAZO_E2E_MESSAGE}
 
 - tapOn: "Bot actions"
 - tapOn: "Open computer"

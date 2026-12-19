@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -7,21 +6,21 @@ import {
   EncryptedSecretStore,
   InMemoryRealtimeFanout,
   resolveBotWorkspacePath,
-} from "@zeyluna/adapters";
-import type { AgentImportPlan, Bot, ExportManifest, MemoryDocument } from "@zeyluna/contracts";
-import { ZEYLUNA_BOT_EXPORT_PATH } from "@zeyluna/contracts";
+} from "@rakazo/adapters";
+import type { AgentImportPlan, Bot, ExportManifest, MemoryDocument } from "@rakazo/contracts";
+import { RAKAZO_BOT_EXPORT_PATH } from "@rakazo/contracts";
 import {
   agentImportSelection,
   agentImportUncheckedByDefault,
-  readZeylunaBotArchive,
-  readZeylunaBotExport,
-} from "@zeyluna/core";
-import { resolveEncryptionKey } from "@zeyluna/core/node/secrets-guard";
-import type { Prisma, PrismaClient } from "@zeyluna/db";
-import { createDb } from "@zeyluna/db";
+  readRakazoBotArchive,
+  readRakazoBotExport,
+} from "@rakazo/core";
+import { resolveEncryptionKey } from "@rakazo/core/node/secrets-guard";
+import type { Prisma, PrismaClient } from "@rakazo/db";
+import { createDb } from "@rakazo/db";
 import { strFromU8, unzipSync } from "fflate";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "vitest";
-// The app's own logger module (the API resolves `@zeyluna/logging` to this file).
+// The app's own logger module (the API resolves `@rakazo/logging` to this file).
 import { createLogger, createTestSink, installLogger } from "../../../logging/src/index.js";
 import { sessionCookieHeader } from "../index.js";
 import { asSystem } from "../system-db.js";
@@ -129,8 +128,8 @@ describeIntegration("agent import", () => {
   let dataDir = "";
 
   beforeAll(async () => {
-    dataDir = mkdtempSync(path.join(tmpdir(), "zeyluna-agent-import-"));
-    const { createApp } = await import("@zeyluna/api/app");
+    dataDir = mkdtempSync(path.join(tmpdir(), "rakazo-agent-import-"));
+    const { createApp } = await import("@rakazo/api/app");
     const handles = await createApp({
       databaseUrl: process.env.DATABASE_URL!,
       dataDir,
@@ -162,7 +161,7 @@ describeIntegration("agent import", () => {
   });
 
   it("previews, then creates the bot with only the chosen items and no overwrites", async () => {
-    const cookie = await signup(app, `import-${stamp}@zeyluna.test`, "Import User");
+    const cookie = await signup(app, `import-${stamp}@rakazo.test`, "Import User");
     const existingSkill = await rpc<{ id: string; content: string }>(
       app,
       cookie,
@@ -248,7 +247,7 @@ describeIntegration("agent import", () => {
   });
 
   it("creates nothing that runs or acts unless each one is selected", async () => {
-    const cookie = await signup(app, `import-consent-${stamp}@zeyluna.test`, "Consent User");
+    const cookie = await signup(app, `import-consent-${stamp}@rakazo.test`, "Consent User");
     const files = [
       ...settingsHome,
       { path: ".openclaw/skills/notes/SKILL.md", content: skill("notes", "Take notes") },
@@ -290,7 +289,7 @@ describeIntegration("agent import", () => {
   });
 
   it("refuses unknown selections and oversized instructions without creating a bot", async () => {
-    const cookie = await signup(app, `import-reject-${stamp}@zeyluna.test`, "Reject User");
+    const cookie = await signup(app, `import-reject-${stamp}@rakazo.test`, "Reject User");
     const before = await rpc<Bot[]>(app, cookie, "bots/list", {});
     const unknown = await raw(app, cookie, "bots/importCreate", {
       files: workspace,
@@ -317,7 +316,7 @@ describeIntegration("agent import", () => {
   });
 
   it("keeps imported curated memory in the bot's context when daily logs are large", async () => {
-    const cookie = await signup(app, `import-memory-${stamp}@zeyluna.test`, "Memory User");
+    const cookie = await signup(app, `import-memory-${stamp}@rakazo.test`, "Memory User");
     const days = Array.from({ length: 5 }, (_, index) => ({
       path: `workspace/memory/2026-01-0${index + 1}.md`,
       content: `Day ${index + 1}. ${"Notes. ".repeat(1_500)}\n`,
@@ -366,7 +365,7 @@ describeIntegration("agent import", () => {
   });
 
   it("imports model, MCP servers, routines and opted-in API keys through the existing paths", async () => {
-    const cookie = await signup(app, `import-settings-${stamp}@zeyluna.test`, "Settings User");
+    const cookie = await signup(app, `import-settings-${stamp}@rakazo.test`, "Settings User");
     const firstBot = await rpc<Bot>(app, cookie, "bots/create", { name: "First" });
     const owner = await db.bot.findUniqueOrThrow({
       where: { id: firstBot.id },
@@ -580,7 +579,7 @@ describeIntegration("agent import", () => {
     expect((await state()).serverIds[servers[0]!.id]).toBe(true);
     await db.routine.update({ where: { id: routineRows[0]!.id }, data: { active: false } });
     // Another user reads nothing of these.
-    const stranger = await signup(app, `import-state-other-${stamp}@zeyluna.test`, "Stranger");
+    const stranger = await signup(app, `import-state-other-${stamp}@rakazo.test`, "Stranger");
     expect(
       await rpc(app, stranger, "bots/importSetupState", {
         botId: bot.id,
@@ -634,19 +633,19 @@ describeIntegration("agent import", () => {
     expect([plain.headers, plain.secretId]).toEqual([{}, null]);
 
     // Another user sees none of it.
-    const other = await signup(app, `import-settings-other-${stamp}@zeyluna.test`, "Other");
+    const other = await signup(app, `import-settings-other-${stamp}@rakazo.test`, "Other");
     expect(await rpc<unknown[]>(app, other, "mcp/servers/list", {})).toEqual([]);
     expect(await rpc<unknown[]>(app, other, "models/credentials", {})).toEqual([]);
     expect((await raw(app, other, "routines/list", { botId: bot.id })).status).not.toBe(200);
   });
 
   it("honors a deployment model provider allowlist on connect and import", async () => {
-    const savedAllowlist = process.env.ZEYLUNA_MODEL_PROVIDER_ALLOWLIST;
-    process.env.ZEYLUNA_MODEL_PROVIDER_ALLOWLIST = "google";
+    const savedAllowlist = process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST;
+    process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST = "google";
     try {
-      const cookie = await signup(app, `import-allowlist-${stamp}@zeyluna.test`, "Allowlist User");
+      const cookie = await signup(app, `import-allowlist-${stamp}@rakazo.test`, "Allowlist User");
       const user = await db.user.findUniqueOrThrow({
-        where: { email: `import-allowlist-${stamp}@zeyluna.test` },
+        where: { email: `import-allowlist-${stamp}@rakazo.test` },
       });
       const botsBefore = await db.bot.count();
 
@@ -699,13 +698,13 @@ describeIntegration("agent import", () => {
       expect(create.status).toBe(400);
       expect(await db.bot.count()).toBe(botsBefore);
     } finally {
-      if (savedAllowlist === undefined) delete process.env.ZEYLUNA_MODEL_PROVIDER_ALLOWLIST;
-      else process.env.ZEYLUNA_MODEL_PROVIDER_ALLOWLIST = savedAllowlist;
+      if (savedAllowlist === undefined) delete process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST;
+      else process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST = savedAllowlist;
     }
   });
 
   it("writes nothing at all when the last write of the import fails", async () => {
-    const cookie = await signup(app, `import-rollback-${stamp}@zeyluna.test`, "Rollback User");
+    const cookie = await signup(app, `import-rollback-${stamp}@rakazo.test`, "Rollback User");
     const firstBot = await rpc<Bot>(app, cookie, "bots/create", { name: "First" });
     const owner = await db.bot.findUniqueOrThrow({
       where: { id: firstBot.id },
@@ -767,7 +766,7 @@ describeIntegration("agent import", () => {
   });
 
   it("points an imported routine at its skill when the skill is renamed on a clash", async () => {
-    const cookie = await signup(app, `import-rename-${stamp}@zeyluna.test`, "Rename");
+    const cookie = await signup(app, `import-rename-${stamp}@rakazo.test`, "Rename");
     await rpc(app, cookie, "agentSkills/create", { content: skill("garden", "Already here") });
     const files = [
       { path: ".openclaw/workspace/SOUL.md", content: "Calm.\n" },
@@ -807,7 +806,7 @@ describeIntegration("agent import", () => {
   });
 
   it("refuses a key the provider rejects, in words the client chooses, writing nothing", async () => {
-    const cookie = await signup(app, `import-key-rejected-${stamp}@zeyluna.test`, "Rejected User");
+    const cookie = await signup(app, `import-key-rejected-${stamp}@rakazo.test`, "Rejected User");
     const files = [
       { path: ".openclaw/workspace/SOUL.md", content: "Calm.\n" },
       { path: ".openclaw/.env", content: "OPENROUTER_API_KEY=placeholder-rejected-key\n" },
@@ -840,7 +839,7 @@ describeIntegration("agent import", () => {
   });
 
   it("never replaces a key connected after the import checked it", async () => {
-    const cookie = await signup(app, `import-key-race-${stamp}@zeyluna.test`, "Key Race User");
+    const cookie = await signup(app, `import-key-race-${stamp}@rakazo.test`, "Key Race User");
     const files = [
       { path: ".openclaw/workspace/SOUL.md", content: "Calm.\n" },
       { path: ".openclaw/.env", content: "OPENROUTER_API_KEY=placeholder-imported-key\n" },
@@ -879,7 +878,7 @@ describeIntegration("agent import", () => {
   });
 
   it("keeps a connection made between preview and Create, and still creates the bot", async () => {
-    const cookie = await signup(app, `import-key-between-${stamp}@zeyluna.test`, "Between User");
+    const cookie = await signup(app, `import-key-between-${stamp}@rakazo.test`, "Between User");
     const files = [
       { path: ".openclaw/workspace/SOUL.md", content: "Calm.\n" },
       { path: ".openclaw/.env", content: "OPENROUTER_API_KEY=placeholder-imported-key\n" },
@@ -941,7 +940,7 @@ describeIntegration("agent import", () => {
   });
 
   it("returns the same bot for a retried create and refuses a reused key", async () => {
-    const cookie = await signup(app, `import-retry-${stamp}@zeyluna.test`, "Retry User");
+    const cookie = await signup(app, `import-retry-${stamp}@rakazo.test`, "Retry User");
     const files = [{ path: "workspace/SOUL.md", content: "Calm.\n" }];
     const plan = await rpc<AgentImportPlan>(app, cookie, "bots/importPreview", { files });
     const request = {
@@ -973,8 +972,8 @@ describeIntegration("agent import", () => {
     expect(await db.agentImport.count({ where: owner })).toBe(2);
   });
 
-  it("imports a Zeyluna AI bot's export alone and in a retried batch, as the client sends it", async () => {
-    const cookie = await signup(app, `import-zeyluna-${stamp}@zeyluna.test`, "Zeyluna AI User");
+  it("imports a Rakazo bot's export alone and in a retried batch, as the client sends it", async () => {
+    const cookie = await signup(app, `import-rakazo-${stamp}@rakazo.test`, "Rakazo User");
     const instructions =
       "\n# Persona\r\n\r\nWarm and brief.  \r\n\r\nCheck the forecast first.\n\n";
     // Shaped as export.bot returns it; the client keeps neither files nor history.
@@ -1002,8 +1001,8 @@ describeIntegration("agent import", () => {
     });
     const sent = (name: string) => [
       {
-        path: ZEYLUNA_BOT_EXPORT_PATH,
-        content: JSON.stringify(readZeylunaBotExport(JSON.stringify(exported(name)))),
+        path: RAKAZO_BOT_EXPORT_PATH,
+        content: JSON.stringify(readRakazoBotExport(JSON.stringify(exported(name)))),
       },
     ];
     const files = sent("Juniper");
@@ -1034,7 +1033,7 @@ describeIntegration("agent import", () => {
     );
     expect(chat).toContain("File each seed order.");
 
-    const batch = { agents: [{ importKey: `zeyluna-batch-${stamp}`, files: sent("Otter") }] };
+    const batch = { agents: [{ importKey: `rakazo-batch-${stamp}`, files: sent("Otter") }] };
     const [first] = await rpc<{ bot: Bot }[]>(app, cookie, "bots/importMany", batch);
     const [retried] = await rpc<{ bot: Bot }[]>(app, cookie, "bots/importMany", batch);
     expect(first!.bot.name).toBe("Otter");
@@ -1042,8 +1041,8 @@ describeIntegration("agent import", () => {
   });
 
   it("exports the chosen bots of the space as one .zip the import reads back", async () => {
-    const cookie = await signup(app, `export-zip-${stamp}@zeyluna.test`, "Export User");
-    const otherCookie = await signup(app, `export-zip-other-${stamp}@zeyluna.test`, "Other");
+    const cookie = await signup(app, `export-zip-${stamp}@rakazo.test`, "Export User");
+    const otherCookie = await signup(app, `export-zip-other-${stamp}@rakazo.test`, "Other");
     const juniper = await rpc<Bot>(app, cookie, "bots/create", {
       name: "Juniper",
       computerMode: "team",
@@ -1086,7 +1085,7 @@ describeIntegration("agent import", () => {
     expect(made.status).toBe(200);
     const { token } = (await made.json()) as { token: string };
     // Another server of the same deployment delivers it.
-    const { createApp } = await import("@zeyluna/api/app");
+    const { createApp } = await import("@rakazo/api/app");
     const replica = await createApp({
       databaseUrl: process.env.DATABASE_URL!,
       dataDir,
@@ -1112,7 +1111,7 @@ describeIntegration("agent import", () => {
       const exportedAt = (JSON.parse(text) as ExportManifest).exportedAt;
       expect(text).toBe(JSON.stringify({ ...single, exportedAt }, null, 2));
     }
-    const read = await readZeylunaBotArchive(zipped, { bytes: zipped.length * 10 });
+    const read = await readRakazoBotArchive(zipped, { bytes: zipped.length * 10 });
     expect(read.map((entry) => "exported" in entry)).toEqual([true, true]);
 
     // One workspace file larger than an export file refuses its bot rather than going missing.
@@ -1125,7 +1124,7 @@ describeIntegration("agent import", () => {
   });
 
   it("ignores disallowed fields a client sends anyway", async () => {
-    const cookie = await signup(app, `import-raw-${stamp}@zeyluna.test`, "Raw User");
+    const cookie = await signup(app, `import-raw-${stamp}@rakazo.test`, "Raw User");
     const files = [
       { path: ".openclaw/workspace/SOUL.md", content: "Calm.\n" },
       {
@@ -1191,7 +1190,7 @@ describeIntegration("agent import", () => {
   });
 
   it("counts an MCP server as set up only with non-blank values for every name it needs", async () => {
-    const cookie = await signup(app, `import-blank-${stamp}@zeyluna.test`, "Blank User");
+    const cookie = await signup(app, `import-blank-${stamp}@rakazo.test`, "Blank User");
     const files = [
       { path: ".openclaw/workspace/SOUL.md", content: "Calm.\n" },
       {
@@ -1258,7 +1257,7 @@ describeIntegration("agent import", () => {
     // Short enough that a JSON parse error quotes it whole, so a leaked error would show it.
     const canary = "ph7f3e9";
     const sink = createTestSink();
-    installLogger(createLogger({ service: "zeyluna-api", sinks: [sink] }));
+    installLogger(createLogger({ service: "rakazo-api", sinks: [sink] }));
     try {
       for (const ciphertext of [
         (await store.put(`${canary} is not JSON`, putContext, { recordId: secret.id })).ciphertext,
@@ -1292,7 +1291,7 @@ describeIntegration("agent import", () => {
         "imported mcp server credential could not be read",
       );
     } finally {
-      installLogger(createLogger({ service: "zeyluna-api", level: "off", sinks: [] }));
+      installLogger(createLogger({ service: "rakazo-api", level: "off", sinks: [] }));
     }
 
     // A record without the requirements it was shown (older data) counts as not done.
@@ -1322,13 +1321,13 @@ describeIntegration("agent import", () => {
   });
 
   it("keeps imports apart between two members of one space", async () => {
-    const owner = await signup(app, `import-shared-owner-${stamp}@zeyluna.test`, "Owner");
+    const owner = await signup(app, `import-shared-owner-${stamp}@rakazo.test`, "Owner");
     const shared = await rpc<{ id: string }>(app, owner, "spaces/create", { name: "Shared" });
     const { organizationId } = await db.space.findUniqueOrThrow({
       where: { id: shared.id },
       select: { organizationId: true },
     });
-    const member = await signup(app, `import-shared-member-${stamp}@zeyluna.test`, "Member");
+    const member = await signup(app, `import-shared-member-${stamp}@rakazo.test`, "Member");
     const memberActor = await rpc<{ userId: string }>(app, member, "me");
     await db.member.deleteMany({ where: { userId: memberActor.userId } });
     await db.member.create({
@@ -1419,8 +1418,8 @@ describeIntegration("agent import", () => {
   });
 
   it("keeps each import inside the actor's own space", async () => {
-    const ownerCookie = await signup(app, `import-owner-${stamp}@zeyluna.test`, "Owner");
-    const otherCookie = await signup(app, `import-other-${stamp}@zeyluna.test`, "Other");
+    const ownerCookie = await signup(app, `import-owner-${stamp}@rakazo.test`, "Owner");
+    const otherCookie = await signup(app, `import-other-${stamp}@rakazo.test`, "Other");
     await rpc(app, ownerCookie, "agentSkills/create", { content: skill("watering", "Owner") });
 
     const otherPlan = await rpc<AgentImportPlan>(app, otherCookie, "bots/importPreview", {
@@ -1484,7 +1483,7 @@ async function raw(app: App, cookie: string, proc: string, body: unknown, spaceI
       "content-type": "application/json",
       cookie,
       origin: "http://127.0.0.1:5173",
-      ...(spaceId ? { "x-zeyluna-space-id": spaceId } : {}),
+      ...(spaceId ? { "x-rakazo-space-id": spaceId } : {}),
     },
     body: JSON.stringify({ json: body }),
   });

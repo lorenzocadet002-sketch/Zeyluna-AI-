@@ -1,15 +1,15 @@
 import { createRouterClient } from "@orpc/server";
-import type { McpOAuthSummary } from "@zeyluna/adapters";
+import type { McpOAuthSummary } from "@rakazo/adapters";
 import {
   MCP_DYNAMIC_REGISTRATION_UNSUPPORTED,
   McpOAuthClientRequiredError,
   McpOAuthRefusedError,
-} from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { MCP_OAUTH_CLIENT_REQUIRED, mcpServerConnection } from "@zeyluna/contracts";
-import { flush } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
-import { createLogger, createTestSink, getLogger, installLogger } from "@zeyluna/logging";
+} from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { MCP_OAUTH_CLIENT_REQUIRED, mcpServerConnection } from "@rakazo/contracts";
+import { flush } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
+import { createLogger, createTestSink, getLogger, installLogger } from "@rakazo/logging";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { appHandler, createRouter, handle } from "../router-test-support.js";
@@ -107,9 +107,10 @@ describe("MCP server health", () => {
       mcpServerSpace: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0) },
       secret: { findFirst: vi.fn(), create: vi.fn(), deleteMany: vi.fn() },
       user: {
-        findUnique: vi.fn(async () => ({ email: "owner@zeyluna.test", emailVerified: true })),
+        findUnique: vi.fn(async () => ({ email: "owner@rakazo.test", emailVerified: true })),
         findUniqueOrThrow: vi.fn(async () => ({
-          email: "owner@zeyluna.test",
+          email: "owner@rakazo.test",
+          emailVerified: true,
           name: "Owner",
           secrets: [],
         })),
@@ -143,9 +144,9 @@ describe("MCP server health", () => {
         sandboxProvider: "fake",
         mcpStdioEnabled: true,
         mcpStdioAllowedCommands: ["npx"],
-        adminEmails: ["owner@zeyluna.test"],
+        adminEmails: ["owner@rakazo.test"],
       },
-      dataDir: "/tmp/zeyluna-router-test",
+      dataDir: "/tmp/rakazo-router-test",
     } as unknown as RouterDeps;
     const clientFor = (actor: Partial<Actor> = {}) =>
       createRouterClient(createRouter(deps), {
@@ -153,7 +154,7 @@ describe("MCP server health", () => {
           actor: {
             spaceId: "workspace-1",
             userId: "owner-1",
-            email: "owner@zeyluna.test",
+            email: "owner@rakazo.test",
             isDeploymentOwner: true,
             ...actor,
           },
@@ -172,7 +173,7 @@ describe("MCP server health", () => {
             actor: {
               spaceId: "workspace-1",
               userId: "owner-1",
-              email: "owner@zeyluna.test",
+              email: "owner@rakazo.test",
               isDeploymentOwner: true,
             },
           } as never,
@@ -220,7 +221,7 @@ describe("MCP server health", () => {
 
   it("lets only admins add or change stdio servers", async () => {
     const h = harness();
-    Object.assign(h.deps.env, { adminEmails: ["someone-else@zeyluna.test"] });
+    Object.assign(h.deps.env, { adminEmails: ["someone-else@rakazo.test"] });
     const refusal = { code: "FORBIDDEN", message: "Only admins can add local MCP servers" };
 
     expect((await h.client.me()).mcpStdioEnabled).toBe(false);
@@ -341,6 +342,38 @@ describe("MCP server health", () => {
       expect(probe.mock.calls[0]?.[1]).toMatchObject({ spaceId: "workspace-1", userId: "owner-1" });
       expect(tested.health).toMatchObject({ status: "ok", toolCount: 4, message: null });
       expect(tested.health.checkedAt).not.toBeNull();
+    });
+
+    it.each([
+      { failureAt: 4, expected: "ok" },
+      { failureAt: 6, expected: "error" },
+    ])(
+      "orders a manual failure at $failureAt against discovery at 5",
+      async ({ failureAt, expected }) => {
+        const h = harness({
+          probe: async () => {
+            Object.assign(h.row() as Row, {
+              healthStatus: "ok",
+              healthToolCount: 3,
+              healthCheckedAt: new Date(5),
+            });
+            return { status: "error", message: "timeout", observedAt: new Date(failureAt) };
+          },
+        });
+        const tested = await h.client.mcp.servers.test({ id: "server-1" });
+        expect(tested.health.status).toBe(expected);
+        expect(h.row()?.healthStatus).toBe(expected);
+      },
+    );
+
+    it("preserves the previous observation when shutdown interrupts a manual probe", async () => {
+      const h = harness({
+        row: baseRow({ healthStatus: "ok", healthToolCount: 4 }),
+        probe: async () => ({ status: "unknown" }),
+      });
+      const tested = await h.client.mcp.servers.test({ id: "server-1" });
+      expect(tested.health).toMatchObject({ status: "ok", toolCount: 4 });
+      expect(h.updateMany).not.toHaveBeenCalled();
     });
 
     it("refuses another user's server without probing it", async () => {
@@ -547,6 +580,20 @@ describe("MCP server health", () => {
       expect(row()?.healthStatus).toBe("ok");
     });
 
+    it("returns a newer health observation when the installing write loses", async () => {
+      const { client, updateMany, row } = harness({ row: null });
+      updateMany.mockImplementationOnce(async () => {
+        Object.assign(row()!, {
+          healthStatus: "ok",
+          healthToolCount: 7,
+          healthCheckedAt: new Date(),
+        });
+        return { count: 0 };
+      });
+      const created = await client.mcp.servers.create(stdioInput);
+      expect(created.health).toMatchObject({ status: "ok", toolCount: 7 });
+    });
+
     it("probes a new remote server without claiming it is installing", async () => {
       const { client, probe } = harness({ row: null });
 
@@ -717,7 +764,7 @@ describe("MCP server health", () => {
               actor: {
                 spaceId: "workspace-1",
                 userId: "owner-1",
-                email: "owner@zeyluna.test",
+                email: "owner@rakazo.test",
                 isDeploymentOwner: true,
               },
             },
@@ -762,7 +809,7 @@ describe("MCP server health", () => {
           actor: {
             spaceId: "workspace-1",
             userId: "owner-1",
-            email: "owner@zeyluna.test",
+            email: "owner@rakazo.test",
             isDeploymentOwner: true,
           },
         } as never,
@@ -805,7 +852,7 @@ describe("MCP server health", () => {
           actor: {
             spaceId: "workspace-1",
             userId: "owner-1",
-            email: "owner@zeyluna.test",
+            email: "owner@rakazo.test",
             isDeploymentOwner: true,
           },
         } as never,
@@ -828,7 +875,7 @@ describe("MCP server health", () => {
           actor: {
             spaceId: "workspace-1",
             userId: "owner-1",
-            email: "owner@zeyluna.test",
+            email: "owner@rakazo.test",
             isDeploymentOwner: true,
           },
         } as never,
@@ -858,7 +905,7 @@ describe("MCP server health", () => {
           actor: {
             spaceId: "workspace-1",
             userId: "owner-1",
-            email: "owner@zeyluna.test",
+            email: "owner@rakazo.test",
             isDeploymentOwner: true,
           },
         } as never,
@@ -1129,7 +1176,7 @@ describe("private API connectors", () => {
         sandboxProvider: "fake",
         mcpAllowPrivateEndpoint,
       },
-      dataDir: "/tmp/zeyluna-router-test",
+      dataDir: "/tmp/rakazo-router-test",
     } as unknown as RouterDeps;
     return { create, handler: appHandler(deps) };
   }
@@ -1138,7 +1185,7 @@ describe("private API connectors", () => {
     return {
       spaceId: "workspace-1",
       userId: isDeploymentOwner ? "owner-1" : "member-1",
-      email: "user@zeyluna.test",
+      email: "user@rakazo.test",
       isDeploymentOwner,
     };
   }
@@ -1192,7 +1239,7 @@ describe("private API connectors", () => {
   ])("refuses a GraphQL credential with %s without repeating it", async (_label, credential) => {
     const sink = createTestSink();
     const previous = getLogger();
-    installLogger(createLogger({ service: "zeyluna-api", sinks: [sink] }));
+    installLogger(createLogger({ service: "rakazo-api", sinks: [sink] }));
     onTestFinished(() => installLogger(previous));
     const { create, handler } = privateDeps();
     const response = await handle(

@@ -1,5 +1,5 @@
-import type { BillingStatus, ByokInterval } from "@zeyluna/contracts";
-import { ByokTierSchema } from "@zeyluna/contracts";
+import type { BillingStatus, ByokInterval } from "@rakazo/contracts";
+import { ByokTierSchema } from "@rakazo/contracts";
 
 type ByokTierOffer = NonNullable<BillingStatus["byokTiers"]>[number];
 
@@ -19,9 +19,10 @@ export function subscriptionLive(state: BillingStatus["state"]): boolean {
 
 /**
  * What an own-key subscriber pays each `byokInterval`, which stays at the price they subscribed
- * at. Null without a live own-key subscription.
+ * at. Store-managed plans have a local price that only the store can display.
  */
 export function ownKeySubscriptionCents(status: BillingStatus): number | null {
+  if (status.storeManaged) return null;
   if (status.funding !== "byok" || !status.byokPriceCents || status.byokFreeUntil) return null;
   return !status.monthlyAmountCents && subscriptionLive(status.state)
     ? status.byokPriceCents

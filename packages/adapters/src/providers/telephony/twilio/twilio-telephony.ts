@@ -4,8 +4,8 @@ import type {
   PhoneStreamTarget,
   PlacePhoneCallRequest,
   TelephonyProvider,
-} from "@zeyluna/adapter-kit";
-import { cancelResponseBody, deadlineSignal, readBoundedJsonResponse } from "@zeyluna/core";
+} from "@rakazo/adapter-kit";
+import { cancelResponseBody, deadlineSignal, readBoundedJsonResponse } from "@rakazo/core";
 import { z } from "zod";
 import {
   observation,

@@ -1,10 +1,10 @@
-import type { ModelRoleChoice } from "@zeyluna/contracts";
-import type { ChatModelChoice, ModelProviderAuth } from "@zeyluna/core";
+import type { ModelRoleChoice } from "@rakazo/contracts";
+import type { ChatModelChoice, ModelProviderAuth } from "@rakazo/core";
 import {
   connectableCliChoices,
   connectableCliProviderId,
   isFirstModelConnection,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import type { Href } from "expo-router";
 import type { SettingsTarget } from "../query/settings-target";
 import { ACCOUNT_SETTINGS } from "../query/settings-target";

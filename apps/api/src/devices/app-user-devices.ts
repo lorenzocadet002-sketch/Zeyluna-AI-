@@ -9,9 +9,9 @@ import {
   UserDevices,
   userDeviceForwardSecret,
   userDeviceInternalAddress,
-} from "@zeyluna/adapters";
-import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
-import { runAsSystem } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+import { runAsSystem } from "@rakazo/db";
 import type { AppEnv } from "../env.js";
 
 export async function appUserDevices(

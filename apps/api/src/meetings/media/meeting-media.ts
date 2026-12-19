@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
-import type { AgentRunRequest, AgentRuntime, AgentRuntimeEvent } from "@zeyluna/adapter-kit";
-import { ModelAccountError, VoiceAccountError } from "@zeyluna/adapter-kit";
+import type { AgentRunRequest, AgentRuntime, AgentRuntimeEvent } from "@rakazo/adapter-kit";
+import { ModelAccountError, VoiceAccountError } from "@rakazo/adapter-kit";
 import {
   isRetiredModelCredentialError,
   NoVoiceConfigured,
   UnavailableModelForAuthError,
-} from "@zeyluna/adapters";
-import { parseModelJson } from "@zeyluna/adapters/model-json";
-import type { Actor } from "@zeyluna/contracts";
-import { ClientError, MISSING_MODEL_RUN_ERROR, truncatePlainText } from "@zeyluna/core";
-import { LeaseHeldError, LeaseLostError, recordUsage, runAsTenant, withLease } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapters";
+import { parseModelJson } from "@rakazo/adapters/model-json";
+import type { Actor } from "@rakazo/contracts";
+import { ClientError, MISSING_MODEL_RUN_ERROR, truncatePlainText } from "@rakazo/core";
+import { LeaseHeldError, LeaseLostError, recordUsage, runAsTenant, withLease } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import * as z from "zod";
 import type { VoiceDeps } from "../../calls/voice.js";
 import {
@@ -20,7 +20,6 @@ import {
   transcribeVoice,
   voiceProviderFor,
 } from "../../calls/voice.js";
-import { hasCredentialVoiceConsent } from "../../voice/credential-consent.js";
 import { hasDeploymentVoiceConsent } from "../../voice/deployment-consent.js";
 import type { MeetingMediaSession } from "./meeting-media-bridge.js";
 import { createMeetingMediaBridge } from "./meeting-media-bridge.js";
@@ -202,19 +201,6 @@ export function meetingVoiceReady(
       if (!listener || !(await voiceProviderFor(deps, listener.cred.provider)).transcribe) {
         return false;
       }
-      const [canSpeak, canListen] = await Promise.all([
-        speaker.deployment ||
-          hasCredentialVoiceConsent(
-            deps.prisma,
-            actor,
-            speaker.cred.provider,
-            speaker.apiKey,
-            "synthesize",
-          ),
-        listener.deployment ||
-          hasCredentialVoiceConsent(deps.prisma, actor, listener.cred.provider, listener.apiKey),
-      ]);
-      if (!(canSpeak && canListen)) return false;
       if (!(speaker.deployment || listener.deployment)) return true;
       const deployment = deps.env?.deploymentVoice;
       return Boolean(

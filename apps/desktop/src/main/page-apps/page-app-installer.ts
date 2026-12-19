@@ -1,12 +1,11 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, rename, rmdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { PAGE_APP_TOKEN } from "@zeyluna/contracts";
-import { deadlineSignal, pollUntil } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging";
+import { PAGE_APP_TOKEN } from "@rakazo/contracts";
+import { deadlineSignal, pollUntil } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging";
 import {
   buildPageAppBundle,
   findBundle,
@@ -351,8 +350,8 @@ export function createPageAppInstaller(options: {
   }
 
   /**
-   * Makes each installed app again from this Zeyluna AI when it was made from another version, so
-   * apps get Zeyluna AI's fixes. An app that is running is left for the next start.
+   * Makes each installed app again from this Rakazo when it was made from another version, so
+   * apps get Rakazo's fixes. An app that is running is left for the next start.
    */
   async function refresh() {
     await exclusive(async () => {

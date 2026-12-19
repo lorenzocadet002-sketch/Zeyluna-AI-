@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto";
 import type { Api, Context, Message, Model } from "@earendil-works/pi-ai";
-import type { AgentRunRequest } from "@zeyluna/adapter-kit";
+import type { AgentRunRequest } from "@rakazo/adapter-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ContextCacheTracker,
   estimateContextTokens,
   providerContextPrefix,
 } from "./context-selection.js";
-import { createRuntimeContextPolicy, rebuildPaysOff } from "./runtime-context.js";
+import { createRuntimeContextPolicy } from "./runtime-context.js";
+import { rebuildPaysOff } from "./turn-cache.js";
 
 const model = {
   id: "synthetic-model",
@@ -51,8 +52,8 @@ function initialMessages(input: AgentRunRequest): Message[] {
           role: "user",
           content: item.role === "assistant" ? `Assistant: ${item.content}` : item.content,
           timestamp: 0,
-          zeylunaHistory: true,
-          zeylunaMessageId: item.id,
+          rakazoHistory: true,
+          rakazoMessageId: item.id,
         }) as Message,
     ),
     { role: "user", content: input.prompt, timestamp: 1 },
@@ -816,14 +817,14 @@ describe("local prompt cache declared off", () => {
 
   it("trims stale page state once enough has built up when set to off", () => {
     const cached = lastPrompt(local);
-    vi.stubEnv("ZEYLUNA_LOCAL_PROMPT_CACHE", "off");
+    vi.stubEnv("RAKAZO_LOCAL_PROMPT_CACHE", "off");
     const trimmed = lastPrompt(local);
     expect(JSON.stringify(trimmed)).toContain("Earlier page state trimmed");
     expect(estimateContextTokens(trimmed)).toBeLessThan(estimateContextTokens(cached) * 0.7);
   });
 
   it("does not shrink a prompt below the threshold", () => {
-    vi.stubEnv("ZEYLUNA_LOCAL_PROMPT_CACHE", "off");
+    vi.stubEnv("RAKAZO_LOCAL_PROMPT_CACHE", "off");
     const sent = simulateRun(request({ contextStrategy: "current" }), pages.slice(0, 2), {
       model: local,
     });
@@ -831,12 +832,12 @@ describe("local prompt cache declared off", () => {
   });
 
   it("applies to the local provider only", () => {
-    vi.stubEnv("ZEYLUNA_LOCAL_PROMPT_CACHE", "off");
+    vi.stubEnv("RAKAZO_LOCAL_PROMPT_CACHE", "off");
     expect(rewrites(simulateRun(request({ contextStrategy: "current" }), pages))).toEqual([]);
   });
 
   it("keeps unsigned thinking on the rebuilds it triggers", () => {
-    vi.stubEnv("ZEYLUNA_LOCAL_PROMPT_CACHE", "off");
+    vi.stubEnv("RAKAZO_LOCAL_PROMPT_CACHE", "off");
     const sent = simulateRun(request({ contextStrategy: "current" }), pages, {
       model: local,
       unsigned: true,

@@ -1,5 +1,4 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { cancelResponseBody, ResponseBodyTooLargeError } from "@zeyluna/core";
+import { cancelResponseBody, ResponseBodyTooLargeError } from "@rakazo/core";
 import { ParseError } from "eventsource-parser/stream";
 import * as z from "zod";
 import {
@@ -84,7 +83,7 @@ export class EventProtocol {
       {
         method,
         name: typeof params.name === "string" ? params.name : undefined,
-        clientInfo: { name: "Zeyluna AI", version: "1.0.0" },
+        clientInfo: { name: "Rakazo", version: "1.0.0" },
       },
     );
     const response = await this.request(

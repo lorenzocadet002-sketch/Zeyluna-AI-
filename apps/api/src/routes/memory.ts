@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/server";
-import { MemoryRevisionConflictError } from "@zeyluna/adapter-kit";
+import { MemoryRevisionConflictError } from "@rakazo/adapter-kit";
 import {
   buildAgentMemoryPrompt,
   isScratchpadStatus,
@@ -9,11 +9,11 @@ import {
   memoryProviderDescriptors,
   readAgentMemory,
   reviewMemorySuggestion,
-} from "@zeyluna/adapters";
-import type { Actor, SettingsScope } from "@zeyluna/contracts";
-import { isDeletableMemoryDocument, MEMORY_INDEX_PATH } from "@zeyluna/contracts";
-import { ClientError } from "@zeyluna/core";
-import type { Prisma } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { Actor, SettingsScope } from "@rakazo/contracts";
+import { isDeletableMemoryDocument, MEMORY_INDEX_PATH } from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
+import type { Prisma } from "@rakazo/db";
 import {
   accountPreferencesChangesScope,
   assertCanChangeBot,
@@ -27,7 +27,7 @@ import {
   lockBotForSettings,
   safeIsSpaceOwner,
   visibleBotWhere,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import {
   disconnectMemoryProvider,
   persistMemoryProviderConfig,

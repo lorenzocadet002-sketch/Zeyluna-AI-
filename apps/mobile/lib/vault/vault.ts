@@ -5,7 +5,7 @@ import type {
   LoginFieldInput,
   VaultKind,
   VaultRevealed,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   BotSecretName,
   CardSecretValue,
@@ -23,11 +23,11 @@ import {
   vaultItemSubtitle as sharedSubtitle,
   VAULT_KINDS,
   vaultKind,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 
 export type CredentialAuth = NonNullable<BotSecretMetadata["auth"]>;
 export type VaultItem = BotSecretMetadata & { auth: CredentialAuth };
-export type { VaultBots } from "@zeyluna/core";
+export type { VaultBots } from "@rakazo/core";
 /** What a save sends: no name for a new item, which the server names from its title. */
 export type VaultDestination = { name?: string; origin?: string; auth: CredentialAuth };
 
@@ -91,7 +91,7 @@ export function vaultKindsPresent(items: readonly BotSecretMetadata[]): VaultKin
   return VAULT_KINDS.filter((kind) => present.has(kind));
 }
 
-/** A search box helps only in a long list. */
+/** A search box helps only in a long list, and stays while a search is active so it can be cleared. */
 export const VAULT_SEARCH_MIN_ITEMS = 8;
 
 /** Puts a saved item in the list, replacing the one with its name. */

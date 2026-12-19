@@ -1,5 +1,5 @@
-import type { BotAvatarSet } from "@zeyluna/contracts";
-import { BOT_COLORS, parseBotAvatarValue, parseWardrobe, wardrobeValue } from "@zeyluna/contracts";
+import type { BotAvatarSet } from "@rakazo/contracts";
+import { BOT_COLORS, parseBotAvatarValue, parseWardrobe, wardrobeValue } from "@rakazo/contracts";
 import {
   ORGANIC_AVATAR_HEART_FAMILY,
   ORGANIC_AVATAR_LOOKS,

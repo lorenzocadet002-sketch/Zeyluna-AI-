@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred, flush } from "@rakazo/core/test-async";
 import { notifyManager } from "@tanstack/react-query";
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred, flush } from "@zeyluna/core/test-async";
 import type { ReactNode } from "react";
 import { act, createElement, useEffect } from "react";
 import type { Root } from "react-dom/client";
@@ -27,7 +27,7 @@ vi.mock("../api/api", () => ({
   captureApiRequestContext: async (spaceId: string | null = selectedSpaceId()) => ({
     apiBase: "https://app.example.test",
     sessionGeneration: 1,
-    headers: spaceId ? { "x-zeyluna-space-id": spaceId } : {},
+    headers: spaceId ? { "x-rakazo-space-id": spaceId } : {},
   }),
 }));
 vi.mock("../api/session", () => ({ currentSessionGeneration: () => 1 }));
@@ -50,6 +50,7 @@ vi.mock("expo-router", () => ({
   Stack: { Screen: () => null },
 }));
 vi.mock("react-native", () => ({
+  useWindowDimensions: () => ({ fontScale: 1 }),
   Appearance: { getColorScheme: () => "dark", addChangeListener: () => ({ remove() {} }) },
   Alert: { alert },
   Share: { share },
@@ -88,7 +89,21 @@ vi.mock("@expo/ui/community/menu", () => ({
       ),
     ),
 }));
-vi.mock("../../components/settings/settings-group", () => ({
+vi.mock("../../components/native/native-switch", () => ({
+  NativeSwitch: ({
+    accessibilityLabel,
+    value,
+    disabled,
+    onValueChange,
+  }: import("../native/native-controls").NativeSwitchProps) =>
+    createElement(
+      "button",
+      { type: "button", disabled, onClick: () => onValueChange(!value) },
+      accessibilityLabel,
+    ),
+}));
+vi.mock("../../components/settings/settings-group", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../components/settings/settings-group")>()),
   SettingsGroup: ({ children, footer }: { children?: ReactNode; footer?: string }) =>
     createElement("ul", null, children, footer ? createElement("p", null, footer) : null),
   SettingsInputRow: ({
@@ -174,9 +189,11 @@ function buttonNamed(label: string) {
   return [...host.querySelectorAll("button")].find((button) => button.textContent === label);
 }
 
-function pressAlertButton(text: string) {
+function pressAlertButton(text?: string) {
   const buttons = alert.mock.calls.at(-1)?.[2] as { text: string; onPress?: () => void }[];
-  buttons.find((button) => button.text === text)?.onPress?.();
+  buttons
+    .find((button) => (text === undefined ? button.onPress : button.text === text))
+    ?.onPress?.();
 }
 
 /** What the server holds, so a read after a change sees it. */
@@ -188,25 +205,27 @@ const pinned = {
   requestContext: {
     apiBase: "https://app.example.test",
     sessionGeneration: 1,
-    headers: { "x-zeyluna-space-id": "space-shared" },
+    headers: { "x-rakazo-space-id": "space-shared" },
   },
 };
 const reads = () => rpc.mock.calls.filter(([procedure]) => procedure === "spaces/members/list");
 
-async function render(canManage: boolean) {
+async function render(canManage: boolean, enrollOrganizationMembers?: boolean) {
   server.members = [owner, member];
   server.openInvites = 0;
   rpc.mockImplementation(async (procedure: string, input?: { userId?: string }) => {
     if (procedure === "spaces/members/list")
       return {
         spaceName: "Home",
+        organizationName: "Example",
+        enrollOrganizationMembers,
         members: server.members,
         openInvites: server.openInvites,
         canManage,
       };
     if (procedure === "spaces/invites/create") {
       server.openInvites += 1;
-      return { url: "https://zeyluna.example/invite/token-1", expiresAt: "2026-10-29T00:00:00Z" };
+      return { url: "https://rakazo.example/invite/token-1", expiresAt: "2026-10-29T00:00:00Z" };
     }
     if (procedure === "spaces/invites/cancel") server.openInvites = 0;
     if (procedure === "spaces/members/remove")
@@ -217,6 +236,51 @@ async function render(canManage: boolean) {
   await act(async () => root.render(createElement(SpaceMembersScreen)));
   await act(flush);
 }
+
+it("waits for confirmation before sharing the displayed Space with the organization", async () => {
+  await render(true, false);
+  await act(async () => buttonNamed("Automatically add organization members")?.click());
+  expect(alert.mock.calls.at(-1)?.[0]).toContain("Home");
+  expect(alert.mock.calls.at(-1)?.[0]).toContain("Example");
+  expect(rpc.mock.calls.every(([path]) => path === "spaces/members/list")).toBe(true);
+  await act(async () => pressAlertButton());
+  await act(flush);
+  expect(rpc).toHaveBeenCalledWith(
+    "spaces/members/setEnrollment",
+    {
+      spaceId: "space-shared",
+      spaceName: "Home",
+      enabled: true,
+    },
+    pinned,
+  );
+  expect(reads()).toHaveLength(2);
+});
+
+it("asks again with the current name after a sharing conflict", async () => {
+  await render(true, false);
+  const open = () => buttonNamed("Automatically add organization members")?.click();
+  await act(async () => open());
+  rpc.mockRejectedValueOnce(new Error("Space changed")).mockResolvedValueOnce({
+    spaceName: "Renamed",
+    organizationName: "Example",
+    enrollOrganizationMembers: false,
+    members: server.members,
+    canManage: true,
+  });
+  await act(async () => pressAlertButton());
+  await act(flush);
+  alert.mockClear();
+  await act(async () => open());
+  expect(alert.mock.calls.at(-1)?.[0]).toContain("Renamed");
+  await act(async () => pressAlertButton());
+  await act(flush);
+  expect(rpc).toHaveBeenCalledWith(
+    "spaces/members/setEnrollment",
+    { spaceId: "space-shared", spaceName: "Renamed", enabled: true },
+    pinned,
+  );
+});
 
 it("lets the owner share an invite link and remove a member after confirming", async () => {
   await render(true);
@@ -235,7 +299,7 @@ it("lets the owner share an invite link and remove a member after confirming", a
   await act(async () => buttonNamed("Share invite link")?.click());
   await act(flush);
   expect(rpc).toHaveBeenCalledWith("spaces/invites/create", { spaceId: "space-shared" }, pinned);
-  expect(share).toHaveBeenCalledWith({ url: "https://zeyluna.example/invite/token-1" });
+  expect(share).toHaveBeenCalledWith({ url: "https://rakazo.example/invite/token-1" });
   // An open link can be cancelled until someone uses it.
   await act(async () => buttonNamed("Cancel open invites")?.click());
   await act(flush);
@@ -397,7 +461,7 @@ it("tags guests, and says before inviting someone by email that they are outside
         organizationName: "Acme",
       };
     if (procedure === "spaces/invites/create")
-      return { url: "https://zeyluna.example/invite/token-2", expiresAt: "", emailed: true };
+      return { url: "https://rakazo.example/invite/token-2", expiresAt: "", emailed: true };
     return { ok: true };
   });
   await act(async () => queryClient.invalidateQueries());

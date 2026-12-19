@@ -1,6 +1,6 @@
-import type { AgentContextStrategy } from "@zeyluna/adapter-kit";
-import type { RunStatus } from "@zeyluna/contracts";
-import { BACKGROUND_HELPER_TRIGGER, isTerminal } from "@zeyluna/core";
+import type { AgentContextStrategy } from "@rakazo/adapter-kit";
+import type { RunStatus } from "@rakazo/contracts";
+import { BACKGROUND_HELPER_TRIGGER, isTerminal } from "@rakazo/core";
 import {
   accountDeactivated,
   appendEventInTransaction,
@@ -15,8 +15,8 @@ import {
   settleReleasedTakeoverCards,
   spacePaused,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@zeyluna/db";
-import { bestEffort, enrichLogContext, getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { bestEffort, enrichLogContext, getLogger } from "@rakazo/logging";
 import type { ComputerExecutionLease } from "../../computers/computer-lifecycle.js";
 import {
   acquireComputerExecutionLease,

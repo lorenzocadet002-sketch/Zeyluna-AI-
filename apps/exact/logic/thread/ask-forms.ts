@@ -5,7 +5,7 @@ import type {
   RpcInput,
   ToolQuestionDraft,
   ToolQuestionField,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   encodeCardSecret,
   encodeContactSecret,
@@ -17,7 +17,7 @@ import {
   siteHost,
   toolQuestionInitialDraft,
   toolQuestionSentValues,
-} from "@zeyluna/core/thread-cards";
+} from "@rakazo/core/thread-cards";
 import type { Result } from "../../app.contract.d.ts";
 import { ApiError, Refusal } from "../api/client.ts";
 

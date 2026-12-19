@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { API_KEYS_PAGE_PATH } from "@zeyluna/contracts";
+import { API_KEYS_PAGE_PATH } from "@rakazo/contracts";
 import { captureScreenshot, completeOnboarding, rpc, signup } from "../helpers/helpers";
 
 test("opens API keys for the signed-in account from the identity handoff", async ({
   page,
 }, testInfo) => {
-  const email = `account-keys-${Date.now()}@zeyluna.test`;
+  const email = `account-keys-${Date.now()}@rakazo.test`;
   await signup(page, email, "password12", "Key Owner");
   await completeOnboarding(page);
 

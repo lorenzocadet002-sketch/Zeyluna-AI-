@@ -1,4 +1,4 @@
-import type { CollectionField } from "@zeyluna/contracts";
+import type { CollectionField } from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
 import { formatFieldValue } from "./record-format";
 
@@ -15,6 +15,14 @@ describe("formatFieldValue", () => {
     };
     expect(formatFieldValue(field, ["in_progress", "done"], "Yes", "No")).toBe(
       "Working on it, Finished",
+    );
+  });
+
+  it("shows an impossible stored day as stored instead of the next month", () => {
+    const field: CollectionField = { id: "due", name: "Due", type: "date" };
+    expect(formatFieldValue(field, "2026-04-31", "Yes", "No")).toBe("2026-04-31");
+    expect(formatFieldValue(field, "2026-12-01T99:00:00Z", "Yes", "No")).toBe(
+      "2026-12-01T99:00:00Z",
     );
   });
 

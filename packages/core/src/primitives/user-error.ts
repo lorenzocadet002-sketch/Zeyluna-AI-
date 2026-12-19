@@ -1,10 +1,10 @@
-import { MCP_OAUTH_REDIRECT_MISMATCH } from "@zeyluna/contracts";
+import { MCP_OAUTH_REDIRECT_MISMATCH } from "@rakazo/contracts";
 import { isAbortError, isTimeoutError } from "./async.js";
 
 /** Only reviewed, public documentation links belong here; never use URLs from an error body. */
 const ERROR_GUIDES: Readonly<Record<string, string>> = {
   [MCP_OAUTH_REDIRECT_MISMATCH]:
-    "https://zeyluna.com/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
+    "https://rakazo.com/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
 };
 
 /** The `code` an error or response body carries, if any. */

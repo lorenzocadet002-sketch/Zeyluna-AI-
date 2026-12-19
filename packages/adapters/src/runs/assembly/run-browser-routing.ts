@@ -1,8 +1,8 @@
-import type { AdapterContext, ComputerRef } from "@zeyluna/adapter-kit";
-import type { ComputerMode } from "@zeyluna/contracts";
-import { ClientError, deadlineSignal, withAbort } from "@zeyluna/core";
-import { runAsSystem, runAsSystemInTransaction } from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+import type { AdapterContext, ComputerRef } from "@rakazo/adapter-kit";
+import type { ComputerMode } from "@rakazo/contracts";
+import { ClientError, deadlineSignal, withAbort } from "@rakazo/core";
+import { runAsSystem, runAsSystemInTransaction } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import {
   BROWSER_EGRESS_RUN_TRIGGERS,
   browserEgressApproval,

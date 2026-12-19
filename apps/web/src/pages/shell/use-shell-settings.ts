@@ -1,4 +1,4 @@
-import type { Space } from "@zeyluna/contracts";
+import type { Space } from "@rakazo/contracts";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { SetURLSearchParams } from "react-router-dom";
 import { desktopBridge } from "../../lib/platform/desktop";

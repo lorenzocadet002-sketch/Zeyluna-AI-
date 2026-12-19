@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatBillingAmount } from "@zeyluna/i18n/billing";
-import { Button, cn, Field, FieldLabel, Input } from "@zeyluna/ui-web";
+import { formatBillingAmount } from "@rakazo/i18n/billing";
+import { Button, cn, Field, FieldLabel, Input } from "@rakazo/ui-web";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { EMAIL_CODE_LENGTH, EmailCodeInput } from "../../components/account/EmailCodeInput";
@@ -50,9 +49,9 @@ export function RedeemPage() {
     if (!code.trim()) return;
     redeem.run({ code: code.trim(), ...(verifying ? { otp: value } : {}) });
   };
-  // Without email codes (an SSO-only server) the refusal itself is the answer.
+  // The refusal is what opens the code step; without email codes (an SSO-only server) it is the answer.
   const error = verifying
-    ? (redeem.error ?? sendOtp.error)
+    ? ((errorCode(redeem.error) === UNVERIFIED ? null : redeem.error) ?? sendOtp.error)
     : redeem.error && (errorCode(redeem.error) !== UNVERIFIED || sendOtp.error)
       ? redeem.error
       : null;
@@ -67,7 +66,7 @@ export function RedeemPage() {
         }}
       >
         <Button type="submit" size="xl" className={submitClass}>
-          <Trans>Open Zeyluna AI</Trans>
+          <Trans>Open Rakazo</Trans>
         </Button>
       </AuthFrame>
     );

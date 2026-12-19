@@ -5,7 +5,7 @@ import type Docker from "dockerode";
  * Restricted egress is enforced by host firewall rules the supervisor cannot see
  * (infra/compose/restrict-computer-egress.sh); without them a restricted computer
  * network is as open as any other. Before the first restricted computer starts, a
- * throwaway container on a `zeyluna-c*` bridge tries TCP to that bridge's gateway,
+ * throwaway container on a `rakazo-c*` bridge tries TCP to that bridge's gateway,
  * which is the Docker host. The ruleset's INPUT drop makes every attempt time out;
  * a refused or accepted connection means the host answered, so the rules are missing.
  * The script inserts that INPUT drop after its DOCKER-USER destination drops, so it
@@ -17,9 +17,9 @@ import type Docker from "dockerode";
  * bridge (which has no IPv6). Any reply counts, so a resolver that only knows internal
  * names still passes.
  */
-export const EGRESS_PROBE_NETWORK = "zeyluna-egress-probe";
-// Matches the ruleset's `zeyluna-c+` interface pattern and Linux's 15-byte limit.
-export const EGRESS_PROBE_BRIDGE = "zeyluna-cprobe";
+export const EGRESS_PROBE_NETWORK = "rakazo-egress-probe";
+// Matches the ruleset's `rakazo-c+` interface pattern and Linux's 15-byte limit.
+export const EGRESS_PROBE_BRIDGE = "rakazo-cprobe";
 // 22 is open or allowed on most servers, 1 is closed nearly everywhere: either one
 // answering is enough to show the host takes connections from computer bridges.
 const PROBE_PORTS = [22, 1];
@@ -42,6 +42,15 @@ export const EGRESS_NOT_ENFORCED =
 export class EgressNotEnforced extends Error {
   constructor(reason: string) {
     super(`${EGRESS_NOT_ENFORCED} (${reason})`);
+  }
+}
+
+/** A completed probe that found the rules in place but no configured DNS server answering. */
+export class EgressDnsUnreachable extends Error {
+  constructor() {
+    super(
+      "No SANDBOX_COMPUTER_DNS server answered from a restricted computer network; set servers reachable from there, such as public resolvers (see docs/self-host-docker-computers.md)",
+    );
   }
 }
 
@@ -94,7 +103,7 @@ export async function verifyRestrictedEgress(docker: Docker, image: string, dns?
       Name: EGRESS_PROBE_NETWORK,
       Driver: "bridge",
       CheckDuplicate: true,
-      Labels: { "zeyluna.egressProbe": "true" },
+      Labels: { "rakazo.egressProbe": "true" },
       Options: { "com.docker.network.bridge.name": EGRESS_PROBE_BRIDGE },
     })
     .catch((error) => {
@@ -113,7 +122,7 @@ export async function verifyRestrictedEgress(docker: Docker, image: string, dns?
       Image: image,
       Entrypoint: ["bash", "-c", egressProbeScript(gateway, dns)],
       Cmd: [],
-      Labels: { "zeyluna.egressProbe": "true" },
+      Labels: { "rakazo.egressProbe": "true" },
       HostConfig: {
         NetworkMode: EGRESS_PROBE_NETWORK,
         CapDrop: ["ALL"],
@@ -138,9 +147,7 @@ export async function verifyRestrictedEgress(docker: Docker, image: string, dns?
       throw new EgressNotEnforced("a computer bridge reached the metadata endpoint");
     }
     if (verdict === "dns-unreachable") {
-      throw new Error(
-        "No SANDBOX_COMPUTER_DNS server answered from a restricted computer network; set servers reachable from there, such as public resolvers (see docs/self-host-docker-computers.md)",
-      );
+      throw new EgressDnsUnreachable();
     }
     if (verdict === "inconclusive") {
       throw new Error(

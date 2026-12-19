@@ -4,8 +4,8 @@ import type {
   RunStatus,
   ThreadMessagePage,
   ThreadSnapshot,
-} from "@zeyluna/contracts";
-import { activeThreadRuns, isActive, prependThreadHistoryPage } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { activeThreadRuns, isActive, prependThreadHistoryPage } from "@rakazo/core";
 
 const computerStates: ReadonlySet<unknown> = new Set<ComputerStatus["state"]>([
   "stopped",

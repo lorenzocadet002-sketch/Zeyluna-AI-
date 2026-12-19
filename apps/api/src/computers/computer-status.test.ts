@@ -1,4 +1,4 @@
-import { ComputerStatusSchema } from "@zeyluna/contracts";
+import { ComputerStatusSchema } from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
 import { resolveComputerWork, toComputerStatus } from "./computer-status.js";
 

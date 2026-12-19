@@ -1,5 +1,5 @@
-import type { ThreadMessage } from "@zeyluna/contracts";
-import { AGENT_IMPORT_ASK_ACTION_ID, MessageBlock } from "@zeyluna/contracts";
+import type { ThreadMessage } from "@rakazo/contracts";
+import { AGENT_IMPORT_ASK_ACTION_ID, MessageBlock } from "@rakazo/contracts";
 import {
   askOptionLetter,
   ClientError,
@@ -11,9 +11,9 @@ import {
   MAX_RPC_RESPONSE_BYTES,
   productTextLines,
   resolveAskChoice,
-} from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { historyMessageText } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { historyMessageText } from "@rakazo/db";
 import { FOCUS_DISMISSED_ANSWER_ID } from "../account/onboarding.js";
 import { exportBudget } from "../http/export-budget.js";
 import { exportMessagePages } from "./thread-message-pages.js";
@@ -140,6 +140,7 @@ const BLOCK_MARKDOWN: { [K in MessageBlock["kind"]]: (block: Block<K>) => string
       .map((line) => `- ${line}`)
       .join("\n"),
   ],
+  point_source: (block) => [titled("↖", `${block.app}: ${block.label}`)],
   page: (block) => [titled("📄", block.title)],
   chart: (block) => [titled("📊", block.name)],
   skill_draft: (block) => [titled("📋", block.name, block.status), block.goal],

@@ -1,5 +1,4 @@
-# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
-appId: com.zeyluna.app
+appId: com.rakazo.app
 ---
 # A link left from building the app can leave iOS asking to open it.
 - tapOn:
@@ -10,10 +9,10 @@ appId: com.zeyluna.app
     stopApp: true
 # The first bundle can take a few minutes to build.
 - extendedWaitUntil:
-    visible: "Sign up for Zeyluna AI|Sign in to Zeyluna AI|Account|Settings|.*How did you hear about us.*"
+    visible: "Sign up for Rakazo|Sign in to Rakazo|Account|Settings|.*How did you hear about us.*"
     timeout: 300000
 # A fresh simulator asks before opening the app's first link; answer it once for every flow.
-- openLink: "zeyluna:///"
+- openLink: "rakazo:///"
 - tapOn:
     text: "Open"
     optional: true

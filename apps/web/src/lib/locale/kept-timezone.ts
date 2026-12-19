@@ -1,5 +1,5 @@
-import type { KeptTimezone } from "@zeyluna/core";
-import { parseKeptTimezone } from "@zeyluna/core";
+import type { KeptTimezone } from "@rakazo/core";
+import { parseKeptTimezone } from "@rakazo/core";
 import { createStoredPreference } from "../preferences/stored-preference";
 
 function parseKept(raw: string | null): Record<string, KeptTimezone> {
@@ -19,7 +19,7 @@ function parseKept(raw: string | null): Record<string, KeptTimezone> {
 
 /** Per account, the Keep its owner last answered on this device. */
 export const keptTimezones = createStoredPreference<Record<string, KeptTimezone>>({
-  key: "zeyluna:kept-timezone",
+  key: "rakazo:kept-timezone",
   parse: parseKept,
   serialize: (kept) => (Object.keys(kept).length > 0 ? JSON.stringify(kept) : null),
 });

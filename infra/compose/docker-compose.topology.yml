@@ -2,26 +2,26 @@ services:
   postgres:
     image: postgres:18-alpine
     environment:
-      POSTGRES_USER: zeyluna
+      POSTGRES_USER: rakazo
       POSTGRES_PASSWORD: topology-only-password
-      POSTGRES_DB: zeyluna
+      POSTGRES_DB: rakazo
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U zeyluna -d zeyluna"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rakazo -d rakazo"]
       interval: 2s
       timeout: 5s
       retries: 30
 
   computer-image:
-    image: ${TOPOLOGY_COMPUTER_IMAGE:-zeyluna/computer:topology}
+    image: ${TOPOLOGY_COMPUTER_IMAGE:-rakazo/computer:topology}
     build:
       context: ../sandboxes/computer
     command: ["true"]
     restart: "no"
 
   app-image:
-    image: ${TOPOLOGY_APP_IMAGE:-zeyluna/app:topology}
+    image: ${TOPOLOGY_APP_IMAGE:-rakazo/app:topology}
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile.topology
@@ -29,8 +29,8 @@ services:
     restart: "no"
 
   supervisor:
-    image: ${TOPOLOGY_APP_IMAGE:-zeyluna/app:topology}
-    command: ["pnpm", "--filter", "@zeyluna/sandbox-supervisor", "start"]
+    image: ${TOPOLOGY_APP_IMAGE:-rakazo/app:topology}
+    command: ["pnpm", "--filter", "@rakazo/sandbox-supervisor", "start"]
     user: root
     environment:
       MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-10}
@@ -40,11 +40,11 @@ services:
       SUPERVISOR_PORT: "7091"
       SANDBOX_SUPERVISOR_TOKEN: topology-only-supervisor-token-at-least-32-characters
       DOCKER_SOCKET: /var/run/docker.sock
-      ZEYLUNA_COMPUTER_IMAGE: ${TOPOLOGY_COMPUTER_IMAGE:-zeyluna/computer:topology}
-      ZEYLUNA_COMPUTER_MEMORY: ${ZEYLUNA_COMPUTER_MEMORY:-2g}
-      ZEYLUNA_COMPUTER_SWAP: ${ZEYLUNA_COMPUTER_SWAP:-0}
-      ZEYLUNA_COMPUTER_CPUS: ${ZEYLUNA_COMPUTER_CPUS:-2}
-      ZEYLUNA_COMPUTER_PIDS_LIMIT: ${ZEYLUNA_COMPUTER_PIDS_LIMIT:-2048}
+      RAKAZO_COMPUTER_IMAGE: ${TOPOLOGY_COMPUTER_IMAGE:-rakazo/computer:topology}
+      RAKAZO_COMPUTER_MEMORY: ${RAKAZO_COMPUTER_MEMORY:-2g}
+      RAKAZO_COMPUTER_SWAP: ${RAKAZO_COMPUTER_SWAP:-0}
+      RAKAZO_COMPUTER_CPUS: ${RAKAZO_COMPUTER_CPUS:-2}
+      RAKAZO_COMPUTER_PIDS_LIMIT: ${RAKAZO_COMPUTER_PIDS_LIMIT:-2048}
       SANDBOX_SCREEN_NETWORK: isolated
       # Test stack: CI runners do not install the host egress ruleset.
       SANDBOX_COMPUTER_EGRESS: ${SANDBOX_COMPUTER_EGRESS:-open}
@@ -74,7 +74,7 @@ services:
       retries: 30
 
   api:
-    image: ${TOPOLOGY_APP_IMAGE:-zeyluna/app:topology}
+    image: ${TOPOLOGY_APP_IMAGE:-rakazo/app:topology}
     # Node runs directly, not through pnpm: pnpm does not pass SIGTERM on, so a stop would kill the
     # process before its graceful shutdown finishes in-flight requests and jobs.
     working_dir: /app/apps/api
@@ -82,14 +82,14 @@ services:
       - bash
       - -lc
       # The owner URL lives only in this command, so neither process environment holds it.
-      - DATABASE_MIGRATION_URL=postgres://zeyluna:topology-only-password@postgres:5432/zeyluna pnpm db:deploy && exec node --enable-source-maps dist/index.js
+      - DATABASE_MIGRATION_URL=postgres://rakazo:topology-only-password@postgres:5432/rakazo pnpm db:deploy && exec node --enable-source-maps dist/index.js
     environment: &app-environment
       MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-10}
       MAX_ATTACHMENTS_PER_MESSAGE:
       MAX_API_KEYS_PER_ACCOUNT:
       API_KEY_REQUESTS_PER_MINUTE:
       NODE_ENV: production
-      DATABASE_URL: postgres://rakazo_app:topology-only-runtime-password@postgres:5432/zeyluna
+      DATABASE_URL: postgres://rakazo_app:topology-only-runtime-password@postgres:5432/rakazo
       DATA_DIR: /data
       BETTER_AUTH_SECRET: topology-only-auth-secret-at-least-32-characters
       SCREEN_PROXY_SECRET: topology-only-screen-proxy-secret-at-least-32-characters
@@ -161,14 +161,14 @@ services:
       retries: 45
 
   web:
-    image: ${TOPOLOGY_APP_IMAGE:-zeyluna/app:topology}
+    image: ${TOPOLOGY_APP_IMAGE:-rakazo/app:topology}
     # Directly, not through pnpm, so a stop reaches it (see the api command).
     working_dir: /app/apps/web
     command: ["node_modules/.bin/vite", "preview", "--host", "0.0.0.0", "--port", "5173"]
     environment:
       NODE_ENV: production
       API_PROXY_TARGET: http://api:3100
-      ZEYLUNA_HOST: localhost
+      RAKAZO_HOST: localhost
       SCREEN_PROXY_SECRET: topology-only-screen-proxy-secret-at-least-32-characters
     depends_on:
       api:
@@ -184,7 +184,7 @@ services:
       retries: 30
 
   worker:
-    image: ${TOPOLOGY_APP_IMAGE:-zeyluna/app:topology}
+    image: ${TOPOLOGY_APP_IMAGE:-rakazo/app:topology}
     # Directly, not through pnpm, so a stop reaches it (see the api command).
     working_dir: /app/apps/worker
     command: ["node", "--enable-source-maps", "dist/index.js"]

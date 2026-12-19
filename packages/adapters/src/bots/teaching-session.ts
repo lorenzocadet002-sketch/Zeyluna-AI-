@@ -4,16 +4,16 @@ import type {
   ControlLeaseRef,
   JobPublisher,
   SandboxProvider,
-} from "@zeyluna/adapter-kit";
-import { skillTeachingExpireJobKey } from "@zeyluna/adapter-kit";
-import type { Actor, MessageBlock, TaughtSkill } from "@zeyluna/contracts";
-import type { SkillPlaybook, TeachRecordingEvent, TeachSnapshot } from "@zeyluna/core";
+} from "@rakazo/adapter-kit";
+import { skillTeachingExpireJobKey } from "@rakazo/adapter-kit";
+import type { Actor, MessageBlock, TaughtSkill } from "@rakazo/contracts";
+import type { SkillPlaybook, TeachRecordingEvent, TeachSnapshot } from "@rakazo/core";
 import {
   buildPlaybookFromRecording,
   computerInputForDomKey,
   sanitizeTeachRecordingEvent,
-} from "@zeyluna/core";
-import type { Prisma, PrismaClient, ThreadEvents } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   appendEventInTransaction,
   createThreadMessageInTransaction,
@@ -21,7 +21,7 @@ import {
   IsolationError,
   storedMessageBlocks,
   taughtSkillChatId,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { scheduleComputerSleep } from "../computers/computer-idle.js";
 import { wakeableComputerRef } from "../computers/computer-wake.js";
 import { botForMember } from "../computers/member-computers.js";

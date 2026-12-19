@@ -1,5 +1,5 @@
-import { validateModelAuthAvailability } from "@zeyluna/adapters";
-import { ClientError } from "@zeyluna/core";
+import { validateModelAuthAvailability } from "@rakazo/adapters";
+import { ClientError } from "@rakazo/core";
 import {
   accountPreferencesChangesScope,
   lockOrganizationMembers,
@@ -9,7 +9,7 @@ import {
   Prisma,
   runAsSystem,
   withTransactionRetry,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { createModelConnector } from "../models/model-credentials.js";
 import type { RouterContext } from "./context.js";
 
@@ -112,11 +112,7 @@ export function organizationModelConnectionRoutes({ deps, authed, codexCatalog }
       );
       if (!organizationId) throw new OrganizationAdminRequiredError();
 
-      const { plaintext } = await verifyModelConnection(
-        actor,
-        { ...input, credentialId: null },
-        signal,
-      );
+      const { plaintext } = await verifyModelConnection(actor, input, signal, "organization");
       const authError = validateModelAuthAvailability(input.provider, input.modelId, plaintext);
       if (authError) throw new ClientError("BAD_REQUEST", authError);
 

@@ -1,5 +1,5 @@
-import { SandboxRateLimitError } from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
+import { SandboxRateLimitError } from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
 import type { DesktopSandbox, Novita } from "novita-sandbox";
 import { RateLimitError, SandboxNotFoundError, TimeoutError } from "novita-sandbox";
 import { describe, expect, it, vi } from "vitest";
@@ -77,6 +77,22 @@ describe("Novita SDK translation", () => {
     expect(source.commands.run).not.toHaveBeenCalled();
     expect(source.files.read).not.toHaveBeenCalled();
     expect(source.files.write).not.toHaveBeenCalled();
+  });
+
+  it("retries novitaSdk lazy loading after a transient load failure", async () => {
+    const getInfo = vi.fn(async () => ({ state: "running" }));
+    let attempts = 0;
+    const sdk = novitaSdk("fake-key", undefined, async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error("sdk load failed");
+      return {
+        sandbox: { getInfo },
+      } as unknown as NovitaApi;
+    });
+    const options = { apiKey: "fake-key", signal: new AbortController().signal };
+    await expect(sdk.isRunning!("box-1", options)).rejects.toThrow("sdk load failed");
+    await expect(sdk.isRunning!("box-1", options)).resolves.toBe(true);
+    expect(attempts).toBe(2);
   });
 
   it("kills a command when canceled during execution and reports exit 130", async () => {

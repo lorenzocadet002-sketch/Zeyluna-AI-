@@ -1,5 +1,5 @@
-import type { Bot, RpcInput, RpcOutput } from "@zeyluna/contracts";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+import type { Bot, RpcInput, RpcOutput } from "@rakazo/contracts";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import { useRef, useState } from "react";
 import { currentApiBase, selectedSpaceId } from "../api/api";
 import { loadSessionToken } from "../api/session";
@@ -30,7 +30,13 @@ export function botReadsIn(botId: string, spaceId = selectedSpaceId() ?? undefin
       );
     },
     /** Reads them again. */
-    refresh: () => queryClient.invalidateQueries({ queryKey }),
+    refresh: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey }),
+        queryClient.invalidateQueries({
+          queryKey: rpcQuery("bots/getAccess", { botId }, spaceId).queryKey,
+        }),
+      ]),
   };
 }
 

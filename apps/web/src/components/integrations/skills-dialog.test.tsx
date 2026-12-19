@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
-
+import type { CapabilityInstall, PluginMarketplaceCatalog } from "@rakazo/contracts";
+import { deferred } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { CapabilityInstall, PluginMarketplaceCatalog } from "@zeyluna/contracts";
-import { deferred } from "@zeyluna/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -51,13 +50,14 @@ vi.mock("./space-availability", () => ({
   reachesOtherSpaces: () => false,
   useOwnSpaces: () => [],
 }));
-vi.mock("@zeyluna/chat-ui/web", () => ({
+vi.mock("@rakazo/chat-ui/web", () => ({
   useLinkFavicon: () => ({ icon: null, unusable: () => undefined }),
 }));
-vi.mock("@zeyluna/ui-web", () => {
+vi.mock("@rakazo/ui-web", () => {
   const Passthrough = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   return {
     Badge: Passthrough,
+    cn: (...classes: unknown[]) => classes.filter(Boolean).join(" "),
     Dialog: Passthrough,
     DialogClose: Passthrough,
     DialogContent: Passthrough,
@@ -371,6 +371,24 @@ describe("SkillsDialog installed packs", () => {
     expect(container.querySelector('[role="alert"]')).toBeNull();
     expect(container.querySelector('[data-testid="plugin-skill-sets"]')).toBeNull();
     expect(browse()?.textContent).not.toContain("Added");
+  });
+
+  it("names the skill count once for a pack outside the catalog", async () => {
+    const skills = ["one", "two", "three"].map((name) => ({ name, description: name }));
+    api.catalog.mockResolvedValue(catalog);
+    api.installs.mockResolvedValue([
+      {
+        ...install,
+        source: "https://github.com/example/other",
+        config: { ...install.config, skills },
+      },
+    ]);
+    await render();
+    const row = await vi.waitUntil(() =>
+      container.querySelector('[data-testid="plugin-skill-set"]'),
+    );
+
+    expect(row.textContent?.match(/3 skills/g)).toHaveLength(1);
   });
 
   it("leaves cached installed pack rows visible after a later refresh failure", async () => {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
+import type { CapabilityInstall, McpServer } from "@rakazo/contracts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { CapabilityInstall, McpServer } from "@zeyluna/contracts";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -86,7 +86,7 @@ let root: ReturnType<typeof createRoot>;
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   // Another tab has moved to Space Y since this one opened the plugin in Space X.
-  localStorage.setItem("zeyluna:space-id", "space-y");
+  localStorage.setItem("rakazo:space-id", "space-y");
   sent = [];
   vi.stubGlobal(
     "fetch",
@@ -94,7 +94,7 @@ beforeEach(() => {
       const procedure = new URL(request.url).pathname.slice("/rpc/".length);
       sent.push([
         procedure,
-        new Headers(init?.headers ?? request.headers).get("x-zeyluna-space-id"),
+        new Headers(init?.headers ?? request.headers).get("x-rakazo-space-id"),
       ]);
       return Response.json({ json: responses[procedure] ?? null });
     }),

@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { createRouterClient } from "@orpc/server";
-import { routineJobKey } from "@zeyluna/adapter-kit";
+import { routineJobKey } from "@rakazo/adapter-kit";
 import {
   botsWithEventRoutines,
   cancelScheduleFromTool,
@@ -9,10 +9,14 @@ import {
   scheduleCreateError,
   scheduleCreateFields,
   updateScheduleFromTool,
-} from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { callRequestClientNonce, messageBlockForArtifact } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import {
+  callRequestClientNonce,
+  messageBlockForArtifact,
+  routineSkillSnapshot,
+} from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import {
   asSystem,
   assertCanChangeBot,
@@ -25,8 +29,8 @@ import {
   IsolationError,
   removeSpaceMember,
   runAsTenant,
-} from "@zeyluna/db";
-import { MarkdownMemoryStore } from "@zeyluna/memory";
+} from "@rakazo/db";
+import { MarkdownMemoryStore } from "@rakazo/memory";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   createOwnedArtifact,
@@ -79,7 +83,7 @@ describe.skipIf(!enabled)("private chats per member (API, PostgreSQL)", () => {
   const actor = (userId: string): Actor => ({
     spaceId,
     userId,
-    email: `${userId}@zeyluna.test`,
+    email: `${userId}@rakazo.test`,
     isDeploymentOwner: false,
   });
   const as = (userId: string) =>
@@ -153,7 +157,7 @@ describe.skipIf(!enabled)("private chats per member (API, PostgreSQL)", () => {
       [carol, "member"],
     ] as const) {
       await system.user.create({
-        data: { id: userId, name: userId, email: `${userId}@zeyluna.test`, emailVerified: true },
+        data: { id: userId, name: userId, email: `${userId}@rakazo.test`, emailVerified: true },
       });
       await system.member.create({
         data: { id: `${userId}-member`, organizationId, userId, role, createdAt },
@@ -402,14 +406,30 @@ describe.skipIf(!enabled)("private chats per member (API, PostgreSQL)", () => {
         userId: alice,
         threadId: sharedThreadId,
         name: "Older",
-        prompt: "Check in",
+        prompt: "Run morning check",
         crons: [],
+      },
+    });
+    const skill = await system.taughtSkill.create({
+      data: {
+        spaceId,
+        botId,
+        userId: alice,
+        memberUserId: alice,
+        name: "morning check",
+        goal: "Review updates",
+        status: "saved",
+        playbook: { steps: ["Review the overnight report."] },
       },
     });
     await setMode(alice, "private");
     try {
       const { runId } = await as(alice).routines.testRun({ routineId: routine.id });
-      const run = await system.run.findUniqueOrThrow({ where: { id: runId } });
+      const run = await system.run.findUniqueOrThrow({
+        where: { id: runId },
+        include: { task: true },
+      });
+      expect(run.task.prompt).toContain("Review the overnight report.");
       expect(run.threadId).toBe(await chatOf(alice));
       expect(run.threadId).not.toBe(sharedThreadId);
     } finally {
@@ -417,6 +437,7 @@ describe.skipIf(!enabled)("private chats per member (API, PostgreSQL)", () => {
         where: { routineId: routine.id },
         data: { status: "cancelled" },
       });
+      await system.taughtSkill.delete({ where: { id: skill.id } });
       await setMode(alice, "shared");
       await system.routine.delete({ where: { id: routine.id } });
     }
@@ -439,7 +460,13 @@ describe.skipIf(!enabled)("private chats per member (API, PostgreSQL)", () => {
       await expect(
         runAsTenant(actor(bob), () =>
           db.$transaction((tx) =>
-            createRoutineTestRun(tx, actor(bob), target, "Mine only", undefined),
+            createRoutineTestRun(
+              tx,
+              actor(bob),
+              target,
+              routineSkillSnapshot("Mine only", []),
+              undefined,
+            ),
           ),
         ),
       ).rejects.toBeInstanceOf(ChatMovedError);

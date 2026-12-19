@@ -11,14 +11,14 @@ import type {
   StreamedPortableFile,
   WorkspaceDirectoryRequest,
   WorkspaceExportLimits,
-} from "@zeyluna/adapter-kit";
-import { WorkspaceTooLargeError } from "@zeyluna/adapter-kit";
-import type { ComputerMode } from "@zeyluna/contracts";
-import { browserProfilePathForScreen } from "@zeyluna/core/node/desktop-runtime";
-import { parseScreenLeaseId } from "@zeyluna/core/node/screen-lease";
-import type { PrismaClient } from "@zeyluna/db";
-import { assertLeaseHeld, LeaseHeldError, withLease } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { WorkspaceTooLargeError } from "@rakazo/adapter-kit";
+import type { ComputerMode } from "@rakazo/contracts";
+import { browserProfilePathForScreen } from "@rakazo/core/node/desktop-runtime";
+import { parseScreenLeaseId } from "@rakazo/core/node/screen-lease";
+import type { PrismaClient } from "@rakazo/db";
+import { assertLeaseHeld, LeaseHeldError, withLease } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { createStagingDirectory, LocalAgentHomeStore } from "../storage/home.js";
 import { ObjectAgentHomeStore } from "../storage/home-object-store.js";
 import { RemoteDiskAgentHomeStore } from "../storage/home-remote-disk.js";

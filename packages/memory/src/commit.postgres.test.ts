@@ -1,7 +1,7 @@
-import type { AdapterContext, MemoryCommitRequest } from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
-import { asSystem, createDb, runAsSystem } from "@zeyluna/db";
+import type { AdapterContext, MemoryCommitRequest } from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
+import { asSystem, createDb, runAsSystem } from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MarkdownMemoryStore } from "./index.js";
 

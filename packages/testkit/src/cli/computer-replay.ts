@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadRootEnv } from "@zeyluna/core/node/load-root-env";
+import { loadRootEnv } from "@rakazo/core/node/load-root-env";
 
 /** Offline by default. Only explicit --live --record loads a model key for a manual capture. */
 async function main() {
@@ -11,7 +11,6 @@ async function main() {
   const imageArg = process.argv.slice(2).find((arg) => arg.startsWith("--image="));
   const subnetArg = process.argv.slice(2).find((arg) => arg.startsWith("--subnet="));
   const recordArg = process.argv.slice(2).find((arg) => arg.startsWith("--record="));
-  const screenshotArg = process.argv.slice(2).find((arg) => arg.startsWith("--screenshot="));
   const live = process.argv.includes("--live");
   if (Boolean(recordArg) !== live || recordArg === "--record=") {
     throw new Error("A paid recording requires both --live and --record=<new-fixture.json>");
@@ -23,14 +22,13 @@ async function main() {
         !arg.startsWith("--image=") &&
         !arg.startsWith("--subnet=") &&
         !arg.startsWith("--record=") &&
-        !arg.startsWith("--screenshot=") &&
         arg !== "--live",
     );
   if (unknown.length)
     throw new Error(
-      "Usage: computer-replay.ts [--image=zeyluna/computer:local] [--subnet=unused-private-CIDR] [--live --record=new-fixture.json] [--screenshot=computer.png]",
+      "Usage: computer-replay.ts [--image=rakazo/computer:local] [--subnet=unused-private-CIDR] [--live --record=new-fixture.json]",
     );
-  const image = imageArg?.slice("--image=".length) || "zeyluna/computer:local";
+  const image = imageArg?.slice("--image=".length) || "rakazo/computer:local";
   let captureKey: string | undefined;
   if (live) {
     loadRootEnv();
@@ -38,7 +36,7 @@ async function main() {
     if (!captureKey) throw new Error("OPENROUTER_API_KEY is required for a live recording");
   }
   execFileSync("docker", ["image", "inspect", image], { stdio: "ignore" });
-  const directory = await mkdtemp(path.join(tmpdir(), "zeyluna-computer-replay-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "rakazo-computer-replay-"));
   // Retain only local process/Docker discovery settings. In particular, do not
   // inherit provider, telemetry, proxy credentials, or the maintainer's data dir.
   const env: NodeJS.ProcessEnv = {};
@@ -58,20 +56,13 @@ async function main() {
   Object.assign(env, {
     RUN_COMPUTER_REPLAY_DOCKER: "1",
     DATA_DIR: path.join(directory, "data"),
-    ZEYLUNA_COMPUTER_IMAGE: image,
+    RAKAZO_COMPUTER_IMAGE: image,
     SANDBOX_SUPERVISOR_TOKEN: "computer-replay-fixture-token-32chars",
     SANDBOX_SCREEN_NETWORK: "published",
     SANDBOX_SCREEN_HOST: "127.0.0.1",
     SANDBOX_CONTROL_VIA_LOOPBACK: "true",
     LOG_LEVEL: "off",
     ...(subnetArg ? { COMPUTER_REPLAY_SUBNET: subnetArg.slice("--subnet=".length) } : {}),
-    ...(screenshotArg
-      ? {
-          COMPUTER_REPLAY_SCREENSHOT_OUTPUT: path.resolve(
-            screenshotArg.slice("--screenshot=".length),
-          ),
-        }
-      : {}),
     ...(recordArg
       ? {
           COMPUTER_RECORD_OUTPUT: path.resolve(recordArg.slice("--record=".length)),

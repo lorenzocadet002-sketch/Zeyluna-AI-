@@ -1,4 +1,4 @@
-import type { Routine, RoutineEmailSenders } from "@zeyluna/contracts";
+import type { Routine, RoutineEmailSenders } from "@rakazo/contracts";
 import {
   DAY_MS,
   isEndOfZonedDay,

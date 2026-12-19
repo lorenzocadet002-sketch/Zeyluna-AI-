@@ -1,13 +1,12 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { DeviceActionId, DeviceActionResult } from "@zeyluna/contracts";
-import { APP_USAGE_TODAY } from "@zeyluna/contracts";
+import type { DeviceActionId, DeviceActionResult } from "@rakazo/contracts";
+import { APP_USAGE_TODAY } from "@rakazo/contracts";
 
 export const PHONE_UNAVAILABLE = {
   error: "That phone is not paired, or the user turned this off on it. Tell the user.",
 };
 export const NOT_STARTED = {
   error:
-    "The phone did not pick up the request in time. Zeyluna AI must be open on it; ask the user to open it and try again.",
+    "The phone did not pick up the request in time. Rakazo must be open on it; ask the user to open it and try again.",
 };
 export const NO_ANSWER = { error: "The phone started but did not answer in time. Try again." };
 
@@ -21,7 +20,7 @@ export function deviceToolResult<A extends DeviceActionId>(
       if (result.status === "permission_required")
         return {
           error:
-            "Usage access is off on that phone. Ask the user to allow it from Zeyluna AI's settings on the phone.",
+            "Usage access is off on that phone. Ask the user to allow it from Rakazo's settings on the phone.",
         };
       if (result.status === "unavailable")
         return { error: "The phone could not read its app usage just now." };

@@ -1,8 +1,8 @@
-import type { AdapterContext, GeneratedMedia, MediaSourceImage } from "@zeyluna/adapter-kit";
-import { MediaGenerationError } from "@zeyluna/adapter-kit";
-import { ATTACHMENT_MAX_BASE64_LENGTH, ATTACHMENT_MAX_BYTES } from "@zeyluna/contracts";
-import { deadlineSignal, ResponseTooLargeError } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging";
+import type { AdapterContext, GeneratedMedia, MediaSourceImage } from "@rakazo/adapter-kit";
+import { MediaGenerationError } from "@rakazo/adapter-kit";
+import { ATTACHMENT_MAX_BASE64_LENGTH, ATTACHMENT_MAX_BYTES } from "@rakazo/contracts";
+import { deadlineSignal, ResponseTooLargeError } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging";
 import { z } from "zod";
 import type { ResolveHostname } from "../web/web-ssrf.js";
 import { fetchSafeWebBytes, readBodyCapped } from "../web/web-ssrf.js";
@@ -178,6 +178,22 @@ async function download(
       error instanceof ResponseTooLargeError ? "output_limit" : "provider_failure",
     );
   }
+}
+
+/** Decodes a base64 image string, checks its bytes and format, and validates attachment limits. */
+export function decodeGeneratedImage(raw: string, costMicros?: number): GeneratedMedia {
+  const bytes = decodeImage(raw);
+  // The format is read from the bytes: servers differ in what they return and how they label it.
+  const mimeType = detectImageMimeType(bytes);
+  if (!mimeType || !GENERATED_IMAGE_MIME_TYPES.has(mimeType))
+    throw new MediaGenerationError("provider_failure");
+  const output = {
+    bytes,
+    mimeType,
+    ...(costMicros === undefined ? {} : { costMicros }),
+  } as GeneratedMedia;
+  validateGeneratedMedia(output, "image");
+  return output;
 }
 
 function decodeImage(raw: string): Uint8Array {

@@ -1,6 +1,6 @@
 import { getHeapStatistics } from "node:v8";
-import { deferred } from "@zeyluna/core/test-async";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+import { deferred } from "@rakazo/core/test-async";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import type * as GraphileWorker from "graphile-worker";
 import type { Runner } from "graphile-worker";
 import type { Pool } from "pg";
@@ -292,7 +292,7 @@ describe("GraphileJobWorkerHost stop", () => {
     const writeLanded = deferred();
     run.mockResolvedValueOnce(mockRunner(() => writeLanded.promise.then(() => undefined)).runner);
     const sink = createTestSink();
-    installLogger(createLogger({ service: "zeyluna-worker", sinks: [sink] }));
+    installLogger(createLogger({ service: "rakazo-worker", sinks: [sink] }));
     const host = new GraphileJobWorkerHost({} as Pool, {
       concurrency: 1,
       idleStopTimeoutMs: IDLE_MS,
@@ -310,7 +310,7 @@ describe("GraphileJobWorkerHost stop", () => {
     } finally {
       writeLanded.resolve();
       await host.stop();
-      installLogger(createLogger({ service: "zeyluna-worker", level: "off", sinks: [] }));
+      installLogger(createLogger({ service: "rakazo-worker", level: "off", sinks: [] }));
     }
   });
 

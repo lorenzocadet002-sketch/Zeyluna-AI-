@@ -2,16 +2,16 @@ import * as z from "zod";
 
 /** Which native app starts an MCP sign-in. Omitted for a browser. */
 export const McpOAuthClientKindSchema = z.enum(["mobile", "exact", "desktop"]).optional();
-export type McpOAuthClientKind = z.infer<typeof McpOAuthClientKindSchema>;
+type McpOAuthClientKind = z.infer<typeof McpOAuthClientKindSchema>;
 
 /** The app can read the code from a loopback redirect itself, as the desktop app's sign-in
  * window does, so a server that registers only loopback redirects can still be signed in to. */
 export const McpCapturesLoopbackSchema = z.boolean().optional();
 
-export const MOBILE_MCP_OAUTH_CALLBACK_URL = "zeyluna://mcp-oauth";
+export const MOBILE_MCP_OAUTH_CALLBACK_URL = "rakazo://mcp-oauth";
 export const MOBILE_MCP_OAUTH_STATE_PREFIX = "mobile-";
 export const DESKTOP_MCP_OAUTH_STATE_PREFIX = "desktop-";
-const EXACT_MCP_OAUTH_CALLBACK_URL = "zeyluna-exact://mcp-oauth";
+const EXACT_MCP_OAUTH_CALLBACK_URL = "rakazo-exact://mcp-oauth";
 const EXACT_MCP_OAUTH_STATE_PREFIX = "exact-";
 
 const appReturns = {

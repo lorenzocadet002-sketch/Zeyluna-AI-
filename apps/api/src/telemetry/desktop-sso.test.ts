@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import { CLIENT_BUILD_HEADER, DESKTOP_SSO_EVENT_PATH, MOBILE_APP_HEADER } from "@zeyluna/contracts";
-import { createLogger, createTestSink } from "@zeyluna/logging";
-import { requestLogging } from "@zeyluna/logging/hono";
+import { CLIENT_BUILD_HEADER, DESKTOP_SSO_EVENT_PATH, MOBILE_APP_HEADER } from "@rakazo/contracts";
+import { createLogger, createTestSink } from "@rakazo/logging";
+import { requestLogging } from "@rakazo/logging/hono";
 import { Hono } from "hono";
 import { expect, it, vi } from "vitest";
 import { clientSurfaceLogging } from "../http/client-build.js";
@@ -10,7 +9,7 @@ import { desktopSsoRoutes } from "./desktop-sso.js";
 it("records anonymous desktop stages with the installed version even when serving a newer web build", async () => {
   const sink = createTestSink();
   const app = new Hono();
-  app.use("*", requestLogging(createLogger({ service: "zeyluna-api", sinks: [sink] })));
+  app.use("*", requestLogging(createLogger({ service: "rakazo-api", sinks: [sink] })));
   app.use("*", clientSurfaceLogging());
   app.route("/", desktopSsoRoutes());
   const post = (data: object) =>
@@ -19,7 +18,7 @@ it("records anonymous desktop stages with the installed version even when servin
       headers: {
         "content-type": "application/json",
         "user-agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Zeyluna AI/0.28.1 Chrome/148 Electron/45.2.3",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Rakazo/0.28.1 Chrome/148 Electron/45.2.3",
         [CLIENT_BUILD_HEADER]: "web/20261213000100",
       },
       body: JSON.stringify(data),
@@ -48,7 +47,7 @@ it("records anonymous desktop stages with the installed version even when servin
 it("distinguishes the native version from a mobile bundle and falls back to web builds in browsers", async () => {
   const sink = createTestSink();
   const app = new Hono();
-  app.use("*", requestLogging(createLogger({ service: "zeyluna-api", sinks: [sink] })));
+  app.use("*", requestLogging(createLogger({ service: "rakazo-api", sinks: [sink] })));
   app.use("*", clientSurfaceLogging());
   app.get("/", (c) => c.body(null, 204));
   await app.request("/", {
@@ -77,7 +76,7 @@ it("distinguishes the native version from a mobile bundle and falls back to web 
   for (const version of ["0.2.0-beta.1", "unknown"]) {
     await app.request("/", {
       headers: {
-        "user-agent": `Zeyluna AI/${version} Electron/45.2.3`,
+        "user-agent": `Rakazo/${version} Electron/45.2.3`,
         [CLIENT_BUILD_HEADER]: "web/20261213000100",
       },
     });

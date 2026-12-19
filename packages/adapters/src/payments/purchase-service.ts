@@ -8,18 +8,18 @@ import type {
   PurchaseCredentialKind,
   PurchaseSnapshot,
   PurchaseStatus,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   PaymentWalletDisconnected,
   PaymentWalletRequestRejected,
   purchasePollJob,
-} from "@zeyluna/adapter-kit";
-import type { PurchaseCardField } from "@zeyluna/contracts";
-import { PurchaseIdInput, PurchaseRequestInput } from "@zeyluna/contracts";
-import { deadlineSignal, withAbort } from "@zeyluna/core";
-import type { Purchase } from "@zeyluna/db";
-import { recordPayment, releasePayment } from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import type { PurchaseCardField } from "@rakazo/contracts";
+import { PurchaseIdInput, PurchaseRequestInput } from "@rakazo/contracts";
+import { deadlineSignal, withAbort } from "@rakazo/core";
+import type { Purchase } from "@rakazo/db";
+import { recordPayment, releasePayment } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { releaseUnpaidPurchase, spendingRefusalError } from "../billing/spending-gate.js";
 import { cardRedactionForms } from "../secrets/bot-secrets.js";
 import {

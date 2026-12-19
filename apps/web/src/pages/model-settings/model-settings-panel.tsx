@@ -1,8 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQueryClient } from "@tanstack/react-query";
-import type { ModelCredential, ModelSettings } from "@zeyluna/contracts";
-import { MAX_MODEL_CONTEXT_WINDOW, MAX_MODEL_MAX_TOKENS } from "@zeyluna/contracts";
-import type { ModelSettingsFields as Fields } from "@zeyluna/core";
+import type { ModelCredential, ModelSettings } from "@rakazo/contracts";
+import { MAX_MODEL_CONTEXT_WINDOW, MAX_MODEL_MAX_TOKENS } from "@rakazo/contracts";
+import type { ModelSettingsFields as Fields } from "@rakazo/core";
 import {
   credentialModelSettings,
   modelCapabilitiesConfigurable,
@@ -12,10 +11,11 @@ import {
   modelSettingsFields,
   modelSettingsRequest,
   modelSettingsThinkingLevels,
-} from "@zeyluna/core";
-import { writeSaved } from "@zeyluna/core/query";
-import { thinkingLevelLabel } from "@zeyluna/i18n/thinking-level";
-import { Button, FormActions, ModelSettingsFields, toast } from "@zeyluna/ui-web";
+} from "@rakazo/core";
+import { writeSaved } from "@rakazo/core/query";
+import { thinkingLevelLabel } from "@rakazo/i18n/thinking-level";
+import { Button, FormActions, ModelSettingsFields, toast } from "@rakazo/ui-web";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Notice } from "../../components/Notice";
 import type { ModelCatalogEntry } from "../../lib/models/model-auth";
@@ -33,7 +33,7 @@ export function ModelSettingsPanel({
 }) {
   const { t } = useLingui();
   const provider = credential.provider;
-  const thinkingLevels = modelSettingsThinkingLevels(credential, entry);
+  const thinkingLevels = modelSettingsThinkingLevels(credential, entry, modelId);
   const own = credentialModelSettings(credential, modelId);
   const saved = modelSettingsFields(own, entry, {
     level: modelDefaultThinkingLevel(credential, modelId),

@@ -1,9 +1,9 @@
 import { constants } from "node:fs";
 import { lstat, open } from "node:fs/promises";
 import path from "node:path";
-import type { WorkspaceExportLimits } from "@zeyluna/adapter-kit";
-import { shellQuote } from "@zeyluna/core/node/desktop-runtime";
-import { bestEffort } from "@zeyluna/logging";
+import type { WorkspaceExportLimits } from "@rakazo/adapter-kit";
+import { shellQuote } from "@rakazo/core/node/desktop-runtime";
+import { bestEffort } from "@rakazo/logging";
 
 const GIB = 1024 ** 3;
 /** Saved homes are read back within `DEFAULT_HOME_ARCHIVE_LIMITS`, so a save cannot exceed it. */

@@ -1,16 +1,16 @@
 import type { Server } from "node:http";
-import { createIngressProvider, ingressPort, unwrapEnvFromKeyManager } from "@zeyluna/adapters";
-import { deadlineSignal } from "@zeyluna/core";
-import { loadRootEnv } from "@zeyluna/core/node/load-root-env";
-import { stopOnShutdownSignals } from "@zeyluna/core/node/shutdown-signals";
+import { createIngressProvider, ingressPort, unwrapEnvFromKeyManager } from "@rakazo/adapters";
+import { deadlineSignal } from "@rakazo/core";
+import { loadRootEnv } from "@rakazo/core/node/load-root-env";
+import { stopOnShutdownSignals } from "@rakazo/core/node/shutdown-signals";
 
 loadRootEnv();
 await unwrapEnvFromKeyManager();
 
 import { serve } from "@hono/node-server";
-import { bestEffort, SERVICE_NAMES } from "@zeyluna/logging";
-import { createRootLogger } from "@zeyluna/logging/axiom";
-import { watchEventLoopStalls } from "@zeyluna/logging/event-loop";
+import { bestEffort, SERVICE_NAMES } from "@rakazo/logging";
+import { createRootLogger } from "@rakazo/logging/axiom";
+import { watchEventLoopStalls } from "@rakazo/logging/event-loop";
 import { createApp } from "./app.js";
 import { loadEnv } from "./env.js";
 import { RUN_DRAIN_SIGNAL, trackConnections } from "./http/drain.js";
@@ -55,21 +55,28 @@ try {
     void bestEffort("publish inbound routes", ingress.publish(upstream, deadlineSignal(30_000)));
   }
 
+  const deployDrain = new AbortController();
   let stopped: Promise<void> | undefined;
   const shutdown = (letRunsFinish: boolean) => {
     // Stopping at once claims no new run, even while ordinary requests finish. One without
     // letRunsFinish that arrives while the runs are draining ends the drain at once.
     if (stopped) {
-      if (!letRunsFinish) void stop();
+      if (!letRunsFinish) {
+        deployDrain.abort();
+        void stop();
+      }
       return stopped;
     }
     stopStallWatch();
     stopped = (async () => {
-      const connectionsClosed = Promise.all([drain(20_000), drainIngress?.(20_000)]).then(
-        () => undefined,
-      );
+      const connectionsClosed = Promise.all([
+        drain(20_000, letRunsFinish ? deployDrain.signal : undefined),
+        drainIngress?.(20_000),
+      ]).then(() => undefined);
       await stop({ letRunsFinish, connectionsClosed });
       await logger.flush({ timeoutMs: 2_000 });
+      // A stalled cache operation can still own a pool socket after the shutdown deadline.
+      process.exit();
     })();
     return stopped;
   };

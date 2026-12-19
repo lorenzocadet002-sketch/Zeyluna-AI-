@@ -8,14 +8,14 @@ import {
   MessagingDelivery,
   ScriptedAgentRuntime,
   SendBlueEmulator,
-} from "@zeyluna/adapters";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { PrismaClient } from "@rakazo/db";
 import {
   createThreadEvents,
   createThreadMessage,
   formatMessagingLinkCode,
   issueMessagingLinkCode,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { asSystem } from "../system-db.js";
 
@@ -103,8 +103,8 @@ describeMessaging("messaging surface journeys", () => {
   };
 
   beforeAll(async () => {
-    dataDir = mkdtempSync(path.join(tmpdir(), "zeyluna-messaging-"));
-    const { createApp } = await import("@zeyluna/api/app");
+    dataDir = mkdtempSync(path.join(tmpdir(), "rakazo-messaging-"));
+    const { createApp } = await import("@rakazo/api/app");
     const handles = await createApp({
       databaseUrl: process.env.DATABASE_URL!,
       dataDir,
@@ -552,8 +552,13 @@ describeMessaging("messaging surface journeys", () => {
       waitForDatabase(async () =>
         prisma.run.findFirst({ where: { botId: identity.botId, status: "running" } }),
       );
-    const confirmations = () =>
-      prisma.messagingOutbound.count({ where: { identityId: identity.id, body: note } });
+    const confirmations = async () =>
+      (
+        await prisma.messagingOutbound.findMany({
+          where: { identityId: identity.id },
+          select: { body: true },
+        })
+      ).filter((row) => row.body === note).length;
     const notes = async () =>
       (await prisma.message.findMany({ where: { threadId: thread.id, role: "system" } })).filter(
         (message: { blocks: unknown }) => JSON.stringify(message.blocks).includes(note),
@@ -743,7 +748,7 @@ describeMessaging("messaging surface journeys", () => {
       content: "legacy path",
       handle: `legacy-dm-${stamp}`,
     });
-    const res = await app.request("https://zeyluna.test/api/v1/phone/webhook", {
+    const res = await app.request("https://rakazo.test/api/v1/phone/webhook", {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -760,7 +765,7 @@ describeMessaging("messaging surface journeys", () => {
     const stranger = uniqueNumber();
     // A mistaken parser that unwraps `data` would treat this as a message and
     // provision. The SendBlue inbound shape is flat; nested envelopes are ignored.
-    const res = await app.request("https://zeyluna.test/api/v1/phone/webhook", {
+    const res = await app.request("https://rakazo.test/api/v1/phone/webhook", {
       method: "POST",
       headers: {
         "content-type": "application/json",

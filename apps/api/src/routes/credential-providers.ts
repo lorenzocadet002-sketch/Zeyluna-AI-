@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { StoredCatalog, StoredConnection } from "@zeyluna/adapters";
+import type { StoredCatalog, StoredConnection } from "@rakazo/adapters";
 import {
   canonicalProviderOrigin,
   catalogKind,
@@ -24,22 +24,22 @@ import {
   refreshProviderLogins,
   saveConnection,
   storeBotSecret,
-} from "@zeyluna/adapters";
+} from "@rakazo/adapters";
 import type {
   Actor,
   CredentialProviderConnection,
   ExternalLoginReference,
   ProviderLogin,
   SettingsScope,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   BotSecretAuth,
   CREDENTIAL_PROVIDER_LIMIT,
   encodeExternalLoginReference,
-} from "@zeyluna/contracts";
-import { ClientError } from "@zeyluna/core";
-import { recordSecurityEvent } from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
+import { recordSecurityEvent } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import { requireIdentityConfirmation } from "../auth/identity-confirmation.js";
 import type { RouterContext } from "./context.js";
 

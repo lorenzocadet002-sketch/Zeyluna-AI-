@@ -1,21 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { MessagingSurface } from "@zeyluna/adapter-kit";
-import {
-  messagingReplyJobKey,
-  messagingSendJobKey,
-  RetryJobLaterError,
-} from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
+import type { MessagingSurface } from "@rakazo/adapter-kit";
+import { messagingReplyJobKey, messagingSendJobKey, RetryJobLaterError } from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
 import {
   asSystem,
   createDb,
   createPool,
+  migrateContent,
   provisionMessagingIdentity,
   runAsSystem,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import type { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { GraphileJobPublisher } from "../runs/wakeups/wakeup.js";
@@ -45,6 +42,9 @@ describePostgres("chat delivery with Graphile backup jobs (PostgreSQL)", () => {
     db = createDb(url!);
     owner = createPool(ownerUrl!);
     system = asSystem(db.prisma);
+    await runAsSystem("activate outbound encryption", () =>
+      migrateContent(db.prisma, { mode: "encrypt" }),
+    );
     jobs = new GraphileJobPublisher(db.pool);
     const provisioned = await runAsSystem("delivery fixture", () =>
       provisionMessagingIdentity(db.prisma, { provider: "telegram", address }),
@@ -538,9 +538,11 @@ describePostgres("chat delivery with Graphile backup jobs (PostgreSQL)", () => {
       delivery(messaging).deliverRun(run.id),
     ]);
     expect(sent).toEqual(["only once"]);
-    expect(await system.messagingOutbound.count({ where: { identityId, body: "only once" } })).toBe(
-      1,
-    );
+    expect(
+      (
+        await system.messagingOutbound.findMany({ where: { identityId }, select: { body: true } })
+      ).filter((row) => row.body === "only once"),
+    ).toHaveLength(1);
   });
   it("waits behind a message the previous release claimed under the same lock, never beside it", async () => {
     const target = lane();

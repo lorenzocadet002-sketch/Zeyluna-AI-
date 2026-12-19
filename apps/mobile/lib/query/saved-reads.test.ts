@@ -1,6 +1,6 @@
+import { deferred, flush } from "@rakazo/core/test-async";
 import type { FetchQueryOptions, QueryObserverOptions } from "@tanstack/react-query";
 import { QueryObserver } from "@tanstack/react-query";
-import { deferred, flush } from "@zeyluna/core/test-async";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { accountRpcQuery, formRead, queryClient, resetRpcQueries, rpcQuery } from "./query";
 import {

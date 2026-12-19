@@ -1,15 +1,14 @@
-# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
-appId: com.zeyluna.app
+appId: com.rakazo.app
 name: Onboarding pre-checkout
 ---
 - runFlow: ../subflows/launch-app.yaml
 - runFlow:
     when:
-      visible: "Sign in to Zeyluna AI"
+      visible: "Sign in to Rakazo"
     commands:
       - tapOn: "Sign up"
 - extendedWaitUntil:
-    visible: "Sign up for Zeyluna AI"
+    visible: "Sign up for Rakazo"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
@@ -18,14 +17,14 @@ name: Onboarding pre-checkout
 # Sign in as the freshly created un-onboarded account (bypasses email OTP verification).
 - tapOn: "Sign in"
 - extendedWaitUntil:
-    visible: "Sign in to Zeyluna AI"
+    visible: "Sign in to Rakazo"
     timeout: 15000
 - tapOn: "Email"
-- inputText: ${ZEYLUNA_ONBOARDING_EMAIL}
-- tapOn: "Sign in to Zeyluna AI"
+- inputText: ${RAKAZO_ONBOARDING_EMAIL}
+- tapOn: "Sign in to Rakazo"
 - tapOn: "Password"
-- inputText: ${ZEYLUNA_ONBOARDING_PASSWORD}
-- tapOn: "Sign in to Zeyluna AI"
+- inputText: ${RAKAZO_ONBOARDING_PASSWORD}
+- tapOn: "Sign in to Rakazo"
 - tapOn: "Sign in"
 - tapOn:
     text: "Not Now"
@@ -64,7 +63,7 @@ name: Onboarding pre-checkout
 
 # One-question-per-screen survey
 - extendedWaitUntil:
-    visible: "How will you use Zeyluna AI\\?"
+    visible: "How will you use Rakazo\\?"
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 2000
@@ -88,7 +87,7 @@ name: Onboarding pre-checkout
 - tapOn: "Continue"
 
 - extendedWaitUntil:
-    visible: "What do you most want Zeyluna AI to help with\\?"
+    visible: "What do you most want Rakazo to help with\\?"
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 2000

@@ -1,12 +1,12 @@
 import { ph, t } from "@lingui/core/macro";
-import type { MessageBlock } from "@zeyluna/contracts";
+import type { MessageBlock } from "@rakazo/contracts";
 import {
   isApprovalAccepted,
   isSettledApprovalBlock,
   selectedAskActionLabel,
   settledApprovalTitle,
-} from "@zeyluna/core";
-import { fontWeight, typeScale } from "@zeyluna/ui-tokens";
+} from "@rakazo/core";
+import { fontWeight, typeScale } from "@rakazo/ui-tokens";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { allowsSpace } from "../../lib/cards/ask-action-label";

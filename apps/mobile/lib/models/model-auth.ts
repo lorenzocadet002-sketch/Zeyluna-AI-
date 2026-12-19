@@ -1,8 +1,8 @@
-import type { ModelOAuthBegin } from "@zeyluna/contracts";
-import { waitForModelOAuthCompletion } from "@zeyluna/core";
+import type { ModelOAuthBegin } from "@rakazo/contracts";
+import { waitForModelOAuthCompletion } from "@rakazo/core";
 import { rpc } from "../api/api";
 
-export { cancelModelOAuthAttempt, finishModelOAuthAttempt } from "@zeyluna/core";
+export { cancelModelOAuthAttempt, finishModelOAuthAttempt } from "@rakazo/core";
 
 /** Polls with the caller's calls, which go to the Space that began the sign-in. */
 export async function waitForModelOAuth(

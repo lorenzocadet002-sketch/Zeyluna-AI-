@@ -8,7 +8,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import type { ReactNode } from "react";
 
 /**

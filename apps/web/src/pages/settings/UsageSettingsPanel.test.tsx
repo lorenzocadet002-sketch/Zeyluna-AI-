@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 
 import { i18n } from "@lingui/core";
+import type { UsageBreakdown, UsageDateRange } from "@rakazo/contracts";
+import { deferred, flush } from "@rakazo/core/test-async";
+import type * as UiWeb from "@rakazo/ui-web";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { UsageBreakdown, UsageDateRange } from "@zeyluna/contracts";
-import { deferred, flush } from "@zeyluna/core/test-async";
-import type * as UiWeb from "@zeyluna/ui-web";
 import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type * as QueryModule from "../../lib/query/query";
 
-vi.mock("@zeyluna/ui-web", async (importOriginal) => ({
+vi.mock("@rakazo/ui-web", async (importOriginal) => ({
   Field: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   FieldLabel: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
   OptionSelect: (await importOriginal<typeof UiWeb>()).OptionSelect,
@@ -335,15 +335,31 @@ it("does not show the previous selection's numbers while the next one loads", as
   }
 });
 
-it("marks a token total that leaves out calls with no count", async () => {
+it("marks every figure that leaves out calls which did not report it", async () => {
   const panel = await renderPanel();
   try {
-    breakdown.fetch.mockImplementation(async (input: Input) => {
+    const caption = "+ means some calls did not report this figure.";
+    expect(panel.container.textContent).not.toContain(caption);
+    breakdown.fetch.mockImplementation(async (input: Input): Promise<UsageBreakdown> => {
       const usage = usageFor(input);
-      return { ...usage, totals: { ...usage.totals, tokensPartial: true } };
+      return {
+        ...usage,
+        totals: { ...usage.totals, partial: ["totalTokens", "costUsd"] },
+        models: usage.models.map((row) => ({ ...row, partial: ["inputTokens", "cachedTokens"] })),
+        overTime: usage.overTime.map((row) => ({ ...row, partial: ["totalTokens"] })),
+      };
     });
     await panel.pick("Today");
-    expect(panel.totals()).toEqual(["3", "467+", "$0.04"]);
+    expect(panel.totals()).toEqual(["3", "467+", "$0.04+"]);
+    expect(
+      [...panel.container.querySelectorAll("tbody td")].slice(1).map((cell) => cell.textContent),
+    ).toEqual(["3", "399+", "250+", "1", "$0.04"]);
+    expect(
+      panel.container
+        .querySelector('[data-testid="usage-bars"] button')
+        ?.getAttribute("aria-label"),
+    ).toBe("Nov 10: 400+ tokens, $0.04");
+    expect(panel.container.textContent).toContain(caption);
   } finally {
     await panel.unmount();
   }

@@ -1,5 +1,5 @@
-import type { ThreadMessage } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { ThreadMessage } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { chatExportFileName, chatMarkdown, exportChat } from "./chat-export.js";
 

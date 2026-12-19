@@ -1,9 +1,8 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Security
 
 ## Reporting vulnerabilities
 
-Email **security@Zeyluna AI** only. Do not open public GitHub issues for security bugs.
+Email **security@rakazo.com** only. Do not open public GitHub issues for security bugs.
 
 Please include:
 
@@ -15,12 +14,12 @@ We will acknowledge your report and work on a fix. Please do not file a public i
 
 ## Other contact
 
-- General support: **support@Zeyluna AI**
-- Maintainer: **elie@Zeyluna AI**
+- General support: **support@rakazo.com**
+- Maintainer: **elie@rakazo.com**
 
 ## Scope
 
-This policy covers the Zeyluna AI self-hosted product in **this repository**.
+This policy covers the Rakazo self-hosted product in **this repository**.
 
 Out of scope:
 

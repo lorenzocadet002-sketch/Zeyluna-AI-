@@ -1,10 +1,10 @@
-import type { TransactionalEmailProvider } from "@zeyluna/adapter-kit";
-import { EmailRecipientRejectedError } from "@zeyluna/adapter-kit";
-import type { RemoteDiskAgentHomeStore } from "@zeyluna/adapters";
-import { sandboxKindsWhere } from "@zeyluna/adapters";
-import type { HomeDeletionReason } from "@zeyluna/auth";
-import { emailLocale, homeDeletionEmail } from "@zeyluna/auth";
-import type { PrismaClient } from "@zeyluna/db";
+import type { TransactionalEmailProvider } from "@rakazo/adapter-kit";
+import { EmailRecipientRejectedError } from "@rakazo/adapter-kit";
+import type { RemoteDiskAgentHomeStore } from "@rakazo/adapters";
+import { sandboxKindsWhere } from "@rakazo/adapters";
+import type { HomeDeletionReason } from "@rakazo/auth";
+import { emailLocale, homeDeletionEmail } from "@rakazo/auth";
+import type { PrismaClient } from "@rakazo/db";
 import {
   assertLeaseHeld,
   hasModelAccess,
@@ -13,8 +13,8 @@ import {
   Prisma,
   runAsSystem,
   withLease,
-} from "@zeyluna/db";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { bestEffort, getLogger } from "@rakazo/logging";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PLAN_ENDED_DAYS = 30;
@@ -75,7 +75,7 @@ const candidate = {
   kind: { notIn: sandboxKindsWhere((capabilities) => capabilities.storedHomeIsBackup) },
 } satisfies Prisma.ComputerWhereInput;
 
-interface HomeRetentionDeps {
+export interface HomeRetentionDeps {
   prisma: PrismaClient;
   email: TransactionalEmailProvider;
   appUrl: string;

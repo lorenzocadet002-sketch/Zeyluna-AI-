@@ -1,4 +1,4 @@
-import { connectionCleanupJob } from "@zeyluna/adapter-kit";
+import { connectionCleanupJob } from "@rakazo/adapter-kit";
 import {
   CONNECTION_CLEANUP_BACKUP_MS,
   connectionProviderWhere,
@@ -8,10 +8,10 @@ import {
   providerScopeKey,
   readHostedSignIn,
   retryConnectionCleanup,
-} from "@zeyluna/adapters";
-import type { HeldLease } from "@zeyluna/db";
-import { assertLeaseHeld } from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/adapters";
+import type { HeldLease } from "@rakazo/db";
+import { assertLeaseHeld } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import type { RouterDeps } from "../router.js";
 
 export async function cleanOrganizationConnections(

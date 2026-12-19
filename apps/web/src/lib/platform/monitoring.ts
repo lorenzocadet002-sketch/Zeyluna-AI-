@@ -1,17 +1,16 @@
 // Import just the classifier: monitoring loads before the app, ahead of the full core barrel.
-
-import type * as SentryReact from "@sentry/react";
 import {
   isAbandonedRequest,
   isConnectionFailure,
   isServerUnreachable,
-} from "@zeyluna/core/user-error";
-import type { ClientOperation, MonitoringConfig } from "@zeyluna/logging/monitoring";
+} from "@rakazo/core/user-error";
+import type { ClientOperation, MonitoringConfig } from "@rakazo/logging/monitoring";
 import {
   createClientErrorReporter,
   isMonitoringUserId,
   sanitizeMonitoringEvent,
-} from "@zeyluna/logging/monitoring";
+} from "@rakazo/logging/monitoring";
+import type * as SentryReact from "@sentry/react";
 import type { ErrorInfo } from "react";
 import { desktopBridge } from "./desktop";
 import { importChunk, isChunkLoadMessage, recoveringByReload } from "./preload-recovery";

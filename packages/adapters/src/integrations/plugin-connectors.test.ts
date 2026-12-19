@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CURATED_SKILL_PACKS } from "@zeyluna/core";
+import { CURATED_SKILL_PACKS } from "@rakazo/core";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { BUILTIN_AGENT_SKILLS } from "../tools/builtin-skills.prompt.js";
@@ -1192,7 +1192,7 @@ describe("example plugins", () => {
 
 describe("bundled curated skill packs", () => {
   const bundled = CURATED_SKILL_PACKS.filter((entry) =>
-    entry.source.startsWith("zeyluna://skills/"),
+    entry.source.startsWith("rakazo://skills/"),
   );
 
   it("previews every bundled pack offline and enforces SHA pins", async () => {
@@ -1218,7 +1218,7 @@ describe("bundled curated skill packs", () => {
       ).rejects.toThrow("Plugin commit SHA did not match the requested pin");
     }
     await expect(
-      previewPluginInstall({ source: "zeyluna://skills/does-not-exist", fetcher }),
+      previewPluginInstall({ source: "rakazo://skills/does-not-exist", fetcher }),
     ).rejects.toThrow('Unknown bundled skill pack "does-not-exist"');
   });
 });

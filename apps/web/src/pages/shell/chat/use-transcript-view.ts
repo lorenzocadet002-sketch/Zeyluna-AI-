@@ -1,4 +1,4 @@
-import type { Bot, Group, ThreadSnapshot } from "@zeyluna/contracts";
+import type { Bot, Group, ThreadSnapshot } from "@rakazo/contracts";
 import {
   activeThreadRuns,
   answerableAskMessageIds,
@@ -6,9 +6,10 @@ import {
   foldPeerReplies,
   isActive,
   isRunWorking,
+  shownBotThreadId,
   workingRoutineName,
-} from "@zeyluna/core";
-import type { GroupAvatarMember } from "@zeyluna/ui-web";
+} from "@rakazo/core";
+import type { GroupAvatarMember } from "@rakazo/ui-web";
 import { useCallback, useMemo } from "react";
 import type { ArtifactTarget } from "../../../lib/pages/artifact-open";
 import { FALLBACK_BOT_COLOR } from "./chat-shared";
@@ -97,6 +98,9 @@ export function useTranscriptView({
   );
   return {
     activeSnapshot,
+    shownThreadId: inGroup
+      ? activeSnapshot?.threadId
+      : shownBotThreadId(active?.id, activeSnapshot, active?.threadId),
     transcript,
     artifactTarget,
     composerRunning: currentRuns.some((run) => isActive(run.status)),

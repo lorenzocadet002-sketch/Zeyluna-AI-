@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { get } from "node:http";
 import { createServer, Server } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -75,7 +74,7 @@ describe("system browser authentication", () => {
     await openBrowserAuth(authorization.href, options);
     const response = await fetch(`${callback}?error=access_denied&state=test-state`);
     expect(response.status).toBe(200);
-    expect(await response.text()).toBe("You can close this tab and return to Zeyluna AI.");
+    expect(await response.text()).toBe("You can close this tab and return to Rakazo.");
     expect(options.onCallback).not.toHaveBeenCalled();
     expect(options.onClose).toHaveBeenCalledOnce();
     await expect(fetch(`${callback}?code=x&state=test-state`)).rejects.toThrow();

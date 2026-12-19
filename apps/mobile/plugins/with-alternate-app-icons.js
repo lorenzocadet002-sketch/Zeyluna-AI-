@@ -60,7 +60,7 @@ async function writeIconSets(assetCatalog, projectRoot) {
     fs.mkdirSync(directory, { recursive: true });
     for (const image of images) {
       const { source } = await generateImageAsync(
-        { projectRoot, cacheType: "zeyluna-app-icons" },
+        { projectRoot, cacheType: "rakazo-app-icons" },
         {
           src: path.join(ICONS, `${icon}.png`),
           width: image.pixels,

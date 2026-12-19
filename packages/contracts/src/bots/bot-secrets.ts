@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { z } from "zod";
 import { isCloudMetadataHost, isPrivateNetworkHost } from "../clients/network-host.js";
 import { Id } from "../ids.js";
@@ -128,12 +127,12 @@ const RESERVED_COMMAND_VARIABLE_NAMES = new Set([
   "SSH_ASKPASS",
   "SSH_ASKPASS_REQUIRE",
 ]);
-// Whole families a single variable name cannot enumerate: dynamic-loader injection, Zeyluna AI's own
+// Whole families a single variable name cannot enumerate: dynamic-loader injection, Rakazo's own
 // namespace, git's config file set, and npm's configuration overrides.
 const RESERVED_COMMAND_VARIABLE_PREFIXES = [
   "LD_",
   "DYLD_",
-  "ZEYLUNA_",
+  "RAKAZO_",
   "GIT_CONFIG_",
   "NPM_CONFIG_",
 ];
@@ -858,6 +857,11 @@ export const SecretHttpRequest = z
     contentType: z
       .enum(["application/json", "application/x-www-form-urlencoded", "text/plain"])
       .default("application/json"),
+    /** Characters of the response text to skip, to read on after a cut response. */
+    offset: z.number().int().min(0).max(5_000_000).default(0),
+    maxChars: z.number().int().min(100).max(10_000).default(8_000),
+    /** A file on the bot's computer to write the whole redacted body to, instead of returning it. */
+    saveTo: z.string().min(1).max(1024).optional(),
   })
   .refine(
     (request) => request.body === undefined || !["GET", "HEAD"].includes(request.method),

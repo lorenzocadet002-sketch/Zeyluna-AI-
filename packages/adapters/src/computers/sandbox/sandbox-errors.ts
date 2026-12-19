@@ -1,4 +1,4 @@
-import { ClientError } from "@zeyluna/core";
+import { ClientError } from "@rakazo/core";
 
 function hasCause(error: unknown, matches: (current: Error) => boolean): boolean {
   for (let current: unknown = error; current instanceof Error; current = current.cause) {

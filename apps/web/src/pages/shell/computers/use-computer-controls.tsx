@@ -1,16 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@zeyluna/chat-ui/hooks";
-import type { Bot, ComputerReleaseReason, Me, Run, ThreadSnapshot } from "@zeyluna/contracts";
-import { COMPUTER_BUSY_ERROR, isComputerAllowanceUsed } from "@zeyluna/contracts";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
+import type { Bot, ComputerReleaseReason, Me, Run, ThreadSnapshot } from "@rakazo/contracts";
+import { COMPUTER_BUSY_ERROR, isComputerAllowanceUsed } from "@rakazo/contracts";
 import {
   COMPUTER_CONTROL_HEARTBEAT_MS,
   COMPUTER_HEARTBEAT_MS,
   errorCode,
   isRetryableError,
   newClientId,
-} from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging/best-effort";
-import { Button, Spinner } from "@zeyluna/ui-web";
+} from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
+import { Button, Spinner } from "@rakazo/ui-web";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ComputerMaintenanceActions } from "../../../components/computers/ComputerMaintenanceActions";

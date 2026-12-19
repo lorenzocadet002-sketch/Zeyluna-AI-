@@ -1,7 +1,7 @@
-import type { AgentRunRequest, AgentRuntimeEvent } from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
-import type { AppendEventInput, Prisma } from "@zeyluna/db";
-import { appendEventInTransaction } from "@zeyluna/db";
+import type { AgentRunRequest, AgentRuntimeEvent } from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
+import type { AppendEventInput, Prisma } from "@rakazo/db";
+import { appendEventInTransaction } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import type { RemoteConnectorDependencies } from "../../integrations/installed-connectors.js";
 import { InstalledConnectorProvider } from "../../integrations/installed-connectors.js";
@@ -154,7 +154,13 @@ async function executorHarness(server: ReturnType<typeof statefulMcpServer>) {
   });
   const events: AppendEventInput[] = [];
   const prisma = {
-    space: { findUnique: vi.fn(async () => null), findFirst: vi.fn(async () => null) },
+    space: {
+      findUniqueOrThrow: async () => ({
+        organization: { allowPersonalMcp: true, allowCustomApis: true },
+      }),
+      findUnique: vi.fn(async () => null),
+      findFirst: vi.fn(async () => null),
+    },
     spaceMember: { findUnique: vi.fn(async () => ({ id: "member-1" })) },
     user: { findUnique: vi.fn(async () => null) },
     run: {

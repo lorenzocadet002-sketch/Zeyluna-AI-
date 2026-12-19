@@ -1,6 +1,6 @@
-import { botMessageContext } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { loadMessageAuthors, storedMessageBlocks } from "@zeyluna/db";
+import { botMessageContext } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { loadMessageAuthors, storedMessageBlocks } from "@rakazo/db";
 
 /** What the model reads for the person of a personal space: never their real name. */
 export const USER_SPEAKER = "User";

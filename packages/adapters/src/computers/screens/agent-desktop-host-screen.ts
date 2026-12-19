@@ -1,15 +1,18 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { execFile } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { getDefaultEnvironment } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { pollUntil } from "@zeyluna/core/retry";
+import { pollUntil } from "@rakazo/core/retry";
 import type { HostScreen, HostScreenAction, HostScreenObservation } from "./host-screen.js";
 import {
   actThenObserve,
   boundedHostScreenTree,
+  checkLiveWindow,
+  checkScreenSnapshot,
   HOST_SCREEN_MAX_ELEMENTS,
   HOST_SCREEN_MAX_IMAGE_DIMENSION,
   HostScreenError,
+  LIVE_SCREEN_READ_MS,
+  screenSnapshot,
   windowsScreenActionError,
 } from "./host-screen.js";
 
@@ -214,9 +217,13 @@ export function createAgentDesktopHostScreen(options: AgentDesktopHostScreenOpti
     );
   }
 
-  async function target(query: string, signal: AbortSignal): Promise<Target> {
+  async function target(query: string, signal: AbortSignal, selectedPid?: number): Promise<Target> {
     const windows = await listWindows(query, signal);
     let matching = named(windows, query);
+    if (selectedPid) {
+      matching = matching.filter((w) => w.pid === selectedPid);
+      if (!matching.length) throw notOpen(windows, query);
+    }
     if (!matching.length) {
       // Windows launches only programs it can find by bare name, like notepad.
       const launched = await call(query, ["launch", "--", query], signal).catch((error) => {
@@ -226,7 +233,7 @@ export function createAgentDesktopHostScreen(options: AgentDesktopHostScreenOpti
       matching = await windowsWithin(query, LAUNCH_WAIT_MS, signal);
     }
     if (matching.some((window) => window.pid === options.selfPid))
-      throw new HostScreenError("Zeyluna AI can't use its own window.");
+      throw new HostScreenError("Rakazo can't use its own window.");
     const usable = matching.filter(
       (window) => window.accessible !== false && window.visible !== false,
     );
@@ -239,11 +246,13 @@ export function createAgentDesktopHostScreen(options: AgentDesktopHostScreenOpti
           ? `${name} is minimized. Ask the user to restore its window, then try again.`
           : `${name} is open but shows no window. Ask the user to open one, then try again.`,
       );
+    if (selectedPid) checkLiveWindow(name, window.title);
     return { name, windowId: window.id, ...(window.title ? { title: window.title } : {}) };
   }
 
-  async function rows(found: Target, signal: AbortSignal, query?: string) {
-    const scope = ["--window-id", found.windowId, "--timeout-ms", OBSERVE_TIMEOUT_MS];
+  async function rows(found: Target, signal: AbortSignal, live: boolean, query?: string) {
+    const timeout = live && query ? String(LIVE_SCREEN_READ_MS) : OBSERVE_TIMEOUT_MS;
+    const scope = ["--window-id", found.windowId, "--timeout-ms", timeout];
     const snapshotArgs = ["snapshot", ...scope, "--compact", "--max-depth", "40"];
     const read = (args: string[]) =>
       call(found.name, args, signal) as Promise<AgentDesktopRows | null>;
@@ -309,7 +318,8 @@ export function createAgentDesktopHostScreen(options: AgentDesktopHostScreenOpti
     if (data?.tree) visit(data.tree, 0);
     for (const match of data?.matches ?? []) visit({ ...match, children: [] }, 0);
     return {
-      tree: boundedHostScreenTree(lines.join("\n"), truncated),
+      snapshot,
+      ...boundedHostScreenTree(lines.join("\n"), truncated),
       title: data?.window?.title || found.title,
     };
   }
@@ -345,15 +355,31 @@ export function createAgentDesktopHostScreen(options: AgentDesktopHostScreenOpti
     found: Target,
     signal: AbortSignal,
     query?: string,
+    live = false,
   ): Promise<HostScreenObservation> {
-    const [{ tree, title }, image] = await Promise.all([
-      rows(found, signal, query),
+    const [{ tree, treeComplete, title, snapshot }, image] = await Promise.all([
+      rows(found, signal, live, query),
       // The tree is what bots act on; a window that refuses capture still has one.
-      screenshot(found, signal).catch((error) => {
-        if (!(error instanceof HostScreenError)) throw error;
-      }),
+      live
+        ? undefined
+        : screenshot(found, signal).catch((error) => {
+            if (!(error instanceof HostScreenError)) throw error;
+          }),
     ]);
-    return { app: found.name, ...(title ? { title } : {}), tree, ...(image ? { image } : {}) };
+    if (live) checkLiveWindow(found.name, title);
+    return {
+      app: found.name,
+      ...(title ? { title } : {}),
+      tree,
+      ...(live
+        ? {
+            treeComplete: treeComplete && !query,
+            guideWindow: found.title ?? "",
+            snapshot: screenSnapshot(found.windowId, snapshot),
+          }
+        : {}),
+      ...(image ? { image } : {}),
+    };
   }
 
   function ref(found: Target, element: number) {
@@ -362,7 +388,12 @@ export function createAgentDesktopHostScreen(options: AgentDesktopHostScreenOpti
     return `@${snapshot}:e${element}`;
   }
 
-  async function perform(found: Target, action: HostScreenAction, signal: AbortSignal) {
+  async function perform(
+    found: Target,
+    action: HostScreenAction,
+    signal: AbortSignal,
+    live: boolean,
+  ) {
     const run = (...args: string[]) => call(found.name, args, signal);
     switch (action.kind) {
       case "click":
@@ -375,6 +406,7 @@ export function createAgentDesktopHostScreen(options: AgentDesktopHostScreenOpti
         } catch (error) {
           // A pop-up or list takes its choice by name rather than as a value.
           if (
+            live ||
             !(error instanceof AgentDesktopError) ||
             error.code !== "ACTION_NOT_SUPPORTED" ||
             !error.notDelivered
@@ -443,17 +475,29 @@ export function createAgentDesktopHostScreen(options: AgentDesktopHostScreenOpti
 
   return {
     async observe(scope, app, observeOptions) {
-      return observeTarget(await target(app, scope.signal), scope.signal, observeOptions?.query);
+      return observeTarget(
+        await target(app, scope.signal, scope.pid),
+        scope.signal,
+        observeOptions?.query,
+        scope.live,
+      );
     },
     async act(scope, app, actions) {
       const error = windowsScreenActionError(actions);
       if (error) return { completed: 0, error };
+      const live = Boolean(scope.live || scope.snapshot || scope.liveGrant);
       // Find the window again each time: the last action may have closed it or opened another.
       return actThenObserve(
         scope.signal,
         actions,
-        async (action) => perform(await target(app, scope.signal), action, scope.signal),
-        async () => observeTarget(await target(app, scope.signal), scope.signal),
+        async (action) => {
+          const found = await target(app, scope.signal, scope.pid);
+          checkScreenSnapshot(scope, found.windowId, snapshots.get(found.windowId));
+          await perform(found, action, scope.signal, live);
+        },
+        async (signal) =>
+          observeTarget(await target(app, signal, scope.pid), signal, undefined, live),
+        live,
       );
     },
     async close() {
@@ -495,7 +539,7 @@ function refusal(app: string, code: string, message: string | undefined) {
     case "POLICY_DENIED":
       return `Windows won't send that to ${app} without taking over the user's pointer or keyboard. Use click, set, or menu instead.`;
     case "PERM_DENIED":
-      return `Windows doesn't let Zeyluna AI use ${app}, usually because it runs as administrator.`;
+      return `Windows doesn't let Rakazo use ${app}, usually because it runs as administrator.`;
     case "APP_UNRESPONSIVE":
       return `${app} is not responding.`;
     case "TIMEOUT":

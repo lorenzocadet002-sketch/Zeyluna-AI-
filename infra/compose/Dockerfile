@@ -15,10 +15,8 @@ COPY --chmod=755 patches patches
 COPY --chmod=755 apps/api/package.json apps/api/
 COPY --chmod=755 apps/cli/package.json apps/cli/
 COPY --chmod=755 apps/desktop/package.json apps/desktop/
-COPY --chmod=755 apps/exact/package.json apps/exact/
 COPY --chmod=755 apps/mobile/package.json apps/mobile/
 COPY --chmod=755 apps/web/package.json apps/web/
-COPY --chmod=755 apps/zeyluna-skin/package.json apps/zeyluna-skin/
 COPY --chmod=755 apps/worker/package.json apps/worker/
 COPY --chmod=755 apps/www/package.json apps/www/
 COPY --chmod=755 packages/adapter-kit/package.json packages/adapter-kit/
@@ -35,7 +33,6 @@ COPY --chmod=755 packages/page-kit/package.json packages/page-kit/
 COPY --chmod=755 packages/testkit/package.json packages/testkit/
 COPY --chmod=755 packages/ui-tokens/package.json packages/ui-tokens/
 COPY --chmod=755 packages/ui-web/package.json packages/ui-web/
-COPY --chmod=755 infra/sandboxes/protected-browser/package.json infra/sandboxes/protected-browser/
 COPY --chmod=755 infra/sandboxes/supervisor/package.json infra/sandboxes/supervisor/
 COPY --chmod=755 infra/updater/package.json infra/updater/
 # Production dependencies get their own stage, built from the manifests alone, so the runtime's
@@ -44,8 +41,8 @@ COPY --chmod=755 infra/updater/package.json infra/updater/
 FROM manifests AS deps
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm install --frozen-lockfile --prod \
   --store-dir=/pnpm/store --cpu=current --os=current \
-  --filter="@zeyluna/api..." --filter="@zeyluna/worker..." \
-  --filter="@zeyluna/web..." --filter="@zeyluna/skin..." --filter="@zeyluna/sandbox-supervisor..."
+  --filter="@rakazo/api..." --filter="@rakazo/worker..." \
+  --filter="@rakazo/web..." --filter="@rakazo/sandbox-supervisor..."
 
 FROM manifests AS build
 # Only what the image runs (api, worker, web, supervisor) and the root build tools, with
@@ -53,14 +50,14 @@ FROM manifests AS build
 # never run here.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm install --frozen-lockfile \
   --store-dir=/pnpm/store --cpu=current --os=current \
-  --filter=. --filter="@zeyluna/api..." --filter="@zeyluna/worker..." \
-  --filter="@zeyluna/web..." --filter="@zeyluna/skin..." --filter="@zeyluna/sandbox-supervisor..."
+  --filter=. --filter="@rakazo/api..." --filter="@rakazo/worker..." \
+  --filter="@rakazo/web..." --filter="@rakazo/sandbox-supervisor..."
 # Normalize modes: a restrictive host umask (e.g. 077 on hardened hosts) would otherwise
 # leave the copied tree unreadable to USER node at runtime.
 COPY --chmod=755 . .
-RUN pnpm --filter @zeyluna/db generate
-RUN pnpm --filter @zeyluna/api --filter @zeyluna/worker build
-RUN ZEYLUNA_ALLOW_DEV_SECRETS=1 pnpm --filter @zeyluna/web build && pnpm --filter @zeyluna/skin build
+RUN pnpm --filter @rakazo/db generate
+RUN pnpm --filter @rakazo/api --filter @rakazo/worker build
+RUN RAKAZO_ALLOW_DEV_SECRETS=1 pnpm --filter @rakazo/web build
 # Build and test tooling stays here; the runtime takes its dependencies from the deps stage.
 RUN find . -name node_modules -type d -prune -exec rm -rf {} + \
   && rm -rf apps/desktop apps/mobile apps/www docs examples
@@ -95,6 +92,6 @@ ENV GIT_SHA=$GIT_SHA
 EXPOSE 3100 5173 7091
 # The signal on which a replaced API lets its chat turns end before it exits (apps/api/src/http/drain.ts).
 # deploy-main.sh sends it only to an API whose image names one.
-LABEL org.zeyluna.run-drain-signal=SIGUSR2
+LABEL org.rakazo.run-drain-signal=SIGUSR2
 USER node
-CMD ["pnpm", "--filter", "@zeyluna/api", "start"]
+CMD ["pnpm", "--filter", "@rakazo/api", "start"]

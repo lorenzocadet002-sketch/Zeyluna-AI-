@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type {
   ConnectedAccountListParams,
   ConnectedAccountListResponse,
@@ -11,7 +10,7 @@ import type {
 import { collectPages } from "../../../integrations/connector-catalog.js";
 import type { EmulatedGithubRelease } from "../../../routines/release-watch.js";
 import {
-  DEFAULT_ZEYLUNA_EMULATED_RELEASES,
+  DEFAULT_RAKAZO_EMULATED_RELEASES,
   RELEASE_WATCH_GITHUB_TOOL_NAMES,
 } from "../../../routines/release-watch.js";
 import type { ToolkitDirectoryEntry } from "./composio-catalog-cache.js";
@@ -161,7 +160,7 @@ const GITHUB_TOOLS: SessionTools = [
       type: "object",
       properties: {
         owner: { type: "string", description: "Repository owner, e.g. elie222" },
-        repo: { type: "string", description: "Repository name, e.g. zeyluna" },
+        repo: { type: "string", description: "Repository name, e.g. rakazo" },
       },
       required: ["owner", "repo"],
     },
@@ -180,6 +179,15 @@ const GITHUB_TOOLS: SessionTools = [
     },
   ),
 ];
+
+/** The effect tags the real catalog gives these actions. */
+const TOOL_TAGS: Record<string, string[]> = {
+  GMAIL_FETCH_EMAILS: ["readOnlyHint", "openWorldHint"],
+  GMAIL_FETCH_MESSAGE_BY_MESSAGE_ID: ["readOnlyHint", "openWorldHint"],
+  GMAIL_FETCH_MESSAGE_BY_THREAD_ID: ["readOnlyHint", "openWorldHint"],
+  GMAIL_LIST_LABELS: ["readOnlyHint"],
+  GMAIL_SEND_EMAIL: ["openWorldHint"],
+};
 
 function toolsFor(toolkit: string): SessionTools {
   if (toolkit === "GMAIL") return GMAIL_TOOLS;
@@ -216,7 +224,7 @@ export class FakeComposioClient implements ComposioClient {
   failAccountList = false;
   private readonly sessionsById = new Map<string, ComposioSession>();
   private readonly mailboxesByUser = new Map<string, Mailbox>();
-  private githubReleases: EmulatedGithubRelease[] = [...DEFAULT_ZEYLUNA_EMULATED_RELEASES];
+  private githubReleases: EmulatedGithubRelease[] = [...DEFAULT_RAKAZO_EMULATED_RELEASES];
   private nextId = 0;
 
   private readonly directory: readonly ToolkitDirectoryEntry[];
@@ -263,7 +271,16 @@ export class FakeComposioClient implements ComposioClient {
       },
       tools: {
         list: async (query) => {
-          const tools = toolsFor(query.toolkit_slug.toUpperCase());
+          if (query.tool_slugs !== undefined) {
+            const slugs = query.tool_slugs.split(",");
+            return {
+              items: Object.entries(TOOL_TAGS)
+                .filter(([slug]) => slugs.includes(slug))
+                .map(([slug, tags]) => ({ slug, tags })),
+              next_cursor: null,
+            };
+          }
+          const tools = toolsFor((query.toolkit_slug ?? "").toUpperCase());
           const offset = Number(query.cursor ?? 0);
           const end = offset + query.limit;
           return {
@@ -505,7 +522,7 @@ export class FakeComposioClient implements ComposioClient {
 
   private runGithub(tool: string, args: Record<string, unknown>): Record<string, unknown> {
     const owner = String(args.owner ?? args.owner_name ?? "elie222");
-    const repo = String(args.repo ?? args.repository ?? "zeyluna");
+    const repo = String(args.repo ?? args.repository ?? "rakazo");
     const matched = this.githubReleases.filter(
       (release) =>
         release.owner.toLowerCase() === owner.toLowerCase() &&
@@ -708,11 +725,11 @@ function seedMailbox(): Mailbox {
       {
         messageId: "18c5f5d1a2b3c4d5",
         threadId: "18c5f5d1a2b3c4d5",
-        subject: "Welcome to Zeyluna AI",
-        sender: "hello@zeyluna.test",
+        subject: "Welcome to Rakazo",
+        sender: "hello@rakazo.test",
         to: "me@example.test",
         snippet: "Your inbox is ready for agent workflows.",
-        messageText: "Your inbox is ready for agent workflows.\n\n— Zeyluna AI",
+        messageText: "Your inbox is ready for agent workflows.\n\n— Rakazo",
         labelIds: ["INBOX", "UNREAD"],
         internalDate: String(base),
       },

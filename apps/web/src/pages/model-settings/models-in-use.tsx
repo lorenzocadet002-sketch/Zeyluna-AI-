@@ -1,15 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ListedBot, Routine, SettingsScope, ThinkingLevel } from "@zeyluna/contracts";
-import { backupChoiceKey, ROUTINE_MENTION_BATCH_MAX } from "@zeyluna/contracts";
+import type { ListedBot, Routine, SettingsScope, ThinkingLevel } from "@rakazo/contracts";
+import { backupChoiceKey, ROUTINE_MENTION_BATCH_MAX } from "@rakazo/contracts";
 import {
   catalogEntryFor,
   connectedModelChoices,
   credentialForModel,
   modelThinkingLevels,
-} from "@zeyluna/core";
-import { localizeModelEntry } from "@zeyluna/i18n/model-provider";
-import { thinkingLevelLabel } from "@zeyluna/i18n/thinking-level";
+} from "@rakazo/core";
+import { localizeModelEntry } from "@rakazo/i18n/model-provider";
+import { thinkingLevelLabel } from "@rakazo/i18n/thinking-level";
 import {
   Button,
   Disclosure,
@@ -22,8 +21,9 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   Spinner,
-} from "@zeyluna/ui-web";
-import { MoreHorizontal, RefreshCw } from "lucide-react";
+} from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
+import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 import { Notice } from "../../components/Notice";
 import { SettingsGroup } from "../../components/settings/SettingsRows";
@@ -57,7 +57,7 @@ export function ModelsInUse(props: Props) {
       onOpenChange={setOpen}
       summary={
         <span className="text-body text-muted-foreground">
-          <Trans>Configured models</Trans>
+          <Trans>Bot models</Trans>
         </span>
       }
       contentClassName="pt-3"
@@ -69,7 +69,6 @@ export function ModelsInUse(props: Props) {
 
 function ModelsInUseList({ userId, spaceId, scope, ...rest }: Props) {
   const { t } = useLingui();
-  const cache = useQueryClient();
   const spacesQuery = useQuery({
     ...spaceQueries(userId, spaceId).spaces.list.queryOptions({ input: {} }),
     enabled: scope === "account",
@@ -81,32 +80,6 @@ function ModelsInUseList({ userId, spaceId, scope, ...rest }: Props) {
       : [{ id: spaceId, name: "" }];
   return (
     <div>
-      <div className="mb-3 flex justify-end">
-        <Button
-          variant="ghost"
-          size="xs"
-          className="text-muted-foreground"
-          onClick={() => {
-            for (const space of spaces ?? []) {
-              const q = spaceQueries(userId, space.id);
-              for (const queryKey of [
-                q.bots.list.key(),
-                q.me.key(),
-                q.models.role.key({ input: { role: "main" } }),
-                q.models.credentials.key(),
-                q.models.list.key(),
-                q.routines.listForMentions.key(),
-                q.spacePolicy.get.key(),
-              ])
-                void cache.refetchQueries({ queryKey, type: "active" });
-            }
-            if (scope === "account") void spacesQuery.refetch();
-          }}
-        >
-          <RefreshCw aria-hidden />
-          <Trans>Refresh</Trans>
-        </Button>
-      </div>
       {spacesQuery.error ? (
         <Notice tone="error">{errorText(spacesQuery.error, t`Could not load Spaces`)}</Notice>
       ) : !spaces ? (

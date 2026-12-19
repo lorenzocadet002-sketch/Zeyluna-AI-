@@ -1,11 +1,10 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHmac } from "node:crypto";
 import type {
   AdapterContext,
   MessagingInboundEvent,
   MessagingOutboundStatus,
   SecretStore,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import { describe, expect, it, vi } from "vitest";
 import {
   ChatSdkMessagingSurface,
@@ -90,7 +89,7 @@ function inboundPayload(overrides: Record<string, unknown> = {}) {
         is_me: false,
         service: "iMessage",
       },
-      parts: [{ type: "text", value: "Hello Zeyluna AI" }],
+      parts: [{ type: "text", value: "Hello Rakazo" }],
       ...overrides,
     },
   };
@@ -280,7 +279,7 @@ describe("Linq texting webhook intake", () => {
       threadId: "linq:chat-1",
       handle: "linq-msg-1",
       from: "+15551234567",
-      content: "Hello Zeyluna AI",
+      content: "Hello Rakazo",
       transport: "iMessage",
       isDirect: true,
       sentAt: new Date("2026-11-05T09:59:58.000Z"),

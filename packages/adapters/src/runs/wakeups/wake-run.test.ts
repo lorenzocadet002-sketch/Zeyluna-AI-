@@ -1,5 +1,5 @@
-import { runContinueJob } from "@zeyluna/adapter-kit";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+import { runContinueJob } from "@rakazo/adapter-kit";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { wakeRun } from "./wake-run.js";
 

@@ -1,4 +1,4 @@
-import type { AvatarWardrobe, BotAvatarSet } from "@zeyluna/contracts";
+import type { AvatarWardrobe, BotAvatarSet } from "@rakazo/contracts";
 import {
   AVATAR_HATS,
   AVATAR_PROPS,
@@ -7,7 +7,7 @@ import {
   parseBotAvatarValue,
   parseWardrobe,
   wardrobeValue,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import { ellipse, group as g, line, pair, path } from "./avatar-svg.js";
 import { birdArt } from "./bird-art.js";
 import { resolvePersonaColorDef, shippedHash } from "./bot-avatar-colors.js";
@@ -17,23 +17,14 @@ export const avatarPackSamples = [
   wardrobeValue("#1CC3B0", { prop: "coffee", hat: "sprout", outfit: "gardener" }),
   wardrobeValue("#A97EFE", { prop: "record", hat: "headphones", outfit: "dj" }),
 ].map((color, index) => ({ color, identity: `portrait-${index}` }));
-const defaultHats: Partial<Record<AvatarWardrobe["prop"], AvatarWardrobe["hat"]>> = {
-  coffee: "sprout",
-  camera: "flower",
-  rocket: "wizard",
-  record: "headphones",
-  gift: "beanie",
-  globe: "rain",
-};
 const automaticProps = AVATAR_PROPS.filter((prop) => prop !== "none");
 function avatarWardrobe(identity: string, value: string): AvatarWardrobe {
   const saved = parseWardrobe(value);
   if (saved) return saved.wardrobe;
   const seed = shippedHash(identity);
-  const prop = automaticProps[seed % automaticProps.length]!;
   return {
-    prop,
-    hat: defaultHats[prop] ?? "none",
+    prop: "none",
+    hat: "none",
     outfit: BIRD_OUTFITS[seed % BIRD_OUTFITS.length]!,
   };
 }

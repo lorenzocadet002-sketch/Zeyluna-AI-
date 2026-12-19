@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import type { Deferred } from "@zeyluna/core/test-async";
-import { deferred } from "@zeyluna/core/test-async";
+import type { Deferred } from "@rakazo/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import type { ReactNode } from "react";
 import { act, useEffect } from "react";
 import type { Root } from "react-dom/client";
@@ -89,8 +89,13 @@ vi.mock("../api/api", () => ({
   spaceSelectionSeq: () => state.selectionSeq,
   selectedSpaceId: () => state.spaceId,
   currentApiBase: () => state.apiBase,
+  captureApiRequestContext: async () => ({ apiBase: state.apiBase, headers: {} }),
+  rpc: async () => ({ organizations: [] }),
 }));
-vi.mock("../api/session", () => ({ currentSessionGeneration: () => state.generation }));
+vi.mock("../api/session", () => ({
+  currentSessionGeneration: () => state.generation,
+  currentSessionAccountGeneration: () => state.generation,
+}));
 vi.mock("./search", async (importOriginal) => ({
   ...(await importOriginal<typeof Search>()),
   querySpaceSearch: state.search,

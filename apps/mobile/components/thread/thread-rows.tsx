@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { ThreadItem } from "@zeyluna/core";
+import type { ThreadItem } from "@rakazo/core";
 import {
   answerableAskMessageIds,
   continuedSenderMessageIds,
@@ -12,11 +12,12 @@ import {
   timeSeparatorIds,
   unreadDividerMessageId,
   voiceChatHoldsMessage,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import type { ListRenderItemInfo } from "react-native";
 import { StyleSheet, View } from "react-native";
 import type { MobileBot, MobileMessage, MobileSnapshot } from "../../lib/api/mobile-types";
+import { callClock } from "../../lib/calls/call-session";
 import { useUiLocale } from "../../lib/i18n/i18n";
 import type { UserBubble } from "../../lib/messages/user-bubble";
 import { threadHeaderFloats } from "../../lib/thread/scroll/thread-edges";
@@ -344,6 +345,7 @@ export function useThreadRows({
           />
         ) : null}
         <VoiceChatCard
+          callClock={callClock}
           group={item}
           selectedIds={selectedIds}
           onToggleSelection={rowActions.toggleSelection}
@@ -373,6 +375,7 @@ export function useThreadRows({
           />
         ) : null}
         <VoiceChatCard
+          callClock={callClock}
           group={item}
           selectedIds={selectedIds}
           onToggleSelection={rowActions.toggleSelection}

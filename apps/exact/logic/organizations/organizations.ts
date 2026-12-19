@@ -4,8 +4,8 @@ import {
   canManageOrganizationMembers,
   organizationLandingSpaceId,
   organizationOfSpace,
-} from "@zeyluna/core/organizations";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+} from "@rakazo/core/organizations";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import * as z from "zod";
 import type { Result, Sources, Store } from "../../app.contract.d.ts";
 import { invited, KEPT, reply, rpc, serverBase } from "../api/client.ts";
@@ -70,7 +70,7 @@ export const organizationSources: Pick<
         name: member.name || member.email,
         email: member.email,
         initial: initial(member.name || member.email),
-        role: member.role,
+        role: member.guest ? "guest" : member.role,
         manageable: member.manageable,
         roleChangeable: member.roleChangeable,
       })),

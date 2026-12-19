@@ -1,8 +1,7 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans } from "@lingui/react/macro";
 import { ORPCError } from "@orpc/client";
-import type { SpaceInvitePreview } from "@zeyluna/contracts";
-import { Button, cn } from "@zeyluna/ui-web";
+import type { SpaceInvitePreview } from "@rakazo/contracts";
+import { Button, cn } from "@rakazo/ui-web";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { SharedSpaceRules } from "../../components/spaces/SharedSpaceRules";
@@ -104,7 +103,7 @@ export function InvitePage() {
         }}
       >
         <Button type="submit" size="xl" className={submitClass}>
-          {state.kind === "invalid" ? <Trans>Open Zeyluna AI</Trans> : <Trans>Retry</Trans>}
+          {state.kind === "invalid" ? <Trans>Open Rakazo</Trans> : <Trans>Retry</Trans>}
         </Button>
       </AuthFrame>
     );

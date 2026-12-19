@@ -1,11 +1,10 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type {
   JobPublisher,
   MessagingInboundAttachment,
   TeamChatInboundMessage,
-} from "@zeyluna/adapter-kit";
-import { teamChatEngageJob } from "@zeyluna/adapter-kit";
-import type { TeamChat, TranscriptFiles } from "@zeyluna/adapters";
+} from "@rakazo/adapter-kit";
+import { teamChatEngageJob } from "@rakazo/adapter-kit";
+import type { TeamChat, TranscriptFiles } from "@rakazo/adapters";
 import {
   TEAM_CHAT_ENGAGE_BACKUP_MS,
   TEAM_CHAT_ROUTING_MS,
@@ -13,12 +12,12 @@ import {
   teamChatMirrorLeaseKey,
   updateUnderLease,
   voiceTranscriptsFor,
-} from "@zeyluna/adapters";
-import { ATTACHMENT_MAX_COUNT, isAttachmentAudioMimeType } from "@zeyluna/contracts";
-import { deadlineSignal, withAbort } from "@zeyluna/core";
-import type { HeldLease, Prisma, PrismaClient } from "@zeyluna/db";
-import { isUniqueViolation, LeaseHeldError, spacePaused, withLease } from "@zeyluna/db";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapters";
+import { ATTACHMENT_MAX_COUNT, isAttachmentAudioMimeType } from "@rakazo/contracts";
+import { deadlineSignal, withAbort } from "@rakazo/core";
+import type { HeldLease, Prisma, PrismaClient } from "@rakazo/db";
+import { isUniqueViolation, LeaseHeldError, spacePaused, withLease } from "@rakazo/db";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import type { InboundAttachmentStore, InboundVoiceTranscriber } from "./inbound-attachments.js";
 import {
   storeInboundAttachments,
@@ -26,6 +25,19 @@ import {
   VOICE_TRANSCRIBE_BUDGET_MS,
 } from "./inbound-attachments.js";
 import type { MessagingReceipts } from "./messaging-receipts.js";
+
+function messageFields(externalConversationId: string, message: TeamChatInboundMessage) {
+  return {
+    externalConversationId,
+    providerEventId: message.eventId,
+    kind: message.kind,
+    senderId: message.senderId,
+    senderName: message.senderName,
+    senderIsBot: message.senderIsBot ?? false,
+    content: message.content,
+    replyThreadId: message.replyThreadId,
+  };
+}
 
 export interface TeamChatBridgeDeps {
   prisma: PrismaClient;
@@ -74,7 +86,7 @@ export type TeamChatInboundTarget = {
 
 /**
  * One workspace's team chat for one bot, as seen by the API process its webhooks reach. Each
- * message is recorded with the job that backs it up, mirrored into the bot's Zeyluna AI thread, and
+ * message is recorded with the job that backs it up, mirrored into the bot's Rakazo thread, and
  * answered at once: a direct message or mention starts its agent run here, an ambient one waits
  * for its conversation's scheduled decision, and a deferred one goes to routine routing first.
  */
@@ -300,14 +312,7 @@ export class TeamChatBridge {
             })
           : await tx.externalMessage.create({
               data: {
-                externalConversationId: conversation.id,
-                providerEventId: message.eventId,
-                kind: message.kind,
-                senderId: message.senderId,
-                senderName: message.senderName,
-                senderIsBot: message.senderIsBot ?? false,
-                content: message.content,
-                replyThreadId: message.replyThreadId,
+                ...messageFields(conversation.id, message),
                 status,
               },
             });
@@ -456,30 +461,28 @@ export class TeamChatBridge {
     if (!first) return;
     const conversation = await this.upsertConversation(first);
     const fileLimits = newestFirstFileLimits(messages, ATTACHMENT_MAX_COUNT);
+    // A concurrent live delivery wins its row. Read the whole batch back in one query, then
+    // mirror it in provider order, including any earlier attempt that stopped before mirroring.
+    await this.deps.prisma.externalMessage.createMany({
+      skipDuplicates: true,
+      data: messages.map((message) => ({
+        ...messageFields(conversation.id, message),
+        status: "ignored",
+        engagementReason: "thread_history",
+        judgedAt: new Date(),
+      })),
+    });
+    const rows = await this.deps.prisma.externalMessage.findMany({
+      where: {
+        externalConversationId: conversation.id,
+        providerEventId: { in: messages.map((message) => message.eventId) },
+      },
+    });
+    const byEvent = new Map(rows.map((row) => [row.providerEventId, row]));
     for (const [index, message] of messages.entries()) {
-      const recorded = await this.deps.prisma.externalMessage.upsert({
-        where: {
-          externalConversationId_providerEventId: {
-            externalConversationId: conversation.id,
-            providerEventId: message.eventId,
-          },
-        },
-        create: {
-          externalConversationId: conversation.id,
-          providerEventId: message.eventId,
-          kind: message.kind,
-          senderId: message.senderId,
-          senderName: message.senderName,
-          senderIsBot: message.senderIsBot ?? false,
-          content: message.content,
-          replyThreadId: message.replyThreadId,
-          status: "ignored",
-          engagementReason: "thread_history",
-          judgedAt: new Date(),
-        },
-        update: {},
-      });
-      if (recorded.threadMessageId) continue;
+      const recorded = byEvent.get(message.eventId);
+      if (!recorded || recorded.threadMessageId) continue;
+      byEvent.delete(message.eventId);
       const files = await this.storeFiles(recorded.id, conversation, message.attachments ?? [], {
         limit: fileLimits[index],
         downloadDeadline,
@@ -544,7 +547,7 @@ export class TeamChatBridge {
       conversation.spaceId !== target.spaceId ||
       !conversation.thread
     ) {
-      throw new Error("Team chat conversation belongs to a different Zeyluna AI target");
+      throw new Error("Team chat conversation belongs to a different Rakazo target");
     }
     return { ...conversation, thread: conversation.thread };
   }

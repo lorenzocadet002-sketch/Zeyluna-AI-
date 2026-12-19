@@ -4,11 +4,11 @@ import type {
   MessagingInstallationStore,
   MessagingInstallProvider,
   SecretStore,
-} from "@zeyluna/adapter-kit";
-import { MessagingInstallRefusedError } from "@zeyluna/adapter-kit";
-import type { Actor, MessagingInstallationSummary } from "@zeyluna/contracts";
-import type { Prisma, PrismaClient } from "@zeyluna/db";
-import { IsolationError, isUniqueViolation, runAsSystem } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import { MessagingInstallRefusedError } from "@rakazo/adapter-kit";
+import type { Actor, MessagingInstallationSummary } from "@rakazo/contracts";
+import type { Prisma, PrismaClient } from "@rakazo/db";
+import { IsolationError, isUniqueViolation, runAsSystem } from "@rakazo/db";
 import { credentialDigest } from "../secrets/credential-digest.js";
 import type { SecretCleanup, SecretCleanupDeps } from "../secrets/secret-cleanup.js";
 import {

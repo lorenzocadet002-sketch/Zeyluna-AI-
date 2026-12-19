@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { describe, expect, it } from "vitest";
 import { recallAttendance } from "./recall-meeting.js";
 
@@ -36,13 +35,13 @@ describe("recall attendance", () => {
 
   it("drops only the bot's seat when a person shares its name", () => {
     const result = recallAttendance(
-      [person(1, "Atlas · Zeyluna AI"), person(2, "Atlas · Zeyluna AI"), person(3, "Sam")],
+      [person(1, "Atlas · Rakazo"), person(2, "Atlas · Rakazo"), person(3, "Sam")],
       [join(1, 0), join(3, 1), join(2, 30)],
-      "Atlas · Zeyluna AI",
+      "Atlas · Rakazo",
     );
     expect(result.attendees).toEqual([
       { name: "Sam", intervals: [{ joinedMs: 1_000 }] },
-      { name: "Atlas · Zeyluna AI", intervals: [{ joinedMs: 30_000 }] },
+      { name: "Atlas · Rakazo", intervals: [{ joinedMs: 30_000 }] },
     ]);
   });
 

@@ -1,11 +1,11 @@
-import type { UserDeviceSummary } from "@zeyluna/contracts";
+import type { UserDeviceSummary } from "@rakazo/contracts";
 import { z } from "zod";
 import type { HostComputerRequest } from "./host-computer-protocol.js";
 import { hostComputerRequest } from "./host-computer-protocol.js";
 
 export const userDeviceRevokeReason = z.enum(["session-ended"]);
 /** Carries the revoke reason on a refused connection, which has no message to put it in. */
-export const USER_DEVICE_REVOKED_HEADER = "x-zeyluna-device-revoked";
+export const USER_DEVICE_REVOKED_HEADER = "x-rakazo-device-revoked";
 export type UserDeviceRevokeReason = z.infer<typeof userDeviceRevokeReason>;
 
 export const userDeviceServerMessage = z.discriminatedUnion("type", [
@@ -41,8 +41,8 @@ export interface UserDeviceGateway {
   connected(userId: string, deviceId?: string): Promise<UserDevice | null>;
   /** Paired, allowed computers, including connection status and the omitted-id binding. */
   list(userId: string): Promise<UserComputerSummary[]>;
-  /** When the oldest device still paired was paired, connected or not; null when none is. */
-  pairedSince(userId: string): Promise<Date | null>;
+  /** Start of the selected pairing, or the oldest current pairing when the id is omitted. */
+  pairedSince(userId: string, deviceId?: string): Promise<Date | null>;
   /**
    * Streams HostComputerFrame values for one request. Throws when the device is offline,
    * revoked, or disconnects mid-request; a command is never retried after a lost response.

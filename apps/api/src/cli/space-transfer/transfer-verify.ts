@@ -1,7 +1,7 @@
-import type { AdapterContext, ArtifactStore, SecretStore } from "@zeyluna/adapter-kit";
-import { openVaultValue } from "@zeyluna/adapters";
-import type { ContentKeyRing, Pool, PrismaClient } from "@zeyluna/db";
-import { contentEncryptionStatus } from "@zeyluna/db";
+import type { AdapterContext, ArtifactStore, SecretStore } from "@rakazo/adapter-kit";
+import { openVaultValue } from "@rakazo/adapters";
+import type { ContentKeyRing, Pool, PrismaClient } from "@rakazo/db";
+import { contentEncryptionStatus } from "@rakazo/db";
 import { readCatalog, resolveScope, selectRows } from "./transfer-selection.js";
 
 const SAMPLE = 20;
@@ -64,6 +64,23 @@ export async function verifyTransfer(input: {
           where: { thread: inSpaces },
           take: SAMPLE,
           select: { blocks: true, toolHistory: true },
+        })
+      ).length,
+  );
+  await check(
+    "team chat",
+    async () =>
+      (
+        await prisma.externalMessage.findMany({
+          where: { externalConversation: inSpaces },
+          take: SAMPLE,
+          select: {
+            externalConversation: { select: { id: true } },
+            content: true,
+            batchContext: true,
+            engagementReason: true,
+            voiceTranscripts: true,
+          },
         })
       ).length,
   );

@@ -1,6 +1,6 @@
-import { BACKGROUND_HELPER_TRIGGER, isTerminal } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { expireComputerExecutionLeases, isPrivateBot, memberComputerScopeKey } from "@zeyluna/db";
+import { BACKGROUND_HELPER_TRIGGER, isTerminal } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { expireComputerExecutionLeases, isPrivateBot, memberComputerScopeKey } from "@rakazo/db";
 import { EXECUTION_LEASE_MS } from "../../computers/computer-lifecycle.js";
 
 type RecoveryRun = {

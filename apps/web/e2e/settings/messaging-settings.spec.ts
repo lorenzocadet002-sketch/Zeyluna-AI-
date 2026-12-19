@@ -168,12 +168,12 @@ test("messaging settings show linked chat apps, channels, connections, and team 
 
   const stamp = Date.now();
   const userName = `Messenger ${stamp}`;
-  await signup(page, `messaging-${stamp}@zeyluna.test`, "password12", userName);
+  await signup(page, `messaging-${stamp}@rakazo.test`, "password12", userName);
   await completeOnboarding(page);
   // A second Space with its own bot: chat apps link to the bots of every Space.
   const work = await rpc<{ id: string }>(page, "spaces/create", { name: "Work" });
   const lead = await page.request.post("/rpc/bots/create", {
-    headers: { "x-zeyluna-space-id": work.id },
+    headers: { "x-rakazo-space-id": work.id },
     data: {
       json: { name: "Lead", title: "", description: "", instructions: "", notifyOnFinish: false },
     },
@@ -266,6 +266,7 @@ test("Slack setup asks which bot answers, then opens workspace authorization", a
       fixture({
         enabled: true,
         providers: ["slack"],
+        setupApps: ["Microsoft Teams", "Telegram"],
         identities: [],
         openSignup: false,
       }),
@@ -299,7 +300,7 @@ test("Slack setup asks which bot answers, then opens workspace authorization", a
   });
   const stamp = Date.now();
   const name = `Slack setup ${stamp}`;
-  await signup(page, `slack-setup-${stamp}@zeyluna.test`, "password12", name);
+  await signup(page, `slack-setup-${stamp}@rakazo.test`, "password12", name);
   await completeOnboarding(page);
   // A second bot in the Space: connecting asks which one answers in the workspace.
   const scout = await rpc<{ id: string }>(page, "bots/create", {
@@ -325,6 +326,7 @@ test("Slack setup asks which bot answers, then opens workspace authorization", a
   ).toHaveCount(0);
   await expect(settings.getByText("Slack workspace", { exact: true })).toHaveCount(0);
   await expect(settings.getByRole("button", { name: "Link DMs", exact: true })).toHaveCount(0);
+  await expect(settings.getByRole("link", { name: "Self-hosted setup" })).toBeVisible();
   await captureScreenshot(page, testInfo, "messaging-connect-slack");
   await connect.click();
   const scoutOption = page.getByRole("menuitem", { name: /^Scout/ });

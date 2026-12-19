@@ -11,13 +11,14 @@ import type {
   SandboxProvider,
   SecretStore,
   TransactionalEmailProvider,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import type {
   CloudAgentConnection,
   CodexLiveCatalog,
   ComputerSignInClient,
   ConnectorRegistry,
   createPageRevisions,
+  DeploymentMessagingSettings,
   EncryptedSecretStore,
   Experiments,
   FaviconResolver,
@@ -33,6 +34,7 @@ import type {
   MessagingInstallations,
   PersonalCliHostCheck,
   PersonalCliProber,
+  PersonalLinqInstallations,
   PhoneCallService,
   PiOAuthLogins,
   PlanLimitsReader,
@@ -48,11 +50,11 @@ import type {
   UserDeviceGateway,
   verifyModelServesAgents,
   WorkActivities,
-} from "@zeyluna/adapters";
-import { computerProviderRegistry, computerSignInClient } from "@zeyluna/adapters";
-import type { Auth } from "@zeyluna/auth";
-import type { LabFeature, ModelCredential, NavLink } from "@zeyluna/contracts";
-import type { BoardEvents, PrismaClient, ThreadEvents } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import { computerProviderRegistry, computerSignInClient } from "@rakazo/adapters";
+import type { Auth } from "@rakazo/auth";
+import type { LabFeature, ModelCredential, NavLink } from "@rakazo/contracts";
+import type { BoardEvents, PrismaClient, ThreadEvents } from "@rakazo/db";
 import type { BillingService } from "./billing/billing.js";
 import type { CreditCode } from "./billing/credit-codes.js";
 import { apiKeysRoutes } from "./bot-access/api-key-routes.js";
@@ -174,6 +176,9 @@ export interface RouterDeps {
   artifacts: ArtifactStore;
   dataDir: string;
   messagingInstallations?: MessagingInstallations;
+  deploymentMessagingSettings?: DeploymentMessagingSettings;
+  personalLinq?: PersonalLinqInstallations;
+  messagingWebhookOrigin?: string;
   /** Sends replies to the chat apps people message from; absent without one. */
   messagingDelivery?: MessagingDelivery;
   messaging?: {
@@ -189,6 +194,8 @@ export interface RouterDeps {
   /** Present only when the deployment bills; self-hosted installs leave it unset. */
   billing?: BillingService;
   email?: TransactionalEmailProvider;
+  /** Sends mail from bots' own addresses; unset when this server has no bot email delivery. */
+  botEmail?: TransactionalEmailProvider;
   onEmailError?: (error: unknown) => void;
   speechSummary?: VoiceDeps["speechSummary"];
   env: {
@@ -203,6 +210,8 @@ export interface RouterDeps {
     /** Labs features this deployment turns on for every account. */
     deploymentLabs?: LabFeature[];
     phoneCallsEnabled?: boolean;
+    /** Desktop apps can get notifications while closed. */
+    desktopPushEnabled?: boolean;
     phoneCallRingSeconds?: number;
     maxUploadSizeBytes?: number;
     maxAttachmentsPerMessage?: number;
@@ -288,6 +297,7 @@ export function routerEnv(env: AppEnv): RouterDeps["env"] {
     deploymentLabs: env.deploymentLabs,
     deploymentVoice: env.deploymentVoice,
     phoneCallsEnabled: env.phoneCallsEnabled,
+    desktopPushEnabled: Boolean(env.apnsVoip),
     phoneCallRingSeconds: env.phoneCallRingSeconds,
     navLinks: env.navLinks,
     adminEmails: env.adminEmails,

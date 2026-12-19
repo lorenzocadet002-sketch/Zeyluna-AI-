@@ -1,6 +1,6 @@
 import { i18n } from "@lingui/core";
-import type { BotAvatarSet } from "@zeyluna/contracts";
-import { BotAvatarSetSchema } from "@zeyluna/contracts";
+import type { BotAvatarSet } from "@rakazo/contracts";
+import { BotAvatarSetSchema } from "@rakazo/contracts";
 import { avatarMessage } from "./avatar-messages.js";
 import { avatarSetRequest } from "./avatar-set-request.prompt.js";
 
@@ -22,6 +22,10 @@ export function avatarPackOptions(
 
 export function avatarLabel(key: string, group?: string) {
   return translated(avatarMessage(key, group));
+}
+
+export function wardrobeSummaryLabel(set: BotAvatarSet) {
+  return avatarLabel(set === "birds" ? "outfit" : "accessories");
 }
 
 export function avatarRequestText() {

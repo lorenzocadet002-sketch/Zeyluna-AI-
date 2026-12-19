@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { t } from "@lingui/core/macro";
 import {
   ANDROID_APK_URL,
@@ -8,13 +7,13 @@ import {
   formatClientBuild,
   IOS_APP_STORE_URL,
   MOBILE_APP_HEADER,
-} from "@zeyluna/contracts";
-import { requestDeadline, withAbort } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging/best-effort";
-import { requireOptionalNativeModule } from "expo-modules-core";
+} from "@rakazo/contracts";
+import { requestDeadline, withAbort } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import * as Updates from "expo-updates";
 import type { AppStateStatus } from "react-native";
 import { Alert, AppState, Linking, Platform } from "react-native";
+import { androidInstallSource } from "../platform/install-source";
 import { configureClientBuild } from "./api";
 
 /** Foreground returns closer together than this reuse the last update check. */
@@ -125,17 +124,14 @@ export async function reloadAppForRecovery(timeoutMs = UPDATE_CHECK_TIMEOUT_MS):
 }
 
 async function androidUpdateUrl(): Promise<string> {
-  const native = requireOptionalNativeModule<{
-    getInstallSource(): Promise<"play" | "apk" | null>;
-  }>("ZeylunaInstallSource");
-  const source = await bestEffort("read Android install source", native?.getInstallSource());
+  const source = await androidInstallSource();
   if (source === "play") return ANDROID_APP_STORE_URL;
   if (source === "apk") return ANDROID_APK_URL;
 
   return new Promise((resolve) => {
     Alert.alert(
       t`Update required`,
-      t`Choose where you installed Zeyluna AI.`,
+      t`Choose where you installed Rakazo.`,
       [
         { text: t`Google Play`, onPress: () => resolve(ANDROID_APP_STORE_URL) },
         { text: t`GitHub APK`, onPress: () => resolve(ANDROID_APK_URL) },

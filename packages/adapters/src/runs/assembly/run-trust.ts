@@ -1,17 +1,17 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { MessageBlock } from "@zeyluna/contracts";
-import type { ActionApprovalRule } from "@zeyluna/core";
+import type { MessageBlock } from "@rakazo/contracts";
+import type { ActionApprovalRule } from "@rakazo/core";
 import {
   BACKGROUND_HELPER_TRIGGER,
   connectorKindFromToolName,
+  containsMeetingTranscript,
   HELPER_RESULT_TRIGGER,
   inboundRoutinePrompts,
   isQuestionAskBlock,
   resolveAskChoice,
   SITE_SENDING_TOOLS,
   siteAlwaysAllowed,
-} from "@zeyluna/core";
-import { sitesInText, urlSite } from "@zeyluna/core/egress";
+} from "@rakazo/core";
+import { sitesInText, urlSite } from "@rakazo/core/egress";
 import {
   findAutoReviewPreference,
   JsonColumnMismatchError,
@@ -20,7 +20,7 @@ import {
   reportJsonColumnOnce,
   storedBatchActions,
   storedMessageBlocks,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { approvalRequestRoute } from "../../approvals/approval-effect.js";
 import {
   REVIEW_OWNER_MESSAGES,
@@ -72,7 +72,7 @@ export function connectorTrustKeys(
   });
 }
 
-/** Approval and trust lookups a run's tool calls share, each loaded at most once. */
+/** A run can cache restrictions, but a new organization policy can revoke a grant mid-run. */
 export function createRunTrustLoaders(
   deps: ExecutorDeps,
   input: {
@@ -111,7 +111,10 @@ export function createRunTrustLoaders(
     approvalRulesPromise ??= listApprovalRules(deps.prisma, {
       userId: run.userId,
       spaceId: run.spaceId,
-    }).then((rules) => rules as ActionApprovalRule[]);
+    }).then((rules) => {
+      if (rules.some((rule) => rule.effect === "always_allow")) approvalRulesPromise = undefined;
+      return rules as ActionApprovalRule[];
+    });
     return approvalRulesPromise;
   };
   // After the run itself changes a rule, later calls in this attempt read the rules again.
@@ -136,10 +139,10 @@ export function createRunTrustLoaders(
     autoReviewPreferencePromise ??= findAutoReviewPreference(deps.prisma, {
       userId: run.userId,
       spaceId: run.spaceId,
-    }).then((row) => ({
-      enabled: row?.enabled ?? true,
-      skipApprovals: row?.skipApprovals ?? false,
-    }));
+    }).then((row) => {
+      if (row?.skipApprovals) autoReviewPreferencePromise = undefined;
+      return row ?? { enabled: true, skipApprovals: false };
+    });
     return autoReviewPreferencePromise;
   };
   const startingOwnerWords = async () => {
@@ -151,7 +154,7 @@ export function createRunTrustLoaders(
           ? ownerChatMessageBlocks
           : undefined;
     if (ownerBlocks) {
-      return ownerBlocks.flatMap((block) => (block.kind === "text" ? [block.text] : [])).join("\n");
+      return ownerText(ownerBlocks);
     }
     // Saved when the routine fired, so a later edit cannot change what this run judges.
     if (run.trigger === "routine") return routineTaskInstructions(taskPrompt);
@@ -187,7 +190,7 @@ export function createRunTrustLoaders(
       ),
     );
   };
-  // The owner's own words for this run: the message they sent (in Zeyluna AI or their own chat app),
+  // The owner's own words for this run: the message they sent (in Rakazo or their own chat app),
   // or the instructions of the routine that started it, then what they typed into its cards. Never a bot, channel or webhook message,
   // or a tool result. These name the sites a run is given, and are all Auto Review sees of a new
   // site's run and of a memory save after outside content.
@@ -210,9 +213,7 @@ export function createRunTrustLoaders(
           message.threadId !== origin?.threadId
         )
           return "";
-        return storedMessageBlocks(message)
-          .flatMap((block) => (block.kind === "text" ? [block.text] : []))
-          .join("\n");
+        return ownerText(storedMessageBlocks(message));
       }
       const started = await startingOwnerWords();
       if (!ownerStartedRun || messagingChannelRun) return started;
@@ -268,9 +269,7 @@ export function createRunTrustLoaders(
         // A message that lost entries may have lost the owner's limits, so the reviewer gets no
         // earlier messages rather than a partial history that reads as permission.
         if (!read.intact) return [];
-        const text = read.blocks
-          .flatMap((block) => (block.kind === "text" ? [block.text] : []))
-          .join("\n");
+        const text = ownerText(read.blocks);
         if (text.trim()) kept.push(text);
         if (kept.length === REVIEW_OWNER_MESSAGES) break;
       }
@@ -373,4 +372,12 @@ export function createRunTrustLoaders(
     loadTrustedConnectors,
     receivedOutsideMessage,
   };
+}
+
+function ownerText(blocks: readonly MessageBlock[]) {
+  return blocks
+    .flatMap((block) =>
+      block.kind === "text" && !containsMeetingTranscript(block.text) ? [block.text] : [],
+    )
+    .join("\n");
 }

@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { Api, Model } from "@earendil-works/pi-ai";
 import { modelProviderDefinition } from "../models/model-provider-registry.js";
 import { antigravityAgent } from "../providers/agent-cli/antigravity/antigravity-agent.js";
@@ -21,7 +20,7 @@ export function connectableAgentClis(): readonly AcpAgentDescriptor[] {
 }
 
 /**
- * What the rest of Zeyluna AI knows about a model an agent CLI runs: only whether it sees images,
+ * What the rest of Rakazo knows about a model an agent CLI runs: only whether it sees images,
  * which the CLI's descriptor says. The CLI keeps its own limits, and its plan pays, so no cost.
  */
 export function agentCliModel(descriptor: AcpAgentDescriptor, id: string): Model<Api> {

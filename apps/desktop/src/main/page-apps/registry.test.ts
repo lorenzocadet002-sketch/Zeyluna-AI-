@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -8,7 +7,7 @@ import { createRegistry, readRegistry } from "./registry.js";
 
 let dir: string;
 beforeEach(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "zeyluna-page-apps-"));
+  dir = await mkdtemp(path.join(tmpdir(), "rakazo-page-apps-"));
 });
 afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
@@ -18,8 +17,8 @@ const app = (appId: string): InstalledPageApp => ({
   appId,
   pageId: "page1",
   title: "Deals",
-  server: "https://zeyluna.example.com",
-  bundlePath: `/Applications/Zeyluna AI Apps/${appId}.app`,
+  server: "https://rakazo.example.com",
+  bundlePath: `/Applications/Rakazo Apps/${appId}.app`,
 });
 
 describe("page app registry", () => {

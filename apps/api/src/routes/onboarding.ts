@@ -1,11 +1,11 @@
 import { ORPCError } from "@orpc/server";
-import type { Actor, Bot } from "@zeyluna/contracts";
+import type { Actor, Bot } from "@rakazo/contracts";
 import {
   signupSurveyAnalyticsText,
   signupSurveyAsksTeamSize,
   signupSurveyPersonProperties,
-} from "@zeyluna/contracts";
-import { assertThreadVisible } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import { assertThreadVisible } from "@rakazo/db";
 import { ensureFirstBot } from "../account/first-bot.js";
 import {
   chooseFocus,
@@ -22,6 +22,7 @@ export function onboardingRoutes(ctx: RouterContext) {
   const { deps, onboardingDeps, repos, authed } = ctx;
   const firstBotDeps = {
     prisma: deps.prisma,
+    experiments: deps.experiments,
     createBot: repos.createBot,
     introduce: (actor: Actor, bot: Bot) => enqueueBotIntroRun(deps, actor, bot),
     promptFocus: (actor: Actor, botId: string) => promptFocus(onboardingDeps, actor, botId),

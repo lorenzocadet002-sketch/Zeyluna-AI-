@@ -1,13 +1,12 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // @vitest-environment jsdom
 
 import "../bots/avatar-animation.test-support";
 import "../composer/composer-disk.test-support";
+import type { AccountSecurity } from "@rakazo/contracts";
+import { deferred, flush } from "@rakazo/core/test-async";
+import { avatarSetRequest } from "@rakazo/i18n/avatar-set-request";
+import { tokensForAppearance } from "@rakazo/ui-tokens";
 import { notifyManager } from "@tanstack/react-query";
-import type { AccountSecurity } from "@zeyluna/contracts";
-import { deferred, flush } from "@zeyluna/core/test-async";
-import { avatarSetRequest } from "@zeyluna/i18n/avatar-set-request";
-import { tokensForAppearance } from "@zeyluna/ui-tokens";
 import * as SecureStore from "expo-secure-store";
 import type { ReactNode } from "react";
 import { act, createElement, useEffect } from "react";
@@ -23,6 +22,7 @@ import type * as Api from "../api/api";
 import { rpc, setSelectedSpace } from "../api/api";
 import type * as ApiServer from "../api/api-server";
 import { recordSavedServer, removeSavedServer } from "../api/saved-servers";
+import { loadParkedAccounts } from "../api/server-sessions";
 import type * as Session from "../api/session";
 import { currentSessionGeneration } from "../api/session";
 import type * as ApiAuth from "../auth/api-auth";
@@ -68,15 +68,18 @@ const { element, account } = vi.hoisted(() => ({
       string,
       unknown
     >,
+    copy: vi.fn(async () => true),
     push: vi.fn(),
     dismissTo: vi.fn(),
     focused: true,
     saveApiBase: vi.fn(),
+    switchAccount: vi.fn(async (..._args: unknown[]) => ({ ok: true }) as const),
     approvals: { mode: "ask", enabled: false, skipApprovals: false, checkerAvailable: true },
     rules: [] as { id: string }[],
     messaging: { enabled: true },
     plans: [] as unknown[],
     billing: {} as Record<string, unknown>,
+    usage: {} as Record<string, unknown>,
   },
 }));
 
@@ -91,6 +94,7 @@ vi.mock("../thread/send/thread-feedback", async (importOriginal) => ({
 vi.mock("../../components/composer/composer-keyboard", () => ({
   supportsComposerHardwareEnter: false,
 }));
+vi.mock("expo-clipboard", () => ({ setStringAsync: account.copy }));
 vi.mock("expo-notifications", () => ({
   getPermissionsAsync: vi.fn(async () => ({ status: "granted" })),
 }));
@@ -296,6 +300,8 @@ vi.mock("../api/api-server", async (importOriginal) => {
     ...original,
     saveApiBase: (...args: Parameters<typeof ApiServer.saveApiBase>) =>
       account.saveApiBase(...args),
+    switchAccount: (...args: Parameters<typeof ApiServer.switchAccount>) =>
+      account.switchAccount(...args),
   };
 });
 vi.mock("../api/api", async (importOriginal) => ({
@@ -316,12 +322,14 @@ vi.mock("../api/api", async (importOriginal) => ({
                 ? account.plans
                 : method === "billing/status"
                   ? account.billing
-                  : {},
+                  : method === "usage/summary"
+                    ? account.usage
+                    : {},
   ),
   captureApiRequestContext: async (spaceId: string | null = "space-1") => ({
     apiBase: "http://127.0.0.1:3100",
     sessionGeneration: currentSessionGeneration(),
-    headers: spaceId ? { "x-zeyluna-space-id": spaceId } : {},
+    headers: spaceId ? { "x-rakazo-space-id": spaceId } : {},
   }),
 }));
 vi.mock("../platform/app-foreground", () => ({ useAppForeground: () => true }));
@@ -473,6 +481,7 @@ beforeEach(() => {
   account.messaging = { enabled: true };
   account.plans = [];
   account.billing = {};
+  account.usage = {};
   haptics.enabled = true;
   storeUpdate.available = false;
   storeReview.url = null;
@@ -489,6 +498,22 @@ afterEach(() => {
   container = undefined;
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+it("copies a standalone admin command only after the operator chooses Copy", async () => {
+  account.me.serverAdminSetup = {
+    role: "unconfigured",
+    standalone: true,
+    needsVerification: false,
+  };
+  const { press } = await renderAccount(General);
+  await press("No server admin configured");
+  expect(account.copy).not.toHaveBeenCalled();
+  const buttons = vi.mocked(Alert.alert).mock.lastCall?.[2];
+  await act(async () => buttons?.find((button) => button.text === "Copy command")?.onPress?.());
+  expect(account.copy).toHaveBeenCalledWith(
+    "sh /run/rakazo-secrets/start node dist/cli/admin.js server-admin grant 'tester@example.test'",
+  );
 });
 
 it("keeps bot style visible when the account has no saved style", async () => {
@@ -722,7 +747,7 @@ it("saves an Original choice even when the saved style is absent", async () => {
 });
 
 it("puts the bot style back and releases it when the save fails", async () => {
-  account.me = { ...account.me, botAvatarSet: "zeyluna" };
+  account.me = { ...account.me, botAvatarSet: "rakazo" };
   const { screen } = await renderAccount(General);
   const { saving } = holdPreferenceSave();
   await act(async () => botStyleButton(screen).click());
@@ -733,7 +758,7 @@ it("puts the bot style back and releases it when the save fails", async () => {
   await act(async () => saving.reject(new Error("offline")));
   await act(flush);
   expect(Alert.alert).toHaveBeenCalledWith("Couldn't update bot style");
-  expect(botStyleButton(screen, "zeyluna").dataset.state).toBe("on");
+  expect(botStyleButton(screen, "rakazo").dataset.state).toBe("on");
   expect(String(botStyleButton(screen).disabled)).toBe("false");
 });
 
@@ -768,7 +793,7 @@ async function renderAccount(Screen: () => ReactNode = Account) {
 
 it("navigates to sign-in while a silent server still owes the sign-out delivery", async () => {
   const actual = await vi.importActual<typeof ApiAuth>("../auth/api-auth");
-  const store = new Map<string, string>([["zeyluna.session_token", "session-token"]]);
+  const store = new Map<string, string>([["rakazo.session_token", "session-token"]]);
   vi.mocked(SecureStore.getItemAsync).mockImplementation(async (key) => store.get(key) ?? null);
   vi.mocked(SecureStore.setItemAsync).mockImplementation(async (key, value) => {
     store.set(key, value);
@@ -789,8 +814,8 @@ it("navigates to sign-in while a silent server still owes the sign-out delivery"
 
     // The screen leaves before the request timeout fires; the device is signed out.
     expect(replaceWithSignIn).toHaveBeenCalled();
-    expect(store.has("zeyluna.session_token")).toBe(false);
-    expect(JSON.parse(store.get("zeyluna.pending_sign_out") ?? "[]")).toHaveLength(1);
+    expect(store.has("rakazo.session_token")).toBe(false);
+    expect(JSON.parse(store.get("rakazo.pending_sign_out") ?? "[]")).toHaveLength(1);
 
     // The delivery still runs: it times out and the record waits for retry.
     await vi.advanceTimersByTimeAsync(8_000);
@@ -798,9 +823,36 @@ it("navigates to sign-in while a silent server still owes the sign-out delivery"
       "http://127.0.0.1:3100/api/auth/sign-out",
       expect.anything(),
     );
-    expect(JSON.parse(store.get("zeyluna.pending_sign_out") ?? "[]")).toHaveLength(1);
+    expect(JSON.parse(store.get("rakazo.pending_sign_out") ?? "[]")).toHaveLength(1);
   } finally {
     vi.useRealTimers();
+  }
+});
+
+it("switches to another signed-in account with one tap on its row", async () => {
+  const other = {
+    apiBase: "http://127.0.0.1:3100",
+    userId: "user-2",
+    email: "work@example.test",
+    headers: {},
+    leftAt: 1,
+  };
+  vi.mocked(SecureStore.getItemAsync).mockImplementation(async (key) =>
+    key === "rakazo.parked_accounts" ? JSON.stringify([other]) : null,
+  );
+  await loadParkedAccounts();
+  try {
+    const view = await renderAccount();
+    await view.press("work@example.test");
+    await act(flush);
+    expect(account.switchAccount).toHaveBeenCalledWith(
+      expect.objectContaining({ apiBase: other.apiBase }),
+      "user-2",
+    );
+    expect(account.dismissTo).toHaveBeenCalledWith("/");
+  } finally {
+    vi.mocked(SecureStore.getItemAsync).mockReset();
+    await loadParkedAccounts();
   }
 });
 
@@ -817,12 +869,12 @@ it("offers a store update beside the version only when one is available", async 
 
 it("offers rating the app only on store builds", async () => {
   const view = await renderAccount();
-  expect(view.button("Rate Zeyluna AI")).toBeUndefined();
+  expect(view.button("Rate Rakazo")).toBeUndefined();
   act(() => root?.unmount());
 
-  storeReview.url = "https://apps.apple.com/app/zeyluna/id6801531099?action=write-review";
+  storeReview.url = "https://apps.apple.com/app/rakazo/id6801531099?action=write-review";
   const rateable = await renderAccount();
-  await rateable.press("Rate Zeyluna AI");
+  await rateable.press("Rate Rakazo");
   expect(storeReview.open).toHaveBeenCalled();
 });
 
@@ -1385,6 +1437,18 @@ it("shows subscription allowances and credits only for members who have them", a
   expect(titles).toContain("Allowance unavailable right now.");
   expect(view.button("Session")!.dataset.value).toBe("62% left");
   expect(view.button("Credits")!.dataset.value).toBe("$12.50 left");
+});
+
+it("marks a cost some calls did not report as a lower bound", async () => {
+  account.usage = { costUsd: 0.001 };
+  let view = await renderAccount();
+  expect(view.button("Usage")!.dataset.value).toBe("<$0.01");
+
+  act(() => root?.unmount());
+  container?.remove();
+  account.usage = { ...account.usage, partial: ["costUsd"] };
+  view = await renderAccount();
+  expect(view.button("Usage")!.dataset.value).toBe("$0.00+");
 });
 
 it("shows the Server row in Account only when another server is saved or active", async () => {

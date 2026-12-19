@@ -1,11 +1,16 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { ArtifactStore, JobPublisher } from "@zeyluna/adapter-kit";
-import { BillingEmulator, ConnectorRegistry } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { deferred } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
+import type { ArtifactStore, JobPublisher } from "@rakazo/adapter-kit";
+import {
+  BillingEmulator,
+  ConnectorRegistry,
+  GooglePlayBillingProvider,
+  GooglePlayEmulator,
+} from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { deferred } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
 import {
   asSystem,
   billingAccountForOrganization,
@@ -14,7 +19,7 @@ import {
   FREE_MONTH_DAYS,
   keepOrganizationTrialUse,
   ownerHadTrial,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { deleteOrganization } from "../account/account-deletion.js";
 import { createBillingService, TRIAL_DAYS } from "./billing.js";
@@ -25,7 +30,7 @@ const dbTests = process.env.VERIFY_DATABASE && process.env.DATABASE_URL ? descri
 /** One owner and their first two organizations, each addressed through its own space. */
 async function ownerWithOrganizations(prisma: PrismaClient, stamp: string, name: string) {
   const userId = `trial-owner-${name}-${stamp}`;
-  const email = `trial-owner-${name}-${stamp}@zeyluna.test`;
+  const email = `trial-owner-${name}-${stamp}@rakazo.test`;
   await prisma.user.create({
     data: { id: userId, name: `Trial owner ${name}`, email, emailVerified: false },
   });
@@ -94,6 +99,73 @@ dbTests("own-key trial across organizations", () => {
     organizationIds.push(owner.first.organizationId, owner.second.organizationId);
     return owner;
   }
+
+  function playBilling() {
+    const play = new GooglePlayEmulator();
+    const billing = createBillingService({
+      prisma,
+      provider,
+      store: new GooglePlayBillingProvider(play.config()),
+      webOrigin: "https://example.test",
+    });
+    return { billing, play };
+  }
+
+  it("keeps the original Play checkout deadline on retry and releases web checkout at expiry", async () => {
+    const {
+      first: { actor, organizationId },
+    } = await ownerWith("play-retry");
+    const { billing } = playBilling();
+    const start = await billing.startStorePurchase(actor);
+    const deadline = new Date(Date.now() + 60_000);
+    const where = { organizationId };
+    await prisma.billingAccount.update({ where, data: { storeCheckoutUntil: deadline } });
+    await expect(billing.startStorePurchase(actor)).resolves.toEqual(start);
+    await expect(billingAccountForOrganization(prisma, organizationId)).resolves.toMatchObject({
+      storeCheckoutUntil: deadline,
+    });
+    await expect(billing.checkout(actor)).rejects.toThrow(/app store/);
+    await prisma.billingAccount.update({ where, data: { storeCheckoutUntil: new Date(0) } });
+    await expect(billing.checkout(actor)).resolves.toMatchObject({ url: expect.any(String) });
+  });
+
+  it("grants only one simultaneous Play trial per owner and still accepts paid access", async () => {
+    const { first, second } = await ownerWith("play");
+    const { billing, play } = playBilling();
+    const purchases = [first, second].map(({ actor }, index) => ({
+      actor,
+      token: `purchase-${index}`,
+    }));
+    for (const { actor, token } of purchases) {
+      const { accountId } = await billing.startStorePurchase(actor);
+      play.buy(token, { accountId, trial: true });
+      play.update(token, { subscriptionState: "SUBSCRIPTION_STATE_PENDING" });
+      await billing.verifyStorePurchase(actor, token);
+      play.update(token, { subscriptionState: "SUBSCRIPTION_STATE_ACTIVE" });
+    }
+    await Promise.all(purchases.map(({ token }) => billing.syncStorePurchase(token)));
+    const granted = purchases.filter(({ token }) => play.subscriptions.get(token)?.acknowledged);
+    expect(granted).toHaveLength(1);
+    await expect(billing.status(granted[0]!.actor)).resolves.toMatchObject({
+      access: true,
+      balanceUsd: 2,
+      state: "trialing",
+    });
+    const { actor, token } = purchases.find((purchase) => purchase !== granted[0])!;
+    await expect(billing.verifyStorePurchase(actor, token)).rejects.toThrow(/subscription changed/);
+    await expect(billing.status(actor)).resolves.toMatchObject({
+      access: false,
+      balanceUsd: 0,
+      state: "incomplete",
+    });
+    play.update(token, { freeTrial: false });
+    await billing.syncStorePurchase(token);
+    await expect(billing.status(actor)).resolves.toMatchObject({
+      access: true,
+      balanceUsd: 0,
+      state: "active",
+    });
+  });
 
   it("keeps the trial for the same organization's reopened checkout", async () => {
     const owner = await ownerWith("reopen");
@@ -347,7 +419,7 @@ dbTests("own-key trial hold lifecycle", () => {
   beforeAll(async () => {
     db = createDb(process.env.DATABASE_URL!);
     prisma = asSystem(db.prisma);
-    root = await mkdtemp(path.join(tmpdir(), "zeyluna-trial-hold-"));
+    root = await mkdtemp(path.join(tmpdir(), "rakazo-trial-hold-"));
   });
 
   afterAll(async () => {

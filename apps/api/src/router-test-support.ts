@@ -1,7 +1,7 @@
 import type { InferRouterInitialContext } from "@orpc/server";
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import type { Actor, Bot } from "@zeyluna/contracts";
+import type { Actor, Bot } from "@rakazo/contracts";
 import { withModelRoles } from "../../../packages/adapters/src/models/model-roles.test-support.js";
 import type { RouterDeps } from "./router.js";
 import {
@@ -15,11 +15,25 @@ export {
   withModelRoles,
 } from "../../../packages/adapters/src/models/model-roles.test-support.js";
 
-/** Mocked clients without a Space table read every Space as not paused. */
+/** Mocked clients without a Space table have unpaused, unrestricted Spaces. */
 function withUnpausedSpaces(prisma: RouterDeps["prisma"]) {
-  const client = prisma as unknown as { space?: { findUnique?: unknown } } | null;
-  if (!client || typeof client !== "object" || client.space?.findUnique) return;
-  client.space = { ...client.space, findUnique: async () => null };
+  const client = prisma as unknown as {
+    space?: { findUnique?: unknown; findUniqueOrThrow?: unknown };
+  } | null;
+  if (!client || typeof client !== "object") return;
+  client.space ??= {};
+  client.space.findUnique ??= async () => null;
+  client.space.findUniqueOrThrow ??= async () => ({
+    organization: {
+      allowPersonalModels: true,
+      allowNeverAsk: true,
+      allowPermanentApprovals: true,
+      allowPersonalMcp: true,
+      allowCustomApis: true,
+      allowPersonalPlugins: true,
+      allowGuests: true,
+    },
+  });
 }
 
 const withRoleDeps = (deps: RouterDeps) => {

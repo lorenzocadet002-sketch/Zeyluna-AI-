@@ -1,4 +1,4 @@
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   auditEventDto,
@@ -40,7 +40,7 @@ let store: ReturnType<typeof fakeStore>;
 
 beforeEach(() => {
   sink = createTestSink();
-  installLogger(createLogger({ service: "zeyluna-api", sinks: [sink], level: "debug" }));
+  installLogger(createLogger({ service: "rakazo-api", sinks: [sink], level: "debug" }));
   store = fakeStore();
   installAuditEventStore(store as never);
 });
@@ -470,6 +470,8 @@ describe("listAuditEvents", () => {
     };
     const page = await listAuditEvents(db as never, "org-1", {
       cursor: "event-9",
+      actorLabel: "Helper",
+      outcome: "denied",
       limit: 2,
       action: "space.created",
     });
@@ -480,7 +482,12 @@ describe("listAuditEvents", () => {
     );
     const where = (db.auditEvent.findMany.mock.calls[0]![0] as { where: Record<string, unknown> })
       .where;
-    expect(where).toMatchObject({ organizationId: "org-1", action: "space.created" });
+    expect(where).toMatchObject({
+      actorLabel: { equals: "Helper", mode: "insensitive" },
+      outcome: "denied",
+      organizationId: "org-1",
+      action: "space.created",
+    });
   });
 
   it("answers an empty page for a filter or cursor with a NUL byte, without reading", async () => {

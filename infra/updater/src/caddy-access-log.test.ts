@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -8,7 +7,7 @@ const caddyfiles = ["Caddyfile.prod", "Caddyfile.cloudflare.example"];
 
 describe.each(caddyfiles)("%s access log", (filename) => {
   const config = readFileSync(path.join(composeDir, filename), "utf8");
-  const httpsSite = config.slice(config.lastIndexOf("{$ZEYLUNA_HOST:app.example.com} {"));
+  const httpsSite = config.slice(config.lastIndexOf("{$RAKAZO_HOST:app.example.com} {"));
   const uriFilter = /request>uri regexp "(.+)" "\$\{1\}\$\{2\}REDACTED"/.exec(config);
 
   it("logs every request on the HTTPS site as JSON to stdout", () => {
@@ -23,7 +22,7 @@ describe.each(caddyfiles)("%s access log", (filename) => {
       "request>headers>Proxy-Authorization delete",
       "request>headers>Cookie delete",
       "request>headers>Referer delete",
-      "request>headers>X-Zeyluna AI-Egress-Host delete",
+      "request>headers>X-Rakazo-Egress-Host delete",
       "resp_headers>Set-Cookie delete",
       "resp_headers>Location delete",
     ]) {

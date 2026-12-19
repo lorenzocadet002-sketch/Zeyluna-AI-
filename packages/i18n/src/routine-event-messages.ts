@@ -1,6 +1,6 @@
-import type { RoutineEventFilter, RoutineEventTrigger } from "@zeyluna/contracts";
-import { ROUTINE_EVENT_FIELDS, ROUTINE_EVENT_WHOLE_FIELDS } from "@zeyluna/contracts";
-import { quotedEventPhrases } from "@zeyluna/core/routine-presets";
+import type { RoutineEventFilter, RoutineEventTrigger } from "@rakazo/contracts";
+import { ROUTINE_EVENT_FIELDS, ROUTINE_EVENT_WHOLE_FIELDS } from "@rakazo/contracts";
+import { quotedEventPhrases } from "@rakazo/core/routine-presets";
 
 type RoutineEventMessage = {
   id: string;

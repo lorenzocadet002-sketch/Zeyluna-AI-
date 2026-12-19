@@ -1,13 +1,13 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { ChildProcess } from "node:child_process";
+import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ProviderPairing } from "./external-credentials.js";
 import {
   CredentialProviderError,
@@ -17,7 +17,7 @@ import {
 } from "./external-credentials.js";
 import { parseProviderCatalog } from "./external-login-use.js";
 
-// The Vaultwarden gateway in examples/vaultwarden-credential-provider, answering Zeyluna AI's real
+// The Vaultwarden gateway in examples/vaultwarden-credential-provider, answering Rakazo's real
 // ecp1 client against an offline fake `bw` executable.
 const gatewayDir = fileURLToPath(
   new URL("../../../../examples/vaultwarden-credential-provider/", import.meta.url),
@@ -129,7 +129,7 @@ const pairing: ProviderPairing = {
   key: randomBytes(32),
 };
 
-let server: ChildProcess | undefined;
+let server: ChildProcessWithoutNullStreams | undefined;
 
 function ask(endpoint: "/v1/fill" | "/v1/code", itemId: string, origin: string, botId: string) {
   return callCredentialProvider(pairing, {
@@ -235,15 +235,15 @@ process.exit(1);
       },
     },
   );
-  let output = "";
-  server.stderr?.on("data", (chunk: Buffer) => {
-    output += chunk.toString();
-  });
-  pairing.origin = await vi.waitFor(() => {
-    const origin = output.match(/on (http:\/\/127\.0\.0\.1:\d+)\./)?.[1];
-    if (!origin) throw new Error(`gateway not listening yet: ${output}`);
-    return origin;
-  });
+  const lines = createInterface({ input: server.stderr });
+  for await (const line of lines) {
+    const origin = line.match(/on (http:\/\/127\.0\.0\.1:\d+)\./)?.[1];
+    if (origin) {
+      pairing.origin = origin;
+      return;
+    }
+  }
+  throw new Error("Vaultwarden gateway exited before listening");
 });
 
 afterAll(() => {

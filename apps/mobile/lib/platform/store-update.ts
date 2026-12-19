@@ -1,10 +1,10 @@
+import { IOS_APP_STORE_URL } from "@rakazo/contracts";
 import { useQuery } from "@tanstack/react-query";
-import { IOS_APP_STORE_URL } from "@zeyluna/contracts";
 import * as Application from "expo-application";
 import { Linking, Platform } from "react-native";
 import { queryClient } from "../query/query";
 
-export const OFFICIAL_BUNDLE_ID = "com.zeyluna.app";
+export const OFFICIAL_BUNDLE_ID = "com.rakazo.app";
 const STORE_LOOKUP_URL = "https://itunes.apple.com/lookup";
 
 /** True when dotted version `latest` is ahead of `current`; false when either is unreadable. */

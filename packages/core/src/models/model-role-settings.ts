@@ -7,8 +7,8 @@ import type {
   RpcOutput,
   SettingsScope,
   ThinkingLevel,
-} from "@zeyluna/contracts";
-import { modelRoleChoiceKey } from "@zeyluna/contracts";
+} from "@rakazo/contracts";
+import { modelRoleChoiceKey } from "@rakazo/contracts";
 
 /** The same model on another connection is another row. */
 export function sameModelRoleChoice(left: ModelRoleChoice, right: ModelRoleChoice): boolean {
@@ -129,9 +129,43 @@ export function createModelRoleSettings(
       queue.tail = write;
       pendingWrites.set(scopeKey, queue);
       await write;
-      if (queue.tail === write) pendingWrites.delete(scopeKey);
+      if (queue.tail === write) {
+        pendingWrites.delete(scopeKey);
+        if (current === generation && failures === queue.failures && confirmed)
+          publish({ settings: confirmed });
+      }
     },
   };
+}
+
+type MoreModelSectionRole = "computer" | "image" | "video";
+
+/**
+ * Decides whether Computer-use stays inside "More models" (when the main model can already
+ * see images) or promotes up front, and which specialized roles appear in "More models".
+ */
+export function moreModelsSectionState({
+  mainRole,
+  hasImageModels,
+  hasVideoModels,
+}: {
+  mainRole: Pick<ModelRoleView, "primary" | "deploymentPrimary" | "seesImages"> | null | undefined;
+  hasImageModels: boolean;
+  hasVideoModels: boolean;
+}): {
+  mainSeesImages: boolean;
+  roles: MoreModelSectionRole[];
+  hasMoreModels: boolean;
+} {
+  const mainChoice = mainRole?.primary ?? mainRole?.deploymentPrimary ?? null;
+  // The server answers as runs do. A model it could not check may not see, so computer-use shows up front.
+  const mainSeesImages = !mainChoice || mainRole?.seesImages === true;
+  const roles: MoreModelSectionRole[] = [
+    ...(mainSeesImages ? (["computer"] as const) : []),
+    ...(hasImageModels ? (["image"] as const) : []),
+    ...(hasVideoModels ? (["video"] as const) : []),
+  ];
+  return { mainSeesImages, roles, hasMoreModels: roles.length > 0 };
 }
 
 /**

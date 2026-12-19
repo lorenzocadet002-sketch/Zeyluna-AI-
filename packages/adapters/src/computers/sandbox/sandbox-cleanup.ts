@@ -1,6 +1,6 @@
-import type { UnreferencedMachine, UnreferencedMachineRecords } from "@zeyluna/adapter-kit";
-import { deadlineSignal, retry, withAbort } from "@zeyluna/core";
-import { bestEffort, getLogger } from "@zeyluna/logging";
+import type { UnreferencedMachine, UnreferencedMachineRecords } from "@rakazo/adapter-kit";
+import { deadlineSignal, retry, withAbort } from "@rakazo/core";
+import { bestEffort, getLogger } from "@rakazo/logging";
 
 const ATTEMPTS = 4;
 /**

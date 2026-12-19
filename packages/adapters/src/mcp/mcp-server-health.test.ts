@@ -1,6 +1,6 @@
-import { MCP_OAUTH_CLIENT_REQUIRED } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+import { MCP_OAUTH_CLIENT_REQUIRED } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   MCP_DYNAMIC_REGISTRATION_UNSUPPORTED,
@@ -13,7 +13,7 @@ function fakePrisma(updateMany = vi.fn().mockResolvedValue({ count: 1 })) {
 }
 
 afterEach(() => {
-  installLogger(createLogger({ service: "zeyluna", level: "off", sinks: [] }));
+  installLogger(createLogger({ service: "rakazo", level: "off", sinks: [] }));
 });
 
 describe("recordMcpServerHealth", () => {
@@ -89,12 +89,10 @@ describe("recordMcpServerHealth", () => {
 
   it("swallows and logs a failed write", async () => {
     const sink = createTestSink();
-    installLogger(createLogger({ service: "zeyluna", level: "info", sinks: [sink] }));
+    installLogger(createLogger({ service: "rakazo", level: "info", sinks: [sink] }));
     const { prisma } = fakePrisma(vi.fn().mockRejectedValue(new Error("db down")));
 
-    await expect(
-      recordMcpServerHealth(prisma, "server-1", { status: "ok" }),
-    ).resolves.toBeUndefined();
+    await expect(recordMcpServerHealth(prisma, "server-1", { status: "ok" })).resolves.toBe(false);
 
     expect(sink.events.some((event) => event.message === "mcp server health write failed")).toBe(
       true,

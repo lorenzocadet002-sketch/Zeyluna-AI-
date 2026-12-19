@@ -9,19 +9,19 @@ import type {
   JobPublisher,
   JobTransaction,
   SandboxProvider,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
   machineCleanupJobKey,
   SandboxAllowanceUsedError,
   SandboxDamagedError,
   SandboxSizeUnavailableError,
   SandboxUnresponsiveError,
-} from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
-import type * as Db from "@zeyluna/db";
-import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
-import { clearThread, computerLeaseTopic, computerServesBot, planComputerStart } from "@zeyluna/db";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
+import type * as Db from "@rakazo/db";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+import { clearThread, computerLeaseTopic, computerServesBot, planComputerStart } from "@rakazo/db";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { describe, expect, it, vi } from "vitest";
 import { InMemoryRealtimeFanout } from "../notifications/realtime.js";
 import { FakeSandboxProvider } from "../providers/computer/fake/fake-sandbox.js";
@@ -30,6 +30,7 @@ import {
   acquireComputerExecutionLease,
   acquireDedicatedScreenLeaseFence,
   ComputerBusyError,
+  EXECUTION_LEASE_MS,
   holdComputerExecutionLeaseForTakeover,
   provisionComputer,
   releaseComputerExecutionLease,
@@ -46,7 +47,7 @@ import {
 } from "./sandbox/sandbox-errors.js";
 
 // The plan's size is read from billing, which these Prisma doubles do not model.
-vi.mock("@zeyluna/db", async (importOriginal) => ({
+vi.mock("@rakazo/db", async (importOriginal) => ({
   ...(await importOriginal<typeof Db>()),
   planComputerSize: vi.fn(async () => "standard"),
   planComputerStart: vi.fn(async () => ({ size: "standard", trial: false })),
@@ -80,10 +81,11 @@ const context = {
   botId: "bot-1",
   signal: new AbortController().signal,
 } satisfies AdapterContext;
+const rollbackContext = { ...context, signal: expect.objectContaining({ aborted: false }) };
 
 describe("computer provisioning", () => {
   it("provisions a Private Computer with Wuying selected", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-private-provision-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-private-provision-"));
     const ref: ComputerRef = {
       id: "computer-1",
       botId: "bot-1",
@@ -138,7 +140,7 @@ describe("computer provisioning", () => {
   });
 
   it("starts a computer in its owner's time zone and language, or the provider's defaults", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-owner-locale-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-owner-locale-"));
     const ref: ComputerRef = {
       id: "computer-1",
       botId: "bot-1",
@@ -210,14 +212,15 @@ describe("computer provisioning", () => {
   });
 
   it("stops a provider when archive invalidates its boot claim", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-provision-race-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-provision-race-"));
     const stop = vi.fn().mockResolvedValue(undefined);
     const releaseScreen = vi.fn().mockResolvedValue(undefined);
     const updateMany = vi
       .fn()
       .mockResolvedValueOnce({ count: 1 })
       .mockResolvedValueOnce({ count: 0 })
-      .mockResolvedValueOnce({ count: 0 });
+      // Activation no longer serves the bot, but the computer still belongs to this boot.
+      .mockResolvedValue({ count: 1 });
     const computerRow = {
       id: "computer-1",
       homeKey: "bot-1",
@@ -416,7 +419,7 @@ describe("computer provisioning", () => {
   });
 
   it("reclaims a stale suspending computer after the wait times out", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-stale-suspend-reclaim-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-stale-suspend-reclaim-"));
     const observed = new Date("2024-01-01T00:00:00.000Z");
     const row = {
       id: "computer-1",
@@ -537,7 +540,7 @@ describe("computer provisioning", () => {
   });
 
   it("waits for a sleep a run turned back and reuses the computer without a restart", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-suspend-turned-back-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-suspend-turned-back-"));
     const sandbox = new FakeSandboxProvider();
     const ref = await sandbox.provision({ botId: "bot-1", homePath: dataDir }, context);
     const row = {
@@ -603,7 +606,7 @@ describe("computer provisioning", () => {
   });
 
   it("waits out a teammate's save that writes to the computer while it holds it", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-suspend-save-writes-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-suspend-save-writes-"));
     const sandbox = new FakeSandboxProvider();
     const ref = await sandbox.provision({ botId: "bot-1", homePath: dataDir }, context);
     const claimedAt = new Date();
@@ -718,7 +721,7 @@ describe("computer provisioning", () => {
   });
 
   it("does not adopt a concurrent reclaim stamp after claiming", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-claim-stamp-race-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-claim-stamp-race-"));
     const row = {
       id: "computer-1",
       homeKey: "bot-1",
@@ -776,7 +779,7 @@ describe("computer provisioning", () => {
   });
 
   it("advances the claim stamp past the observed updatedAt when the clock does not move", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-claim-stamp-skew-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-claim-stamp-skew-"));
     const observed = new Date("2024-01-01T00:00:00.000Z");
     const row = {
       id: "computer-1",
@@ -858,7 +861,7 @@ describe("computer provisioning", () => {
   });
 
   it("does not reclaim a fresh booting claim without waiting", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-fresh-boot-claim-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-fresh-boot-claim-"));
     const nowMs = Date.parse("2024-06-01T12:00:00.000Z");
     const row = {
       id: "computer-1",
@@ -914,7 +917,7 @@ describe("computer provisioning", () => {
   });
 
   it("does not reclaim a stale booting claim while another run still holds a live worker lease", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-stale-boot-live-run-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-stale-boot-live-run-"));
     const row = {
       id: "computer-1",
       homeKey: "bot-1",
@@ -976,7 +979,7 @@ describe("computer provisioning", () => {
   });
 
   it("activates a boot even if another Team bot takes a lease mid-provision", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-team-lease-mid-boot-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-team-lease-mid-boot-"));
     const row = {
       id: "computer-1",
       homeKey: "bot-1",
@@ -1054,7 +1057,7 @@ describe("computer provisioning", () => {
   ] as const)(
     "reuses a running Team Computer only when the provider confirms it runs: %s",
     async (status) => {
-      const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-team-reuse-"));
+      const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-team-reuse-"));
       const sandbox = new FakeSandboxProvider();
       const ref = await sandbox.provision({ botId: "team-1", homePath: dataDir }, context);
       const row = {
@@ -1198,7 +1201,7 @@ describe("computer provisioning", () => {
     "handles a failed reconnect $stage (rollbackFails=$rollbackFails, replacement $kind/$providerRef)",
     async ({ stage, rollbackFails, providerRef, kind }) => {
       const sameName = providerRef === "provider-1" && kind === "boat";
-      const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-reconnect-rollback-"));
+      const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-reconnect-rollback-"));
       const failure = new Error(`${stage} failed`);
       const rollbackError = new Error("replacement deletion failed");
       const original = {
@@ -1255,8 +1258,8 @@ describe("computer provisioning", () => {
         } else {
           await expect(result).rejects.toBe(failure);
         }
-        expect(sandbox.releaseScreen).toHaveBeenCalledExactlyOnceWith(ref, context);
-        expect(sandbox.destroy).toHaveBeenCalledExactlyOnceWith(ref, context);
+        expect(sandbox.releaseScreen).toHaveBeenCalledExactlyOnceWith(ref, rollbackContext);
+        expect(sandbox.destroy).toHaveBeenCalledExactlyOnceWith(ref, rollbackContext);
         expect(sandbox.stop).not.toHaveBeenCalled();
         expect(prisma.computer.updateMany).toHaveBeenLastCalledWith({
           where: {
@@ -1296,7 +1299,7 @@ describe("computer provisioning", () => {
   );
 
   it("does not stop a pre-existing computer when reconnect setup fails", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-reconnect-unowned-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-reconnect-unowned-"));
     const failure = new Error("prepare failed");
     const original = {
       id: "computer-1",
@@ -1356,7 +1359,7 @@ describe("computer provisioning", () => {
   });
 
   it("marks a new machine under the stored name that automatic recovery creates", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-auto-recover-mark-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-auto-recover-mark-"));
     const resumed = {
       id: "provider-1",
       botId: "bot-1",
@@ -1424,7 +1427,7 @@ describe("computer provisioning", () => {
   });
 
   it("does not restore a new machine under the stored name once the boot claim is lost", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-provision-mark-lost-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-provision-mark-lost-"));
     const sandbox = new FakeSandboxProvider();
     const ref = {
       ...(await sandbox.provision({ botId: "bot-1", homePath: dataDir }, context)),
@@ -1491,7 +1494,7 @@ describe("computer provisioning", () => {
   ])(
     "restores saved files before starting $kind/$providerRef (fresh=$fresh) from $state (team=$team)",
     async ({ state, team, ...next }) => {
-      const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-provision-reconnect-update-"));
+      const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-provision-reconnect-update-"));
       const home = new LocalAgentHomeStore(dataDir);
       const sandbox = new FakeSandboxProvider();
       const ref = {
@@ -1663,7 +1666,7 @@ describe("computer provisioning", () => {
     },
     { saved: "no save", homeRevision: "empty", homeRevisionAt: savedAt, expected: undefined },
   ])("tells the provider when the workspace was saved for $saved", async (row) => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-provision-saved-at-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-provision-saved-at-"));
     const home = new LocalAgentHomeStore(dataDir);
     const sandbox = new FakeSandboxProvider();
     const ref = await sandbox.provision({ botId: "bot-1", homePath: dataDir }, context);
@@ -1713,7 +1716,7 @@ describe("computer provisioning", () => {
     { fresh: true, cleanup: "destroy" as const },
     { fresh: false, cleanup: "stop" as const },
   ])("rolls back $cleanup when shared preparation fails", async ({ fresh, cleanup }) => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-prepare-rollback-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-prepare-rollback-"));
     const ref = {
       id: "provider-1",
       botId: "bot-1",
@@ -1764,8 +1767,8 @@ describe("computer provisioning", () => {
         ),
       ).rejects.toThrow("provider preparation failed");
       expect(prepare).toHaveBeenCalledWith(ref, context);
-      expect(releaseScreen).toHaveBeenCalledWith(ref, context);
-      expect(cleanup === "destroy" ? destroy : stop).toHaveBeenCalledWith(ref, context);
+      expect(releaseScreen).toHaveBeenCalledWith(ref, rollbackContext);
+      expect(cleanup === "destroy" ? destroy : stop).toHaveBeenCalledWith(ref, rollbackContext);
       expect(cleanup === "destroy" ? stop : destroy).not.toHaveBeenCalled();
     } finally {
       await rm(dataDir, { recursive: true, force: true });
@@ -1773,7 +1776,7 @@ describe("computer provisioning", () => {
   });
 
   it("uses a fresh non-aborted signal to destroy a freshly provisioned computer when preparation is cancelled", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-abort-rollback-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-abort-rollback-"));
     const abort = new AbortController();
     const abortedContext = { ...context, signal: abort.signal };
     const ref = {
@@ -1835,7 +1838,7 @@ describe("computer provisioning", () => {
   });
 
   it("releases the screen when activation fails on a resumed Team computer", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-team-activation-rollback-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-team-activation-rollback-"));
     const ref = {
       id: "provider-1",
       botId: "team-home",
@@ -1849,7 +1852,8 @@ describe("computer provisioning", () => {
       .fn()
       .mockResolvedValueOnce({ count: 1 })
       .mockResolvedValueOnce({ count: 0 })
-      .mockResolvedValueOnce({ count: 0 });
+      // Activation no longer serves the bot, but the computer still belongs to this boot.
+      .mockResolvedValue({ count: 1 });
     const prisma = transactional({
       computer: {
         findUniqueOrThrow: vi.fn().mockResolvedValue({
@@ -1891,8 +1895,8 @@ describe("computer provisioning", () => {
         ),
       ).rejects.toThrow("Computer is busy");
       expect(sandbox.execute).toHaveBeenCalled();
-      expect(releaseScreen).toHaveBeenCalledWith(ref, context);
-      expect(stop).toHaveBeenCalledWith(ref, context);
+      expect(releaseScreen).toHaveBeenCalledWith(ref, rollbackContext);
+      expect(stop).toHaveBeenCalledWith(ref, rollbackContext);
     } finally {
       await rm(dataDir, { recursive: true, force: true });
     }
@@ -1905,7 +1909,7 @@ describe("computer provisioning", () => {
   ])(
     "retains a fresh provider reference when rollback also fails (unsafe stop=$unsafeStop, reconnecting=$reconnecting)",
     async ({ unsafeStop, reconnecting }) => {
-      const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-prepare-rollback-failure-"));
+      const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-prepare-rollback-failure-"));
       const prepareError = unsafeStop
         ? new SandboxUnsafeStopError("provider preparation failed", new Error("stop unconfirmed"))
         : new Error("provider preparation failed");
@@ -1988,7 +1992,7 @@ describe("computer provisioning", () => {
   );
 
   it("reports only the start failure when the provider is also down for the rollback", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-rollback-outage-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-rollback-outage-"));
     const prepareError = new SandboxUnresponsiveError("provider unreachable");
     const updateMany = vi.fn().mockResolvedValue({ count: 1 });
     const prisma = transactional({
@@ -2050,7 +2054,7 @@ describe("computer provisioning", () => {
   it.each([false, true])(
     "preserves a running computer's files on ordinary reconnect (prepare fails=%s)",
     async (prepareFails) => {
-      const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-provision-reconnect-"));
+      const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-provision-reconnect-"));
       const ref = {
         id: "provider-1",
         botId: "bot-1",
@@ -2116,7 +2120,7 @@ describe("computer provisioning", () => {
   );
 
   it("restores the workspace and records the new reference when reconnect replaces the sandbox", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-reconnect-replacement-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-reconnect-replacement-"));
     const ref = {
       id: "provider-2",
       botId: "bot-1",
@@ -2248,7 +2252,7 @@ describe("the record of a machine a start created", () => {
       destroy: vi.fn().mockResolvedValue(undefined),
     } as unknown as SandboxProvider;
     const run = async () => {
-      const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-machine-record-"));
+      const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-machine-record-"));
       try {
         return await provisionComputer(
           {
@@ -2278,6 +2282,28 @@ describe("the record of a machine a start created", () => {
     expect(writes).toEqual(["in transaction: running", `in transaction: cancel ${key}`]);
   });
 
+  it("parks a new guest with a partial browser download and transfers cleanup to its record", async () => {
+    const { row, writes, sandbox, run } = start();
+    vi.mocked(planComputerStart).mockResolvedValueOnce({
+      size: "standard",
+      trial: false,
+      browser: "camouwolf",
+    });
+    sandbox.stop = vi.fn().mockResolvedValue(undefined);
+    sandbox.execute = async function* () {
+      yield { type: "exit", code: 124 };
+    };
+    await expect(run()).rejects.toThrow("Could not set up the computer browser");
+    expect(sandbox.stop).toHaveBeenCalledOnce();
+    expect(sandbox.destroy).not.toHaveBeenCalled();
+    expect(row).toMatchObject({
+      state: "error",
+      providerRef: ref.providerRef,
+      restorePending: true,
+    });
+    expect(writes).toEqual(["in transaction: error", `in transaction: cancel ${key}`]);
+  });
+
   it("stays when the start fails and deletes the machine itself", async () => {
     const { row, jobs, sandbox, run } = start({
       prepare: () => Promise.reject(new Error("setup failed")),
@@ -2285,7 +2311,7 @@ describe("the record of a machine a start created", () => {
 
     await expect(run()).rejects.toThrow("setup failed");
 
-    expect(sandbox.destroy).toHaveBeenCalledExactlyOnceWith(ref, context);
+    expect(sandbox.destroy).toHaveBeenCalledExactlyOnceWith(ref, rollbackContext);
     expect(row).toMatchObject({ state: "error", providerRef: null });
     expect(jobs.cancelIn).not.toHaveBeenCalled();
   });
@@ -2361,7 +2387,7 @@ describe("Team Computer wake", () => {
     harness: ReturnType<typeof wakeHarness>,
     bootContext: AdapterContext = context,
   ) {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-team-wake-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-team-wake-"));
     try {
       return await provisionComputer(
         {
@@ -2382,10 +2408,159 @@ describe("Team Computer wake", () => {
     }
   }
 
+  it("does not prepare a guest returned after another Team start has reclaimed it", async () => {
+    const harness = wakeHarness("stopped");
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 0, 1));
+    vi.mocked(harness.sandbox.provision).mockImplementationOnce(async () => {
+      clock.mockReturnValue(Date.UTC(2026, 0, 1) + EXECUTION_LEASE_MS);
+      return harness.ref;
+    });
+    vi.mocked(harness.prisma.computer.updateMany)
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValue({ count: 0 });
+
+    try {
+      await expect(boot(harness)).rejects.toBeInstanceOf(ComputerBusyError);
+      expect(harness.sandbox.prepare).not.toHaveBeenCalled();
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("does not roll back a Team guest after another start takes the boot claim", async () => {
+    const harness = wakeHarness("stopped");
+    const releaseScreen = vi.fn();
+    const stop = vi.fn();
+    const destroy = vi.fn();
+    Object.assign(harness.sandbox, { releaseScreen, stop, destroy });
+    vi.mocked(harness.prisma.computer.updateMany)
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValue({ count: 0 });
+
+    await expect(boot(harness)).rejects.toBeInstanceOf(ComputerBusyError);
+    expect(harness.execute).toHaveBeenCalled();
+    expect(releaseScreen).not.toHaveBeenCalled();
+    expect(stop).not.toHaveBeenCalled();
+    expect(destroy).not.toHaveBeenCalled();
+  });
+
+  it("renews a long Team rollback and stops cleanup if another start takes over", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    const released = deferred();
+    try {
+      const harness = wakeHarness("stopped");
+      const releasing = deferred<AbortSignal>();
+      const stop = vi.fn();
+      const destroy = vi.fn();
+      Object.assign(harness.sandbox, {
+        releaseScreen: async (_ref: ComputerRef, cleanup: AdapterContext) => {
+          releasing.resolve(cleanup.signal);
+          await released.promise;
+        },
+        stop,
+        destroy,
+      });
+      vi.mocked(harness.sandbox.prepare).mockRejectedValue(new Error("setup failed"));
+      const writes = vi.mocked(harness.prisma.computer.updateMany);
+      const booting = boot(harness);
+      const signal = await releasing.promise;
+      await vi.advanceTimersByTimeAsync(EXECUTION_LEASE_MS + 1);
+      const stamp = writes.mock.calls.at(-1)?.[0].data.updatedAt;
+      expect(stamp).toBeInstanceOf(Date);
+      expect((stamp as Date).getTime()).toBeGreaterThan(Date.now() - EXECUTION_LEASE_MS);
+      expect(signal.aborted).toBe(false);
+
+      writes.mockResolvedValue({ count: 0 });
+      await vi.advanceTimersByTimeAsync(EXECUTION_LEASE_MS);
+      expect(signal.aborted).toBe(true);
+      released.resolve();
+      await expect(booting).rejects.toThrow();
+      expect(stop).not.toHaveBeenCalled();
+      expect(destroy).not.toHaveBeenCalled();
+    } finally {
+      released.resolve();
+      vi.useRealTimers();
+    }
+  });
+
   function activation(harness: ReturnType<typeof wakeHarness>) {
     const calls = vi.mocked(harness.prisma.computer.updateMany).mock.calls;
     return calls.map(([args]) => args).find((args) => args.data.state === "running")?.data;
   }
+
+  it.each(["boat", "docker"] as const)(
+    "only configures an optional browser after opt-in or reset on %s",
+    async (kind) => {
+      const start = async (hasOptionalBrowser = false) => {
+        const harness = wakeHarness("stopped", undefined, { kind }, { kind, hasOptionalBrowser });
+        await boot(harness);
+        const commands = harness.execute.mock.calls.filter(
+          ([, request]) => request.outsideWorkspace,
+        );
+        return { commands, activated: activation(harness) };
+      };
+      expect((await start()).commands).toHaveLength(0);
+      vi.mocked(planComputerStart).mockResolvedValueOnce({
+        size: "standard",
+        trial: false,
+        browser: "camouwolf",
+      });
+      const selected = await start();
+      expect(selected.commands).toHaveLength(1);
+      const reset = await start(true);
+      expect(reset.commands).toHaveLength(1);
+      expect(reset.commands[0]?.[1].argv).not.toEqual(selected.commands[0]?.[1].argv);
+      expect(reset.activated?.hasOptionalBrowser).toBe(false);
+    },
+  );
+
+  it.each([true, false])(
+    "resets the browser when a paused computer resumes under its existing reference (probe failed: %s)",
+    async (failed) => {
+      const harness = wakeHarness("running", undefined, {}, { hasOptionalBrowser: true });
+      harness.sandbox.isRunning = async () => {
+        if (failed) throw new Error("unavailable");
+        return false;
+      };
+      harness.sandbox.isStopped = async () => true;
+      await boot(harness);
+      expect(
+        harness.execute.mock.calls.filter(([, request]) => request.outsideWorkspace),
+      ).toHaveLength(1);
+      expect(activation(harness)?.hasOptionalBrowser).toBe(false);
+    },
+  );
+
+  it("keeps an existing session when neither browser wake probe can confirm a stop", async () => {
+    const harness = wakeHarness("running", undefined, {}, { hasOptionalBrowser: true });
+    harness.sandbox.isRunning = harness.sandbox.isStopped = async () => {
+      throw new Error("unavailable");
+    };
+    await boot(harness);
+    expect(activation(harness)).toBeDefined();
+    expect(harness.execute.mock.calls.some(([, request]) => request.outsideWorkspace)).toBe(false);
+  });
+
+  it("retries browser setup after a provider resumed a supposedly running computer", async () => {
+    const harness = wakeHarness(
+      "running",
+      undefined,
+      { kind: "boat", started: true },
+      { kind: "boat", hasOptionalBrowser: true },
+    );
+    const stop = vi.fn();
+    Object.assign(harness.sandbox, { stop });
+    harness.execute.mockImplementation(async function* (_computer, request) {
+      yield { type: "exit" as const, code: request.outsideWorkspace ? 124 : 0 };
+    });
+    await expect(boot(harness)).rejects.toMatchObject({
+      cause: expect.objectContaining({ message: expect.stringContaining("timeout") }),
+    });
+    expect(stop).toHaveBeenCalledOnce();
+    expect(vi.mocked(harness.prisma.computer.updateMany).mock.calls.at(-1)?.[0].data.state).toBe(
+      "error",
+    );
+  });
 
   it.each([true, false])(
     "only parks a spent lease after a confirmed rollback (stopped: %s)",
@@ -3557,8 +3732,8 @@ function leasePrisma(options: {
 
 describe("computer replacement", () => {
   it("replaces a wedged computer and restores the durable home", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-replace-"));
-    const homeRoot = await mkdtemp(path.join(tmpdir(), "zeyluna-replace-home-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-replace-"));
+    const homeRoot = await mkdtemp(path.join(tmpdir(), "rakazo-replace-home-"));
     const home = new LocalAgentHomeStore(homeRoot);
     const sandbox = new FakeSandboxProvider();
     const first = await sandbox.provision({ botId: "bot-1", homePath: dataDir }, context);
@@ -4446,7 +4621,7 @@ describe("computer replacement", () => {
   });
 
   it("claims a stopped computer before teardown so concurrent replacements serialize", async () => {
-    const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-replace-stopped-claim-"));
+    const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-replace-stopped-claim-"));
     const updateMany = vi
       .fn()
       .mockResolvedValueOnce({ count: 1 })
@@ -4569,8 +4744,8 @@ describe("computer replacement", () => {
   ] as const)(
     "records the action when $action skips a checkpoint ($reason, $phase)",
     async ({ action, failure, reason, phase }) => {
-      const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-recover-checkpoint-"));
-      const homeRoot = await mkdtemp(path.join(tmpdir(), "zeyluna-recover-checkpoint-home-"));
+      const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-recover-checkpoint-"));
+      const homeRoot = await mkdtemp(path.join(tmpdir(), "rakazo-recover-checkpoint-home-"));
       const home = new LocalAgentHomeStore(homeRoot);
       const sandbox = new FakeSandboxProvider();
       const first = await sandbox.provision({ botId: "bot-1", homePath: dataDir }, context);
@@ -4663,8 +4838,8 @@ describe("computer replacement", () => {
   it.each(["hold check", "checkpoint"])(
     "aborts update when the %s fails before teardown",
     async (stage) => {
-      const dataDir = await mkdtemp(path.join(tmpdir(), "zeyluna-update-checkpoint-"));
-      const homeRoot = await mkdtemp(path.join(tmpdir(), "zeyluna-update-checkpoint-home-"));
+      const dataDir = await mkdtemp(path.join(tmpdir(), "rakazo-update-checkpoint-"));
+      const homeRoot = await mkdtemp(path.join(tmpdir(), "rakazo-update-checkpoint-home-"));
       const home = new LocalAgentHomeStore(homeRoot);
       const sandbox = new FakeSandboxProvider();
       const first = await sandbox.provision({ botId: "bot-1", homePath: dataDir }, context);

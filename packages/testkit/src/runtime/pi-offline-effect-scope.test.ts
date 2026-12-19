@@ -1,4 +1,4 @@
-import { PiAgentRuntime } from "@zeyluna/adapters";
+import { PiAgentRuntime } from "@rakazo/adapters";
 import { expect, it, vi } from "vitest";
 import {
   recordEffect,

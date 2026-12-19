@@ -346,14 +346,14 @@ describe("azureBlobConfigFromEnv", () => {
       azureBlobConfigFromEnv({
         ...base,
         OBJECT_STORAGE_ENDPOINT: "http://127.0.0.1:10000/account",
-        OBJECT_STORAGE_PREFIX: "/zeyluna/",
+        OBJECT_STORAGE_PREFIX: "/rakazo/",
       }),
     ).toEqual({
       container: "homes",
       account: "account",
       accountKey: "key",
       endpoint: "http://127.0.0.1:10000/account",
-      prefix: "zeyluna/",
+      prefix: "rakazo/",
     });
   });
 

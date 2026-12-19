@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /** @jsxRuntime automatic */
-import type { TransactionalEmail } from "@zeyluna/adapter-kit";
+import type { TransactionalEmail } from "@rakazo/adapter-kit";
 import { Text } from "react-email";
 import { Button, emailText, FinePrint, message } from "./email.js";
 
@@ -17,9 +16,9 @@ export function organizationInvitationEmail(
   return message(
     to,
     locale,
-    say("{inviter} invited you to {organization} on Zeyluna AI", values),
+    say("{inviter} invited you to {organization} on Rakazo", values),
     <>
-      <Text>{say("{inviter} invited you to join {organization} on Zeyluna AI.", values)}</Text>
+      <Text>{say("{inviter} invited you to join {organization} on Rakazo.", values)}</Text>
       <Button href={invitation.url}>{say("Join {organization}", values)}</Button>
       <FinePrint>
         {say("This invitation expires in 7 days. Sign in with this email address to accept it.")}
@@ -42,9 +41,9 @@ export function spaceInvitationEmail(
   return message(
     to,
     locale,
-    say("{inviter} invited you to {space} on Zeyluna AI", values),
+    say("{inviter} invited you to {space} on Rakazo", values),
     <>
-      <Text>{say("{inviter} invited you to join {space} on Zeyluna AI.", values)}</Text>
+      <Text>{say("{inviter} invited you to join {space} on Rakazo.", values)}</Text>
       <Button href={invitation.url}>{say("Join {space}", values)}</Button>
       <FinePrint>{say("This invitation expires in 7 days.")}</FinePrint>
     </>,

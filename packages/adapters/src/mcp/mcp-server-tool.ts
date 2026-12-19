@@ -1,24 +1,25 @@
-import type { McpTransport, MessageBlock } from "@zeyluna/contracts";
-import { McpRemoteEndpointSchema, McpTransportSchema, spaceToolKey } from "@zeyluna/contracts";
-import { deriveMcpSlug } from "@zeyluna/core";
-import type { McpServer } from "@zeyluna/db";
+import type { McpTransport, MessageBlock } from "@rakazo/contracts";
+import { McpRemoteEndpointSchema, McpTransportSchema, spaceToolKey } from "@rakazo/contracts";
+import { deriveMcpSlug } from "@rakazo/core";
+import type { McpServer } from "@rakazo/db";
 import {
   allowConnectedTool,
+  assertPersonalToolAllowed,
   assertToolAllowed,
   availableInSpace,
   isUniqueViolation,
   organizationServerAt,
   ToolNotAllowedError,
   withMcpApprovalTransaction,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { toStringRecord } from "../memory/memory-provider-factory.js";
 import { persistMessageInTransaction, runLeaseFor } from "../runs/assembly/run-messages.js";
 import type { ExecutorDeps } from "../runs/executor/executor-deps.js";
 import { removeMcpServersInTransaction } from "./mcp-server-removal.js";
 import { assertNoMcpEndpointCredential, assertSafeRemoteUrl } from "./remote-mcp.js";
 
-export { deriveMcpSlug } from "@zeyluna/core";
+export { deriveMcpSlug } from "@rakazo/core";
 
 const MAX_HEADERS = 32;
 
@@ -170,6 +171,7 @@ export async function addMcpServerFromTool(
     };
   }
   try {
+    await assertPersonalToolAllowed(deps.prisma, run.spaceId, "mcp");
     await assertToolAllowed(deps.prisma, run);
   } catch (error) {
     if (error instanceof ToolNotAllowedError) return { error: error.message };
@@ -196,6 +198,7 @@ export async function addMcpServerFromTool(
   let approvalResponseRunId: string | undefined;
   try {
     const created = await deps.prisma.$transaction(async (tx) => {
+      await assertPersonalToolAllowed(tx, run.spaceId, "mcp");
       if (storedCredential) {
         await tx.secret.create({
           data: {

@@ -1,8 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import type { McpEventArgumentField } from "@zeyluna/contracts";
-import { mcpEventLabel, readMcpEventArguments } from "@zeyluna/core/routine-presets";
+import type { McpEventArgumentField } from "@rakazo/contracts";
+import { mcpEventLabel, readMcpEventArguments } from "@rakazo/core/routine-presets";
 import {
   Disclosure,
   Field,
@@ -12,7 +10,8 @@ import {
   Input,
   OptionSelect,
   Textarea,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { useSpaceQueries } from "../../../lib/query/query";
 import type { RoutineWatchDraft } from "../../../lib/routines/routine-draft";
@@ -46,7 +45,7 @@ export function useMcpEventCatalog(botId: string, watch: RoutineWatchDraft) {
     : events.isPending
       ? t`Loading MCP events…`
       : events.data?.length === 0
-        ? t`This server has no events Zeyluna AI can watch`
+        ? t`This server has no events Rakazo can watch`
         : watch.mcpEventName && !event
           ? t`The saved MCP event is unavailable`
           : null;

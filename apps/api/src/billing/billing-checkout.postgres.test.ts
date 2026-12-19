@@ -2,17 +2,17 @@ import type {
   BillingByokCheckoutRequest,
   BillingCheckoutRequest,
   BillingCreditCheckoutRequest,
-} from "@zeyluna/adapter-kit";
-import { BillingEmulator } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { deferred } from "@zeyluna/core/test-async";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapter-kit";
+import { BillingEmulator } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { deferred } from "@rakazo/core/test-async";
+import type { PrismaClient } from "@rakazo/db";
 import {
   asSystem,
   billingAccountForOrganization,
   createBillingAccount,
   createDb,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createBillingService } from "./billing.js";
 import { expireCheckoutLease, watchCheckoutLeaseClaims } from "./checkout-lease.test-support.js";
@@ -50,7 +50,7 @@ dbTests("billing checkout coordination", () => {
   const actor: Actor = {
     userId,
     spaceId,
-    email: `checkout-${stamp}@zeyluna.test`,
+    email: `checkout-${stamp}@rakazo.test`,
     isDeploymentOwner: false,
   };
   let prisma: PrismaClient, db: ReturnType<typeof createDb>;
@@ -192,7 +192,7 @@ dbTests("checkout and organization deletion", () => {
     const actor: Actor = {
       userId,
       spaceId,
-      email: `deletion-${stamp}@zeyluna.test`,
+      email: `deletion-${stamp}@rakazo.test`,
       isDeploymentOwner: false,
     };
     return { organizationId, spaceId, actor };
@@ -205,7 +205,7 @@ dbTests("checkout and organization deletion", () => {
       data: {
         id: userId,
         name: "Deletion owner",
-        email: `deletion-${stamp}@zeyluna.test`,
+        email: `deletion-${stamp}@rakazo.test`,
         emailVerified: false,
       },
     });

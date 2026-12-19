@@ -1,12 +1,12 @@
-import type { MessageBlock } from "@zeyluna/contracts";
+import type { MessageBlock } from "@rakazo/contracts";
 import {
   BACKGROUND_HELPER_TRIGGER,
   HELPER_RESULT_TRIGGER,
   isQuestionAskBlock,
   RUN_ORIGIN_UNAUTHORIZED_ERROR,
-} from "@zeyluna/core";
-import type { PrismaClient, Run } from "@zeyluna/db";
-import { storedMessageBlocks } from "@zeyluna/db";
+} from "@rakazo/core";
+import type { PrismaClient, Run } from "@rakazo/db";
+import { storedMessageBlocks } from "@rakazo/db";
 
 type RunOrigin = Pick<
   Run,

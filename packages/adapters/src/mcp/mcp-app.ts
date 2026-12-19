@@ -1,12 +1,12 @@
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
-import type { ConnectorApp } from "@zeyluna/adapter-kit";
+import type { ConnectorApp } from "@rakazo/adapter-kit";
 import {
   MCP_APP_ARGUMENTS_MAX_BYTES,
   MCP_APP_HTML_MAX_BYTES,
   MCP_APP_MIME_TYPE,
   MCP_APP_RESULT_MAX_BYTES,
-} from "@zeyluna/contracts";
-import { mcpAppCsp, redactSecrets } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { mcpAppCsp, redactSecrets } from "@rakazo/core";
 
 type ToolUiMeta = { resourceUri?: unknown; visibility?: unknown };
 

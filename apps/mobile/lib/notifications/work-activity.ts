@@ -32,7 +32,7 @@ type NativeWorkActivities = {
 
 const native =
   Platform.OS === "ios"
-    ? requireOptionalNativeModule<NativeWorkActivities>("ZeylunaNotifications")
+    ? requireOptionalNativeModule<NativeWorkActivities>("RakazoNotifications")
     : null;
 const activities = native?.startWorkActivity ? native : null;
 

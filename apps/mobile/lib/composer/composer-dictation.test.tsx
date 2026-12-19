@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { deferred } from "@zeyluna/core/test-async";
+import { deferred } from "@rakazo/core/test-async";
 import { act, useState } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
@@ -175,6 +175,15 @@ it("runs what waits on a finished dictation after its words land", async () => {
   const then = vi.fn(() => expect(words).toEqual([{ text: "send it", final: true }]));
   await act(async () => finish(then));
   await vi.waitFor(() => expect(voice.transcribeClip).toHaveBeenCalled());
+  expect(then).not.toHaveBeenCalled();
+  await finishTranscription(pending, "send it");
+  expect(then).toHaveBeenCalledTimes(1);
+});
+
+it("waits for an in-flight transcription when finish is called while transcribing", async () => {
+  const pending = await stopDuringTranscription();
+  const then = vi.fn(() => expect(words).toEqual([{ text: "send it", final: true }]));
+  act(() => finish(then));
   expect(then).not.toHaveBeenCalled();
   await finishTranscription(pending, "send it");
   expect(then).toHaveBeenCalledTimes(1);

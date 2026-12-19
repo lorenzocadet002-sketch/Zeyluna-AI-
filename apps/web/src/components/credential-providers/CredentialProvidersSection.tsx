@@ -3,13 +3,13 @@ import type {
   CredentialProviderConnection,
   CredentialProvidersStatus,
   SettingsScope,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   CREDENTIAL_PROVIDER_LIMIT,
   isIdentityConfirmationRequired,
   neverAnswered,
-} from "@zeyluna/contracts";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+} from "@rakazo/contracts";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import {
   Button,
   DropdownMenu,
@@ -20,7 +20,7 @@ import {
   Input,
   OptionSelect,
   SectionHeading,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { Check, Copy, MoreHorizontal, Plus } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useCopyText } from "../../lib/copy-text";

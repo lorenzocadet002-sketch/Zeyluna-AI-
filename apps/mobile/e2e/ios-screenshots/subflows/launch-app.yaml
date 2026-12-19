@@ -1,11 +1,10 @@
-# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
-appId: com.zeyluna.app
+appId: com.rakazo.app
 ---
 # Restart without clearing app data, so a dev client's bundler URL stays put.
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Account|Settings|Sign up for Zeyluna AI|Sign in to Zeyluna AI"
+    visible: "Account|Settings|Sign up for Rakazo|Sign in to Rakazo"
     timeout: 40000
 - runFlow:
     when:
@@ -18,5 +17,5 @@ appId: com.zeyluna.app
           timeout: 15000
       - tapOn: "Sign out"
 - extendedWaitUntil:
-    visible: "Sign up for Zeyluna AI|Sign in to Zeyluna AI"
+    visible: "Sign up for Rakazo|Sign in to Rakazo"
     timeout: 20000

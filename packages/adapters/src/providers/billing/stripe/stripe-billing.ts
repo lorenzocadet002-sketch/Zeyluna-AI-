@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import type {
   BillingByokCheckoutRequest,
@@ -11,22 +10,23 @@ import type {
   BillingProvider,
   BillingSubscriptionSnapshot,
   BillingSubscriptionStatus,
-} from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
 import {
+  BILLING_REQUEST_TIMEOUT_MS,
   BillingCheckoutCompletedError,
   BillingCustomerNotFoundError,
   BillingNoMonthlyCreditsError,
   BillingPaymentNotCompletedError,
-} from "@zeyluna/adapter-kit";
-import type { BillingCancellationReason, ByokTier } from "@zeyluna/contracts";
+} from "@rakazo/adapter-kit";
+import type { BillingCancellationReason, ByokTier } from "@rakazo/contracts";
 import {
   BILLING_CANCELLATION_REASONS,
   BYOK_TIERS,
   ByokTierSchema,
   HeldCreditAmountSchema,
   ModelCreditAmountSchema,
-} from "@zeyluna/contracts";
-import { readBoundedJsonResponse } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { parseRetryAfter, readBoundedJsonResponse } from "@rakazo/core";
 import { z } from "zod";
 import { stripeInvoiceRefund } from "./stripe-invoice-refund.js";
 
@@ -239,7 +239,7 @@ export class StripeBillingProvider implements BillingProvider {
       )
         throw new BillingCheckoutCompletedError();
     }
-    const metadata = { zeyluna_credit_cents: String(input.amountCents) };
+    const metadata = { rakazo_credit_cents: String(input.amountCents) };
     const session = checkoutSessionSchema.parse(
       await this.request("POST", "/v1/checkout/sessions", {
         customer: input.customerId,
@@ -253,9 +253,9 @@ export class StripeBillingProvider implements BillingProvider {
             ? {
                 quantity: 1,
                 price: await this.recurringPrice(
-                  `zeyluna_monthly_credits_${input.amountCents}`,
+                  `rakazo_monthly_credits_${input.amountCents}`,
                   input.amountCents,
-                  "Zeyluna AI monthly model credits",
+                  "Rakazo monthly model credits",
                 ),
               }
             : {
@@ -263,7 +263,7 @@ export class StripeBillingProvider implements BillingProvider {
                 price_data: {
                   currency: "usd",
                   unit_amount: input.amountCents,
-                  product_data: { name: "Zeyluna AI model credits" },
+                  product_data: { name: "Rakazo model credits" },
                 },
               },
         ],
@@ -283,11 +283,11 @@ export class StripeBillingProvider implements BillingProvider {
       throw new Error("Invalid credit amount");
     const subscription = (await this.listSubscriptions(customerId)).find(
       (s) =>
-        creditAmount(s.metadata?.zeyluna_credit_cents) &&
+        creditAmount(s.metadata?.rakazo_credit_cents) &&
         holdsBillingSubscription(mapStripeSubscriptionStatus(s.status)),
     );
     const item = subscription?.items.data[0];
-    const previousAmount = creditAmount(subscription?.metadata?.zeyluna_credit_cents);
+    const previousAmount = creditAmount(subscription?.metadata?.rakazo_credit_cents);
     if (!subscription || !item || !previousAmount) throw new BillingNoMonthlyCreditsError();
     if (amountCents === previousAmount) return;
     const upgrading = amountCents > previousAmount;
@@ -296,14 +296,14 @@ export class StripeBillingProvider implements BillingProvider {
         {
           id: item.id,
           price: await this.recurringPrice(
-            `zeyluna_monthly_credits_${amountCents}`,
+            `rakazo_monthly_credits_${amountCents}`,
             amountCents,
-            "Zeyluna AI monthly model credits",
+            "Rakazo monthly model credits",
           ),
           quantity: 1,
         },
       ],
-      metadata: { zeyluna_credit_cents: String(amountCents) },
+      metadata: { rakazo_credit_cents: String(amountCents) },
       proration_behavior: upgrading ? "always_invoice" : "none",
       payment_behavior: "error_if_incomplete",
     }).catch(rethrowUncharged);
@@ -376,7 +376,7 @@ export class StripeBillingProvider implements BillingProvider {
       (item.price.recurring.interval_count ?? 1) !== 1 ||
       item.price.unit_amount !== from.amountCents ||
       byokTierOf(item.price.lookup_key) !== from.tier ||
-      subscriptions.some((s) => live(s) && creditAmount(s.metadata?.zeyluna_credit_cents))
+      subscriptions.some((s) => live(s) && creditAmount(s.metadata?.rakazo_credit_cents))
     )
       return false;
     // A new interval restarts the billing cycle today; either way the unused part is credited.
@@ -401,8 +401,8 @@ export class StripeBillingProvider implements BillingProvider {
         : `${BYOK_PRICE_KEY_PREFIX}${tier}_${period}_${amountCents}`,
       amountCents,
       tier === "standard"
-        ? "Zeyluna AI own-key plan"
-        : `Zeyluna AI own-key plan (${BYOK_TIERS[tier].name})`,
+        ? "Rakazo own-key plan"
+        : `Rakazo own-key plan (${BYOK_TIERS[tier].name})`,
       interval,
     );
   }
@@ -576,7 +576,7 @@ export class StripeBillingProvider implements BillingProvider {
     }
     const purchases: BillingCreditPurchase[] = [];
     for (const session of sessions) {
-      const amount = creditAmount(session.metadata.zeyluna_credit_cents);
+      const amount = creditAmount(session.metadata.rakazo_credit_cents);
       if (
         session.mode !== "payment" ||
         session.payment_status !== "paid" ||
@@ -594,7 +594,7 @@ export class StripeBillingProvider implements BillingProvider {
     }
     for (const invoice of invoices) {
       const amount = creditAmount(
-        invoice.parent?.subscription_details?.metadata.zeyluna_credit_cents,
+        invoice.parent?.subscription_details?.metadata.rakazo_credit_cents,
       );
       if (
         !amount ||
@@ -784,27 +784,23 @@ export class StripeBillingProvider implements BillingProvider {
     return paid.length ? fromSeconds(Math.min(...paid)) : null;
   }
 
-  async updateSeats(customerId: string, seats: number) {
-    // Ended subscriptions refuse updates, as do incomplete ones from Checkout. Unpaid and paused
-    // ones accept them, so they resume with the right seats.
+  async updateSeats(customerId: string, seats: number, beforeWrite?: () => Promise<void>) {
+    // Unpaid and paused subscriptions accept updates, so they resume with the right seats.
     for (;;) {
       const chosen = pickStripeSubscription(await this.listLiveSubscriptions(customerId));
       if (!chosen || !holdsBillingSubscription(chosen.status)) return;
-      if (
-        creditAmount(chosen.subscription.metadata?.zeyluna_credit_cents) ||
-        isByokPlan(chosen.subscription)
-      )
+      const { subscription } = chosen;
+      if (creditAmount(subscription.metadata?.rakazo_credit_cents) || isByokPlan(subscription))
         return;
-      const item = chosen.subscription.items.data[0];
+      const item = subscription.items.data[0];
       if (!item || item.quantity === seats) return;
       try {
-        await this.request("POST", `/v1/subscription_items/${encodeURIComponent(item.id)}`, {
-          quantity: seats,
-          proration_behavior: "create_prorations",
-        });
+        const path = `/v1/subscription_items/${encodeURIComponent(item.id)}`;
+        const params = { quantity: seats, proration_behavior: "create_prorations" };
+        await this.request("POST", path, params, { beforeWrite });
         return;
       } catch (error) {
-        await this.rethrowUnlessEnded(error, customerId, chosen.subscription.id);
+        await this.rethrowUnlessEnded(error, customerId, subscription.id);
       }
     }
   }
@@ -859,7 +855,7 @@ export class StripeBillingProvider implements BillingProvider {
         description: "Referral reward",
         metadata: { [BALANCE_REFERENCE_METADATA]: referenceId },
       },
-      `zeyluna-balance-${referenceId}`,
+      { idempotencyKey: `rakazo-balance-${referenceId}` },
     );
   }
 
@@ -943,17 +939,20 @@ export class StripeBillingProvider implements BillingProvider {
     method: "GET" | "POST" | "DELETE",
     path: string,
     params?: Record<string, unknown> | string,
-    fixedIdempotencyKey?: string,
+    options?: { idempotencyKey?: string; beforeWrite?: () => Promise<void> },
   ): Promise<unknown> {
     const body = typeof params === "string" ? params : params && encodeStripeForm(params);
     // One key per call: retries replay the first outcome, a later call starts fresh. Stripe
     // keeps a key's response, even a 500, for 24 hours, so a fixed key would wedge the call.
-    const idempotencyKey = method === "POST" ? (fixedIdempotencyKey ?? randomUUID()) : undefined;
+    const idempotencyKey =
+      method === "POST" ? (options?.idempotencyKey ?? randomUUID()) : undefined;
     for (let attempt = 0; ; attempt++) {
+      // A retry delay can consume the lease time reserved for the previous attempt.
+      if (options?.beforeWrite) await options.beforeWrite();
       const response = await this.fetchImpl(`${this.apiBase}${path}`, {
         method,
         redirect: "error",
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(BILLING_REQUEST_TIMEOUT_MS),
         headers: {
           Authorization: `Bearer ${this.config.secretKey}`,
           "Stripe-Version": STRIPE_API_VERSION,
@@ -1000,8 +999,7 @@ function shouldRetry(response: Response): boolean {
 }
 
 function retryDelayMs(response: Response, attempt: number): number {
-  const retryAfter = Number(response.headers.get("retry-after"));
-  const delay = retryAfter > 0 ? retryAfter * 1000 : 500 * 2 ** attempt;
+  const delay = parseRetryAfter(response.headers.get("retry-after")) || 500 * 2 ** attempt;
   return Math.min(delay, MAX_RETRY_DELAY_MS);
 }
 
@@ -1072,7 +1070,7 @@ function toSnapshot(
       ? fromSeconds(invoice.status_transitions?.paid_at)
       : null;
   return {
-    creditAmountCents: creditAmount(subscription.metadata?.zeyluna_credit_cents),
+    creditAmountCents: creditAmount(subscription.metadata?.rakazo_credit_cents),
     subscriptionId: subscription.id,
     subscriptionItemId: item.id,
     priceId: item.price.id,
@@ -1231,10 +1229,10 @@ export function stripeBillingConfigFromEnv(env: {
   };
 }
 
-const BYOK_PLAN_METADATA = "zeyluna_plan";
-const BALANCE_REFERENCE_METADATA = "zeyluna_reference";
+const BYOK_PLAN_METADATA = "rakazo_plan";
+const BALANCE_REFERENCE_METADATA = "rakazo_reference";
 
-const BYOK_PRICE_KEY_PREFIX = "zeyluna_byok_";
+const BYOK_PRICE_KEY_PREFIX = "rakazo_byok_";
 
 /** The tier named in an own-key price's lookup key; Standard's keys name none. */
 export function byokTierOf(lookupKey: string | null | undefined): ByokTier {

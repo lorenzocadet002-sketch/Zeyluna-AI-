@@ -1,9 +1,9 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import type { Bot, ComputerReleaseReason, ComputerStatus, TaughtSkill } from "@zeyluna/contracts";
-import { computerPreviewPlaceholder } from "@zeyluna/i18n/computer-preview";
-import { computerLabel } from "@zeyluna/i18n/computer-usage";
-import { BotAvatar, Button } from "@zeyluna/ui-web";
+import type { Bot, ComputerReleaseReason, ComputerStatus, TaughtSkill } from "@rakazo/contracts";
+import { computerPreviewPlaceholder } from "@rakazo/i18n/computer-preview";
+import { computerLabel } from "@rakazo/i18n/computer-usage";
+import { BotAvatar, Button } from "@rakazo/ui-web";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { SaveScreenshotButton } from "../../../components/computers/SaveScreenshotButton";
@@ -31,7 +31,7 @@ type ComputerOverlayProps = {
   teachBusy: boolean;
   hasControl: boolean;
   composerRunning: boolean;
-  sending: boolean;
+  stopping: boolean;
   booting: boolean;
   sendError: string | null;
   embeddedScreenUrl: string | null;
@@ -58,7 +58,7 @@ export function ComputerOverlay({
   teachBusy,
   hasControl,
   composerRunning,
-  sending,
+  stopping,
   booting,
   sendError,
   embeddedScreenUrl,
@@ -136,7 +136,7 @@ export function ComputerOverlay({
                 aria-label={t`Stop`}
                 data-testid="computer-overlay-stop"
                 onClick={() => void onStopRun()}
-                disabled={sending}
+                disabled={stopping}
               >
                 <Trans>Stop</Trans>
               </Button>

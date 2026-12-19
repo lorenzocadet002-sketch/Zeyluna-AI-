@@ -1,10 +1,10 @@
-import type { BotSecretMetadata, ContactFields } from "@zeyluna/contracts";
+import type { BotSecretMetadata, ContactFields } from "@rakazo/contracts";
 import {
   decodeCardSecret,
   decodeContactSecret,
   decodeLoginSecret,
   vaultKind,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
 
 import type { VaultDraft, VaultItem } from "./vault";

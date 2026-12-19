@@ -1,5 +1,5 @@
-import type { ConnectorTool } from "@zeyluna/adapter-kit";
-import { PAID_REQUEST_METHODS } from "@zeyluna/contracts";
+import type { ConnectorTool } from "@rakazo/adapter-kit";
+import { PAID_REQUEST_METHODS } from "@rakazo/contracts";
 import { MAX_WEB_FETCH_OFFSET } from "../web/web-limits.js";
 
 /** Web, paid service, cloud agent and purchase tools. */
@@ -7,7 +7,7 @@ export const serviceTools: ConnectorTool[] = [
   {
     name: "web_search",
     description:
-      "Search the public web. Returns titles, URLs, and snippets. Use when you need current information or links; follow with web_fetch to read a page. Does not need a computer.",
+      "Search the public web. Returns titles, URLs, snippets, and publication dates when known. Use when you need current information or links; follow with web_fetch to read a page. Does not need a computer.",
     inputSchema: {
       type: "object",
       properties: {

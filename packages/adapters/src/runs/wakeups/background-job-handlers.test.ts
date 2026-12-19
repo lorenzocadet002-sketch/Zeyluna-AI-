@@ -6,12 +6,12 @@ import type {
   JobPublisher,
   JobQueueOrder,
   SandboxProvider,
-} from "@zeyluna/adapter-kit";
-import { memoryRetainTurnJob, SandboxUnresponsiveError } from "@zeyluna/adapter-kit";
-import { deferred } from "@zeyluna/core/test-async";
-import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
-import { currentDbContext } from "@zeyluna/db";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { memoryRetainTurnJob, SandboxUnresponsiveError } from "@rakazo/adapter-kit";
+import { deferred } from "@rakazo/core/test-async";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
+import { currentDbContext } from "@rakazo/db";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { describe, expect, it, vi } from "vitest";
 import type * as ComputerControl from "../../computers/screens/computer-control.js";
 import { expireComputerControl } from "../../computers/screens/computer-control.js";
@@ -297,9 +297,7 @@ describe("createBackgroundJobHandlers", () => {
     } as unknown as Parameters<typeof createBackgroundJobHandlers>[0]);
 
     const held = expect.objectContaining({ name: "RetryJobLaterError", held: true });
-    await expect(
-      handlers["routine.wakeup"]({ routineId: "routine-1", scheduledFor: "2026-12-02T09:00Z" }),
-    ).rejects.toEqual(held);
+    await handlers["routine.wakeup"]({ routineId: "routine-1", scheduledFor: "2026-12-02T09:00Z" });
     await expect(handlers["messaging.send"]({ outboundId: "outbound-1" })).rejects.toEqual(held);
     expect(wakeRoutine).not.toHaveBeenCalled();
     expect(sendJob).not.toHaveBeenCalled();
@@ -314,7 +312,7 @@ describe("createBackgroundJobHandlers", () => {
 
   it("tries a control release again later when the computer provider is unreachable", async () => {
     const sink = createTestSink();
-    installLogger(createLogger({ service: "zeyluna-worker", sinks: [sink] }));
+    installLogger(createLogger({ service: "rakazo-worker", sinks: [sink] }));
     vi.mocked(expireComputerControl).mockRejectedValueOnce(
       new SandboxUnresponsiveError("Boat could not be reached"),
     );

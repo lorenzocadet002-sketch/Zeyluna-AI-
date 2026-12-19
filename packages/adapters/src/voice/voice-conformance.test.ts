@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
-import type { VoiceProvider } from "@zeyluna/adapter-kit";
-import { VoiceCatalogEntrySchema } from "@zeyluna/contracts";
+import type { VoiceProvider } from "@rakazo/adapter-kit";
+import { VoiceCatalogEntrySchema } from "@rakazo/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CartesiaVoiceProvider } from "../providers/voice/cartesia/cartesia-voice.js";
 import { ElevenLabsVoiceProvider } from "../providers/voice/elevenlabs/elevenlabs-voice.js";
@@ -160,7 +160,7 @@ const fixtures: Record<VoiceProviderId, VoiceConformanceFixture> = {
     routes: {
       "GET https://generativelanguage.googleapis.com/v1beta/models": () =>
         Response.json({ models: [] }),
-      "POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent":
+      "POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-tts-preview:generateContent":
         {
           answer: () =>
             Response.json({
@@ -181,7 +181,7 @@ const fixtures: Record<VoiceProviderId, VoiceConformanceFixture> = {
             }),
           json: ["contents", "generationConfig"],
         },
-      "POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent":
+      "POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent":
         {
           answer: () =>
             Response.json({
@@ -344,6 +344,23 @@ function setUp(kind: VoiceProviderId, routes = fixtures[kind].routes) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it("keeps a Google speech quota rejection separate from a billing failure", async () => {
+  vi.stubGlobal("fetch", async () =>
+    Response.json(
+      {
+        error: { status: "RESOURCE_EXHAUSTED", message: "Check billing for quota details" },
+      },
+      { status: 429 },
+    ),
+  );
+  await expect(
+    new GoogleVoiceProvider().synthesize(
+      { apiKey: TEST_KEY, voiceId: "Aoede", text: "Hello" },
+      ctx,
+    ),
+  ).rejects.toMatchObject({ status: 429, reason: "RESOURCE_EXHAUSTED" });
 });
 
 const kinds = Object.keys(fixtures) as VoiceProviderId[];

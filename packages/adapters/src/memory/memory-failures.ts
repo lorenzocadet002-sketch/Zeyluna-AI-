@@ -1,5 +1,5 @@
-import type { SemanticMemoryResponse } from "@zeyluna/adapter-kit";
-import { getLogger } from "@zeyluna/logging";
+import type { SemanticMemoryResponse } from "@rakazo/adapter-kit";
+import { getLogger } from "@rakazo/logging";
 
 /**
  * The memory provider refused the operator's account, so memory is off until someone fixes it.

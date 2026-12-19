@@ -1,9 +1,9 @@
-import type { CodexLiveCatalog } from "@zeyluna/adapters";
-import { readPublicTask } from "@zeyluna/adapters";
-import type { Actor, PageAskEvent, PageAskInput, PublicTask } from "@zeyluna/contracts";
-import { AI_CONSENT_REQUIRED, PAGE_ANSWER_MAX_LENGTH, taskSettled } from "@zeyluna/contracts";
-import { ClientError, deadlineSignal, pageReply } from "@zeyluna/core";
-import { ChatMovedError, IsolationError } from "@zeyluna/db";
+import type { CodexLiveCatalog } from "@rakazo/adapters";
+import { readPublicTask } from "@rakazo/adapters";
+import type { Actor, PageAskEvent, PageAskInput, PublicTask } from "@rakazo/contracts";
+import { AI_CONSENT_REQUIRED, PAGE_ANSWER_MAX_LENGTH, taskSettled } from "@rakazo/contracts";
+import { ClientError, deadlineSignal, pageReply } from "@rakazo/core";
+import { ChatMovedError, IsolationError } from "@rakazo/db";
 import { aiConsentStatus } from "../account/ai-consent.js";
 import { taskAnswer } from "../bot-access/openai-compat.js";
 import type { RouterDeps } from "../router.js";

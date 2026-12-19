@@ -1,5 +1,5 @@
-import type { SecretStore } from "@zeyluna/adapter-kit";
-import type { LoginField, LoginSecretValue, PurchaseCardField } from "@zeyluna/contracts";
+import type { SecretStore } from "@rakazo/adapter-kit";
+import type { LoginField, LoginSecretValue, PurchaseCardField } from "@rakazo/contracts";
 import {
   authenticatorKey,
   BotSecretAuth,
@@ -9,9 +9,9 @@ import {
   decodeLoginSecret,
   OneTimeCodeTarget,
   sameLoginFieldLabel,
-} from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
-import { runLoginKind } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
+import { runLoginKind } from "@rakazo/db";
 import { z } from "zod";
 import { PROVIDER_FILL_FAILED } from "../../credential-providers/external-login.prompt.js";
 import type {

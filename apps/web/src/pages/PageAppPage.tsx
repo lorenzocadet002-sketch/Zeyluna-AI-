@@ -1,13 +1,12 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
 import {
   PAGE_WEB_APP_SPACE_PARAM,
   pageWebAppIconUrl,
   pageWebAppManifestUrl,
-} from "@zeyluna/contracts";
-import { followStream } from "@zeyluna/core";
-import { Button, SectionHeading } from "@zeyluna/ui-web";
+} from "@rakazo/contracts";
+import { followStream, readWhenSpaceAvailable, signalSpaceAvailabilityChange } from "@rakazo/core";
+import { Button, SectionHeading } from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { DownloadPdfButton } from "../components/pages/DownloadPdfButton";
@@ -69,13 +68,20 @@ function PageApp({
       followStream(
         (signal) => subscribe(undefined, { signal }),
         (frame) => {
+          if (frame.type === "organizations") signalSpaceAvailabilityChange();
           if (frame.type === "pages") void spaceChanged("pages");
         },
+        // A revoked subscription cannot send the organization frame that wakes a paused read.
+        signalSpaceAvailabilityChange,
       ),
     [subscribe],
   );
   const read = queries.pages.get.queryOptions({ input: { pageId } });
-  const page = useQuery({ ...read, refetchOnWindowFocus: "always" });
+  const page = useQuery({
+    ...read,
+    queryFn: (context) => readWhenSpaceAvailable(async () => read.queryFn(context), context.signal),
+    refetchOnWindowFocus: "always",
+  });
   const data = page.data;
   const savedState = data?.readerState;
   const rpc = useSpaceRpc();
@@ -114,7 +120,7 @@ function PageApp({
   const failed = page.isError && data === undefined;
   const code = errorCode(page.error);
   const notice =
-    page.isError && (code === "NOT_FOUND" || code === "FORBIDDEN") ? (
+    page.isError && (code === "NOT_FOUND" || code === "FORBIDDEN" || code === "UNAUTHORIZED") ? (
       <PageNotice
         title={t`This page isn't available`}
         detail={t`It may have been deleted, or it belongs to someone else.`}
@@ -187,7 +193,7 @@ function PageApp({
 }
 
 /**
- * Points the document at this page's own manifest and icons in place of Zeyluna AI's, so the browser
+ * Points the document at this page's own manifest and icons in place of Rakazo's, so the browser
  * installs the page rather than the whole app, and puts them back when the page closes.
  */
 function usePageAppHead(

@@ -1,7 +1,6 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Configuration
 
-Zeyluna AI reads its settings from environment variables, normally kept in the `.env` file next to
+Rakazo reads its settings from environment variables, normally kept in the `.env` file next to
 the Compose file.
 
 ## Where settings live
@@ -14,7 +13,7 @@ Do not commit `.env`. Never put `COMPOSIO_API_KEY`, OpenRouter keys, or provider
 
 ## Settings with names you choose
 
-The Compose files pass the API and worker only the settings each one reads, listed by name, rather than the whole `.env`. A setting whose name you choose, such as `TELEGRAM_BOT_TOKEN_<NAME>` or `PHOTON_PROJECT_ID_<NAME>`, therefore needs its own line: add it under `api` and `worker` `environment` in an override file layered after the base file (and in `ZEYLUNA_COMPOSE_FILE` when the updater is enabled), with no value so Compose fills it from `.env`. `zeyluna-install.sh` names any `.env` setting that no container receives.
+The Compose files pass the API and worker only the settings each one reads, listed by name, rather than the whole `.env`. A setting whose name you choose, such as `TELEGRAM_BOT_TOKEN_<NAME>` or `PHOTON_PROJECT_ID_<NAME>`, therefore needs its own line: add it under `api` and `worker` `environment` in an override file layered after the base file (and in `RAKAZO_COMPOSE_FILE` when the updater is enabled), with no value so Compose fills it from `.env`. `install-images.sh` names any `.env` setting that no container receives.
 
 ```yaml
 # docker-compose.override.yml
@@ -29,7 +28,7 @@ services:
       TELEGRAM_WEBHOOK_SECRET_TOKEN_SUPPORT:
 ```
 
-`zeyluna-install.sh` layers a `docker-compose.override.yml` next to it automatically. In your own
+`install-images.sh` layers a `docker-compose.override.yml` next to it automatically. In your own
 commands, add `-f docker-compose.override.yml` after the base file.
 
 ## Core settings
@@ -37,9 +36,10 @@ commands, add `-f docker-compose.override.yml` after the base file.
 All of these are optional:
 
 ```env
-ZEYLUNA_EXTRA_AUTH_ORIGINS=   # extra origins allowed to sign in and call the API; see below
+RAKAZO_EXTRA_AUTH_ORIGINS=   # extra origins allowed to sign in and call the API; see below
 SIGNUPS_ENABLED=true
 SIGNUP_ALLOWLIST=you@example.com,@company.com
+AUTH_ENROLLMENT_ORGANIZATION_ID= # optional team for new SSO or SCIM accounts, see self-host-accounts.md
 SCIM_BEARER_TOKEN=        # lets your identity provider add and remove accounts; see self-host-accounts.md
 SANDBOX_PROVIDER=docker   # none, docker, e2b, novita, daytona, createos, boat, boxd, instabox, digitalocean, wuying, incus, exe, local-vm, kubernetes, railway; desktop runs commands on this host; keep fake only for pnpm test. Each provider's own keys are in .env.example.
 AGENT_RUNTIME=pi          # Keep scripted only for pnpm test.
@@ -51,8 +51,9 @@ COMPUTER_MAX_ACTIVE_MS=7200000 # uptime cap for providers that bill while runnin
 COMPUTER_MAX_ACTIVE_UNBILLED_MS=0 # uptime cap for providers that do not bill while running (Docker, Kubernetes, Incus); minimum 60000; 0 (default) disables; needs SANDBOX_IDLE_MS on
 SANDBOX_COMMAND_TIMEOUT_MS=300000 # stop a shell command after 5 minutes; values above 3600000 (1 hour) use 3600000
 MAX_TOOL_CALLS_PER_TURN=  # optional Pi turn tool-call fuse; unset/0 = unlimited; any non-integer fails at startup
-ZEYLUNA_MESSAGE_USER_MAX_CHARS=500 # message_user length cap; narration stays at 500
-ZEYLUNA_BOT_MEMORY_MAX_KB=4 # what a bot may save in its MEMORY.md; each turn carries up to 32 KB of memory, or 4x this when larger
+RAKAZO_MESSAGE_USER_MAX_CHARS=500 # message_user length cap; narration stays at 500
+# RAKAZO_BOT_MEMORY_MAX_KB=4 # legacy override for both limits in KB (defaults 16,000 stored and 4,000 inline characters)
+RAKAZO_MAX_PARALLEL_SUBAGENTS=4 # subagents one bot may have working at once, any positive whole number; more can raise model use and cost
 E2B_API_KEY=              # when SANDBOX_PROVIDER=e2b
 NOVITA_API_KEY=           # when SANDBOX_PROVIDER=novita; build its template first
 DAYTONA_API_KEY=          # when SANDBOX_PROVIDER=daytona
@@ -76,8 +77,8 @@ retries let long turns survive brief provider failures.
 
 Model timeouts are configurable in milliseconds. Invalid or out-of-range values retain their
 defaults. Longer timeouts can help when several bots share a local inference server that queues
-requests. For `ZEYLUNA_LOCAL_MODELS` servers and compatible model connections added in the app,
-these settings are the only limits Zeyluna AI applies, and a stream that is cut off names why in the
+requests. For `RAKAZO_LOCAL_MODELS` servers and compatible model connections added in the app,
+these settings are the only limits Rakazo applies, and a stream that is cut off names why in the
 run's error details, such as `terminated (other side closed)`. Built-in providers still drop a
 response after 5 minutes without data, and a proxy or load balancer in between may cut off a
 silent stream sooner.
@@ -88,22 +89,22 @@ silent stream sooner.
   Other APIs, such as Google, Vertex AI, Bedrock and some routed models, use their own client
   timeouts.
 - `MODEL_STREAM_IDLE_TIMEOUT_MS` (default `180000`, range `0`–`2147483647`) bounds how long
-  a started response may remain silent. Set it to `0` to disable Zeyluna AI's inactivity watchdog.
+  a started response may remain silent. Set it to `0` to disable Rakazo's inactivity watchdog.
   Explicit request cancellation remains available. Disabling this protection can leave stalled
   requests waiting indefinitely if neither the provider nor the caller terminates them.
 - `MODEL_CONNECT_TIMEOUT_MS` (default `30000`, range `1000`–`300000`) bounds connecting to an
-  OpenAI-compatible model or speech connection added in the app. `ZEYLUNA_LOCAL_MODELS` servers
+  OpenAI-compatible model or speech connection added in the app. `RAKAZO_LOCAL_MODELS` servers
   and built-in providers retain Node's own connection timeout.
 
-### Reaching Zeyluna AI from a second address
+### Reaching Rakazo from a second address
 
 Sign-in and API calls are accepted only from `WEB_ORIGIN`, `API_URL`, `BETTER_AUTH_URL` and the
 mobile app. If you also open the same install from another address, such as a Tailscale name or a
 LAN IP, the browser or desktop app gets `403 INVALID_ORIGIN`. List that address in
-`ZEYLUNA_EXTRA_AUTH_ORIGINS`, comma-separated:
+`RAKAZO_EXTRA_AUTH_ORIGINS`, comma-separated:
 
 ```env
-ZEYLUNA_EXTRA_AUTH_ORIGINS=https://github.com/lorenzocadet002-sketch/zeyluna-ai
+RAKAZO_EXTRA_AUTH_ORIGINS=https://rakazo.your-tailnet.ts.net,http://192.168.1.20:5173
 ```
 
 Each entry must be a bare origin (scheme, host, optional port; no path). `https://` is accepted for
@@ -114,19 +115,19 @@ callbacks.
 
 ## Feature switches
 
-| Variable                      | Default             | Effect                                                                                                                                                                               |
-| ----------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `TICKET_BOARD_ENABLED`        | `false`             | Turns Tasks on for every account. Otherwise each person turns it on in **Settings → Labs**. Set it on the API and worker.                                                            |
-| `USER_DEVICES_ENABLED`        | on                  | `false` stops signed-in desktop apps from letting bots run commands on the user's own computer. Set it on the API and worker.                                                        |
-| `PI_SESSION_RECORDING`        | off                 | `true` records agent sessions as JSONL under `DATA_DIR/pi-sessions`. The files are not encrypted, so do not use it on a shared or multi-tenant install.                              |
-| `PRIVACY_POLICY_URL`          | Zeyluna AI's policy | The privacy policy linked from the AI data-sharing notice. Set it on the API.                                                                                                        |
-| `AUTH_RATE_LIMIT_ENABLED`     | on in production    | Rate-limits sign-in and other credential routes. `true` turns it on for an install that runs without `NODE_ENV=production`. Set it on the API.                                       |
-| `MAX_API_KEYS_PER_ACCOUNT`    | `50`                | Maximum number of API keys one account may hold (positive integer). Set it on the API.                                                                                               |
-| `API_KEY_REQUESTS_PER_MINUTE` | `60`                | Requests each API key or MCP OAuth client may make per minute (positive integer). Reported in `/api/v1/openapi.json` and applied to existing keys on API restart. Set it on the API. |
+| Variable                      | Default          | Effect                                                                                                                                                                               |
+| ----------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TICKET_BOARD_ENABLED`        | `false`          | Turns Tasks on for every account. Otherwise each person turns it on in **Settings → Labs**. Set it on the API and worker.                                                            |
+| `USER_DEVICES_ENABLED`        | on               | `false` stops signed-in desktop apps from letting bots run commands on the user's own computer. Set it on the API and worker.                                                        |
+| `PI_SESSION_RECORDING`        | off              | `true` records agent sessions as JSONL under `DATA_DIR/pi-sessions`. The files are not encrypted, so do not use it on a shared or multi-tenant install.                              |
+| `PRIVACY_POLICY_URL`          | Rakazo's policy  | The privacy policy linked from the AI data-sharing notice. Set it on the API.                                                                                                        |
+| `AUTH_RATE_LIMIT_ENABLED`     | on in production | Rate-limits sign-in and other credential routes. `true` turns it on for an install that runs without `NODE_ENV=production`. Set it on the API.                                       |
+| `MAX_API_KEYS_PER_ACCOUNT`    | `50`             | Maximum number of API keys one account may hold (positive integer). Set it on the API.                                                                                               |
+| `API_KEY_REQUESTS_PER_MINUTE` | `60`             | Requests each API key or MCP OAuth client may make per minute (positive integer). Reported in `/api/v1/openapi.json` and applied to existing keys on API restart. Set it on the API. |
 
 ## Chat history retention
 
-Zeyluna AI keeps chat history until someone clears the chat or deletes the bot. To delete it
+Rakazo keeps chat history until someone clears the chat or deletes the bot. To delete it
 automatically, set `CHAT_HISTORY_RETENTION_DAYS` on the API and worker to a whole number of days:
 
 ```env
@@ -150,7 +151,7 @@ keep it for their own retention.
 
 ## Database roles
 
-Zeyluna AI uses two Postgres logins:
+Rakazo uses two Postgres logins:
 
 - The owner (`POSTGRES_USER`, or `DATABASE_MIGRATION_URL` outside Compose) runs migrations and
   owns the tables.
@@ -158,7 +159,7 @@ Zeyluna AI uses two Postgres logins:
   superuser, cannot bypass row-level security, cannot create objects, and can only read and write
   the app tables.
 
-`pnpm db:migrate` (in containers, its prebuilt form `pnpm --filter ./apps/api db:deploy`, which the
+`pnpm db:migrate` (in containers, its prebuilt form `pnpm --filter @rakazo/api db:deploy`, which the
 one-shot `migrate` container runs before the API starts) applies the migrations and the job queue
 schema as the owner. Only that container gets the owner login, so code running in the API or
 worker cannot find one that bypasses row-level security. It then creates the app login named in `DATABASE_URL`, or updates its
@@ -192,6 +193,10 @@ Run `pg_dump` as the owner. The app login would only dump rows it is allowed to 
 The API and worker each keep a pool of 8 Postgres connections by default. `DB_POOL_MAX` sets both
 to the same value, so size it for the worker: Graphile Worker needs at least 6, and the worker also
 holds three listening connections and a leadership connection.
+On migrated databases, billing uses durable seat updates even with in-memory run wakeups.
+With billing enabled, each API reserves one additional connection for the seat worker’s
+listener. When `REALTIME_DATABASE_URL` differs, only that listener uses the separate address.
+Queue operations still use `DATABASE_URL`, so the listener login needs no Graphile queue permissions.
 
 `REALTIME_DATABASE_URL` sends the long-lived `LISTEN` connections that carry live updates to a
 different address than `DATABASE_URL`, for example a direct connection when `DATABASE_URL` goes
@@ -211,9 +216,9 @@ a worker killed sooner leaves a run mid-turn waiting for its lease to expire.
 
 Chat runs execute in the API container that receives the message, and routines and other
 background runs execute in the worker, so both hold live agent turns. In the production Compose
-file, `ZEYLUNA_API_MEMORY_LIMIT` and `ZEYLUNA_WORKER_MEMORY_LIMIT` cap them (Compose sizes such as
+file, `RAKAZO_API_MEMORY_LIMIT` and `RAKAZO_WORKER_MEMORY_LIMIT` cap them (Compose sizes such as
 `2g` or `3072m`, default `2g` each); `CADDY_MEMORY_LIMIT` caps the Caddy proxy (default `512m`).
-The published images Compose file reads `ZEYLUNA_API_MEMORY_LIMIT` and `ZEYLUNA_WORKER_MEMORY_LIMIT`
+The published images Compose file reads `RAKAZO_API_MEMORY_LIMIT` and `RAKAZO_WORKER_MEMORY_LIMIT`
 (defaults `1536m` and `2g`). Raise them on a larger host. Deploys briefly run the old and
 new container of each side by side, so leave room for both. The production Compose file disables swap for both containers: a process
 that outgrows its cap restarts instead of stalling every request, so give it room above its
@@ -222,7 +227,7 @@ usual peak.
 ## More API and worker containers
 
 Each API and worker container runs on about one CPU core. On a host with more cores,
-`ZEYLUNA_API_REPLICAS` and `ZEYLUNA_WORKER_REPLICAS` (default `1` each) run several; they share work
+`RAKAZO_API_REPLICAS` and `RAKAZO_WORKER_REPLICAS` (default `1` each) run several; they share work
 through Postgres and Caddy spreads requests across the API containers. The deploy script applies a
 new count on its next run, starting that many new containers before it stops the old ones, so
 leave memory for twice the count during a deploy. With more than one API container, give Telegram
@@ -258,8 +263,8 @@ Forwarding sends a server credential and desktop command data. Use HTTPS across 
 listener is reached entirely through an authenticated, encrypted tunnel such as Tailscale.
 
 The published-images stack publishes the web app on `127.0.0.1:5173` and the API on
-`127.0.0.1:3100`; set `ZEYLUNA_WEB_PORT` or `ZEYLUNA_API_PORT` to use other host ports.
-For LAN access, set `ZEYLUNA_WEB_BIND` as described in
+`127.0.0.1:3100`; set `RAKAZO_WEB_PORT` or `RAKAZO_API_PORT` to use other host ports.
+For LAN access, set `RAKAZO_WEB_BIND` as described in
 [Connecting a phone on the same network](./self-host-clients.md#connecting-a-phone-on-the-same-network).
 
 ## Outbound proxy
@@ -275,15 +280,20 @@ NO_PROXY=localhost,127.0.0.1,postgres,supervisor,api,worker,web
 
 Guarded fetches tunnel to the address that passed the public-address check, so the proxy never
 resolves the name. A proxy that classifies traffic by the CONNECT target drops a bare address. For
-the HTTPS hosts it allows by name, set `ZEYLUNA_PROXY_CONNECT_BY_HOSTNAME_HOSTS` to a
+the HTTPS hosts it allows by name, set `RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS` to a
 comma-separated list of those hosts. A `*.example.com` entry matches subdomains only. A bare `*`
 and a public suffix such as `*.com` are rejected. Listed hosts are still checked against local DNS
 and their certificate, and plain HTTP stays pinned to the checked address. Leave it unset to keep
 every tunnel on the checked address.
 
 ```env
-ZEYLUNA_PROXY_CONNECT_BY_HOSTNAME_HOSTS=api.example.com,*.downloads.example.com
+RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS=api.example.com,*.downloads.example.com
 ```
+
+Proxies such as mihomo and sing-box can answer DNS with placeholder addresses from
+`198.18.0.0/15` (Fake-IP). Rakazo refuses those like any private address, so web fetches and
+connectors fail with "resolves to a private address". Make the proxy return real addresses to
+Rakazo: in mihomo, set `enhanced-mode: redir-host`.
 
 For mirrors of the installer and images, see [restricted networks](./self-host-restricted-network.md).
 
@@ -301,7 +311,7 @@ image from `infra/sandboxes/protected-browser/Dockerfile`, then set
 `PROTECTED_BROWSER_SECCOMP_PROFILE` to the absolute host path of the Chromium
 sandbox profile used by the protected browser workflow. The API starts each
 sign-in in a fresh container and encrypts the saved session with the deployment
-encryption key. Removing a saved session in Zeyluna AI removes its local copy.
+encryption key. Removing a saved session in Rakazo removes its local copy.
 
 Each organization can run one sign-in at a time. The local container engine can
 run two protected browsers at once, shared by all API replicas using its socket.

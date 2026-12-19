@@ -2,14 +2,14 @@ import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { APP_ICONS } from "@zeyluna/contracts";
+import { APP_ICONS } from "@rakazo/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appIconFile, createAppIconSetHandler, currentAppIcon, loadAppIcon } from "./app-icon.js";
 
 let userData: string;
 
 beforeEach(async () => {
-  userData = await mkdtemp(path.join(tmpdir(), "zeyluna-app-icon-"));
+  userData = await mkdtemp(path.join(tmpdir(), "rakazo-app-icon-"));
 });
 
 afterEach(async () => {

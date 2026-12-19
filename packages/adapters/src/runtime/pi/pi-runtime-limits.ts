@@ -1,6 +1,6 @@
 import type { Api, Model } from "@earendil-works/pi-ai";
-import { DEFAULT_MODEL_MAX_TOKENS } from "@zeyluna/contracts";
-import { sliceWellFormed } from "@zeyluna/core";
+import { DEFAULT_MODEL_MAX_TOKENS } from "@rakazo/contracts";
+import { sliceWellFormed } from "@rakazo/core";
 import { LOCAL_PROVIDER_ID } from "./models/pi-local-provider-id.js";
 
 /** Per-attempt wait for response headers; this does not cap active streaming duration. */
@@ -18,10 +18,16 @@ export const DEFAULT_MODEL_STREAM_MAX_RETRIES = 1;
 /**
  * Options for an undici `Agent` that carries model streams. undici otherwise drops a
  * response after 5 minutes without headers or body data, which caps the timeouts
- * above and fails as a bare "terminated". The SDK's `timeoutMs` and the stream idle
- * watchdog bound both waits instead.
+ * above and fails as a bare "terminated", and defaults `allowH2: true`, which fails
+ * with `ERR_HTTP2_INVALID_SESSION` when a gateway closes an idle HTTP/2 session
+ * between tool calls. The SDK's `timeoutMs` and the stream idle watchdog bound both
+ * waits instead.
  */
-export const MODEL_STREAM_AGENT_TIMEOUTS = { headersTimeout: 0, bodyTimeout: 0 } as const;
+export const MODEL_STREAM_AGENT_TIMEOUTS = {
+  headersTimeout: 0,
+  bodyTimeout: 0,
+  allowH2: false,
+} as const;
 
 /** More retries extend the worst-case turn; the executor heartbeat renews its leases. */
 export function modelStreamMaxRetries(): number {
@@ -155,13 +161,13 @@ export function effectiveOutputReserve(contextWindow: number, maxTokens: number)
 
 /**
  * The output cap the operator chose for a model that has no per-connection field: the local
- * model server's own limit, when ZEYLUNA_LOCAL_MAX_TOKENS is set. Unset, and for other providers,
+ * model server's own limit, when RAKAZO_LOCAL_MAX_TOKENS is set. Unset, and for other providers,
  * the defaults apply.
  */
 export function operatorMaxTokens(
   model: Pick<Model<Api>, "provider" | "maxTokens">,
 ): number | undefined {
-  return model.provider === LOCAL_PROVIDER_ID && process.env.ZEYLUNA_LOCAL_MAX_TOKENS?.trim()
+  return model.provider === LOCAL_PROVIDER_ID && process.env.RAKAZO_LOCAL_MAX_TOKENS?.trim()
     ? model.maxTokens
     : undefined;
 }

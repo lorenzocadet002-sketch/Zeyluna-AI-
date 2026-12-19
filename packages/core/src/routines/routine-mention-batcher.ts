@@ -1,5 +1,5 @@
-import type { Routine } from "@zeyluna/contracts";
-import { ROUTINE_MENTION_BATCH_MAX } from "@zeyluna/contracts";
+import type { Routine } from "@rakazo/contracts";
+import { ROUTINE_MENTION_BATCH_MAX } from "@rakazo/contracts";
 
 type RoutineList = { botId: string; routines: Routine[] };
 type Pending = {

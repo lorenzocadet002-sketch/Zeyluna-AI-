@@ -1,10 +1,9 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 export const JA_MESSAGES: Record<string, string> = {
   "About {name}": "{name}について",
   "Check for Updates…": "アップデートを確認…",
   "Computer Access…": "コンピュータへのアクセス…",
   "Revoke Local Computer Access": "ローカルコンピュータへのアクセスを取り消す",
-  "Change Zeyluna AI Server…": "Zeyluna AIサーバを変更…",
+  "Change Rakazo Server…": "Rakazoサーバを変更…",
   "Switch Server": "サーバを切り替え",
   "Open Server in New Window": "サーバーを新しいウィンドウで開く",
   "Add Server…": "サーバを追加…",
@@ -12,7 +11,7 @@ export const JA_MESSAGES: Record<string, string> = {
   "Hide Others": "ほかを非表示",
   "Show All": "すべてを表示",
   "Quick Ask": "すぐに質問",
-  "Open Zeyluna AI": "Zeyluna AIを開く",
+  "Open Rakazo": "Rakazoを開く",
   "Recent Bots": "最近のボット",
   "{name}, unread": "{name}、未読",
   "1 unread chat": "未読のチャットが1件",
@@ -49,14 +48,13 @@ export const JA_MESSAGES: Record<string, string> = {
   "Checking for Updates…": "アップデートを確認中…",
   "Downloading Update…": "アップデートをダウンロード中…",
   "Restart to Update…": "再起動してアップデート…",
-  "Downloading Zeyluna AI {version}…": "Zeyluna AI {version}をダウンロード中…",
-  "Zeyluna AI {version} is ready to install.":
-    "Zeyluna AI {version}をインストールする準備ができました。",
+  "Downloading Rakazo {version}…": "Rakazo {version}をダウンロード中…",
+  "Rakazo {version} is ready to install.": "Rakazo {version}をインストールする準備ができました。",
   Restart: "再起動",
   Later: "あとで",
   "Could not install the update.": "アップデートをインストールできませんでした。",
   "Could not check for updates.": "アップデートを確認できませんでした。",
-  "Zeyluna AI is up to date.": "Zeyluna AIは最新です。",
+  "Rakazo is up to date.": "Rakazoは最新です。",
   "Version {version}": "バージョン{version}",
   "Automatic updates are turned off for this install.":
     "このインストールでは自動アップデートがオフになっています。",
@@ -64,15 +62,20 @@ export const JA_MESSAGES: Record<string, string> = {
     "自動アップデートはインストール済みのビルドでのみ動作します。",
   "No desktop releases are published for this build yet.":
     "このビルド向けのデスクトップ版はまだ公開されていません。",
-  "Move Zeyluna AI to Applications to install updates.":
-    "アップデートをインストールするには、Zeyluna AIを「アプリケーション」に移動してください。",
+  "Move Rakazo to Applications to install updates.":
+    "アップデートをインストールするには、Rakazoを「アプリケーション」に移動してください。",
   "Free up disk space to install updates.":
     "アップデートをインストールするには、ディスクの空き容量を増やしてください。",
-  "This update could not be verified. Reinstall Zeyluna AI from a trusted download.":
-    "このアップデートを検証できませんでした。信頼できるダウンロード元からZeyluna AIを再インストールしてください。",
+  "This update could not be verified. Reinstall Rakazo from a trusted download.":
+    "このアップデートを検証できませんでした。信頼できるダウンロード元からRakazoを再インストールしてください。",
   "The update could not be completed. Try again later.":
     "アップデートを完了できませんでした。しばらくしてからもう一度お試しください。",
   "Could not reach the update server.": "アップデートサーバに接続できませんでした。",
+  "Let your voice provider read and control {app} while you talk?":
+    "会話中に音声サービスの提供元が {app} の内容を読み取り、操作することを許可しますか？",
+  "It will receive your audio and window text, and may see images of the whole app window.":
+    "音声とウィンドウ内のテキストが提供元に送信されます。アプリのウィンドウ全体の画像も提供元に表示される場合があります。",
+  "Start live control": "ライブ操作を開始",
   "Allow local computer access?": "ローカルコンピュータへのアクセスを許可しますか？",
   "Allow bots to use this computer?": "ボットにこのコンピュータの使用を許可しますか？",
   "Let a bot browse through this computer?":
@@ -91,14 +94,13 @@ export const JA_MESSAGES: Record<string, string> = {
     "サインインはすでに進行中です。キャンセルしてからもう一度お試しください。",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "ブラウザでのサインインを開けませんでした。ほかのサインインを閉じてからもう一度お試しください。",
-  "Sign-in callback rejected. Return to Zeyluna AI to retry.":
-    "サインインの応答が拒否されました。Zeyluna AIに戻ってもう一度お試しください。",
-  "You can close this tab and return to Zeyluna AI.":
-    "このタブを閉じてZeyluna AIに戻ってください。",
-  "Set up Zeyluna AI": "Zeyluna AIを設定",
-  "Quit Zeyluna AI": "Zeyluna AIを終了",
-  "Welcome to Zeyluna AI": "Zeyluna AIへようこそ",
-  "Choose where Zeyluna AI runs.": "Zeyluna AIを動かす場所を選んでください。",
+  "Sign-in callback rejected. Return to Rakazo to retry.":
+    "サインインの応答が拒否されました。Rakazoに戻ってもう一度お試しください。",
+  "You can close this tab and return to Rakazo.": "このタブを閉じてRakazoに戻ってください。",
+  "Set up Rakazo": "Rakazoを設定",
+  "Quit Rakazo": "Rakazoを終了",
+  "Welcome to Rakazo": "Rakazoへようこそ",
+  "Choose where Rakazo runs.": "Rakazoを動かす場所を選んでください。",
   Instance: "インスタンス",
   "This computer": "このコンピュータ",
   "Existing instance": "既存のインスタンス",
@@ -111,15 +113,15 @@ export const JA_MESSAGES: Record<string, string> = {
   Continue: "続ける",
   Retry: "再試行",
   "Getting ready…": "準備しています…",
-  "Downloading Zeyluna AI…": "Zeyluna AIをダウンロードしています…",
-  "Starting Zeyluna AI…": "Zeyluna AIを起動しています…",
+  "Downloading Rakazo…": "Rakazoをダウンロードしています…",
+  "Starting Rakazo…": "Rakazoを起動しています…",
   "Almost ready…": "まもなく完了…",
-  "Zeyluna AI is ready.": "Zeyluna AIの準備ができました。",
+  "Rakazo is ready.": "Rakazoの準備ができました。",
   "{size} downloaded": "{size}ダウンロード済み",
   "{done} of {total}": "{done} / {total}",
   "Connecting…": "接続しています…",
   "Checking…": "確認しています…",
-  "Zeyluna AI answered at {url}.": "Zeyluna AIが{url}で応答しました。",
+  "Rakazo answered at {url}.": "Rakazoが{url}で応答しました。",
   "Enter a server address first.": "先にサーバのアドレスを入力してください。",
   "Could not save that address.": "そのアドレスを保存できませんでした。",
   "Could not save that address. Try again.":
@@ -131,18 +133,18 @@ export const JA_MESSAGES: Record<string, string> = {
   "Could not run the connection check. Try again.":
     "接続を確認できませんでした。もう一度お試しください。",
   "Setup bridge unavailable.": "設定用のブリッジを利用できません。",
-  "Setup could not start. Quit Zeyluna AI and try again.":
-    "設定を開始できませんでした。Zeyluna AIを終了してからもう一度お試しください。",
+  "Setup could not start. Quit Rakazo and try again.":
+    "設定を開始できませんでした。Rakazoを終了してからもう一度お試しください。",
   "Enter a server address.": "サーバのアドレスを入力してください。",
   "Enter a valid http:// or https:// address.":
     "有効なhttp://またはhttps://のアドレスを入力してください。",
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "有効なサーバのアドレスを入力してください。公開サーバにはHTTPSが必要です。新しいローカルインスタンスにはlocalhostを使ってください。",
   "Invalid custom headers": "カスタムヘッダーが無効です",
-  "That address redirects elsewhere. Enter the final Zeyluna AI server address.":
-    "そのアドレスは別の場所にリダイレクトされます。最終的なZeyluna AIサーバのアドレスを入力してください。",
-  "That address did not respond like a Zeyluna AI server.":
-    "そのアドレスはZeyluna AIサーバとして応答しませんでした。",
+  "That address redirects elsewhere. Enter the final Rakazo server address.":
+    "そのアドレスは別の場所にリダイレクトされます。最終的なRakazoサーバのアドレスを入力してください。",
+  "That address did not respond like a Rakazo server.":
+    "そのアドレスはRakazoサーバとして応答しませんでした。",
   "The server answered with HTTP {status}.": "サーバがHTTP {status}で応答しました。",
   "Timed out reaching that address.": "そのアドレスへの接続がタイムアウトしました。",
   "Nothing is listening at that address yet.": "そのアドレスではまだ何も待ち受けていません。",
@@ -151,8 +153,6 @@ export const JA_MESSAGES: Record<string, string> = {
   "Could not reach that address.": "そのアドレスに接続できませんでした。",
   "A connection attempt is already running.": "接続の試行がすでに進行中です。",
   "Could not open that server. {detail}": "そのサーバを開けませんでした。{detail}",
-  "Could not reconnect to the saved server. {detail}":
-    "保存したサーバに再接続できませんでした。{detail}",
   "The server page did not become ready.": "サーバのページが準備完了になりませんでした。",
   "Page failed to load.": "ページを読み込めませんでした。",
   "Renderer stopped ({reason}).": "レンダラが停止しました（{reason}）。",
@@ -167,8 +167,8 @@ export const JA_MESSAGES: Record<string, string> = {
     "設定を保存できませんでした。以前のインスタンスを復元しました。",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "接続しましたが、次回の起動用に設定を保存できませんでした。もう一度「続ける」をクリックしてください。",
-  "The app-managed Zeyluna AI services are not ready. Retry setup.":
-    "アプリが管理するZeyluna AIサービスの準備ができていません。設定をやり直してください。",
+  "The app-managed Rakazo services are not ready. Retry setup.":
+    "アプリが管理するRakazoサービスの準備ができていません。設定をやり直してください。",
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
     "Dockerはインストールされていますが、Docker Composeがありません。Docker Desktopまたはdocker-compose-pluginをインストールしてください。",
   "Could not check Docker Compose. Check the output below, then retry.":
@@ -189,10 +189,10 @@ export const JA_MESSAGES: Record<string, string> = {
     "Dockerが応答しなくなりました。Dockerを起動してから再試行してください。",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Docker Composeがありません。Docker Desktopまたはdocker-compose-pluginをインストールしてから再試行してください。",
-  "Downloading Zeyluna AI images failed. Check the output below, then retry.":
-    "Zeyluna AIのイメージをダウンロードできませんでした。下の出力を確認してから再試行してください。",
-  "Zeyluna AI services did not start. Check the output below, then retry.":
-    "Zeyluna AIのサービスが起動しませんでした。下の出力を確認してから再試行してください。",
+  "Downloading Rakazo images failed. Check the output below, then retry.":
+    "Rakazoのイメージをダウンロードできませんでした。下の出力を確認してから再試行してください。",
+  "Rakazo services did not start. Check the output below, then retry.":
+    "Rakazoのサービスが起動しませんでした。下の出力を確認してから再試行してください。",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "スタックは起動しましたが、Webアプリが応答しませんでした。再試行して、下の出力を確認してください。",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -218,15 +218,15 @@ export const JA_MESSAGES: Record<string, string> = {
   "Chat Details": "チャットの詳細",
   Help: "ヘルプ",
   "Keyboard Shortcuts": "キーボードショートカット",
-  "Downloading Zeyluna AI failed. Check the internet connection, then retry.":
-    "Zeyluna AIをダウンロードできませんでした。インターネット接続を確認してから、もう一度お試しください。",
+  "Downloading Rakazo failed. Check the internet connection, then retry.":
+    "Rakazoをダウンロードできませんでした。インターネット接続を確認してから、もう一度お試しください。",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Dockerからデータを移行できませんでした。下の出力を確認してから、もう一度お試しください。",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "すでに実行中のコンピューターランタイムが古すぎます。更新するか終了してから、もう一度お試しください。",
-  "Your Zeyluna AI data is in a different computer runtime. Quit the one running, then retry.":
-    "Zeyluna AIのデータは別のコンピューターランタイムにあります。実行中のものを終了してから、もう一度お試しください。",
-  "Run Zeyluna AI without Docker?": "DockerなしでZeyluna AIを実行しますか？",
+  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
+    "Rakazoのデータは別のコンピューターランタイムにあります。実行中のものを終了してから、もう一度お試しください。",
+  "Run Rakazo without Docker?": "DockerなしでRakazoを実行しますか？",
   "Your bots and data move over. Docker is stopped, not removed.":
     "ボットとデータは引き継がれます。Dockerは停止されますが、削除はされません。",
   Move: "移行",
@@ -235,12 +235,12 @@ export const JA_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "データはこのコンピュータに保存されます。",
   "Connect to a server you or your team already run.":
     "あなたやチームがすでに運用しているサーバーに接続します。",
-  "Zeyluna AI needs Docker Desktop to run on this computer.":
-    "このコンピュータでZeyluna AIを動かすにはDocker Desktopが必要です。",
-  "Zeyluna AI needs Docker to run on this computer.":
-    "このコンピュータでZeyluna AIを動かすにはDockerが必要です。",
-  "Docker Desktop is a free app that runs Zeyluna AI in the background. Install it and open it once.":
-    "Docker Desktopは、Zeyluna AIをバックグラウンドで動かす無料のアプリです。インストールして一度開いてください。",
+  "Rakazo needs Docker Desktop to run on this computer.":
+    "このコンピュータでRakazoを動かすにはDocker Desktopが必要です。",
+  "Rakazo needs Docker to run on this computer.":
+    "このコンピュータでRakazoを動かすにはDockerが必要です。",
+  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
+    "Docker Desktopは、Rakazoをバックグラウンドで動かす無料のアプリです。インストールして一度開いてください。",
   "Install Docker Engine and start it.": "Docker Engineをインストールして起動してください。",
   "Download Docker Desktop": "Docker Desktopをダウンロード",
   "Install Docker": "Dockerをインストール",
@@ -249,19 +249,19 @@ export const JA_MESSAGES: Record<string, string> = {
   "Starting {app}…": "{app}を起動しています…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Dockerはインストールされていますが、実行されていません。続行するにはDockerサービスを起動してください。",
-  "Zeyluna AI stopped unexpectedly.": "Zeyluna AI が突然停止しました。",
+  "Rakazo stopped unexpectedly.": "Rakazo が突然停止しました。",
   Reload: "再読み込み",
   "Mac app control": "Macアプリの操作",
   "Set up Mac app control": "Macアプリの操作を設定",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Zeyluna AI in System Settings, then restart Zeyluna AI.":
-    "コマンドはすでに使用できます。アプリを操作するには、システム設定でZeyluna AIのアクセシビリティと画面収録を許可してから、Zeyluna AIを再起動してください。",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
+    "コマンドはすでに使用できます。アプリを操作するには、システム設定でRakazoのアクセシビリティと画面収録を許可してから、Rakazoを再起動してください。",
   "Open System Settings": "システム設定を開く",
-  "Restart Zeyluna AI": "Zeyluna AIを再起動",
+  "Restart Rakazo": "Rakazoを再起動",
   "Not Now": "今はしない",
-  "Restart Zeyluna AI to finish setup": "Zeyluna AIを再起動して設定を完了",
+  "Restart Rakazo to finish setup": "Rakazoを再起動して設定を完了",
   // Page apps
   "Keep on Top": "常に手前に表示",
-  "Open in Zeyluna AI": "Zeyluna AIで開く",
+  "Open in Rakazo": "Rakazoで開く",
   "Uninstall…": "アンインストール…",
   "Uninstall {name}?": "{name}をアンインストールしますか？",
   Uninstall: "アンインストール",
@@ -269,4 +269,63 @@ export const JA_MESSAGES: Record<string, string> = {
   "Allow {name} to show notifications?": "{name}に通知の表示を許可しますか？",
   "{name} was removed.": "{name}は削除されました。",
   "Move to Trash": "ゴミ箱に入れる",
+  "Share calendar names?": "カレンダー名を共有しますか？",
+  "Share reminder list names?": "リマインダーのリスト名を共有しますか？",
+  "Read calendar events?": "カレンダーの予定を読み取りますか？",
+  "Add calendar event?": "カレンダーの予定を追加しますか？",
+  Add: "追加",
+  "All day": "終日",
+  "Repeats every {interval} day(s)": "{interval}日ごとに繰り返し",
+  "Repeats every {interval} week(s)": "{interval}週間ごとに繰り返し",
+  "{count} occurrences": "{count}回",
+  "Read reminders?": "リマインダーを読み取りますか？",
+  "Add reminder?": "リマインダーを追加しますか？",
+  "Complete reminder?": "リマインダーを完了しますか？",
+  Complete: "完了",
+  "Search notes?": "メモを検索しますか？",
+  "Read note?": "メモを読み取りますか？",
+  "Add note?": "メモを追加しますか？",
+  "Read your messages?": "メッセージを読みますか？",
+  "All conversations": "すべての会話",
+  "Send this message?": "このメッセージを送信しますか？",
+  Send: "送信",
+  "Search contacts?": "連絡先を検索しますか？",
+  "Search Mail?": "メールを検索しますか？",
+  Inbox: "受信",
+  Sent: "送信済み",
+  "Read email?": "メールを読みますか？",
+  "To: {addresses}": "宛先：{addresses}",
+  "Cc: {addresses}": "Cc：{addresses}",
+  "Create email draft?": "メールの下書きを作成しますか？",
+  Create: "作成",
+  "Share your location?": "現在地を共有しますか？",
+  Share: "共有",
+  "Can't read this part of the screen.": "画面のこの部分は読み取れません。",
+  "Click something to ask about it, or drag to select an area.":
+    "質問したい項目をクリックするか、ドラッグして範囲を選択してください。",
+  "Drag the app into the list and turn it on.": "アプリをリストにドラッグしてオンにしてください。",
+  "Return to Rakazo": "Rakazo に戻る",
+  "Point and Ask works in other apps. Move Rakazo out of the way.":
+    "「指して質問」は他のアプリで使えます。Rakazo のウインドウを横に移動してください。",
+  "Can't tell which window is on top here.": "ここでどのウインドウが最前面か判断できません。",
+  "Password fields can't be picked.": "パスワード欄は選択できません。",
+  "Picking isn't available on this desktop. Press Enter to ask without picking.":
+    "このデスクトップでは選択できません。選択せずに質問するには Enter キーを押してください。",
+  "Point and Ask": "指して質問",
+  "Region of {app}": "{app} の領域",
+  Screen: "画面",
+  "Screen region": "画面の領域",
+  "This looks like a password or key, so it can't be picked.":
+    "パスワードまたはキーのようなので選択できません。",
+  "This window is private, so it can't be picked.": "このウインドウは非公開のため選択できません。",
+  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
+    "領域を選択するには、システム設定 > プライバシーとセキュリティ > 画面収録 で Rakazo を許可してください。",
+  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
+    "選択するには、システム設定 > プライバシーとセキュリティ > アクセシビリティ で Rakazo を許可してください。",
+  "Turn on accessibility support to pick.":
+    "選択するには、アクセシビリティのサポートをオンにしてください。",
+  "Can’t reach Rakazo Cloud": "Rakazo Cloudに接続できません",
+  "Can’t reach {host}": "{host}に接続できません",
+  "Reconnecting…": "再接続しています…",
+  "Switch server": "サーバーを切り替え",
 };

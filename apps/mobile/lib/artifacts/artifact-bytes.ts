@@ -1,4 +1,4 @@
-import { readJsonObjectWithin, requestDeadline, withAbort } from "@zeyluna/core";
+import { readJsonObjectWithin, requestDeadline, withAbort } from "@rakazo/core";
 import { File, FileMode } from "expo-file-system";
 import type { ApiRequestContext } from "../api/api";
 import { httpError, requestError } from "../api/api";
@@ -25,6 +25,23 @@ export async function downloadArtifactBytes(
     signal,
   }: { assertCurrent: () => void; target?: MobileArtifactTarget; signal?: AbortSignal },
 ): Promise<boolean> {
+  const query = target ? `?${new URLSearchParams(target)}` : "";
+  return downloadToFile(
+    context,
+    `/api/artifacts/${encodeURIComponent(artifactId)}${query}`,
+    file,
+    assertCurrent,
+    signal,
+  );
+}
+
+export async function downloadToFile(
+  context: ApiRequestContext,
+  path: string,
+  file: File,
+  assertCurrent: () => void,
+  signal?: AbortSignal,
+): Promise<boolean> {
   const request = new AbortController();
   // Each wait has its own budget, so a large file may take as long as its bytes keep arriving.
   const wait = async <T>(operation: Promise<T>): Promise<T> => {
@@ -37,7 +54,6 @@ export async function downloadArtifactBytes(
       deadline.dispose();
     }
   };
-  const query = target ? `?${new URLSearchParams(target)}` : "";
   const partial = new File(
     file.parentDirectory,
     `${file.name}.${Math.random().toString(36).slice(2)}.part`,
@@ -45,8 +61,8 @@ export async function downloadArtifactBytes(
   try {
     const response = await wait(
       fetchServer(
-        `${context.apiBase}/api/artifacts/${encodeURIComponent(artifactId)}${query}`,
-        { headers: { origin: "zeyluna://", ...context.headers }, signal: request.signal },
+        `${context.apiBase}${path}`,
+        { headers: { origin: "rakazo://", ...context.headers }, signal: request.signal },
         context.apiBase,
       ),
     );

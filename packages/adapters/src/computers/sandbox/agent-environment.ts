@@ -1,4 +1,4 @@
-import { redactSecrets } from "@zeyluna/core";
+import { redactSecrets } from "@rakazo/core";
 
 export function redactShellStreams(
   snapshot: { stdout: string; stderr: string },

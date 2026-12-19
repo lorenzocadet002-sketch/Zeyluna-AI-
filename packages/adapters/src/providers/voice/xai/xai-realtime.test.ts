@@ -2,7 +2,7 @@ import { once } from "node:events";
 import type { IncomingMessage } from "node:http";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { AdapterContext, RealtimeVoiceEvent } from "@zeyluna/adapter-kit";
+import type { AdapterContext, RealtimeVoiceEvent } from "@rakazo/adapter-kit";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { WebSocket } from "ws";
 import { WebSocketServer } from "ws";
@@ -54,6 +54,49 @@ describe("xAI realtime session", () => {
     wss.close();
     http.closeAllConnections();
     await new Promise<void>((resolve) => http.close(() => resolve()));
+  });
+
+  it("identifies screen calls even without a response ID and keeps images disabled", async () => {
+    const session = await openXaiRealtimeSession(
+      {
+        apiKey: "test",
+        instructions: "Guide",
+        tools: [
+          { name: "screen", description: "Guide", parameters: { type: "object", properties: {} } },
+        ],
+        onEvent: (e) => events.push(e),
+      },
+      context,
+      { url },
+    );
+    expect(session.appendImage).toBeUndefined();
+    const send = (type: string) => sockets[0]!.send(JSON.stringify({ type }));
+    send("response.created");
+    send("input_audio_buffer.speech_started");
+    sockets[0]!.send(
+      JSON.stringify({
+        type: "response.done",
+        response: {
+          output: [{ type: "function_call", call_id: "late", name: "end_call", arguments: "{}" }],
+        },
+      }),
+    );
+    send("response.created");
+    sockets[0]!.send(
+      JSON.stringify({
+        type: "response.done",
+        response: {
+          output: [{ type: "function_call", call_id: "call", name: "screen", arguments: "{}" }],
+        },
+      }),
+    );
+    while (!events.some((event) => event.type === "tool_call" && event.callId === "call"))
+      await new Promise((resolve) => setImmediate(resolve));
+    expect(events).toMatchObject([
+      { type: "speech_started" },
+      { type: "tool_call", currentResponse: true, callId: "call" },
+    ]);
+    await session.close();
   });
 
   it("configures a 24 kHz PCM session and streams audio and tool calls", async () => {

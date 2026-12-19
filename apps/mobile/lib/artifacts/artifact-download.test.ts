@@ -17,7 +17,7 @@ vi.mock("expo", () => ({
   requireOptionalNativeModule: () => (state.moduleAvailable ? {} : null),
 }));
 vi.mock("react-native", () => ({ Platform: state.platform }));
-vi.mock("@zeyluna/logging/best-effort", () => ({
+vi.mock("@rakazo/logging/best-effort", () => ({
   bestEffort: async (label: string, attempt: Promise<unknown>) => {
     try {
       return await attempt;

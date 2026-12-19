@@ -35,7 +35,7 @@ export type OutgoingDraftValues = z.infer<typeof OutgoingDraftValues>;
 
 const argumentKey = z
   .string()
-  .regex(/^[a-z][a-z0-9_]*$/)
+  .regex(/^[a-zA-Z][a-zA-Z0-9_]*$/)
   .max(64);
 
 export const OutgoingDraft = z.object({
@@ -97,7 +97,7 @@ export function outgoingDraftAnswer(values: OutgoingDraftValues): string {
   return JSON.stringify({ outgoingDraft: values });
 }
 
-export const CATALOG_APPROVAL_TOOL = "__zeylunaCatalogTool";
+export const CATALOG_APPROVAL_TOOL = "__rakazoCatalogTool";
 
 export function draftBatchEntry(
   args: Record<string, unknown>,

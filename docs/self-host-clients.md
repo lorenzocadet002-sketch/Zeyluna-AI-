@@ -1,4 +1,3 @@
-<!-- Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. -->
 # Apps and clients
 
 Connect the mobile and desktop apps to your server and control push, client updates and what the
@@ -17,16 +16,16 @@ To pair with the desktop app's **This computer** server, enable **Phone access**
 If a domain login gate redirects the server probe to a browser sign-in page, use the
 app's **Server → Headers** with a dedicated access-proxy credential. See
 [connecting through a login gate](./self-host-kubernetes.md#connect-the-mobile-app-through-the-same-gate)
-for the configuration and checks; an entry key does not replace the Zeyluna AI account login.
+for the configuration and checks; an entry key does not replace the Rakazo account login.
 
 Native apps need a setting on the server before they can use its [passkeys](./self-host-accounts.md#passkeys).
 
 ## Connecting a phone on the same network
 
-In the Compose stack's `.env`, set `ZEYLUNA_WEB_BIND=0.0.0.0` (or the host's LAN IP),
+In the Compose stack's `.env`, set `RAKAZO_WEB_BIND=0.0.0.0` (or the host's LAN IP),
 and set `WEB_ORIGIN`, `BETTER_AUTH_URL` and `API_URL` to `http://<LAN-IP>:5173`.
 Replace `<LAN-IP>` with the server's LAN IP. This publishes only the web port; the API
-and other ports stay on loopback. For published images, if you changed `ZEYLUNA_WEB_PORT`,
+and other ports stay on loopback. For published images, if you changed `RAKAZO_WEB_PORT`,
 use that port instead of `5173` in the origins, firewall rule and app address below.
 The source-build stack uses port `5173`.
 
@@ -47,19 +46,19 @@ to `.env` (or the Docker panel's environment variables):
 ```bash
 COMPOSE_PROFILES=tailscale
 TAILSCALE_AUTH_KEY=tskey-auth-...
-TAILSCALE_HOSTNAME=zeyluna
-WEB_ORIGIN=https://github.com/lorenzocadet002-sketch/zeyluna-ai<tailnet>.ts.net
-BETTER_AUTH_URL=https://github.com/lorenzocadet002-sketch/zeyluna-ai<tailnet>.ts.net
-API_URL=https://github.com/lorenzocadet002-sketch/zeyluna-ai<tailnet>.ts.net
-ZEYLUNA_HOST=zeyluna.<tailnet>.ts.net
+TAILSCALE_HOSTNAME=rakazo
+WEB_ORIGIN=https://rakazo.<tailnet>.ts.net
+BETTER_AUTH_URL=https://rakazo.<tailnet>.ts.net
+API_URL=https://rakazo.<tailnet>.ts.net
+RAKAZO_HOST=rakazo.<tailnet>.ts.net
 ```
 
 `<tailnet>` is your tailnet's DNS name (for example `tail1234`), and the first label is
 `TAILSCALE_HOSTNAME`. If you already use a profile, list both:
-`COMPOSE_PROFILES=updater,tailscale`. If `ZEYLUNA_HOST` is already another name, add the tailnet name
-to `ZEYLUNA_ALLOWED_HOSTS` instead. Recreate the services with `docker compose up -d`, using the same
+`COMPOSE_PROFILES=updater,tailscale`. If `RAKAZO_HOST` is already another name, add the tailnet name
+to `RAKAZO_ALLOWED_HOSTS` instead. Recreate the services with `docker compose up -d`, using the same
 Compose file and env-file options as your install. The `tailscale` service joins your tailnet as
-its own device and serves the web app there; leave `ZEYLUNA_WEB_BIND` at `127.0.0.1`. The first
+its own device and serves the web app there; leave `RAKAZO_WEB_BIND` at `127.0.0.1`. The first
 HTTPS request can take a few seconds while the certificate is issued.
 
 On the phone, turn on Tailscale, tap **Use a custom server** and enter your `WEB_ORIGIN`, with no
@@ -67,12 +66,12 @@ port or path.
 
 If Tailscale already runs on the host, `tailscale serve --bg 5173` does the same without the
 profile; use the host's name (`<machine>.<tailnet>.ts.net`) in the settings above, and your
-`ZEYLUNA_WEB_PORT` instead of `5173` if you changed it.
+`RAKAZO_WEB_PORT` instead of `5173` if you changed it.
 
 To terminate TLS in your own reverse proxy instead, `tailscale cert <machine>.<tailnet>.ts.net`
 writes a certificate and key for that name. If browsers or the desktop app also use another
 address for the same install, list it in
-[`ZEYLUNA_EXTRA_AUTH_ORIGINS`](./self-host-configuration.md#reaching-zeyluna-from-a-second-address).
+[`RAKAZO_EXTRA_AUTH_ORIGINS`](./self-host-configuration.md#reaching-rakazo-from-a-second-address).
 
 ## Desktop "This computer" servers
 
@@ -90,7 +89,7 @@ On an always-on computer, you can explicitly turn on **Phone access** in desktop
   you already route to that loopback port (for example `tailscale serve --bg <port>` or your own
   HTTPS reverse proxy).
 
-Once enabled, choose **Pair phone** to generate a single-use QR code and `zeyluna://pair` link
+Once enabled, choose **Pair phone** to generate a single-use QR code and `rakazo://pair` link
 (valid for 5 minutes, hashed at rest, and scoped to your signed-in account). Scan the QR code on
 iOS or Android, or paste the link in **Pair with computer** on the sign-in screen. If a custom
 server is already selected, tap its address on sign-in to find **Pair with computer** on the
@@ -128,13 +127,17 @@ Keys**, create a key with **Apple Push Notifications service (APNs)** enabled fo
 and download its `.p8` file. Configure these server secrets through your deployment's
 normal environment/secret manager:
 
-| Setting                 | Value                                                                              |
-| ----------------------- | ---------------------------------------------------------------------------------- |
-| `APNS_VOIP_KEY_ID`      | `<APNS_KEY_ID>`                                                                    |
-| `APNS_VOIP_TEAM_ID`     | `<APPLE_TEAM_ID>`                                                                  |
-| `APNS_VOIP_PRIVATE_KEY` | Contents of the `.p8` file; literal `\n` escapes are accepted                      |
-| `APNS_VOIP_ENVIRONMENT` | `sandbox` for development signing, `production` for TestFlight/App Store (default) |
-| `APNS_VOIP_BUNDLE_ID`   | Your iOS bundle identifier; defaults to `com.zeyluna.app`                          |
+| Setting                           | Value                                                                                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `APNS_VOIP_KEY_ID`                | `<APNS_KEY_ID>`                                                                                                                            |
+| `APNS_VOIP_TEAM_ID`               | `<APPLE_TEAM_ID>`                                                                                                                          |
+| `APNS_VOIP_PRIVATE_KEY`           | Contents of the `.p8` file; literal `\n` escapes are accepted                                                                              |
+| `APNS_VOIP_ENVIRONMENT`           | `sandbox` for development signing, `production` for TestFlight/App Store (default)                                                         |
+| `APNS_VOIP_BUNDLE_ID`             | Your iOS bundle identifier; defaults to `com.rakazo.app`                                                                                   |
+| `APNS_VOIP_ADDITIONAL_BUNDLE_IDS` | Comma-separated additional bundle identifiers for call pushes. Defaults to `com.rakazo.exact`. An empty value disables additional bundles. |
+
+The APNs key must allow call pushes to each bundle you use. Sign the Exact iPhone build with
+an APNs-enabled provisioning profile. Its call push grant enables the VoIP background mode.
 
 Live Activities use the same APNs credentials for work-card updates. Self-hosters using the
 App Store build do not get Live Activities: sending updates requires APNs credentials authorized
@@ -158,24 +161,41 @@ second push that stops the ring. iOS stops ringing through the open app; a VoIP 
 again, so a backgrounded iPhone rings until the call expires. Declining from the lock screen uses the authenticated decline endpoint.
 Its session is kept in the device keychain with access after first unlock, on that device
 only, so a locked phone can reject the call; sign-out clears it and revokes delivery.
+With a live voice provider, answering on a locked iPhone starts the conversation without
+unlocking it, so the app's saved session and settings are also readable after the first
+unlock. Turn-based calls start once the app is open.
 Payloads contain only the call ID, bot ID/name, and expiry, never message content or credentials.
 
 Verify locked-screen delivery, answering, declining, token rotation, and multiple-device
 races on physical iOS and Android devices with the matching push credentials. Simulators
 and offline unit tests cannot validate APNs delivery or operating-system push throttling.
 
+## Desktop notifications while the app is closed
+
+The desktop app shows alerts while its chat page is loaded. Closing the last Mac window keeps that page loaded for 15 minutes by default.
+On macOS it can also get them after you quit it, through APNs. It signs with the same team key
+as [iOS VoIP ringing](#mobile-incoming-calls) (`APNS_VOIP_KEY_ID`, `APNS_VOIP_TEAM_ID`,
+`APNS_VOIP_PRIVATE_KEY`), so the desktop app must belong to that team, with Push Notifications
+enabled on the `dev.rakazo.desktop` App ID and in its provisioning profile.
+
+Use `RAKAZO_DESKTOP_PUSH=production` for both the desktop build and entitlement generation.
+For a development-signed build, use `development` and set the shared `APNS_VOIP_ENVIRONMENT`
+to `sandbox` on the API and worker. The Mac and iOS builds must use the same APNs environment.
+The server skips pushes while the desktop chat view can display the Space's live alerts.
+Sign out before switching accounts on the same Mac. Signing out or letting the session expire releases the registration for another account.
+
 ## Client updates
 
 Every web build is named by the UTC time it was built (`YYYYMMDDHHMMSS`). The web app sends its
-build on each `/rpc` request in `x-zeyluna-client-build` (`web/20261022093015`; the mobile app sends
+build on each `/rpc` request in `x-rakazo-client-build` (`web/20261022093015`; the mobile app sends
 `mobile/` and the time its JavaScript bundle was built), and the API answers with the web build in
-its own image in `x-zeyluna-build`. An open tab that sees a newer build reloads at a safe moment:
+its own image in `x-rakazo-build`. An open tab that sees a newer build reloads at a safe moment:
 while hidden, on its next navigation, or after a few idle minutes with nothing typed.
 
-To retire old clients immediately, set `ZEYLUNA_MIN_CLIENT_BUILD` on the API, for example
+To retire old clients immediately, set `RAKAZO_MIN_CLIENT_BUILD` on the API, for example
 `web=20261022093015` or `web=20261022093015,mobile=20261001000000`, and restart it. Older clients
 get HTTP 426 `CLIENT_UPDATE_REQUIRED`: the web app reloads, and the mobile app offers its update.
-Read the current build from the `x-zeyluna-build` header of any `/rpc` response. Requests that name
+Read the current build from the `x-rakazo-build` header of any `/rpc` response. Requests that name
 no build, such as webhooks and API tools, are never refused. A malformed value stops the API from
 starting rather than being ignored.
 
@@ -183,8 +203,8 @@ starting rather than being ignored.
 
 The web server sends a strict Content-Security-Policy: scripts and connections are limited to the
 app's own origin. When a CDN in front of the app injects a script, such as an analytics beacon, the
-browser blocks it until you add its origins. `ZEYLUNA_CSP_SCRIPT_SRC` extends `script-src` and
-`ZEYLUNA_CSP_CONNECT_SRC` extends `connect-src`. Each takes space-separated `https://` origins, with
+browser blocks it until you add its origins. `RAKAZO_CSP_SCRIPT_SRC` extends `script-src` and
+`RAKAZO_CSP_CONNECT_SRC` extends `connect-src`. Each takes space-separated `https://` origins, with
 an optional port and leading `*.` wildcard (`https://*.example.com`). Keywords such as
 `'unsafe-inline'`, bare schemes, `*`, `http://` origins and paths are rejected, and the web server
 refuses to start until the value is fixed. Restart the web service after changing either one.
@@ -192,8 +212,8 @@ refuses to start until the value is fixed. Restart the web service after changin
 For example, Cloudflare Web Analytics loads its script from one host and reports to another:
 
 ```bash
-ZEYLUNA_CSP_SCRIPT_SRC=https://static.cloudflareinsights.com
-ZEYLUNA_CSP_CONNECT_SRC=https://cloudflareinsights.com
+RAKAZO_CSP_SCRIPT_SRC=https://static.cloudflareinsights.com
+RAKAZO_CSP_CONNECT_SRC=https://cloudflareinsights.com
 ```
 
 Add only origins you trust: a script these settings allow runs with the signed-in user's access.
@@ -204,7 +224,7 @@ for it to find the origins to add.
 
 ## Colors and fonts
 
-`ZEYLUNA_THEME` points the web service at a JSON file that overrides the web app's colors and fonts,
+`RAKAZO_THEME` points the web service at a JSON file that overrides the web app's colors and fonts,
 including in desktop apps connected to the instance as an **Existing instance**. Leave it unset to
 keep the default look. The mobile apps, and the desktop app's **This computer** server, keep the
 default look either way.
@@ -243,20 +263,20 @@ services:
 ```
 
 ```bash
-ZEYLUNA_THEME=/theme/theme.json
+RAKAZO_THEME=/theme/theme.json
 ```
 
-`zeyluna-install.sh` layers that override file automatically. Where you run Compose yourself, as in
+`install-images.sh` layers that override file automatically. Where you run Compose yourself, as in
 [Production deployment](./self-host-production.md), add `-f docker-compose.override.yml` after the
 base file, or the web service won't find the theme and serves the default look.
 
 ## Menu links
 
-`ZEYLUNA_NAV_LINKS` adds items to the account menu that open a page from the same domain inside the
-web app, such as an internal tool your reverse proxy serves next to Zeyluna AI. Set it on the API:
+`RAKAZO_NAV_LINKS` adds items to the account menu that open a page from the same domain inside the
+web app, such as an internal tool your reverse proxy serves next to Rakazo. Set it on the API:
 
 ```bash
-ZEYLUNA_NAV_LINKS='[{"id":"clients","label":"Clients","path":"/ext/clients/"}]'
+RAKAZO_NAV_LINKS='[{"id":"clients","label":"Clients","path":"/ext/clients/"}]'
 ```
 
 Each `id` is lowercase letters, digits and dashes, and becomes `/app/x/<id>`. `path` must start with a
@@ -264,8 +284,8 @@ single `/` and must not be under `/app`, `/api`, `/rpc`, `/novnc` or `/health`. 
 catch-all in your proxy, for example `handle /ext/* { reverse_proxy office:8080 }` in
 `Caddyfile.prod`. A malformed value stops the API from starting.
 
-Pages open sandboxed with an opaque origin, so they cannot read Zeyluna AI's pages or act with the
+Pages open sandboxed with an opaque origin, so they cannot read Rakazo's pages or act with the
 signed-in user's session; that also blocks their own cookies and storage. Add `"trusted": true` to a
 link only for a service you control: a trusted page runs with the signed-in user's access, like a
-script allowed by `ZEYLUNA_CSP_SCRIPT_SRC`. The page must allow framing by the app
+script allowed by `RAKAZO_CSP_SCRIPT_SRC`. The page must allow framing by the app
 (`frame-ancestors 'self'`). Links appear in the web app only; the desktop and mobile apps hide them.

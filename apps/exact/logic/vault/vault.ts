@@ -1,14 +1,14 @@
-import type { AccountSecurity, VaultKind, VaultPolicy, VaultRevealed } from "@zeyluna/contracts";
-import { identityConfirmationProviders } from "@zeyluna/contracts/auth";
-import { VaultPolicy as Policies } from "@zeyluna/contracts/bot-secrets";
-import { VAULT_KINDS, vaultKind } from "@zeyluna/contracts/vault-items";
+import type { AccountSecurity, VaultKind, VaultPolicy, VaultRevealed } from "@rakazo/contracts";
+import { identityConfirmationProviders } from "@rakazo/contracts/auth";
+import { VaultPolicy as Policies } from "@rakazo/contracts/bot-secrets";
+import { VAULT_KINDS, vaultKind } from "@rakazo/contracts/vault-items";
 import {
   siteHost,
   vaultAccessControls,
   vaultBotChoices,
   vaultBotsChoosable,
   vaultSaveDrops,
-} from "@zeyluna/core/vault";
+} from "@rakazo/core/vault";
 import type { Result, Sources, Store } from "../../app.contract.d.ts";
 import { ApiError, auth, KEPT, reply, rethrowBake, rpc, serverBase } from "../api/client.ts";
 import { signInHash } from "../auth/session.ts";

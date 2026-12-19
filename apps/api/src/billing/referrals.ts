@@ -1,8 +1,8 @@
 import { randomInt } from "node:crypto";
-import type { BillingProvider } from "@zeyluna/adapter-kit";
-import type { BillingStatus } from "@zeyluna/contracts";
-import { BYOK_TIERS } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { BillingProvider } from "@rakazo/adapter-kit";
+import type { BillingStatus } from "@rakazo/contracts";
+import { BYOK_TIERS } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import {
   billingAccountForOrganization,
   extendByokFreePeriod,
@@ -11,8 +11,8 @@ import {
   isUniqueViolation,
   needsBillingPortal,
   reconcileCreditPurchase,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 
 const CODE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 const CODE_LENGTH = 8;

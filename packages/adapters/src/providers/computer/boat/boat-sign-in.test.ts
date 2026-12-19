@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ComputerGrant } from "../../../computers/sign-in/computer-sign-in.js";
 import {
@@ -16,7 +15,7 @@ import { boatOAuthEmulator } from "./boat-oauth.test-support.js";
 const app = {
   clientId: "fake-boat-client",
   clientSecret: "fake-boat-client-secret",
-  redirectUri: "https://zeyluna.example/computers/sign-in/callback",
+  redirectUri: "https://rakazo.example/computers/sign-in/callback",
 };
 const client = computerSignInClient("boat", {
   boatOAuthClientId: app.clientId,
@@ -38,7 +37,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** The user signs in to Boat from Settings and shares `sandboxes` with Zeyluna AI. */
+/** The user signs in to Boat from Settings and shares `sandboxes` with Rakazo. */
 async function signIn(sandboxes: string[]): Promise<ComputerGrant> {
   const back = boat.approve(
     computerSignInUrl(client, { userId: "user-1", redirectUri: app.redirectUri, key }),

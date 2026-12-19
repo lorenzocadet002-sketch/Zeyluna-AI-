@@ -1,6 +1,6 @@
-import type { TransactionalEmail, TransactionalEmailProvider } from "@zeyluna/adapter-kit";
-import { EmailRecipientRejectedError } from "@zeyluna/adapter-kit";
-import { retry } from "@zeyluna/core";
+import type { TransactionalEmail, TransactionalEmailProvider } from "@rakazo/adapter-kit";
+import { EmailRecipientRejectedError } from "@rakazo/adapter-kit";
+import { retry } from "@rakazo/core";
 import type { NodemailerError, Transporter } from "nodemailer";
 import nodemailer from "nodemailer";
 

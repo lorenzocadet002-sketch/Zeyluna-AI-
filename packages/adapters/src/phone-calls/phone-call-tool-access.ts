@@ -1,6 +1,6 @@
-import { isBackgroundRunTrigger } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { findDefaultVoiceCredential } from "@zeyluna/db";
+import { isBackgroundRunTrigger } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { findDefaultVoiceCredential } from "@rakazo/db";
 import type { ExecutorDeps } from "../runs/executor/executor-deps.js";
 import { createVoiceProvider, isVoiceProviderId } from "../voice/voice-factory.js";
 

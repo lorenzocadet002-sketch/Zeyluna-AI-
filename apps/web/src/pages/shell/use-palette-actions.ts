@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { Me } from "@zeyluna/contracts";
+import type { Me } from "@rakazo/contracts";
 import {
   FolderPlus,
   Import,

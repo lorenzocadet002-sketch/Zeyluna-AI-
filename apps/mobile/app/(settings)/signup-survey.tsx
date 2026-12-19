@@ -1,18 +1,17 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { useLingui } from "@lingui/react/macro";
 import type {
   SignupSurvey as SignupSurveyAnswers,
   SignupSurveyTeamSize,
   SignupWalkthroughStep,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   resolveSignupWalkthroughStep,
   SIGNUP_SURVEY_TEAM_SIZE_CHOICES,
   signupSurveyAnswers,
   signupSurveyAsksTeamSize,
   signupWalkthroughSteps,
-} from "@zeyluna/contracts";
-import { typeScale } from "@zeyluna/ui-tokens";
+} from "@rakazo/contracts";
+import { typeScale } from "@rakazo/ui-tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useContext, useState } from "react";
 import {
@@ -103,11 +102,11 @@ function ClassicSignupSurvey() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.questionTitle}>{t`Welcome to Zeyluna AI`}</Text>
+        <Text style={styles.questionTitle}>{t`Welcome to Rakazo`}</Text>
         <SettingsGroup>
           <ClassicChoiceRow
             choices={uses}
-            label={t`How will you use Zeyluna AI?`}
+            label={t`How will you use Rakazo?`}
             onChange={setUse}
             value={use}
           />
@@ -129,9 +128,9 @@ function ClassicSignupSurvey() {
             value={source}
           />
         </SettingsGroup>
-        <SettingsGroup label={t`What do you most want Zeyluna AI to help with?`}>
+        <SettingsGroup label={t`What do you most want Rakazo to help with?`}>
           <TextInput
-            accessibilityLabel={t`What do you most want Zeyluna AI to help with?`}
+            accessibilityLabel={t`What do you most want Rakazo to help with?`}
             maxLength={2000}
             multiline
             onChangeText={setReason}
@@ -390,7 +389,7 @@ function WalkthroughSignupSurvey() {
 
           {currentStep === "use" ? (
             <View style={styles.questionBlock}>
-              <Text style={styles.questionTitle}>{t`How will you use Zeyluna AI?`}</Text>
+              <Text style={styles.questionTitle}>{t`How will you use Rakazo?`}</Text>
               <View style={styles.optionsList}>
                 {uses.map((choice) => (
                   <OptionCard
@@ -448,10 +447,10 @@ function WalkthroughSignupSurvey() {
           {currentStep === "reason" ? (
             <View style={styles.questionBlock}>
               <Text style={styles.questionTitle}>
-                {t`What do you most want Zeyluna AI to help with?`}
+                {t`What do you most want Rakazo to help with?`}
               </Text>
               <TextInput
-                accessibilityLabel={t`What do you most want Zeyluna AI to help with?`}
+                accessibilityLabel={t`What do you most want Rakazo to help with?`}
                 autoFocus
                 maxLength={2000}
                 multiline

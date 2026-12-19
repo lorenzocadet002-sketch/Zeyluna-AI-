@@ -1,5 +1,5 @@
 {
-  "name": "@zeyluna/memory",
+  "name": "@rakazo/memory",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "module",
@@ -15,12 +15,12 @@
     "test": "vitest run --root ../.. packages/memory/src"
   },
   "dependencies": {
-    "@zeyluna/adapter-kit": "workspace:*",
-    "@zeyluna/db": "workspace:*"
+    "@rakazo/adapter-kit": "workspace:*",
+    "@rakazo/db": "workspace:*"
   },
   "devDependencies": {
-    "@zeyluna/core": "workspace:*",
+    "@rakazo/core": "workspace:*",
     "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }

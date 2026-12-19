@@ -3,8 +3,8 @@ import type {
   ConnectorCatalogItem,
   ManagedConnectorProvider,
   ToolSearchHit,
-} from "@zeyluna/adapter-kit";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { bestEffort } from "@rakazo/logging";
 import { appendPresetsOutsideCatalog } from "../../integrations/connect-app.js";
 import type { ToolSearchSource } from "./tool-search.js";
 

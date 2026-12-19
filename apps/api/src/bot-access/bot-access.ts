@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { createRouterClient, ORPCError, onError } from "@orpc/server";
-import type { JobPublisher } from "@zeyluna/adapter-kit";
-import { taskCallbackJob } from "@zeyluna/adapter-kit";
+import type { JobPublisher } from "@rakazo/adapter-kit";
+import { taskCallbackJob } from "@rakazo/adapter-kit";
 import {
   apiKeyStillGrants,
   assertCallbackUrl,
   readPublicTask,
   taskCallbackSecret,
-} from "@zeyluna/adapters";
-import type { Auth } from "@zeyluna/auth";
-import type { McpOAuthGrant } from "@zeyluna/auth/mcp-oauth";
-import type { Actor, PublicBot, PublicTask } from "@zeyluna/contracts";
-import { taskSettled } from "@zeyluna/contracts";
-import { ClientError, deadlineSignal } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { Auth } from "@rakazo/auth";
+import type { McpOAuthGrant } from "@rakazo/auth/mcp-oauth";
+import type { Actor, PublicBot, PublicTask } from "@rakazo/contracts";
+import { taskSettled } from "@rakazo/contracts";
+import { ClientError, deadlineSignal } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import {
   assertSpaceNotPaused,
   isOwnerRole,
@@ -22,7 +22,7 @@ import {
   SpacePausedError,
   spacePaused,
   visibleBotWhere,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { clientErrorStatus } from "../client-error-status.js";
 import type { createRouter } from "../router.js";
 import { handleRpcError } from "../rpc-errors.js";

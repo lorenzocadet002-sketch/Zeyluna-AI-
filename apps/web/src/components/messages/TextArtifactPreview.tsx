@@ -5,7 +5,7 @@ import {
   CodeBlockHeader,
   CodeBlockLine,
   CodeBlockTitle,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { parseUnifiedDiff } from "../../lib/pages/unified-diff";
 
 /**

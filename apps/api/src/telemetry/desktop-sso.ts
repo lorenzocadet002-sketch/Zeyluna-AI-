@@ -1,7 +1,7 @@
-import type { ProductAnalytics } from "@zeyluna/adapter-kit";
-import { DESKTOP_SSO_EVENT_PATH, DesktopSsoEvent } from "@zeyluna/contracts";
-import { requestDeadline } from "@zeyluna/core";
-import { enrichLogContext } from "@zeyluna/logging";
+import type { ProductAnalytics } from "@rakazo/adapter-kit";
+import { DESKTOP_SSO_EVENT_PATH, DesktopSsoEvent } from "@rakazo/contracts";
+import { requestDeadline } from "@rakazo/core";
+import { enrichLogContext } from "@rakazo/logging";
 import { Hono } from "hono";
 import { z } from "zod";
 import { requestClientIp } from "../http/client-ip.js";

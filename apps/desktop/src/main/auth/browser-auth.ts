@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { Server } from "node:http";
 import { createServer } from "node:http";
-import type { ZeylunaDesktopOAuthCallback } from "@zeyluna/contracts";
+import type { RakazoDesktopOAuthCallback } from "@rakazo/contracts";
 import type { WebContents } from "electron";
 import { t } from "../i18n.js";
 import type { IpcHandler } from "../ipc/ipc.js";
@@ -13,7 +12,7 @@ export async function openBrowserAuth(
   options: {
     signal: AbortSignal;
     openExternal: (url: string) => Promise<unknown>;
-    onCallback: (callback: ZeylunaDesktopOAuthCallback) => void;
+    onCallback: (callback: RakazoDesktopOAuthCallback) => void;
     onRefusal?: (state: string) => void;
     onClose?: () => void;
   },
@@ -88,7 +87,7 @@ export async function openBrowserAuth(
           // The user declined at the provider: nothing will ever arrive, so stop listening.
           if (ours && mcpLoopbackRefusalFrom(target.href)) {
             consumed = true;
-            response.end(t("You can close this tab and return to Zeyluna AI."), close);
+            response.end(t("You can close this tab and return to Rakazo."), close);
             options.onRefusal?.(state);
             return;
           }
@@ -98,13 +97,11 @@ export async function openBrowserAuth(
             !code ||
             target.searchParams.has("error")
           ) {
-            response
-              .writeHead(400)
-              .end(t("Sign-in callback rejected. Return to Zeyluna AI to retry."));
+            response.writeHead(400).end(t("Sign-in callback rejected. Return to Rakazo to retry."));
             return;
           }
           consumed = true;
-          response.end(t("You can close this tab and return to Zeyluna AI."), close);
+          response.end(t("You can close this tab and return to Rakazo."), close);
           options.onCallback({ code, state });
         });
         server.requestTimeout = 10_000;

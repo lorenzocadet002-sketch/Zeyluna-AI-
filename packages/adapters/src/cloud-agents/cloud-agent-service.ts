@@ -1,13 +1,13 @@
-import type { AdapterContext, JobPublisher } from "@zeyluna/adapter-kit";
-import { cloudAgentPollJob } from "@zeyluna/adapter-kit";
-import { cloudAgentBlockFromPayload } from "@zeyluna/core";
-import type { CloudAgent, PrismaClient, ThreadEvents } from "@zeyluna/db";
+import type { AdapterContext, JobPublisher } from "@rakazo/adapter-kit";
+import { cloudAgentPollJob } from "@rakazo/adapter-kit";
+import { cloudAgentBlockFromPayload } from "@rakazo/core";
+import type { CloudAgent, PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   appendEventInTransaction,
   createThreadMessageInTransaction,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { runLeaseFor } from "../runs/assembly/run-messages.js";
 import type { ExecutorDeps } from "../runs/executor/executor-deps.js";
 import type {
@@ -29,20 +29,21 @@ export interface CloudAgentDeps {
 
 type Connections = Partial<Pick<CloudAgentDeps, "cloudAgent" | "userCloudAgents">>;
 
-/** Where an actor's new agents run: their own connected environment, else the deployment's. */
-export async function cloudAgentForActor(
-  deps: Connections,
-  actor: CloudAgentActor & { botIds?: string[] },
-) {
-  const own = await deps.userCloudAgents?.forActor(actor).catch((error: unknown) => {
-    getLogger().warn("cloud_agent.user_connections_unavailable", { error });
-    return null;
-  });
-  return own ?? (cloudAgentsEnabled(deps.cloudAgent, actor.spaceId) ? deps.cloudAgent! : null);
+/** Launch on the first permitted connection. Replies stay on the original agent's connection. */
+export function cloudAgentAccess(connections: CloudAgentConnection[]) {
+  const launch = connections.find((c) => c.provider.describe().capabilities.launch);
+  const reply = connections.find((c) => c.provider.describe().capabilities.reply);
+  return {
+    cloudAgent: launch ?? reply ?? null,
+    cloudAgentEnabled: launch ? (reply ? true : "launch") : reply ? "reply" : false,
+  } as const;
 }
 
 /** Everywhere the actor's agents may send work: each environment they connected, and the deployment's. */
-export async function cloudAgentsForActor(deps: Connections, actor: CloudAgentActor) {
+export async function cloudAgentsForActor(
+  deps: Connections,
+  actor: CloudAgentActor & { botIds?: string[] },
+) {
   const own =
     (await deps.userCloudAgents?.listForActor(actor).catch((error: unknown) => {
       getLogger().warn("cloud_agent.user_connections_unavailable", { error });
@@ -76,13 +77,10 @@ export async function executeCloudAgentTool(
   args: Record<string, unknown>,
 ) {
   const connection = cloudAgentsEnabled(deps.cloudAgent, context.spaceId) ? deps.cloudAgent : null;
-  const cleanup = name === "cloud_agent_status" || name === "cloud_agent_cancel";
-  if (!connection && !cleanup) {
-    return { error: "Cloud agents are not configured for this space." };
-  }
+  const unavailable = { error: "Cloud agents are not configured for this space." };
+  if (!connection && name === "cloud_agent_reply") return unavailable;
   let agent: CloudAgent;
   if (name === "cloud_agent_launch") {
-    const request = cloudAgentLaunchSchema.parse(args);
     const result = await deps.prisma.$transaction(async (tx) => {
       // Serialize with clearThread before creating either the intent or its card.
       await tx.thread.update({
@@ -100,10 +98,12 @@ export async function executeCloudAgentTool(
         // T3 Code grant lapsed; the agent's poll reaches it through its own provider key.
         return { agent: existing };
       }
+      if (!connection?.provider.describe().capabilities.launch) return null;
+      const request = cloudAgentLaunchSchema.parse(args);
       const created = await tx.cloudAgent.create({
         data: {
           operationKey: context.operationId,
-          providerKey: connection!.key,
+          providerKey: connection.key,
           spaceId: context.spaceId,
           userId: context.userId,
           botId: context.botId,
@@ -140,6 +140,7 @@ export async function executeCloudAgentTool(
         firstResponseRunId: event.firstResponse ? run.id : undefined,
       };
     }, THREAD_LOCK_TRANSACTION_OPTIONS);
+    if (!result) return unavailable;
     agent = result.agent;
     if (result.seq !== undefined)
       await deps.events

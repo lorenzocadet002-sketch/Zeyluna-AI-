@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-import type { BotAvatarSet } from "@zeyluna/contracts";
-import { DEFAULT_BOT_AVATAR_COLOR } from "@zeyluna/ui-web";
+import type { BotAvatarSet } from "@rakazo/contracts";
+import { DEFAULT_BOT_AVATAR_COLOR } from "@rakazo/ui-web";
 import { act, useState } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AvatarStudioPopover } from "./avatar-studio-popover";
+import { AvatarStudioPopover, BotLookPicker } from "./avatar-studio-popover";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -72,19 +72,19 @@ describe("selectable bot icon sets", () => {
     await render("#10B981");
     await click("Customize bot avatar");
     expect(button("Icon set Original").textContent).toContain("Original");
-    expect(document.querySelector(".zeyluna-organic-avatar")).not.toBeNull();
+    expect(document.querySelector(".rakazo-organic-avatar")).not.toBeNull();
     expect(changed).not.toHaveBeenCalled();
     await click("Icon set Original");
     await click("Minimal");
-    expect(changed).toHaveBeenLastCalledWith("#10B981", "zeyluna");
-    expect(document.querySelector(".zeyluna-logo-avatar")).not.toBeNull();
-    await render("#10B981", "zeyluna", "reload");
+    expect(changed).toHaveBeenLastCalledWith("#10B981", "rakazo");
+    expect(document.querySelector(".rakazo-logo-avatar")).not.toBeNull();
+    await render("#10B981", "rakazo", "reload");
     await click("Customize bot avatar");
     expect(button("Icon set Minimal").textContent).toContain("Minimal");
     await click("Icon set Minimal");
     await click("Original");
     expect(changed).toHaveBeenLastCalledWith("#10B981", "organic");
-    expect(document.querySelector(".zeyluna-organic-avatar")).not.toBeNull();
+    expect(document.querySelector(".rakazo-organic-avatar")).not.toBeNull();
     expect(button("wedge")).toBeDefined();
   });
 
@@ -121,13 +121,15 @@ describe("selectable bot icon sets", () => {
     expect(document.querySelector(`img[src="${photo}"]`)).not.toBeNull();
     await click("Icon set Original");
     await click("Minimal");
-    expect(changed).toHaveBeenLastCalledWith(DEFAULT_BOT_AVATAR_COLOR, "zeyluna");
+    expect(changed).toHaveBeenLastCalledWith(DEFAULT_BOT_AVATAR_COLOR, "rakazo");
     expect(document.querySelector(`img[src="${photo}"]`)).toBeNull();
   });
 
-  it("leaves automatic accessories unpinned when clicked again", async () => {
+  it("leaves plain defaults unpinned when clicked again and keeps accessories auto-expanded on edit", async () => {
     await render("#FF781C", "graphic");
     await click("Customize bot avatar");
+    expect(button("No headwear").getAttribute("aria-pressed")).toBe("true");
+    expect(button("No accessory").getAttribute("aria-pressed")).toBe("true");
     const choices = document.querySelectorAll<HTMLButtonElement>(
       'button[aria-pressed="true"]:has(img)',
     );
@@ -139,6 +141,26 @@ describe("selectable bot icon sets", () => {
     );
     await act(async () => alternative!.click());
     expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it("collapses accessories on creation until expanded, with none selected by default", async () => {
+    await act(async () =>
+      root.render(
+        <BotLookPicker
+          value="#FF781C"
+          identity="new-bot"
+          organicIdentities={["preview-1"]}
+          avatarSet="matte"
+          onChange={(next) => changed(next)}
+        />,
+      ),
+    );
+    const toggle = button("Accessories");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    await click("Accessories");
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(button("No headwear").getAttribute("aria-pressed")).toBe("true");
+    expect(button("No accessory").getAttribute("aria-pressed")).toBe("true");
   });
 
   it("keeps accessories when reselecting the bot's own shape", async () => {
@@ -157,6 +179,6 @@ describe("selectable bot icon sets", () => {
     expect(button("Icon set Original").textContent).toContain("Original");
     await click("Icon set Original");
     await click("Minimal");
-    expect(changed).toHaveBeenLastCalledWith("#00C972", "zeyluna");
+    expect(changed).toHaveBeenLastCalledWith("#00C972", "rakazo");
   });
 });

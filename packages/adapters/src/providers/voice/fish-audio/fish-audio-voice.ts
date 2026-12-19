@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type {
   AdapterContext,
   AdapterDescriptor,
@@ -9,9 +8,9 @@ import type {
   VoiceSynthesizeRequest,
   VoiceTranscribeRequest,
   VoiceVerifyResult,
-} from "@zeyluna/adapter-kit";
-import { deadlineSignal, ResponseTooLargeError } from "@zeyluna/core";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { ClientError, deadlineSignal, ResponseTooLargeError } from "@rakazo/core";
+import { getLogger } from "@rakazo/logging";
 import {
   isSpeechModelId,
   readVoiceAudio,
@@ -61,7 +60,25 @@ export class FishAudioVoiceProvider implements VoiceProvider {
     });
   }
 
-  /** Return user-owned then bounded public Fish Audio voices as Zeyluna AI choices. */
+  async lookupVoice(apiKey: string, voiceId: string, context: AdapterContext): Promise<VoiceInfo> {
+    const id = voiceId.trim();
+    if (!id) throw new ClientError("BAD_REQUEST", "Enter a voice ID.");
+    const res = await fetch(`${API}/model/${encodeURIComponent(id)}`, {
+      headers: fishAudioHeaders(apiKey),
+      signal: deadlineSignal(15_000, context.signal),
+    });
+    const body = await readFishResponse(res);
+    if (res.status === 404) {
+      throw new ClientError("NOT_FOUND", "No voice found with that ID.");
+    }
+    if (!res.ok) rejectFish(res.status, "looking up voice", body, apiKey);
+    const voice =
+      body && typeof body === "object" ? modelToVoice(body as Record<string, unknown>) : null;
+    if (!voice) throw new ClientError("NOT_FOUND", "That voice is not available.");
+    return voice;
+  }
+
+  /** Return user-owned then bounded public Fish Audio voices as Rakazo choices. */
   async listVoices(
     apiKey: string,
     context: AdapterContext,
@@ -396,7 +413,11 @@ export const fishAudioVoice: VoiceProviderDefinition = {
     description: "Voice models, cloning, and expressive speech with optional transcription.",
     transcribe: true,
     speechModel: true,
+    get defaultSpeechModel() {
+      return deploymentFishSpeechModel();
+    },
     languages: true,
+    voiceLookup: true,
   },
   create: () => new FishAudioVoiceProvider(),
 };

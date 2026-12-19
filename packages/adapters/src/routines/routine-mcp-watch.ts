@@ -3,11 +3,11 @@ import type {
   McpRoutineEvent,
   RoutineEventFilter,
   StoredRoutineWatchState,
-} from "@zeyluna/contracts";
-import { StoredRoutineWatchStateSchema } from "@zeyluna/contracts";
-import type { RoutineEvent } from "@zeyluna/core";
-import { eventPassesFilter, jsonEventField } from "@zeyluna/core";
-import { readJsonColumn } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import { StoredRoutineWatchStateSchema } from "@rakazo/contracts";
+import type { RoutineEvent } from "@rakazo/core";
+import { eventPassesFilter, jsonEventField } from "@rakazo/core";
+import { readJsonColumn } from "@rakazo/db";
 import type { McpEventClient } from "../mcp/events/event-client.js";
 import { isMcpEventRetryable, McpEventRequestError } from "../mcp/events/event-client.js";
 import type { RoutineWatchTarget } from "./routine-watch.js";
@@ -23,7 +23,7 @@ export async function checkRoutineMcpWatch(
   filter?: RoutineEventFilter,
 ) {
   if (!client || !event) throw new RoutineWatchError("MCP events are unavailable.");
-  const previous = storedMcpWatchState(routine);
+  const previous = storedRoutineWatchState(routine);
   try {
     return mcpWatchOutcome(await client.poll(routine, event, previous?.mcp), previous, now, filter);
   } catch (error) {
@@ -37,7 +37,7 @@ export async function checkRoutineMcpWatch(
   }
 }
 
-export function storedMcpWatchState(routine: { id: string; watchState: unknown }) {
+export function storedRoutineWatchState(routine: { id: string; watchState: unknown }) {
   return readJsonColumn(
     StoredRoutineWatchStateSchema.nullable(),
     routine.watchState,

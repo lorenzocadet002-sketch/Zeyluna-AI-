@@ -1,7 +1,7 @@
-import { SecretStoreUnavailableError } from "@zeyluna/adapter-kit";
-import type { Actor } from "@zeyluna/contracts";
-import { credentialForModel } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
+import type { Actor } from "@rakazo/contracts";
+import { credentialForModel } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { listAvailablePiCatalog } from "../runtime/pi/models/pi-catalog-availability.js";
 import type { CodexLiveCatalog } from "../runtime/pi/models/pi-codex-catalog.js";
@@ -492,7 +492,7 @@ describe("space catalog auth", () => {
     expect(auth.byProvider["openai-codex"]).toBe("oauth");
     expect(credentialFindMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { userId: scope.userId },
+        where: expect.objectContaining({ userId: scope.userId }),
       }),
     );
     expect(listsSpark(auth)).toBe(false);
@@ -1474,8 +1474,8 @@ describe("bot model change validation", () => {
   });
 
   it("rejects a provider the deployment allowlist leaves out", async () => {
-    const savedAllowlist = process.env.ZEYLUNA_MODEL_PROVIDER_ALLOWLIST;
-    process.env.ZEYLUNA_MODEL_PROVIDER_ALLOWLIST = "openrouter";
+    const savedAllowlist = process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST;
+    process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST = "openrouter";
     try {
       const deps = changeDeps({ anthropic: credential("anthropic", "claude-haiku-5-5") });
       await expect(
@@ -1489,8 +1489,8 @@ describe("bot model change validation", () => {
         error: "This model provider is not allowed on this server.",
       });
     } finally {
-      if (savedAllowlist === undefined) delete process.env.ZEYLUNA_MODEL_PROVIDER_ALLOWLIST;
-      else process.env.ZEYLUNA_MODEL_PROVIDER_ALLOWLIST = savedAllowlist;
+      if (savedAllowlist === undefined) delete process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST;
+      else process.env.RAKAZO_MODEL_PROVIDER_ALLOWLIST = savedAllowlist;
     }
   });
 

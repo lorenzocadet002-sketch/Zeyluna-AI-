@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { BackgroundJob } from "@zeyluna/adapter-kit";
-import { createDb, createThreadEvents, runAsSystem, runAsTenant } from "@zeyluna/db";
+import type { BackgroundJob } from "@rakazo/adapter-kit";
+import { createDb, createThreadEvents, runAsSystem, runAsTenant } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   loadUserIncomingCalls,
@@ -23,7 +23,7 @@ postgres("call isolation and cooldown (PostgreSQL)", () => {
     try {
       const runs = await fixture(async () => {
         await prisma.user.create({
-          data: { id: userId, name: "Call tester", email: `${id}@zeyluna.test` },
+          data: { id: userId, name: "Call tester", email: `${id}@rakazo.test` },
         });
         await prisma.organization.create({
           data: { id: organizationId, name: "Call tests", slug: id, createdAt: new Date() },
@@ -174,7 +174,7 @@ postgres("call isolation and cooldown (PostgreSQL)", () => {
       const { botId, ownThreadId, threads } = await fixture(async () => {
         for (const userId of [alice, bob]) {
           await prisma.user.create({
-            data: { id: userId, name: userId, email: `${userId}@zeyluna.test` },
+            data: { id: userId, name: userId, email: `${userId}@rakazo.test` },
           });
           await prisma.userVoiceCredential.create({
             data: { userId, provider: "scripted", secretId: "fake-secret" },
@@ -263,6 +263,14 @@ postgres("call isolation and cooldown (PostgreSQL)", () => {
       const incoming = (userId: string) => loadUserIncomingCalls(prisma, userId);
       expect((await incoming(bob)).map((call) => call.id)).toEqual([botId]);
       expect(await incoming(alice)).toEqual([]);
+      await fixture(() =>
+        prisma.space.update({ where: { id: spaceId }, data: { pausedAt: new Date() } }),
+      );
+      expect(await incoming(bob)).toEqual([]);
+      await fixture(() =>
+        prisma.space.update({ where: { id: spaceId }, data: { pausedAt: null } }),
+      );
+      expect((await incoming(bob)).map((call) => call.id)).toEqual([botId]);
       await fixture(() =>
         prisma.bot.update({ where: { id: botId }, data: { conversationMode: "shared" } }),
       );

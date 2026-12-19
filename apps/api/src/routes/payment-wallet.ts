@@ -1,12 +1,12 @@
 import { ORPCError } from "@orpc/server";
-import { PaymentWalletRequestRejected } from "@zeyluna/adapter-kit";
-import type { PaymentWalletDeps } from "@zeyluna/adapters";
+import { PaymentWalletRequestRejected } from "@rakazo/adapter-kit";
+import type { PaymentWalletDeps } from "@rakazo/adapters";
 import {
   connectPaymentWallet,
   disconnectPaymentWallet,
   paymentWalletStatus,
-} from "@zeyluna/adapters";
-import { recordSecurityEvent } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import { recordSecurityEvent } from "@rakazo/db";
 import { paymentWalletConnectedEvent } from "../auth/security-audit.js";
 import type { RouterContext } from "./context.js";
 

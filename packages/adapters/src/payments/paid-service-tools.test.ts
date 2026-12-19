@@ -1,15 +1,15 @@
-import type { AdapterContext, PaidServiceProvider } from "@zeyluna/adapter-kit";
+import type { AdapterContext, PaidServiceProvider } from "@rakazo/adapter-kit";
 import {
   organizationForMember,
   recordModelCreditReceipt,
   recordUsage,
   reserveModelCredits,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findPaidServices, serviceCallFromTool } from "./paid-service-tools.js";
 import { FakePaidServiceProvider } from "./paid-services-factory.js";
 
-vi.mock("@zeyluna/db", () => ({
+vi.mock("@rakazo/db", () => ({
   organizationForMember: vi.fn(),
   reserveModelCredits: vi.fn(),
   recordModelCreditReceipt: vi.fn(),

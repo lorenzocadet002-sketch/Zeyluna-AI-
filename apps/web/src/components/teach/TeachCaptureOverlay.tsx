@@ -1,5 +1,5 @@
-import type { TaughtSkill } from "@zeyluna/contracts";
-import { DEFAULT_COMPUTER_SCREEN, mapTeachPointer, teachCaptureKey } from "@zeyluna/core";
+import type { TaughtSkill } from "@rakazo/contracts";
+import { DEFAULT_COMPUTER_SCREEN, mapTeachPointer, teachCaptureKey } from "@rakazo/core";
 import { useEffect, useRef } from "react";
 import { useSpaceRpc } from "../../lib/query/space-rpc";
 import { enqueueTeachComputerInput } from "./teach-computer-input-chain";

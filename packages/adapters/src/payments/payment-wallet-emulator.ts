@@ -13,8 +13,8 @@ import type {
   PurchaseCredentialKind,
   PurchaseRequest,
   PurchaseSnapshot,
-} from "@zeyluna/adapter-kit";
-import { PaymentWalletDisconnected, PaymentWalletRequestRejected } from "@zeyluna/adapter-kit";
+} from "@rakazo/adapter-kit";
+import { PaymentWalletDisconnected, PaymentWalletRequestRejected } from "@rakazo/adapter-kit";
 import {
   readStripeChargeChallenge,
   stripeChargeAuthorization,

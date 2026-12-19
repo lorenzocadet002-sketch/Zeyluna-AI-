@@ -1,7 +1,7 @@
 import { MenuView } from "@expo/ui/community/menu";
 import { useLingui } from "@lingui/react/macro";
-import type { AccountSecurity, SignInProvider } from "@zeyluna/contracts";
-import { accountDisplay, displayName } from "@zeyluna/core";
+import type { AccountSecurity, SignInProvider } from "@rakazo/contracts";
+import { accountDisplay, displayName } from "@rakazo/core";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Platform, ScrollView, Text } from "react-native";
@@ -325,6 +325,13 @@ export default function Profile() {
           </SettingsGroup>
         ) : null}
 
+        <SettingsGroup>
+          <SettingsRow
+            title={t`Meeting recordings`}
+            chevron="right"
+            onPress={() => router.push({ pathname: "/meetings", params: { record: "saved" } })}
+          />
+        </SettingsGroup>
         <SettingsGroup>
           <SettingsRow
             accessibilityRole="button"

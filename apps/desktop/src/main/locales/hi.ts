@@ -1,10 +1,9 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 export const HI_MESSAGES: Record<string, string> = {
   "About {name}": "{name} के बारे में",
   "Check for Updates…": "अपडेट देखें…",
   "Computer Access…": "कंप्यूटर एक्सेस…",
   "Revoke Local Computer Access": "लोकल कंप्यूटर एक्सेस वापस लें",
-  "Change Zeyluna AI Server…": "Zeyluna AI सर्वर बदलें…",
+  "Change Rakazo Server…": "Rakazo सर्वर बदलें…",
   "Switch Server": "सर्वर बदलें",
   "Open Server in New Window": "सर्वर को नई विंडो में खोलें",
   "Add Server…": "सर्वर जोड़ें…",
@@ -12,7 +11,7 @@ export const HI_MESSAGES: Record<string, string> = {
   "Hide Others": "अन्य छिपाएँ",
   "Show All": "सभी दिखाएँ",
   "Quick Ask": "झटपट पूछें",
-  "Open Zeyluna AI": "Zeyluna AI खोलें",
+  "Open Rakazo": "Rakazo खोलें",
   "Recent Bots": "हाल के बॉट",
   "{name}, unread": "{name}, अपठित",
   "1 unread chat": "1 अपठित चैट",
@@ -49,27 +48,32 @@ export const HI_MESSAGES: Record<string, string> = {
   "Checking for Updates…": "अपडेट देखे जा रहे हैं…",
   "Downloading Update…": "अपडेट डाउनलोड हो रहा है…",
   "Restart to Update…": "अपडेट के लिए रीस्टार्ट करें…",
-  "Downloading Zeyluna AI {version}…": "Zeyluna AI {version} डाउनलोड हो रहा है…",
-  "Zeyluna AI {version} is ready to install.": "Zeyluna AI {version} इंस्टॉल होने के लिए तैयार है।",
+  "Downloading Rakazo {version}…": "Rakazo {version} डाउनलोड हो रहा है…",
+  "Rakazo {version} is ready to install.": "Rakazo {version} इंस्टॉल होने के लिए तैयार है।",
   Restart: "रीस्टार्ट करें",
   Later: "बाद में",
   "Could not install the update.": "अपडेट इंस्टॉल नहीं हो सका।",
   "Could not check for updates.": "अपडेट नहीं देखे जा सके।",
-  "Zeyluna AI is up to date.": "Zeyluna AI अप टू डेट है।",
+  "Rakazo is up to date.": "Rakazo अप टू डेट है।",
   "Version {version}": "वर्शन {version}",
   "Automatic updates are turned off for this install.": "इस इंस्टॉल के लिए ऑटोमैटिक अपडेट बंद हैं।",
   "Automatic updates only run in an installed build.":
     "ऑटोमैटिक अपडेट सिर्फ़ इंस्टॉल किए गए बिल्ड में चलते हैं।",
   "No desktop releases are published for this build yet.":
     "इस बिल्ड के लिए अभी कोई डेस्कटॉप रिलीज़ प्रकाशित नहीं हुई है।",
-  "Move Zeyluna AI to Applications to install updates.":
-    "अपडेट इंस्टॉल करने के लिए Zeyluna AI को Applications में ले जाएँ।",
+  "Move Rakazo to Applications to install updates.":
+    "अपडेट इंस्टॉल करने के लिए Rakazo को Applications में ले जाएँ।",
   "Free up disk space to install updates.": "अपडेट इंस्टॉल करने के लिए डिस्क में जगह खाली करें।",
-  "This update could not be verified. Reinstall Zeyluna AI from a trusted download.":
-    "इस अपडेट की पुष्टि नहीं हो सकी। किसी भरोसेमंद डाउनलोड से Zeyluna AI को फिर से इंस्टॉल करें।",
+  "This update could not be verified. Reinstall Rakazo from a trusted download.":
+    "इस अपडेट की पुष्टि नहीं हो सकी। किसी भरोसेमंद डाउनलोड से Rakazo को फिर से इंस्टॉल करें।",
   "The update could not be completed. Try again later.":
     "अपडेट पूरा नहीं हो सका। बाद में फिर से कोशिश करें।",
   "Could not reach the update server.": "अपडेट सर्वर तक नहीं पहुँच सके।",
+  "Let your voice provider read and control {app} while you talk?":
+    "क्या बोलते समय अपनी वॉइस सेवा के प्रदाता को {app} का कॉन्टेंट पढ़ने और ऐप को नियंत्रित करने की अनुमति दें?",
+  "It will receive your audio and window text, and may see images of the whole app window.":
+    "प्रदाता को आपका ऑडियो और विंडो का टेक्स्ट मिलेगा। वह ऐप की पूरी विंडो की तस्वीरें भी देख सकता है।",
+  "Start live control": "लाइव नियंत्रण शुरू करें",
   "Allow local computer access?": "लोकल कंप्यूटर एक्सेस की अनुमति दें?",
   "Allow bots to use this computer?": "बॉट को इस कंप्यूटर का इस्तेमाल करने दें?",
   "Let a bot browse through this computer?": "क्या बॉट को इस कंप्यूटर के ज़रिए वेब ब्राउज़ करने दें?",
@@ -87,13 +91,13 @@ export const HI_MESSAGES: Record<string, string> = {
     "साइन-इन की एक कोशिश पहले से चल रही है। उसे रद्द करके फिर से कोशिश करें।",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "ब्राउज़र साइन-इन नहीं खुल सका। साइन-इन की दूसरी कोशिशें बंद करके फिर से कोशिश करें।",
-  "Sign-in callback rejected. Return to Zeyluna AI to retry.":
-    "साइन-इन का जवाब अस्वीकार कर दिया गया। फिर से कोशिश करने के लिए Zeyluna AI पर लौटें।",
-  "You can close this tab and return to Zeyluna AI.": "आप यह टैब बंद करके Zeyluna AI पर लौट सकते हैं।",
-  "Set up Zeyluna AI": "Zeyluna AI सेट अप करें",
-  "Quit Zeyluna AI": "Zeyluna AI बंद करें",
-  "Welcome to Zeyluna AI": "Zeyluna AI में आपका स्वागत है",
-  "Choose where Zeyluna AI runs.": "चुनें कि Zeyluna AI कहाँ चलेगा।",
+  "Sign-in callback rejected. Return to Rakazo to retry.":
+    "साइन-इन का जवाब अस्वीकार कर दिया गया। फिर से कोशिश करने के लिए Rakazo पर लौटें।",
+  "You can close this tab and return to Rakazo.": "आप यह टैब बंद करके Rakazo पर लौट सकते हैं।",
+  "Set up Rakazo": "Rakazo सेट अप करें",
+  "Quit Rakazo": "Rakazo बंद करें",
+  "Welcome to Rakazo": "Rakazo में आपका स्वागत है",
+  "Choose where Rakazo runs.": "चुनें कि Rakazo कहाँ चलेगा।",
   Instance: "इंस्टेंस",
   "This computer": "यह कंप्यूटर",
   "Existing instance": "मौजूदा इंस्टेंस",
@@ -106,15 +110,15 @@ export const HI_MESSAGES: Record<string, string> = {
   Continue: "जारी रखें",
   Retry: "फिर से कोशिश करें",
   "Getting ready…": "तैयारी हो रही है…",
-  "Downloading Zeyluna AI…": "Zeyluna AI डाउनलोड हो रहा है…",
-  "Starting Zeyluna AI…": "Zeyluna AI शुरू हो रहा है…",
+  "Downloading Rakazo…": "Rakazo डाउनलोड हो रहा है…",
+  "Starting Rakazo…": "Rakazo शुरू हो रहा है…",
   "Almost ready…": "लगभग तैयार…",
-  "Zeyluna AI is ready.": "Zeyluna AI तैयार है।",
+  "Rakazo is ready.": "Rakazo तैयार है।",
   "{size} downloaded": "{size} डाउनलोड हुआ",
   "{done} of {total}": "{total} में से {done}",
   "Connecting…": "कनेक्ट हो रहा है…",
   "Checking…": "जाँच हो रही है…",
-  "Zeyluna AI answered at {url}.": "Zeyluna AI ने {url} पर जवाब दिया।",
+  "Rakazo answered at {url}.": "Rakazo ने {url} पर जवाब दिया।",
   "Enter a server address first.": "पहले सर्वर का पता डालें।",
   "Could not save that address.": "वह पता सेव नहीं हो सका।",
   "Could not save that address. Try again.": "वह पता सेव नहीं हो सका। फिर से कोशिश करें।",
@@ -123,17 +127,16 @@ export const HI_MESSAGES: Record<string, string> = {
   "Could not start the local stack. Try again.": "लोकल स्टैक शुरू नहीं हो सका। फिर से कोशिश करें।",
   "Could not run the connection check. Try again.": "कनेक्शन की जाँच नहीं हो सकी। फिर से कोशिश करें।",
   "Setup bridge unavailable.": "सेटअप ब्रिज उपलब्ध नहीं है।",
-  "Setup could not start. Quit Zeyluna AI and try again.":
-    "सेटअप शुरू नहीं हो सका। Zeyluna AI बंद करके फिर से कोशिश करें।",
+  "Setup could not start. Quit Rakazo and try again.":
+    "सेटअप शुरू नहीं हो सका। Rakazo बंद करके फिर से कोशिश करें।",
   "Enter a server address.": "सर्वर का पता डालें।",
   "Enter a valid http:// or https:// address.": "मान्य http:// या https:// पता डालें।",
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "मान्य सर्वर पता डालें। सार्वजनिक सर्वर के लिए HTTPS ज़रूरी है; नए लोकल इंस्टेंस को localhost इस्तेमाल करना होगा।",
   "Invalid custom headers": "कस्टम हेडर अमान्य हैं",
-  "That address redirects elsewhere. Enter the final Zeyluna AI server address.":
-    "वह पता कहीं और रीडायरेक्ट करता है। Zeyluna AI सर्वर का अंतिम पता डालें।",
-  "That address did not respond like a Zeyluna AI server.":
-    "उस पते ने Zeyluna AI सर्वर की तरह जवाब नहीं दिया।",
+  "That address redirects elsewhere. Enter the final Rakazo server address.":
+    "वह पता कहीं और रीडायरेक्ट करता है। Rakazo सर्वर का अंतिम पता डालें।",
+  "That address did not respond like a Rakazo server.": "उस पते ने Rakazo सर्वर की तरह जवाब नहीं दिया।",
   "The server answered with HTTP {status}.": "सर्वर ने HTTP {status} के साथ जवाब दिया।",
   "Timed out reaching that address.": "उस पते तक पहुँचने में समय सीमा खत्म हो गई।",
   "Nothing is listening at that address yet.": "उस पते पर अभी कुछ भी सुन नहीं रहा है।",
@@ -142,8 +145,6 @@ export const HI_MESSAGES: Record<string, string> = {
   "Could not reach that address.": "उस पते तक नहीं पहुँच सके।",
   "A connection attempt is already running.": "कनेक्शन की एक कोशिश पहले से चल रही है।",
   "Could not open that server. {detail}": "वह सर्वर नहीं खुल सका। {detail}",
-  "Could not reconnect to the saved server. {detail}":
-    "सेव किए गए सर्वर से फिर से कनेक्ट नहीं हो सका। {detail}",
   "The server page did not become ready.": "सर्वर पेज तैयार नहीं हुआ।",
   "Page failed to load.": "पेज लोड नहीं हो सका।",
   "Renderer stopped ({reason}).": "रेंडरर रुक गया ({reason})।",
@@ -157,8 +158,8 @@ export const HI_MESSAGES: Record<string, string> = {
     "सेटअप सेव नहीं हो सका। पिछला इंस्टेंस वापस लाया गया।",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "कनेक्ट हो गया, लेकिन अगली बार खोलने के लिए सेटअप सेव नहीं हो सका। फिर से जारी रखें पर क्लिक करें।",
-  "The app-managed Zeyluna AI services are not ready. Retry setup.":
-    "ऐप से मैनेज होने वाली Zeyluna AI सेवाएँ तैयार नहीं हैं। सेटअप फिर से करें।",
+  "The app-managed Rakazo services are not ready. Retry setup.":
+    "ऐप से मैनेज होने वाली Rakazo सेवाएँ तैयार नहीं हैं। सेटअप फिर से करें।",
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
     "Docker इंस्टॉल है, लेकिन Docker Compose नहीं है। Docker Desktop या docker-compose-plugin इंस्टॉल करें।",
   "Could not check Docker Compose. Check the output below, then retry.":
@@ -179,10 +180,10 @@ export const HI_MESSAGES: Record<string, string> = {
     "Docker ने जवाब देना बंद कर दिया। Docker शुरू करें, फिर से कोशिश करें।",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Docker Compose नहीं है। Docker Desktop या docker-compose-plugin इंस्टॉल करें, फिर से कोशिश करें।",
-  "Downloading Zeyluna AI images failed. Check the output below, then retry.":
-    "Zeyluna AI इमेज डाउनलोड नहीं हो सके। नीचे दिया आउटपुट देखें, फिर से कोशिश करें।",
-  "Zeyluna AI services did not start. Check the output below, then retry.":
-    "Zeyluna AI सेवाएँ शुरू नहीं हुईं। नीचे दिया आउटपुट देखें, फिर से कोशिश करें।",
+  "Downloading Rakazo images failed. Check the output below, then retry.":
+    "Rakazo इमेज डाउनलोड नहीं हो सके। नीचे दिया आउटपुट देखें, फिर से कोशिश करें।",
+  "Rakazo services did not start. Check the output below, then retry.":
+    "Rakazo सेवाएँ शुरू नहीं हुईं। नीचे दिया आउटपुट देखें, फिर से कोशिश करें।",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "स्टैक शुरू हो गया, लेकिन वेब ऐप ने जवाब नहीं दिया। फिर से कोशिश करें और नीचे दिया आउटपुट देखें।",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -207,15 +208,15 @@ export const HI_MESSAGES: Record<string, string> = {
   "Chat Details": "चैट विवरण",
   Help: "सहायता",
   "Keyboard Shortcuts": "कीबोर्ड शॉर्टकट",
-  "Downloading Zeyluna AI failed. Check the internet connection, then retry.":
-    "Zeyluna AI डाउनलोड नहीं हो सका। इंटरनेट कनेक्शन जाँचें, फिर दोबारा कोशिश करें।",
+  "Downloading Rakazo failed. Check the internet connection, then retry.":
+    "Rakazo डाउनलोड नहीं हो सका। इंटरनेट कनेक्शन जाँचें, फिर दोबारा कोशिश करें।",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Docker से आपका डेटा नहीं ले जाया जा सका। नीचे का आउटपुट देखें, फिर दोबारा कोशिश करें।",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "पहले से चल रहा कंप्यूटर रनटाइम बहुत पुराना है। इसे अपडेट करें या बंद करें, फिर दोबारा कोशिश करें।",
-  "Your Zeyluna AI data is in a different computer runtime. Quit the one running, then retry.":
-    "आपका Zeyluna AI डेटा किसी दूसरे कंप्यूटर रनटाइम में है। चल रहे रनटाइम को बंद करें, फिर दोबारा कोशिश करें।",
-  "Run Zeyluna AI without Docker?": "Zeyluna AI को Docker के बिना चलाएँ?",
+  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
+    "आपका Rakazo डेटा किसी दूसरे कंप्यूटर रनटाइम में है। चल रहे रनटाइम को बंद करें, फिर दोबारा कोशिश करें।",
+  "Run Rakazo without Docker?": "Rakazo को Docker के बिना चलाएँ?",
   "Your bots and data move over. Docker is stopped, not removed.":
     "आपके बॉट और डेटा साथ आ जाएँगे। Docker रोका जाएगा, हटाया नहीं जाएगा।",
   Move: "ले जाएँ",
@@ -224,12 +225,11 @@ export const HI_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "आपका डेटा इसी कंप्यूटर पर रहता है।",
   "Connect to a server you or your team already run.":
     "उस सर्वर से कनेक्ट करें जिसे आप या आपकी टीम पहले से चलाते हैं।",
-  "Zeyluna AI needs Docker Desktop to run on this computer.":
-    "इस कंप्यूटर पर चलने के लिए Zeyluna AI को Docker Desktop चाहिए।",
-  "Zeyluna AI needs Docker to run on this computer.":
-    "इस कंप्यूटर पर चलने के लिए Zeyluna AI को Docker चाहिए।",
-  "Docker Desktop is a free app that runs Zeyluna AI in the background. Install it and open it once.":
-    "Docker Desktop एक मुफ़्त ऐप है जो Zeyluna AI को बैकग्राउंड में चलाता है। इसे इंस्टॉल करें और एक बार खोलें।",
+  "Rakazo needs Docker Desktop to run on this computer.":
+    "इस कंप्यूटर पर चलने के लिए Rakazo को Docker Desktop चाहिए।",
+  "Rakazo needs Docker to run on this computer.": "इस कंप्यूटर पर चलने के लिए Rakazo को Docker चाहिए।",
+  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
+    "Docker Desktop एक मुफ़्त ऐप है जो Rakazo को बैकग्राउंड में चलाता है। इसे इंस्टॉल करें और एक बार खोलें।",
   "Install Docker Engine and start it.": "Docker Engine इंस्टॉल करके शुरू करें।",
   "Download Docker Desktop": "Docker Desktop डाउनलोड करें",
   "Install Docker": "Docker इंस्टॉल करें",
@@ -238,19 +238,19 @@ export const HI_MESSAGES: Record<string, string> = {
   "Starting {app}…": "{app} शुरू हो रहा है…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Docker इंस्टॉल है लेकिन चल नहीं रहा। जारी रखने के लिए Docker सेवा शुरू करें।",
-  "Zeyluna AI stopped unexpectedly.": "Zeyluna AI अप्रत्याशित रूप से रुक गया।",
+  "Rakazo stopped unexpectedly.": "Rakazo अप्रत्याशित रूप से रुक गया।",
   Reload: "फिर से लोड करें",
   "Mac app control": "Mac ऐप नियंत्रण",
   "Set up Mac app control": "Mac ऐप नियंत्रण सेट अप करें",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Zeyluna AI in System Settings, then restart Zeyluna AI.":
-    "कमांड पहले से काम कर रहे हैं। ऐप इस्तेमाल करने के लिए, सिस्टम सेटिंग्स में Zeyluna AI को ऐक्सेसिबिलिटी और स्क्रीन रिकॉर्डिंग की अनुमति दें, फिर Zeyluna AI को रीस्टार्ट करें।",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
+    "कमांड पहले से काम कर रहे हैं। ऐप इस्तेमाल करने के लिए, सिस्टम सेटिंग्स में Rakazo को ऐक्सेसिबिलिटी और स्क्रीन रिकॉर्डिंग की अनुमति दें, फिर Rakazo को रीस्टार्ट करें।",
   "Open System Settings": "सिस्टम सेटिंग्स खोलें",
-  "Restart Zeyluna AI": "Zeyluna AI रीस्टार्ट करें",
+  "Restart Rakazo": "Rakazo रीस्टार्ट करें",
   "Not Now": "अभी नहीं",
-  "Restart Zeyluna AI to finish setup": "सेटअप पूरा करने के लिए Zeyluna AI रीस्टार्ट करें",
+  "Restart Rakazo to finish setup": "सेटअप पूरा करने के लिए Rakazo रीस्टार्ट करें",
   // Page apps
   "Keep on Top": "सबसे ऊपर रखें",
-  "Open in Zeyluna AI": "Zeyluna AI में खोलें",
+  "Open in Rakazo": "Rakazo में खोलें",
   "Uninstall…": "अनइंस्टॉल करें…",
   "Uninstall {name}?": "{name} अनइंस्टॉल करें?",
   Uninstall: "अनइंस्टॉल करें",
@@ -258,4 +258,62 @@ export const HI_MESSAGES: Record<string, string> = {
   "Allow {name} to show notifications?": "{name} को सूचनाएँ दिखाने दें?",
   "{name} was removed.": "{name} हटा दिया गया।",
   "Move to Trash": "ट्रैश में ले जाएँ",
+  "Share calendar names?": "कैलेंडर के नाम साझा करें?",
+  "Share reminder list names?": "रिमाइंडर सूचियों के नाम साझा करें?",
+  "Read calendar events?": "कैलेंडर इवेंट पढ़ें?",
+  "Add calendar event?": "कैलेंडर इवेंट जोड़ें?",
+  Add: "जोड़ें",
+  "All day": "पूरे दिन",
+  "Repeats every {interval} day(s)": "हर {interval} दिन में दोहराता है",
+  "Repeats every {interval} week(s)": "हर {interval} सप्ताह में दोहराता है",
+  "{count} occurrences": "{count} बार",
+  "Read reminders?": "रिमाइंडर पढ़ें?",
+  "Add reminder?": "रिमाइंडर जोड़ें?",
+  "Complete reminder?": "रिमाइंडर पूरा करें?",
+  Complete: "पूरा करें",
+  "Search notes?": "नोट्स खोजें?",
+  "Read note?": "नोट पढ़ें?",
+  "Add note?": "नोट जोड़ें?",
+  "Read your messages?": "अपने संदेश पढ़ें?",
+  "All conversations": "सभी बातचीत",
+  "Send this message?": "यह संदेश भेजें?",
+  Send: "भेजें",
+  "Search contacts?": "संपर्क खोजें?",
+  "Search Mail?": "Mail में खोजें?",
+  Inbox: "इनबॉक्स",
+  Sent: "भेजे गए",
+  "Read email?": "ईमेल पढ़ें?",
+  "To: {addresses}": "प्रति: {addresses}",
+  "Cc: {addresses}": "प्रतिलिपि: {addresses}",
+  "Create email draft?": "ईमेल ड्राफ़्ट बनाएँ?",
+  Create: "बनाएँ",
+  "Share your location?": "अपनी लोकेशन शेयर करें?",
+  Share: "शेयर करें",
+  "Can't read this part of the screen.": "स्क्रीन का यह हिस्सा पढ़ा नहीं जा सकता।",
+  "Click something to ask about it, or drag to select an area.":
+    "किसी चीज़ के बारे में पूछने के लिए उस पर क्लिक करें या कोई क्षेत्र चुनने के लिए खींचें।",
+  "Drag the app into the list and turn it on.": "ऐप को खींचकर सूची में डालें और उसे चालू करें।",
+  "Return to Rakazo": "Rakazo पर लौटें",
+  "Point and Ask works in other apps. Move Rakazo out of the way.":
+    "“दिखाएँ और पूछें” दूसरे ऐप में काम करता है। Rakazo की विंडो को एक तरफ़ हटाएँ।",
+  "Can't tell which window is on top here.": "यहाँ पता नहीं चल रहा कि कौन-सी विंडो सबसे ऊपर है।",
+  "Password fields can't be picked.": "पासवर्ड फ़ील्ड नहीं चुने जा सकते।",
+  "Picking isn't available on this desktop. Press Enter to ask without picking.":
+    "इस डेस्कटॉप पर चुनना उपलब्ध नहीं है। बिना चुने पूछने के लिए Enter दबाएँ।",
+  "Point and Ask": "दिखाएँ और पूछें",
+  "Region of {app}": "{app} का क्षेत्र",
+  Screen: "स्क्रीन",
+  "Screen region": "स्क्रीन क्षेत्र",
+  "This looks like a password or key, so it can't be picked.":
+    "यह पासवर्ड या कुंजी जैसा दिखता है, इसलिए इसे चुना नहीं जा सकता।",
+  "This window is private, so it can't be picked.": "यह विंडो निजी है, इसलिए इसे चुना नहीं जा सकता।",
+  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
+    "क्षेत्र चुनने के लिए, सिस्टम सेटिंग्ज़ > गोपनीयता और सुरक्षा > स्क्रीन रिकॉर्डिंग में Rakazo को अनुमति दें।",
+  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
+    "चुनने के लिए, सिस्टम सेटिंग्ज़ > गोपनीयता और सुरक्षा > ऐक्सेसिबिलिटी में Rakazo को अनुमति दें।",
+  "Turn on accessibility support to pick.": "चुनने के लिए ऐक्सेसिबिलिटी सहायता चालू करें।",
+  "Can’t reach Rakazo Cloud": "Rakazo Cloud से कनेक्ट नहीं हो पा रहा",
+  "Can’t reach {host}": "{host} से कनेक्ट नहीं हो पा रहा",
+  "Reconnecting…": "फिर से कनेक्ट हो रहा है…",
+  "Switch server": "सर्वर बदलें",
 };

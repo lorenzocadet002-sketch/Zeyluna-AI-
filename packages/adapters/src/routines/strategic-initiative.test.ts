@@ -1,8 +1,8 @@
-import type { JobPublisher } from "@zeyluna/adapter-kit";
-import { flush } from "@zeyluna/core/test-async";
-import type * as Db from "@zeyluna/db";
-import type { PrismaClient } from "@zeyluna/db";
-import { memberHasModelAccess } from "@zeyluna/db";
+import type { JobPublisher } from "@rakazo/adapter-kit";
+import { flush } from "@rakazo/core/test-async";
+import type * as Db from "@rakazo/db";
+import type { PrismaClient } from "@rakazo/db";
+import { memberHasModelAccess } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   createStrategicInitiativeReconciler,
@@ -13,7 +13,7 @@ import {
   strategicInitiativeToolAllowed,
 } from "./strategic-initiative.js";
 
-vi.mock("@zeyluna/db", async (importOriginal) => ({
+vi.mock("@rakazo/db", async (importOriginal) => ({
   ...(await importOriginal<typeof Db>()),
   memberHasModelAccess: vi.fn(async () => true),
 }));

@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import type { SettingsScope, SpaceMemoryConfig } from "@zeyluna/contracts";
+import type { SettingsScope, SpaceMemoryConfig } from "@rakazo/contracts";
 import {
   Button,
   Field,
@@ -11,7 +10,8 @@ import {
   Spinner,
   ToggleGroup,
   ToggleGroupItem,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";

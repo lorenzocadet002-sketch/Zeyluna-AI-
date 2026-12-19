@@ -1,16 +1,10 @@
-import type {
-  Board,
-  Ticket,
-  TicketComment,
-  TicketPriority,
-  TicketStatus,
-} from "@zeyluna/contracts";
+import type { Board, Ticket, TicketComment, TicketPriority, TicketStatus } from "@rakazo/contracts";
 import {
   parseTicketRef,
   TicketPrioritySchema,
   TicketStatusSchema,
   ticketRef,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import type {
   Board as BoardRow,
   Prisma,

@@ -1,4 +1,4 @@
-import { speechRatePreference } from "@zeyluna/core";
+import { speechRatePreference } from "@rakazo/core";
 import { createDevicePreference } from "../preferences/device-preference";
 
 export const {

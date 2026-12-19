@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-  <string name="zeyluna_call_channel">Ongoing call</string>
-  <string name="zeyluna_call_title">Zeyluna call</string>
-  <string name="zeyluna_call_text">Microphone is active</string>
-  <string name="zeyluna_call_answer">Answer</string>
-  <string name="zeyluna_call_decline">Decline</string>
-</resources>

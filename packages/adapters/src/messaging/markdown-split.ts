@@ -1,4 +1,4 @@
-import { getLogger } from "@zeyluna/logging";
+import { getLogger } from "@rakazo/logging";
 import type { Root } from "chat";
 import { parseMarkdown, stringifyMarkdown, toPlainText } from "chat";
 

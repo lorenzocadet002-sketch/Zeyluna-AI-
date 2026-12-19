@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { normalizeRunError } from "@zeyluna/core";
+import { normalizeRunError } from "@rakazo/core";
 import * as Clipboard from "expo-clipboard";
 import type { ReactNode } from "react";
 import { act, createElement } from "react";
@@ -288,11 +288,17 @@ it("offers provider recovery once the chat reaches its live end", () => {
   expect(liveEndRunError(null, null)).toBeNull();
 });
 
-it("says the last loaded messages stay on screen when a refresh fails", () => {
+it("shows the fetch failure with saved-messages context and retry when a refresh fails", () => {
   const node = mount(
-    createElement(ThreadFetchErrorNotice, { error: "Network request failed", showingSaved: true }),
+    createElement(ThreadFetchErrorNotice, {
+      error: "Could not reach the server",
+      showingSaved: true,
+      retry: { onPress: vi.fn(), busy: false },
+    }),
   );
-  expect(node.textContent).toBe("Couldn't refresh. Showing the last loaded messages.");
+  expect(node.textContent).toContain("Could not reach the server");
+  expect(node.textContent).toContain("Showing the last loaded messages.");
+  expect(node.textContent).toContain("Try again");
   expect(
     mount(createElement(ThreadFetchErrorNotice, { error: null, showingSaved: true })).textContent,
   ).toBe("");

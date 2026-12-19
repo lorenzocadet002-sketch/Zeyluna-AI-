@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { getSupportedThinkingLevels } from "@earendil-works/pi-ai";
 import { builtinModels } from "@earendil-works/pi-ai/providers/all";
-import type { SecretStore } from "@zeyluna/adapter-kit";
-import type { ModelSettings, ThinkingLevel } from "@zeyluna/contracts";
-import { canonicalPiProviderId, MediaModelRoleSchema } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { SecretStore } from "@rakazo/adapter-kit";
+import type { ModelSettings, ThinkingLevel } from "@rakazo/contracts";
+import { canonicalPiProviderId, MediaModelRoleSchema } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import { readModelCredential } from "../../../models/model-credential-read.js";
 import { parseModelSecret } from "../../../models/model-secret.js";
 import type { ModelCredentialAuthKind } from "./pi-catalog-availability.js";

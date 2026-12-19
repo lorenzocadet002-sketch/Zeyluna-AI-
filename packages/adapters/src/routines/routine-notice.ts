@@ -1,11 +1,11 @@
-import type { RoutineEventChange } from "@zeyluna/contracts";
-import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
+import type { RoutineEventChange } from "@rakazo/contracts";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   appendEventInTransaction,
   createThreadMessageInTransaction,
   THREAD_LOCK_TRANSACTION_OPTIONS,
-} from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import { routineHomeThreadId } from "./routine-thread.js";
 import { stableStringify } from "./routine-watch.js";
 

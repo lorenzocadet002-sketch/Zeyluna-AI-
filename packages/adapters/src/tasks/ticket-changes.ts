@@ -1,6 +1,6 @@
-import type { JobPublisher } from "@zeyluna/adapter-kit";
-import type { LabFeature } from "@zeyluna/contracts";
-import type { BoardEvents, PrismaClient } from "@zeyluna/db";
+import type { JobPublisher } from "@rakazo/adapter-kit";
+import type { LabFeature } from "@rakazo/contracts";
+import type { BoardEvents, PrismaClient } from "@rakazo/db";
 import { wakeTicketAssignee } from "./ticket-wake.js";
 
 export type TicketChange = {

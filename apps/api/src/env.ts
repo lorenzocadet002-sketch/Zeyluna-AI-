@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
-import type { WorkspaceExportLimits } from "@zeyluna/adapter-kit";
+import type { WorkspaceExportLimits } from "@rakazo/adapter-kit";
 import type {
   ApnsVoipConfig,
   McpOAuthDefaultClients,
   MessagingEnvironmentValues,
   SandboxProviderOptions,
-} from "@zeyluna/adapters";
+} from "@rakazo/adapters";
 import {
   absoluteHttpOrigin,
   apnsVoipConfig,
@@ -24,17 +24,17 @@ import {
   secretStoreOptionsFromEnv,
   webOriginFromEnv,
   workspaceSaveLimits,
-} from "@zeyluna/adapters";
-import type { OidcConfig, SocialAuthConfig } from "@zeyluna/auth";
-import { API_KEY_RATE_LIMIT, oidcAuthorizationParams, socialAuthFromFields } from "@zeyluna/auth";
-import type { LabFeature, MinimumClientBuilds, NavLink } from "@zeyluna/contracts";
+} from "@rakazo/adapters";
+import type { OidcConfig, SocialAuthConfig } from "@rakazo/auth";
+import { API_KEY_RATE_LIMIT, oidcAuthorizationParams, socialAuthFromFields } from "@rakazo/auth";
+import type { LabFeature, MinimumClientBuilds, NavLink } from "@rakazo/contracts";
 import {
   isPrivateNetworkHost,
   parseMinimumClientBuilds,
   parseNavLinks,
   secureHttpOrigin,
-} from "@zeyluna/contracts";
-import { parseCrispWebsiteId } from "@zeyluna/contracts/content-security-policy";
+} from "@rakazo/contracts";
+import { parseCrispWebsiteId } from "@rakazo/contracts/content-security-policy";
 import {
   attachmentCountFromEnv,
   parseEnvFlag,
@@ -43,26 +43,26 @@ import {
   SIGNUPS_ENABLED_VALUES,
   signupsOpen,
   uploadSizeFromEnv,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import {
   MAX_SANDBOX_COMMAND_TIMEOUT_MS,
   sandboxCommandTimeoutExceedsMax,
-} from "@zeyluna/core/node/sandbox-command";
+} from "@rakazo/core/node/sandbox-command";
 import {
   resolveAuthSecret,
   resolveContentEncryption,
   resolveEncryptionKey,
   resolveScreenProxySecret,
   resolveSupervisorToken,
-} from "@zeyluna/core/node/secrets-guard";
-import { getLogger, monitoringPseudonymSecret } from "@zeyluna/logging";
+} from "@rakazo/core/node/secrets-guard";
+import { getLogger, monitoringPseudonymSecret } from "@rakazo/logging";
 import type { CreditCode } from "./billing/credit-codes.js";
 import { parseCreditCodes } from "./billing/credit-codes.js";
 import { MAX_API_KEYS_PER_ACCOUNT } from "./bot-access/api-key-routes.js";
 import type { DeploymentVoice } from "./voice/deployment-config.js";
 import { deploymentVoiceFromEnv } from "./voice/deployment-config.js";
 
-export { resolveCloudAgentProvider, resolveSandboxProvider } from "@zeyluna/adapters";
+export { resolveCloudAgentProvider, resolveSandboxProvider } from "@rakazo/adapters";
 
 export interface AppEnv extends MessagingEnvironmentValues {
   firstAccountSetup?: boolean;
@@ -75,6 +75,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   social?: SocialAuthConfig;
   /** Bearer token the identity provider presents to provision accounts over SCIM. */
   scimBearerToken?: string;
+  enrollmentOrganizationId?: string;
   nodeEnv: string;
   desktopStackToken?: string;
   desktopPhonePairing?: boolean;
@@ -83,13 +84,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   authSecret: string;
   authUrl: string;
   webOrigin: string;
-  /**
-   * Extra browser origins trusted for sign-in and CORS: `ZEYLUNA_EXTRA_AUTH_ORIGINS`, plus the
-   * public host the operator allowlisted for the web server (`ZEYLUNA_HOST` /
-   * `ZEYLUNA_ALLOWED_HOSTS`), so account creation behind a reverse proxy or a forwarded port
-   * (for example GitHub Codespaces) is not refused as an invalid origin when the configured
-   * web origin still names the local address.
-   */
+  /** Extra browser origins trusted for sign-in and CORS, from `RAKAZO_EXTRA_AUTH_ORIGINS`. */
   extraAuthOrigins: string[];
   /** `<TEAM_ID>.<bundle id>` of iOS apps that may use this domain's passkeys. */
   passkeyAppleAppIds: string[];
@@ -105,6 +100,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   clientIpHeader: string;
   signupsEnabled: string | undefined;
   signupAllowlist: string | undefined;
+  blockDisposableEmails?: boolean;
   encryptionKey: string;
   contentEncryption: boolean;
   dataDir: string;
@@ -118,10 +114,10 @@ export interface AppEnv extends MessagingEnvironmentValues {
   userDeviceForwardOrigin?: string;
   /** COMPUTER_SETTINGS_ENABLED=true lets Settings choose where computers run. Default off. */
   computerSettingsEnabled: boolean;
-  /** Operator menu links that frame a same-origin page (ZEYLUNA_NAV_LINKS). */
+  /** Operator menu links that frame a same-origin page (RAKAZO_NAV_LINKS). */
   navLinks?: NavLink[];
   /** Verified accounts that review plugin submissions, add stdio MCP servers, and grant access
-   * (ZEYLUNA_ADMIN_EMAILS), lowercased. */
+   * (RAKAZO_ADMIN_EMAILS), lowercased. */
   adminEmails: string[];
   /** Codes an account owner redeems once for free credits (CREDIT_CODES), keyed by code. */
   creditCodes: Map<string, CreditCode>;
@@ -140,9 +136,9 @@ export interface AppEnv extends MessagingEnvironmentValues {
   voiceSummaryMinChars: number | undefined;
   sandboxSupervisorUrl: string;
   sandboxSupervisorToken: string | undefined;
-  /** Opt-in private URL of the Compose updater sidecar (ZEYLUNA_UPDATER_URL). */
+  /** Opt-in private URL of the Compose updater sidecar (RAKAZO_UPDATER_URL). */
   updaterUrl: string | undefined;
-  /** Shared bearer token for the updater sidecar (ZEYLUNA_UPDATER_TOKEN). */
+  /** Shared bearer token for the updater sidecar (RAKAZO_UPDATER_TOKEN). */
   updaterToken: string | undefined;
   screenProxySecret: string;
   sandboxProvider: string;
@@ -180,6 +176,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   /** Mail to bots' addresses, posted by a relay; off unless the domain and secret are both set. */
   inboundEmail?: { domain: string; secret: string };
   /** Billing turns on only when all three are set; self-hosted installs leave them unset. */
+  storeBillingConfig?: string;
   stripeSecretKey: string | undefined;
   stripeWebhookSecret: string | undefined;
   stripePriceId: string | undefined;
@@ -210,7 +207,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   mcpOAuthDefaultClients: McpOAuthDefaultClients;
   port: number;
   gitSha: string | undefined;
-  /** Oldest client build per kind the API still serves (ZEYLUNA_MIN_CLIENT_BUILD). */
+  /** Oldest client build per kind the API still serves (RAKAZO_MIN_CLIENT_BUILD). */
   minimumClientBuilds?: MinimumClientBuilds;
   /** Browser error reporting, served to the web app at runtime. The DSN is public by design. */
   browserMonitoring:
@@ -291,9 +288,10 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
       );
   }
   for (const key of [
-    "ZEYLUNA_FIRST_ACCOUNT_SETUP",
+    "RAKAZO_FIRST_ACCOUNT_SETUP",
     "AUTH_PASSWORD_ENABLED",
     "AUTH_BREACHED_PASSWORD_CHECK_ENABLED",
+    "BLOCK_DISPOSABLE_EMAILS",
     "OIDC_ALLOW_SIGNUP_BYPASS",
   ]) {
     const value = source[key];
@@ -311,17 +309,17 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   autoReviewMinConfidence(source);
   liveModelCatalogEnabled(source);
   const passwordAuth = source.AUTH_PASSWORD_ENABLED !== "false";
-  const firstAccountSetup = source.ZEYLUNA_FIRST_ACCOUNT_SETUP === "true";
+  const firstAccountSetup = source.RAKAZO_FIRST_ACCOUNT_SETUP === "true";
   if (
     firstAccountSetup &&
-    (signupsOpen(signupsEnabled) || !passwordAuth || source.ZEYLUNA_DESKTOP_STACK_TOKEN)
+    (signupsOpen(signupsEnabled) || !passwordAuth || source.RAKAZO_DESKTOP_STACK_TOKEN)
   ) {
     throw new Error(
-      "ZEYLUNA_FIRST_ACCOUNT_SETUP requires password sign-in and closed signups on a self-hosted server",
+      "RAKAZO_FIRST_ACCOUNT_SETUP requires password sign-in and closed signups on a self-hosted server",
     );
   }
   if (firstAccountSetup && !secureHttpOrigin(webOriginFromEnv(source))) {
-    throw new Error("ZEYLUNA_FIRST_ACCOUNT_SETUP requires HTTPS or a loopback web origin");
+    throw new Error("RAKAZO_FIRST_ACCOUNT_SETUP requires HTTPS or a loopback web origin");
   }
   if (!passwordAuth && !issuer)
     throw new Error("AUTH_PASSWORD_ENABLED=false requires OIDC configuration");
@@ -352,6 +350,16 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   const scimBearerToken = optional(source.SCIM_BEARER_TOKEN);
   if (scimBearerToken && (scimBearerToken.length < 32 || /\s/.test(scimBearerToken)))
     throw new Error("SCIM_BEARER_TOKEN must be at least 32 characters with no spaces");
+  const enrollmentOrganizationId = optional(source.AUTH_ENROLLMENT_ORGANIZATION_ID);
+  if (
+    enrollmentOrganizationId &&
+    ((!oidc && !scimBearerToken) ||
+      source.RAKAZO_DESKTOP_STACK_TOKEN ||
+      !/^[a-zA-Z0-9_-]{1,128}$/.test(enrollmentOrganizationId))
+  )
+    throw new Error(
+      "AUTH_ENROLLMENT_ORGANIZATION_ID requires one organization ID and self-hosted OIDC or SCIM",
+    );
   const authSecret = resolveAuthSecret(source);
   const webOrigin = webOriginFromEnv(source);
   const sandboxProvider = resolveSandboxProvider(source);
@@ -364,20 +372,16 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     oidc,
     social,
     scimBearerToken,
+    enrollmentOrganizationId,
     nodeEnv: source.NODE_ENV ?? "",
     databaseUrl: required(source, "DATABASE_URL"),
     realtimeDatabaseUrl: source.REALTIME_DATABASE_URL ?? required(source, "DATABASE_URL"),
-    desktopStackToken: optional(source.ZEYLUNA_DESKTOP_STACK_TOKEN),
-    desktopPhonePairing: source.ZEYLUNA_DESKTOP_PHONE_PAIRING === "true",
+    desktopStackToken: optional(source.RAKAZO_DESKTOP_STACK_TOKEN),
+    desktopPhonePairing: source.RAKAZO_DESKTOP_PHONE_PAIRING === "true",
     authSecret,
     authUrl: absoluteHttpOrigin(source.BETTER_AUTH_URL, webOrigin, "BETTER_AUTH_URL"),
     webOrigin,
-    extraAuthOrigins: [
-      ...new Set([
-        ...parseExtraAuthOrigins(source.ZEYLUNA_EXTRA_AUTH_ORIGINS),
-        ...hostAuthOrigins(source),
-      ]),
-    ],
+    extraAuthOrigins: parseExtraAuthOrigins(source.RAKAZO_EXTRA_AUTH_ORIGINS),
     passkeyAppleAppIds: list(source.PASSKEY_APPLE_APP_IDS),
     passkeyAndroidCertFingerprints: androidCertFingerprints(source.PASSKEY_ANDROID_CERT_SHA256),
     privacyPolicyUrl: optional(source.PRIVACY_POLICY_URL),
@@ -393,6 +397,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     firstAccountSetup,
     signupsEnabled: source.SIGNUPS_ENABLED,
     signupAllowlist: source.SIGNUP_ALLOWLIST,
+    blockDisposableEmails: source.BLOCK_DISPOSABLE_EMAILS === "true",
     encryptionKey: resolveEncryptionKey(source),
     contentEncryption: resolveContentEncryption(source),
     dataDir: source.DATA_DIR ?? "./data",
@@ -401,8 +406,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     userDevicesEnabled: parseEnvFlag("USER_DEVICES_ENABLED", source.USER_DEVICES_ENABLED, true),
     userDeviceForwardOrigin: userDeviceForwardOrigin(source.USER_DEVICE_FORWARD_ORIGIN),
     computerSettingsEnabled: source.COMPUTER_SETTINGS_ENABLED === "true",
-    navLinks: parseNavLinks(source.ZEYLUNA_NAV_LINKS),
-    adminEmails: list(source.ZEYLUNA_ADMIN_EMAILS).map((email) => email.toLowerCase()),
+    navLinks: parseNavLinks(source.RAKAZO_NAV_LINKS),
+    adminEmails: list(source.RAKAZO_ADMIN_EMAILS).map((email) => email.toLowerCase()),
     creditCodes: parseCreditCodes(source.CREDIT_CODES),
     ...phoneCallSettings(source),
     maxUploadSizeBytes: uploadSizeFromEnv(source),
@@ -428,8 +433,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     sandboxSupervisorUrl: source.SANDBOX_SUPERVISOR_URL ?? "http://127.0.0.1:7091",
     sandboxSupervisorToken:
       sandboxProvider === "docker" ? resolveSupervisorToken(source) : undefined,
-    updaterUrl: updaterUrlFromEnv(source.ZEYLUNA_UPDATER_URL),
-    updaterToken: optional(source.ZEYLUNA_UPDATER_TOKEN),
+    updaterUrl: updaterUrlFromEnv(source.RAKAZO_UPDATER_URL),
+    updaterToken: optional(source.RAKAZO_UPDATER_TOKEN),
     screenProxySecret: resolveScreenProxySecret(source),
     sandboxProvider,
     cloudAgentProvider,
@@ -465,6 +470,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     emailFrom: optional(source.EMAIL_FROM),
     emailReplyTo: optional(source.EMAIL_REPLY_TO),
     inboundEmail: inboundEmailFromEnv(source),
+    storeBillingConfig: optional(source.STORE_BILLING_CONFIG),
     stripeSecretKey: optional(source.STRIPE_SECRET_KEY),
     stripeWebhookSecret: optional(source.STRIPE_WEBHOOK_SECRET),
     stripePriceId: optional(source.STRIPE_PRICE_ID),
@@ -475,7 +481,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     slackClientId: optional(source.SLACK_CLIENT_ID),
     slackClientSecret: optional(source.SLACK_CLIENT_SECRET),
     messagingOpenSignup: source.MESSAGING_OPEN_SIGNUP === "true",
-    teamChatBotId: optional(source.TEAM_CHAT_BOT_ID) ?? optional(source.SLACK_ZEYLUNA_BOT_ID),
+    teamChatBotId: optional(source.TEAM_CHAT_BOT_ID) ?? optional(source.SLACK_RAKAZO_BOT_ID),
     teamChatJudgeProvider: optional(source.TEAM_CHAT_JUDGE_PROVIDER),
     teamChatJudgeModel: optional(source.TEAM_CHAT_JUDGE_MODEL),
     defaultProvider: deploymentModel.provider,
@@ -490,8 +496,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     mcpAllowPrivateEndpoint: source.MCP_ALLOW_PRIVATE_ENDPOINT === "true",
     mcpOAuthDefaultClients: parseMcpOAuthDefaultClients(source.MCP_OAUTH_DEFAULT_CLIENTS),
     port: Number(source.API_PORT ?? 3100),
-    gitSha: optional(source.GIT_SHA) ?? optional(source.ZEYLUNA_GIT_SHA),
-    minimumClientBuilds: parseMinimumClientBuilds(source.ZEYLUNA_MIN_CLIENT_BUILD),
+    gitSha: optional(source.GIT_SHA) ?? optional(source.RAKAZO_GIT_SHA),
+    minimumClientBuilds: parseMinimumClientBuilds(source.RAKAZO_MIN_CLIENT_BUILD),
     browserMonitoring: browserMonitoringFromEnv(source),
     crispWebsiteId: parseCrispWebsiteId(source.CRISP_WEBSITE_ID),
     demoAccount: demoAccountFromEnv(source),
@@ -517,35 +523,10 @@ export function parseExtraAuthOrigins(value: string | undefined): string[] {
       origins.add(url.origin);
     } catch {
       // The entry is not logged: it may carry credentials.
-      getLogger().warn("ignoring invalid ZEYLUNA_EXTRA_AUTH_ORIGINS entry");
+      getLogger().warn("ignoring invalid RAKAZO_EXTRA_AUTH_ORIGINS entry");
     }
   }
   return [...origins];
-}
-
-/**
- * The `https://` origin of each public host the operator already allowlisted for the web
- * server, so sign-in works behind the reverse proxy or forwarded port that serves that host
- * even when `WEB_ORIGIN` still names the local address. Loopback and private hosts also get
- * their `http://` origin. Wildcards and anything that is not a bare host are skipped: only an
- * exact host the operator named is trusted.
- */
-export function hostAuthOrigins(source: NodeJS.ProcessEnv): string[] {
-  const candidates: string[] = [];
-  const hosts = [source.ZEYLUNA_HOST, ...(source.ZEYLUNA_ALLOWED_HOSTS ?? "").split(",")];
-  for (const raw of hosts) {
-    const host = raw?.trim();
-    if (!host || host.includes("*") || /[\s/@]/.test(host)) continue;
-    try {
-      const url = new URL(`https://${host}`);
-      if (url.pathname !== "/" || url.search || url.hash) continue;
-      candidates.push(url.origin);
-      if (isPrivateNetworkHost(url.hostname)) candidates.push(`http://${url.host}`);
-    } catch {
-      // Not a host; the web server's own allowlist check reports it there.
-    }
-  }
-  return parseExtraAuthOrigins(candidates.join(","));
 }
 
 function required(source: NodeJS.ProcessEnv, key: string): string {
@@ -613,10 +594,10 @@ function updaterUrlFromEnv(raw: string | undefined): string | undefined {
   try {
     parsed = new URL(value);
   } catch {
-    throw new Error("ZEYLUNA_UPDATER_URL must be an http:// or https:// URL.");
+    throw new Error("RAKAZO_UPDATER_URL must be an http:// or https:// URL.");
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error("ZEYLUNA_UPDATER_URL must be an http:// or https:// URL.");
+    throw new Error("RAKAZO_UPDATER_URL must be an http:// or https:// URL.");
   }
   return value.replace(/\/+$/, "");
 }

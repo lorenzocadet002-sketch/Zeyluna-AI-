@@ -1,20 +1,19 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { Bot } from "@zeyluna/contracts";
+import type { Bot } from "@rakazo/contracts";
 import {
   BOT_COLOR_LIST,
   BOT_DESCRIPTION_MAX_LENGTH,
   GROK_BOT_EXPORT_PATH,
-  ZEYLUNA_BOT_EXPORT_PATH,
-} from "@zeyluna/contracts";
-import type { AgentImportAssistant } from "@zeyluna/core";
+  RAKAZO_BOT_EXPORT_PATH,
+} from "@rakazo/contracts";
+import type { AgentImportAssistant } from "@rakazo/core";
 import {
   AGENT_IMPORT_ASSISTANTS,
   AGENT_IMPORT_PROMPT,
   agentImportSelection,
   GROK_BOT_EXPORT_PROMPT,
   grokBotExportJson,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import {
   Button,
   CopyTextFallback,
@@ -22,7 +21,7 @@ import {
   Spinner,
   Textarea,
   useCopyText,
-} from "@zeyluna/ui-web";
+} from "@rakazo/ui-web";
 import { ArrowLeft, Check, Copy, MessagesSquare, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCallback, useId, useMemo, useState } from "react";
@@ -33,10 +32,10 @@ import { BotExportPicker } from "./bot-export-picker";
 import { useAgentImportSource } from "./use-agent-import-source";
 
 /**
- * What the import comes from: a named assistant, a bot's Export from another Zeyluna AI server or
+ * What the import comes from: a named assistant, a bot's Export from another Rakazo server or
  * account, or any other assistant that can answer a prompt.
  */
-type Origin = AgentImportAssistant["id"] | "zeyluna" | "another";
+type Origin = AgentImportAssistant["id"] | "rakazo" | "another";
 
 /** One of the bot colours per card, so each origin is told apart at a glance. */
 const ORIGIN_COLORS = ["orange", "violet", "cyan", "green", "blue"].map(
@@ -249,8 +248,8 @@ export function AgentImportForm({
     previewGrokReply,
     previewExport,
     pickGrokFiles,
-    zeylunaBots,
-    pickZeylunaFiles,
+    rakazoBots,
+    pickRakazoFiles,
     exportBatch,
     setExportBatch,
     exportKeys,
@@ -260,7 +259,7 @@ export function AgentImportForm({
     ready,
   } = source;
   const [archiveInput, setArchiveInput] = useState<HTMLInputElement | null>(null);
-  const [zeylunaInput, setZeylunaInput] = useState<HTMLInputElement | null>(null);
+  const [rakazoInput, setRakazoInput] = useState<HTMLInputElement | null>(null);
   useEventListener(folderInput, "cancel", stopReading);
   useEventListener(archiveInput, "cancel", stopReading);
   const grokRows = useMemo(
@@ -284,7 +283,7 @@ export function AgentImportForm({
   const [reply, setReply] = useState("");
   const [grokReply, setGrokReply] = useState("");
   const [creating, setCreatingState] = useState(false);
-  // The Zeyluna AI export row a review was opened from.
+  // The Rakazo export row a review was opened from.
   const [reviewed, setReviewed] = useState<string | null>(null);
   function setCreating(next: boolean) {
     if (next) setError(null);
@@ -311,12 +310,12 @@ export function AgentImportForm({
         selection: agentImportSelection(plan, { unchecked, destinations, modelUsable }),
       });
       // Keep the list visible while it has any outstanding imports, groups, or refusals.
-      const batchRows = origin === "zeyluna" ? zeylunaBots : origin === "grok_bot" ? grokRows : [];
+      const batchRows = origin === "rakazo" ? rakazoBots : origin === "grok_bot" ? grokRows : [];
       const leftBots = batchRows.some(({ id }) => id !== reviewed && !exportBatch.created.has(id));
       const leftGroups =
         origin === "grok_bot" && grokGroups.length > exportBatch.createdGroups.size;
       const keepOpen =
-        origin === "zeyluna"
+        origin === "rakazo"
           ? leftBots
           : origin === "grok_bot" && grokGroups.length > 0 && (leftBots || leftGroups);
       if (keepOpen && reviewed && batchRows.some((row) => row.id === reviewed)) {
@@ -363,9 +362,9 @@ export function AgentImportForm({
             />
           ))}
           <OriginCard
-            name={t`Zeyluna AI`}
+            name={t`Rakazo`}
             color={ORIGIN_COLORS[AGENT_IMPORT_ASSISTANTS.length]!}
-            onClick={() => setOrigin("zeyluna")}
+            onClick={() => setOrigin("rakazo")}
           />
           <OriginCard
             name={t`Another assistant`}
@@ -415,42 +414,42 @@ export function AgentImportForm({
         </section>
       );
     }
-    if (origin === "zeyluna")
+    if (origin === "rakazo")
       return (
-        <section data-testid="agent-import-zeyluna">
+        <section data-testid="agent-import-rakazo">
           <input
-            ref={setZeylunaInput}
+            ref={setRakazoInput}
             type="file"
             multiple
             accept=".json,.zip,application/json,application/zip"
-            data-testid="agent-import-zeyluna-file"
+            data-testid="agent-import-rakazo-file"
             className="hidden"
             onChange={(event) => {
-              void pickZeylunaFiles(event.target.files);
+              void pickRakazoFiles(event.target.files);
               event.target.value = "";
             }}
           />
           <div className="flex items-center gap-2">
             <Button
-              variant={zeylunaBots.length ? "outline" : "default"}
+              variant={rakazoBots.length ? "outline" : "default"}
               disabled={busy || creating}
-              onClick={() => zeylunaInput?.click()}
+              onClick={() => rakazoInput?.click()}
             >
               <Trans>Choose bot exports</Trans>
             </Button>
             {busy ? <Reading /> : null}
           </div>
-          {zeylunaBots.length > 0 ? (
+          {rakazoBots.length > 0 ? (
             <BotExportPicker
-              bots={zeylunaBots}
-              path={ZEYLUNA_BOT_EXPORT_PATH}
+              bots={rakazoBots}
+              path={RAKAZO_BOT_EXPORT_PATH}
               batch={exportBatch}
               setBatch={setExportBatch}
               keys={exportKeys}
               busy={busy}
               onReview={(bot) => {
                 setReviewed(bot.id);
-                void previewExport(bot, ZEYLUNA_BOT_EXPORT_PATH);
+                void previewExport(bot, RAKAZO_BOT_EXPORT_PATH);
               }}
               onCreatingChange={setCreating}
               onImported={onCreated}
@@ -537,8 +536,8 @@ export function AgentImportForm({
         <SectionHeading as="h2" variant="title" className="min-w-0 flex-1 truncate">
           {origin === "another" ? (
             <Trans>Another assistant</Trans>
-          ) : origin === "zeyluna" ? (
-            <Trans>Zeyluna AI</Trans>
+          ) : origin === "rakazo" ? (
+            <Trans>Rakazo</Trans>
           ) : (
             (assistantName ?? <Trans>Import an agent</Trans>)
           )}

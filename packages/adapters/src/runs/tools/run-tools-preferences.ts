@@ -2,8 +2,8 @@ import {
   ChatPreferencesPatchSchema,
   ChatPreferencesSchema,
   TimeZoneSchema,
-} from "@zeyluna/contracts";
-import { accountPreferencesChangesScope, chatPreferencesSelect } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import { accountPreferencesChangesScope, chatPreferencesSelect } from "@rakazo/db";
 import { z } from "zod";
 import { changeUserTimezone } from "../../tools/schedule-tools.js";
 import type { RunContext } from "../assembly/run-context.js";

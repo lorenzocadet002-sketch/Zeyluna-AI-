@@ -4,10 +4,10 @@ import type {
   VaultCsv,
   VaultImportResult,
   VaultImportRow,
-} from "@zeyluna/contracts";
-import { newVaultImportRows, vaultImportCounts, vaultImportProblems } from "@zeyluna/contracts";
-import { vaultImportProblemLines, vaultImportText } from "@zeyluna/i18n/vault";
-import { Button, FormActions } from "@zeyluna/ui-web";
+} from "@rakazo/contracts";
+import { newVaultImportRows, vaultImportCounts, vaultImportProblems } from "@rakazo/contracts";
+import { vaultImportProblemLines, vaultImportText } from "@rakazo/i18n/vault";
+import { Button, FormActions } from "@rakazo/ui-web";
 import { useState } from "react";
 import { Notice } from "../Notice";
 import { SettingsPageHeader } from "../settings/SettingsPageHeader";

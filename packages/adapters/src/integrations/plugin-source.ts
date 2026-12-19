@@ -1,4 +1,4 @@
-import { isTimeoutError } from "@zeyluna/core";
+import { isTimeoutError } from "@rakazo/core";
 import type { PluginSourceRef } from "./plugin-connectors.js";
 
 function hasControlCharacters(value: string): boolean {

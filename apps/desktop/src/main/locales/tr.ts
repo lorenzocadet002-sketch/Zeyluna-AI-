@@ -1,10 +1,9 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 export const TR_MESSAGES: Record<string, string> = {
   "About {name}": "{name} Hakkında",
   "Check for Updates…": "Güncellemeleri Denetle…",
   "Computer Access…": "Bilgisayar Erişimi…",
   "Revoke Local Computer Access": "Yerel Bilgisayar Erişimini İptal Et",
-  "Change Zeyluna AI Server…": "Zeyluna AI Sunucusunu Değiştir…",
+  "Change Rakazo Server…": "Rakazo Sunucusunu Değiştir…",
   "Switch Server": "Sunucu Değiştir",
   "Open Server in New Window": "Sunucuyu yeni pencerede aç",
   "Add Server…": "Sunucu Ekle…",
@@ -12,7 +11,7 @@ export const TR_MESSAGES: Record<string, string> = {
   "Hide Others": "Diğerlerini Gizle",
   "Show All": "Tümünü Göster",
   "Quick Ask": "Hızlı soru",
-  "Open Zeyluna AI": "Zeyluna AI’yu aç",
+  "Open Rakazo": "Rakazo’yu aç",
   "Recent Bots": "Son Botlar",
   "{name}, unread": "{name}, okunmadı",
   "1 unread chat": "Okunmamış 1 sohbet",
@@ -49,13 +48,13 @@ export const TR_MESSAGES: Record<string, string> = {
   "Checking for Updates…": "Güncellemeler Denetleniyor…",
   "Downloading Update…": "Güncelleme İndiriliyor…",
   "Restart to Update…": "Güncellemek İçin Yeniden Başlat…",
-  "Downloading Zeyluna AI {version}…": "Zeyluna AI {version} indiriliyor…",
-  "Zeyluna AI {version} is ready to install.": "Zeyluna AI {version} yüklenmeye hazır.",
+  "Downloading Rakazo {version}…": "Rakazo {version} indiriliyor…",
+  "Rakazo {version} is ready to install.": "Rakazo {version} yüklenmeye hazır.",
   Restart: "Yeniden Başlat",
   Later: "Daha Sonra",
   "Could not install the update.": "Güncelleme yüklenemedi.",
   "Could not check for updates.": "Güncellemeler denetlenemedi.",
-  "Zeyluna AI is up to date.": "Zeyluna AI güncel.",
+  "Rakazo is up to date.": "Rakazo güncel.",
   "Version {version}": "Sürüm {version}",
   "Automatic updates are turned off for this install.":
     "Bu kurulumda otomatik güncellemeler kapalı.",
@@ -63,14 +62,19 @@ export const TR_MESSAGES: Record<string, string> = {
     "Otomatik güncellemeler yalnızca kurulu bir sürümde çalışır.",
   "No desktop releases are published for this build yet.":
     "Bu derleme için henüz yayımlanmış masaüstü sürümü yok.",
-  "Move Zeyluna AI to Applications to install updates.":
-    "Güncellemeleri yüklemek için Zeyluna AI’yu Uygulamalar klasörüne taşıyın.",
+  "Move Rakazo to Applications to install updates.":
+    "Güncellemeleri yüklemek için Rakazo’yu Uygulamalar klasörüne taşıyın.",
   "Free up disk space to install updates.": "Güncellemeleri yüklemek için diskte yer açın.",
-  "This update could not be verified. Reinstall Zeyluna AI from a trusted download.":
-    "Bu güncelleme doğrulanamadı. Zeyluna AI’yu güvenilir bir indirmeden yeniden yükleyin.",
+  "This update could not be verified. Reinstall Rakazo from a trusted download.":
+    "Bu güncelleme doğrulanamadı. Rakazo’yu güvenilir bir indirmeden yeniden yükleyin.",
   "The update could not be completed. Try again later.":
     "Güncelleme tamamlanamadı. Daha sonra yeniden deneyin.",
   "Could not reach the update server.": "Güncelleme sunucusuna ulaşılamadı.",
+  "Let your voice provider read and control {app} while you talk?":
+    "Siz konuşurken ses hizmeti sağlayıcınızın {app} uygulamasının içeriğini okumasına ve uygulamayı kontrol etmesine izin verilsin mi?",
+  "It will receive your audio and window text, and may see images of the whole app window.":
+    "Sağlayıcı sesinizi ve penceredeki metni alır. Ayrıca uygulama penceresinin tamamının görüntülerini görebilir.",
+  "Start live control": "Canlı kontrolü başlat",
   "Allow local computer access?": "Yerel bilgisayara erişime izin verilsin mi?",
   "Allow bots to use this computer?": "Botların bu bilgisayarı kullanmasına izin verilsin mi?",
   "Let a bot browse through this computer?":
@@ -89,14 +93,13 @@ export const TR_MESSAGES: Record<string, string> = {
     "Zaten devam eden bir oturum açma denemesi var. Onu iptal edip yeniden deneyin.",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "Tarayıcıda oturum açma başlatılamadı. Diğer oturum açma denemelerini kapatıp yeniden deneyin.",
-  "Sign-in callback rejected. Return to Zeyluna AI to retry.":
-    "Oturum açma yanıtı reddedildi. Yeniden denemek için Zeyluna AI’ya dönün.",
-  "You can close this tab and return to Zeyluna AI.":
-    "Bu sekmeyi kapatıp Zeyluna AI’ya dönebilirsiniz.",
-  "Set up Zeyluna AI": "Zeyluna AI’yu Kur",
-  "Quit Zeyluna AI": "Zeyluna AI’dan Çık",
-  "Welcome to Zeyluna AI": "Zeyluna AI’ya hoş geldiniz",
-  "Choose where Zeyluna AI runs.": "Zeyluna AI'nun nerede çalışacağını seçin.",
+  "Sign-in callback rejected. Return to Rakazo to retry.":
+    "Oturum açma yanıtı reddedildi. Yeniden denemek için Rakazo’ya dönün.",
+  "You can close this tab and return to Rakazo.": "Bu sekmeyi kapatıp Rakazo’ya dönebilirsiniz.",
+  "Set up Rakazo": "Rakazo’yu Kur",
+  "Quit Rakazo": "Rakazo’dan Çık",
+  "Welcome to Rakazo": "Rakazo’ya hoş geldiniz",
+  "Choose where Rakazo runs.": "Rakazo'nun nerede çalışacağını seçin.",
   Instance: "Örnek",
   "This computer": "Bu bilgisayar",
   "Existing instance": "Mevcut örnek",
@@ -109,15 +112,15 @@ export const TR_MESSAGES: Record<string, string> = {
   Continue: "Devam",
   Retry: "Yeniden dene",
   "Getting ready…": "Hazırlanıyor…",
-  "Downloading Zeyluna AI…": "Zeyluna AI indiriliyor…",
-  "Starting Zeyluna AI…": "Zeyluna AI başlatılıyor…",
+  "Downloading Rakazo…": "Rakazo indiriliyor…",
+  "Starting Rakazo…": "Rakazo başlatılıyor…",
   "Almost ready…": "Neredeyse hazır…",
-  "Zeyluna AI is ready.": "Zeyluna AI hazır.",
+  "Rakazo is ready.": "Rakazo hazır.",
   "{size} downloaded": "{size} indirildi",
   "{done} of {total}": "{total} içinden {done}",
   "Connecting…": "Bağlanıyor…",
   "Checking…": "Denetleniyor…",
-  "Zeyluna AI answered at {url}.": "Zeyluna AI {url} adresinde yanıt verdi.",
+  "Rakazo answered at {url}.": "Rakazo {url} adresinde yanıt verdi.",
   "Enter a server address first.": "Önce bir sunucu adresi girin.",
   "Could not save that address.": "Bu adres kaydedilemedi.",
   "Could not save that address. Try again.": "Bu adres kaydedilemedi. Yeniden deneyin.",
@@ -126,17 +129,17 @@ export const TR_MESSAGES: Record<string, string> = {
   "Could not run the connection check. Try again.":
     "Bağlantı denetimi çalıştırılamadı. Yeniden deneyin.",
   "Setup bridge unavailable.": "Kurulum köprüsü kullanılamıyor.",
-  "Setup could not start. Quit Zeyluna AI and try again.":
-    "Kurulum başlatılamadı. Zeyluna AI’dan çıkıp yeniden deneyin.",
+  "Setup could not start. Quit Rakazo and try again.":
+    "Kurulum başlatılamadı. Rakazo’dan çıkıp yeniden deneyin.",
   "Enter a server address.": "Bir sunucu adresi girin.",
   "Enter a valid http:// or https:// address.": "Geçerli bir http:// veya https:// adresi girin.",
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "Geçerli bir sunucu adresi girin. Herkese açık sunucular HTTPS gerektirir; yeni bir yerel örnek localhost kullanmalıdır.",
   "Invalid custom headers": "Geçersiz özel üst bilgiler",
-  "That address redirects elsewhere. Enter the final Zeyluna AI server address.":
-    "Bu adres başka bir yere yönlendiriyor. Zeyluna AI sunucusunun son adresini girin.",
-  "That address did not respond like a Zeyluna AI server.":
-    "Bu adres bir Zeyluna AI sunucusu gibi yanıt vermedi.",
+  "That address redirects elsewhere. Enter the final Rakazo server address.":
+    "Bu adres başka bir yere yönlendiriyor. Rakazo sunucusunun son adresini girin.",
+  "That address did not respond like a Rakazo server.":
+    "Bu adres bir Rakazo sunucusu gibi yanıt vermedi.",
   "The server answered with HTTP {status}.": "Sunucu HTTP {status} ile yanıt verdi.",
   "Timed out reaching that address.": "Bu adrese ulaşırken zaman aşımı oluştu.",
   "Nothing is listening at that address yet.": "Bu adreste henüz dinleyen bir şey yok.",
@@ -145,8 +148,6 @@ export const TR_MESSAGES: Record<string, string> = {
   "Could not reach that address.": "Bu adrese ulaşılamadı.",
   "A connection attempt is already running.": "Zaten devam eden bir bağlantı denemesi var.",
   "Could not open that server. {detail}": "Bu sunucu açılamadı. {detail}",
-  "Could not reconnect to the saved server. {detail}":
-    "Kayıtlı sunucuya yeniden bağlanılamadı. {detail}",
   "The server page did not become ready.": "Sunucu sayfası hazır hâle gelmedi.",
   "Page failed to load.": "Sayfa yüklenemedi.",
   "Renderer stopped ({reason}).": "Oluşturucu durdu ({reason}).",
@@ -160,8 +161,8 @@ export const TR_MESSAGES: Record<string, string> = {
     "Kurulum kaydedilemedi. Önceki örnek geri yüklendi.",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "Bağlanıldı ancak kurulum bir sonraki açılış için kaydedilemedi. Devam’a yeniden tıklayın.",
-  "The app-managed Zeyluna AI services are not ready. Retry setup.":
-    "Uygulamanın yönettiği Zeyluna AI hizmetleri hazır değil. Kurulumu yeniden deneyin.",
+  "The app-managed Rakazo services are not ready. Retry setup.":
+    "Uygulamanın yönettiği Rakazo hizmetleri hazır değil. Kurulumu yeniden deneyin.",
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
     "Docker yüklü ancak Docker Compose eksik. Docker Desktop’ı veya docker-compose-plugin’i yükleyin.",
   "Could not check Docker Compose. Check the output below, then retry.":
@@ -182,10 +183,10 @@ export const TR_MESSAGES: Record<string, string> = {
     "Docker yanıt vermeyi bıraktı. Docker’ı başlatıp yeniden deneyin.",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Docker Compose eksik. Docker Desktop’ı veya docker-compose-plugin’i yükleyip yeniden deneyin.",
-  "Downloading Zeyluna AI images failed. Check the output below, then retry.":
-    "Zeyluna AI görüntüleri indirilemedi. Aşağıdaki çıktıyı inceleyip yeniden deneyin.",
-  "Zeyluna AI services did not start. Check the output below, then retry.":
-    "Zeyluna AI hizmetleri başlamadı. Aşağıdaki çıktıyı inceleyip yeniden deneyin.",
+  "Downloading Rakazo images failed. Check the output below, then retry.":
+    "Rakazo görüntüleri indirilemedi. Aşağıdaki çıktıyı inceleyip yeniden deneyin.",
+  "Rakazo services did not start. Check the output below, then retry.":
+    "Rakazo hizmetleri başlamadı. Aşağıdaki çıktıyı inceleyip yeniden deneyin.",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "Yığın başladı ancak web uygulaması yanıt vermedi. Yeniden deneyin ve aşağıdaki çıktıyı inceleyin.",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -210,15 +211,15 @@ export const TR_MESSAGES: Record<string, string> = {
   "Chat Details": "Sohbet Ayrıntıları",
   Help: "Yardım",
   "Keyboard Shortcuts": "Klavye Kısayolları",
-  "Downloading Zeyluna AI failed. Check the internet connection, then retry.":
-    "Zeyluna AI indirilemedi. İnternet bağlantısını kontrol edip yeniden deneyin.",
+  "Downloading Rakazo failed. Check the internet connection, then retry.":
+    "Rakazo indirilemedi. İnternet bağlantısını kontrol edip yeniden deneyin.",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Verileriniz Docker'dan taşınamadı. Aşağıdaki çıktıyı kontrol edip yeniden deneyin.",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "Zaten çalışan bilgisayar çalışma ortamı çok eski. Güncelleyin veya kapatın, ardından yeniden deneyin.",
-  "Your Zeyluna AI data is in a different computer runtime. Quit the one running, then retry.":
-    "Zeyluna AI verileriniz farklı bir bilgisayar çalışma ortamında. Çalışanı kapatın, ardından yeniden deneyin.",
-  "Run Zeyluna AI without Docker?": "Zeyluna AI Docker olmadan çalıştırılsın mı?",
+  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
+    "Rakazo verileriniz farklı bir bilgisayar çalışma ortamında. Çalışanı kapatın, ardından yeniden deneyin.",
+  "Run Rakazo without Docker?": "Rakazo Docker olmadan çalıştırılsın mı?",
   "Your bots and data move over. Docker is stopped, not removed.":
     "Botlarınız ve verileriniz taşınır. Docker durdurulur, kaldırılmaz.",
   Move: "Taşı",
@@ -227,12 +228,12 @@ export const TR_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "Verileriniz bu bilgisayarda kalır.",
   "Connect to a server you or your team already run.":
     "Sizin veya ekibinizin zaten çalıştırdığı bir sunucuya bağlanın.",
-  "Zeyluna AI needs Docker Desktop to run on this computer.":
-    "Zeyluna AI'nun bu bilgisayarda çalışması için Docker Desktop gerekir.",
-  "Zeyluna AI needs Docker to run on this computer.":
-    "Zeyluna AI'nun bu bilgisayarda çalışması için Docker gerekir.",
-  "Docker Desktop is a free app that runs Zeyluna AI in the background. Install it and open it once.":
-    "Docker Desktop, Zeyluna AI'yu arka planda çalıştıran ücretsiz bir uygulamadır. Yükleyip bir kez açın.",
+  "Rakazo needs Docker Desktop to run on this computer.":
+    "Rakazo'nun bu bilgisayarda çalışması için Docker Desktop gerekir.",
+  "Rakazo needs Docker to run on this computer.":
+    "Rakazo'nun bu bilgisayarda çalışması için Docker gerekir.",
+  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
+    "Docker Desktop, Rakazo'yu arka planda çalıştıran ücretsiz bir uygulamadır. Yükleyip bir kez açın.",
   "Install Docker Engine and start it.": "Docker Engine'i yükleyip başlatın.",
   "Download Docker Desktop": "Docker Desktop'ı indir",
   "Install Docker": "Docker'ı yükle",
@@ -241,19 +242,19 @@ export const TR_MESSAGES: Record<string, string> = {
   "Starting {app}…": "{app} başlatılıyor…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Docker yüklü ama çalışmıyor. Devam etmek için Docker hizmetini başlatın.",
-  "Zeyluna AI stopped unexpectedly.": "Zeyluna AI beklenmedik şekilde durdu.",
+  "Rakazo stopped unexpectedly.": "Rakazo beklenmedik şekilde durdu.",
   Reload: "Yeniden yükle",
   "Mac app control": "Mac uygulama kontrolü",
   "Set up Mac app control": "Mac uygulama kontrolünü ayarla",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Zeyluna AI in System Settings, then restart Zeyluna AI.":
-    "Komutlar zaten çalışıyor. Uygulamaları kullanmak için Sistem Ayarları’nda Zeyluna AI için Erişilebilirlik ve Ekran Kaydı izinlerini verin, ardından Zeyluna AI’yu yeniden başlatın.",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
+    "Komutlar zaten çalışıyor. Uygulamaları kullanmak için Sistem Ayarları’nda Rakazo için Erişilebilirlik ve Ekran Kaydı izinlerini verin, ardından Rakazo’yu yeniden başlatın.",
   "Open System Settings": "Sistem Ayarları’nı aç",
-  "Restart Zeyluna AI": "Zeyluna AI’yu yeniden başlat",
+  "Restart Rakazo": "Rakazo’yu yeniden başlat",
   "Not Now": "Şimdi değil",
-  "Restart Zeyluna AI to finish setup": "Kurulumu tamamlamak için Zeyluna AI’yu yeniden başlatın",
+  "Restart Rakazo to finish setup": "Kurulumu tamamlamak için Rakazo’yu yeniden başlatın",
   // Page apps
   "Keep on Top": "Hep Üstte",
-  "Open in Zeyluna AI": "Zeyluna AI'da Aç",
+  "Open in Rakazo": "Rakazo'da Aç",
   "Uninstall…": "Kaldır…",
   "Uninstall {name}?": "{name} kaldırılsın mı?",
   Uninstall: "Kaldır",
@@ -261,4 +262,63 @@ export const TR_MESSAGES: Record<string, string> = {
   "Allow {name} to show notifications?": "{name} bildirim gösterebilsin mi?",
   "{name} was removed.": "{name} kaldırıldı.",
   "Move to Trash": "Çöp Sepetine Taşı",
+  "Share calendar names?": "Takvim adları paylaşılsın mı?",
+  "Share reminder list names?": "Anımsatıcı listelerinin adları paylaşılsın mı?",
+  "Read calendar events?": "Takvim etkinlikleri okunsun mu?",
+  "Add calendar event?": "Takvim etkinliği eklensin mi?",
+  Add: "Ekle",
+  "All day": "Tüm gün",
+  "Repeats every {interval} day(s)": "Her {interval} günde bir tekrarlanır",
+  "Repeats every {interval} week(s)": "Her {interval} haftada bir tekrarlanır",
+  "{count} occurrences": "{count} tekrar",
+  "Read reminders?": "Anımsatıcılar okunsun mu?",
+  "Add reminder?": "Anımsatıcı eklensin mi?",
+  "Complete reminder?": "Anımsatıcı tamamlansın mı?",
+  Complete: "Tamamla",
+  "Search notes?": "Notlarda aransın mı?",
+  "Read note?": "Not okunsun mu?",
+  "Add note?": "Not eklensin mi?",
+  "Read your messages?": "Mesajların okunsun mu?",
+  "All conversations": "Tüm sohbetler",
+  "Send this message?": "Bu mesaj gönderilsin mi?",
+  Send: "Gönder",
+  "Search contacts?": "Kişilerde aranılsın mı?",
+  "Search Mail?": "Mail’de aransın mı?",
+  Inbox: "Gelen Kutusu",
+  Sent: "Gönderilenler",
+  "Read email?": "E-posta okunsun mu?",
+  "To: {addresses}": "Kime: {addresses}",
+  "Cc: {addresses}": "Cc: {addresses}",
+  "Create email draft?": "E-posta taslağı oluşturulsun mu?",
+  Create: "Oluştur",
+  "Share your location?": "Konumunuz paylaşılsın mı?",
+  Share: "Paylaş",
+  "Can't read this part of the screen.": "Ekranın bu kısmı okunamıyor.",
+  "Click something to ask about it, or drag to select an area.":
+    "Hakkında soru sormak istediğiniz öğeye tıklayın veya bir alan seçmek için sürükleyin.",
+  "Drag the app into the list and turn it on.": "Uygulamayı listeye sürükleyip etkinleştirin.",
+  "Return to Rakazo": "Rakazo’ya dön",
+  "Point and Ask works in other apps. Move Rakazo out of the way.":
+    "“Göster ve sor” diğer uygulamalarda çalışır. Rakazo penceresini kenara taşıyın.",
+  "Can't tell which window is on top here.":
+    "Burada hangi pencerenin en üstte olduğu anlaşılamıyor.",
+  "Password fields can't be picked.": "Parola alanları seçilemez.",
+  "Picking isn't available on this desktop. Press Enter to ask without picking.":
+    "Bu masaüstünde seçim kullanılamıyor. Seçmeden sormak için Enter'a basın.",
+  "Point and Ask": "Göster ve sor",
+  "Region of {app}": "{app} bölgesi",
+  Screen: "Ekran",
+  "Screen region": "Ekran bölgesi",
+  "This looks like a password or key, so it can't be picked.":
+    "Bu bir parola veya anahtar gibi görünüyor, bu yüzden seçilemez.",
+  "This window is private, so it can't be picked.": "Bu pencere özel, bu yüzden seçilemez.",
+  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
+    "Bir bölge seçmek için Sistem Ayarları > Gizlilik ve Güvenlik > Ekran Kaydı'nda Rakazo'ya izin verin.",
+  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
+    "Seçmek için Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik'te Rakazo'ya izin verin.",
+  "Turn on accessibility support to pick.": "Seçmek için erişilebilirlik desteğini açın.",
+  "Can’t reach Rakazo Cloud": "Rakazo Cloud adresine ulaşılamıyor",
+  "Can’t reach {host}": "{host} adresine ulaşılamıyor",
+  "Reconnecting…": "Yeniden bağlanılıyor…",
+  "Switch server": "Sunucuyu değiştir",
 };

@@ -1,4 +1,4 @@
-import { typeScale } from "@zeyluna/ui-tokens";
+import { typeScale } from "@rakazo/ui-tokens";
 import { StyleSheet } from "react-native";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import { native } from "../../lib/native/native";
@@ -119,6 +119,23 @@ export function createInboxStyles() {
     headerButtonAccent: {
       backgroundColor: tokens.primary,
     },
+    headerDonePill: {
+      height: HEADER_BUTTON_SIZE,
+      borderRadius: HEADER_BUTTON_SIZE / 2,
+      justifyContent: "center",
+    },
+    headerDoneButton: {
+      height: HEADER_BUTTON_SIZE,
+      paddingHorizontal: 18,
+      borderRadius: HEADER_BUTTON_SIZE / 2,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    headerDoneLabel: {
+      color: native.label,
+      ...typeScale.body,
+      fontWeight: "600",
+    },
     profileInitials: {
       color: native.label,
       fontSize: 15,
@@ -233,6 +250,7 @@ export function createInboxStyles() {
       lineHeight: 21,
       writingDirection: "auto",
     },
+    origin: { flexShrink: 1 },
     time: {
       color: native.tertiaryLabel,
       ...typeScale.caption,

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
+import { flush } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { flush } from "@zeyluna/core/test-async";
 import type { ComponentProps, ReactNode } from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
@@ -30,7 +30,7 @@ const { spaceSettings, memory, rpcForSpace, panels } = vi.hoisted(() => {
 });
 
 const toastError = vi.hoisted(() => vi.fn());
-vi.mock("@zeyluna/ui-web", () => {
+vi.mock("@rakazo/ui-web", () => {
   const Button = ({
     variant: _variant,
     size: _size,

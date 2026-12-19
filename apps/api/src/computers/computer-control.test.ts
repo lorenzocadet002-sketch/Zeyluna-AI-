@@ -1,12 +1,12 @@
-import { clearInactiveUserComputerControl, expireComputerControl } from "@zeyluna/adapters";
-import type { TestSink } from "@zeyluna/logging";
-import { createLogger, createTestSink, installLogger } from "@zeyluna/logging";
+import { clearInactiveUserComputerControl, expireComputerControl } from "@rakazo/adapters";
+import type { TestSink } from "@rakazo/logging";
+import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "../router.js";
 import { expireStaleComputerControl } from "./computer-control.js";
 
-vi.mock("@zeyluna/adapters", async (original) => ({
-  ...(await original<typeof import("@zeyluna/adapters")>()),
+vi.mock("@rakazo/adapters", async (original) => ({
+  ...(await original<typeof import("@rakazo/adapters")>()),
   expireComputerControl: vi.fn(),
   clearInactiveUserComputerControl: vi.fn(),
 }));
@@ -33,10 +33,10 @@ describe("expireStaleComputerControl", () => {
     vi.mocked(expireComputerControl).mockReset();
     vi.mocked(clearInactiveUserComputerControl).mockReset();
     sink = createTestSink();
-    installLogger(createLogger({ service: "zeyluna-api", sinks: [sink] }));
+    installLogger(createLogger({ service: "rakazo-api", sinks: [sink] }));
   });
   afterEach(() => {
-    installLogger(createLogger({ service: "zeyluna-api", level: "off", sinks: [] }));
+    installLogger(createLogger({ service: "rakazo-api", level: "off", sinks: [] }));
   });
 
   it("ends a lapsed lease and asks the caller to read the computer again", async () => {

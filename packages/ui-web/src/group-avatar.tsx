@@ -1,6 +1,6 @@
-import type { BotAvatarSet } from "@zeyluna/contracts";
-import type { GroupAvatarSlot } from "@zeyluna/core";
-import { groupAvatarLayout } from "@zeyluna/core";
+import type { BotAvatarSet } from "@rakazo/contracts";
+import type { GroupAvatarSlot } from "@rakazo/core";
+import { groupAvatarLayout } from "@rakazo/core";
 import type { CSSProperties } from "react";
 import { memo } from "react";
 import { BotAvatar } from "./bot-avatar.js";
@@ -30,7 +30,7 @@ export const GroupAvatar = memo(function GroupAvatar({
     return (
       <div
         className={cn(
-          "zeyluna-group-avatar relative flex items-center justify-center rounded-full border border-border bg-muted text-muted-foreground",
+          "rakazo-group-avatar relative flex items-center justify-center rounded-full border border-border bg-muted text-muted-foreground",
           className,
         )}
         style={{ width: size, height: size, flex: "none" }}
@@ -62,7 +62,7 @@ export const GroupAvatar = memo(function GroupAvatar({
         identity={firstMember.botId ?? firstMember.name}
         size={size}
         status={firstMember.status}
-        className={cn("zeyluna-group-avatar", className)}
+        className={cn("rakazo-group-avatar", className)}
       />
     );
   }
@@ -78,7 +78,7 @@ export const GroupAvatar = memo(function GroupAvatar({
 
   return (
     <div
-      className={cn("zeyluna-group-avatar relative rounded-full select-none", className)}
+      className={cn("rakazo-group-avatar relative rounded-full select-none", className)}
       style={{ width: size, height: size, flex: "none" }}
     >
       {layout.shown.map(({ member, slot }, index) => (

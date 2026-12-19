@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-import { flush } from "@zeyluna/core/test-async";
+import { deferred, flush } from "@rakazo/core/test-async";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 
-const api = vi.hoisted(() => ({ me: vi.fn(), status: vi.fn() }));
+const api = vi.hoisted(() => ({ me: vi.fn(), status: vi.fn(), refresh: vi.fn() }));
 const space = vi.hoisted(() => ({ selected: null as string | null, reads: [] as unknown[] }));
 vi.mock("../../lib/query/rpc", () => ({
   rpc: { me: api.me, billing: { status: api.status } },
@@ -13,6 +13,7 @@ vi.mock("../../lib/query/rpc", () => ({
     spaceId,
     me: api.me,
     billing: {
+      refresh: api.refresh,
       status: (...args: unknown[]) => {
         space.reads.push(spaceId);
         return api.status(...args);
@@ -20,12 +21,20 @@ vi.mock("../../lib/query/rpc", () => ({
     },
   }),
   selectedSpaceId: () => space.selected,
-  SPACE_SELECTED_EVENT: "zeyluna:space-selected",
+  SPACE_SELECTED_EVENT: "rakazo:space-selected",
 }));
 vi.mock("../../lib/bootstrap", () => ({ peekInitialBootstrap: () => undefined }));
 vi.mock("../../pages/auth/Paywall", () => ({
-  PaywallPage: ({ client }: { client?: { spaceId?: string | null } }) => (
-    <div>{client?.spaceId ? `paywall ${client.spaceId}` : "paywall"}</div>
+  PaywallPage: ({
+    client,
+    onDesktopCheckout,
+  }: {
+    client?: { spaceId?: string | null };
+    onDesktopCheckout: () => void;
+  }) => (
+    <button type="button" onClick={onDesktopCheckout}>
+      {client?.spaceId ? `paywall ${client.spaceId}` : "paywall"}
+    </button>
   ),
 }));
 
@@ -103,6 +112,47 @@ it("shows the paywall without access and opens once a recheck finds access", asy
   act(() => root.unmount());
 });
 
+it("syncs the desktop checkout once when focus and visibility return before the webhook", async () => {
+  api.me.mockResolvedValue({ billingEnabled: true });
+  api.status.mockResolvedValue({ access: false });
+  const synced = deferred<{ access: boolean }>();
+  api.refresh.mockReturnValueOnce(synced.promise);
+  const { container, root } = await renderGate(true);
+  await act(async () => {
+    container.querySelector("button")!.click();
+    document.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new Event("focus"));
+    synced.resolve({ access: true });
+    await flush();
+  });
+  expect(api.refresh).toHaveBeenCalledTimes(1);
+  expect(container.textContent).toBe("app");
+  act(() => root.unmount());
+});
+
+it("keeps checking the provider after an early return until checkout grants access", async () => {
+  api.me.mockResolvedValue({ billingEnabled: true });
+  api.status.mockResolvedValue({ access: false });
+  api.refresh.mockResolvedValueOnce({ access: false }).mockResolvedValueOnce({ access: true });
+  const { container, root } = await renderGate(true);
+  const focus = () =>
+    act(async () => {
+      window.dispatchEvent(new Event("focus"));
+      await flush();
+    });
+  container.querySelector("button")!.click();
+  await focus();
+  expect(container.textContent).toBe("paywall");
+  await focus();
+  expect(container.textContent).toBe("app");
+
+  // Once access is confirmed, ordinary status reads can pick up a later expiry.
+  await focus();
+  expect(api.refresh).toHaveBeenCalledTimes(2);
+  expect(container.textContent).toBe("paywall");
+  act(() => root.unmount());
+});
+
 it("reloads billing for a newly selected Space", async () => {
   api.me.mockResolvedValue({ billingEnabled: true });
   api.status.mockResolvedValue({ access: false });
@@ -111,7 +161,7 @@ it("reloads billing for a newly selected Space", async () => {
 
   api.status.mockResolvedValue({ access: true });
   await act(async () => {
-    window.dispatchEvent(new Event("zeyluna:space-selected"));
+    window.dispatchEvent(new Event("rakazo:space-selected"));
     await flush();
   });
   expect(container.textContent).toBe("app");
@@ -126,7 +176,7 @@ it("keeps checking billing after a newly selected Space's read fails", async () 
 
   api.status.mockRejectedValueOnce(new Error("offline"));
   await act(async () => {
-    window.dispatchEvent(new Event("zeyluna:space-selected"));
+    window.dispatchEvent(new Event("rakazo:space-selected"));
     await flush();
   });
   expect(container.textContent).toBe("app");
@@ -160,7 +210,7 @@ it("hands the plan choice the client of the space its prices were read for", asy
 
   // Selecting another organization in this tab moves billing with it.
   await act(async () => {
-    window.dispatchEvent(new Event("zeyluna:space-selected"));
+    window.dispatchEvent(new Event("rakazo:space-selected"));
     await flush();
   });
   expect(container.textContent).toBe("paywall space-b");

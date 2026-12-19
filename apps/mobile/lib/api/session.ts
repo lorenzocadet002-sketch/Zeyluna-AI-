@@ -10,9 +10,9 @@ import { stopLiveNotifications } from "../notifications/live-notifications";
 import { clearFailedSends } from "../thread/send/thread-feedback";
 import { clearNetworkCache } from "./network-cache";
 
-const SESSION_KEY = "zeyluna.session_token";
+const SESSION_KEY = "rakazo.session_token";
 // Named for the screen that first kept it; renaming it would drop every saved identity.
-const VERIFIED_SCOPE_KEY = "zeyluna.integrations-scope";
+const VERIFIED_SCOPE_KEY = "rakazo.integrations-scope";
 
 export type SavedVerifiedScope = {
   apiBase: string;
@@ -224,8 +224,13 @@ export function holdSessionReads<T>(work: () => Promise<T>): Promise<T> {
  * so a request aimed at the server being left cannot pick up the next server's session.
  */
 export async function settledSessionToken() {
+  const snapshot = await settledSessionSnapshot();
+  return snapshot.ok ? snapshot.value : "";
+}
+
+export async function settledSessionSnapshot() {
   while (switchingSession) await switchingSession;
-  return loadSessionToken();
+  return snapshotSessionToken();
 }
 
 export async function loadSessionToken() {

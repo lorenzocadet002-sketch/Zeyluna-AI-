@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { usePageRoutineConfirmation } from "@zeyluna/chat-ui/hooks";
+import { usePageRoutineConfirmation } from "@rakazo/chat-ui/hooks";
 import { useEffect } from "react";
 import { Alert } from "react-native";
 import { rpc } from "../api/api";

@@ -1,7 +1,7 @@
-import { isPrivateNetworkAddress } from "@zeyluna/contracts/network-host";
-import type { DatabaseOutage, PrismaClient } from "@zeyluna/db";
-import { databaseOutage, isPoolCheckoutTimeout } from "@zeyluna/db";
-import { logSinkHealth } from "@zeyluna/logging";
+import { isPrivateNetworkAddress } from "@rakazo/contracts/network-host";
+import type { DatabaseOutage, PrismaClient } from "@rakazo/db";
+import { databaseOutage, isPoolCheckoutTimeout } from "@rakazo/db";
+import { logSinkHealth } from "@rakazo/logging";
 import { Hono } from "hono";
 import { socketPeer } from "./socket-peer.js";
 

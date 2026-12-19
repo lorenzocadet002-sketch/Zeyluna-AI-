@@ -7,13 +7,13 @@ import type {
   ConnectionCatalogItem,
   CreateRoutineInput as CreateRoutineInputType,
   MessageBlock,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   BOT_TEMPLATE_CHANGED,
   BOT_TEMPLATE_IMPORT_KEY_PREFIX,
   CreateRoutineInput,
   SHARED_BOT_TEMPLATE_PREFIX,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   appConnectCard,
   BOT_TEMPLATES,
@@ -21,8 +21,8 @@ import {
   buildSkillMd,
   findBotTemplate,
   renameSkillMd,
-} from "@zeyluna/core";
-import { availableInSpace, Prisma, runAsSystemInTransaction } from "@zeyluna/db";
+} from "@rakazo/core";
+import { availableInSpace, Prisma, runAsSystemInTransaction } from "@rakazo/db";
 import type { AgentImportServices, Built } from "./agent-import.js";
 import { savedTimeZone, writeImportedBot } from "./agent-import.js";
 import { requestDigest } from "./agent-import-digest.js";
@@ -181,6 +181,8 @@ export async function createBotFromTemplate<PreparedKey>(
       // is reused rather than added again; the routines' mentions are pointed at it.
       const kept = await services.prisma.agentSkill.findMany({
         where: {
+          // A plugin can be disabled or uninstalled independently of this bot.
+          source: "user",
           AND: [
             availableInSpace(actor),
             {

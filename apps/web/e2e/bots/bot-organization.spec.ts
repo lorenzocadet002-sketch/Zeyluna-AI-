@@ -9,7 +9,7 @@ import {
 
 test("pinned bots and sidebar sections persist", async ({ page }, testInfo) => {
   const stamp = Date.now();
-  await signup(page, `bot-organize-${stamp}@zeyluna.test`, "password12", "Test User");
+  await signup(page, `bot-organize-${stamp}@rakazo.test`, "password12", "Test User");
   await completeOnboarding(page);
   await page.goto("/app");
   await page.waitForURL(/\/app\/[^/]+$/);
@@ -68,7 +68,7 @@ test("pinned bots and sidebar sections persist", async ({ page }, testInfo) => {
 });
 
 test("deleting a section keeps its bots and groups", async ({ page }, testInfo) => {
-  await signup(page, `section-delete-${Date.now()}@zeyluna.test`, "password12", "Section Delete");
+  await signup(page, `section-delete-${Date.now()}@rakazo.test`, "password12", "Section Delete");
   await completeOnboarding(page);
   const chiefId = activeBotId(page);
   const alpha = await rpc<{ id: string }>(page, "bots/create", {
@@ -110,7 +110,7 @@ test("deleting a section keeps its bots and groups", async ({ page }, testInfo) 
 });
 test("bots can be reordered by drag or keyboard and keep that order", async ({ page }) => {
   const stamp = Date.now();
-  await signup(page, `bot-reorder-${stamp}@zeyluna.test`, "password12", "Bot Order");
+  await signup(page, `bot-reorder-${stamp}@rakazo.test`, "password12", "Bot Order");
   await completeOnboarding(page);
   await page.goto("/app");
   await page.waitForURL(/\/app\/[^/]+$/);
@@ -221,9 +221,98 @@ test("bots can be reordered by drag or keyboard and keep that order", async ({ p
   await expect.poll(order).toEqual([beta.id, alpha.id, chiefId]);
 });
 
+test("dragging a bot near the sidebar edge scrolls to an off-screen section", async ({ page }) => {
+  const stamp = Date.now();
+  await signup(page, `bot-edge-scroll-${stamp}@rakazo.test`, "password12", "Edge Scroll");
+  await completeOnboarding(page);
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.goto("/app");
+  await page.waitForURL(/\/app\/[^/]+$/);
+
+  let sourceBotId = "";
+  let destinationSectionId = "";
+  for (let index = 1; index <= 8; index += 1) {
+    const bot = await rpc<{ id: string }>(page, "bots/create", {
+      name: `Edge Bot ${index}`,
+      computerMode: "team",
+    });
+    const section = await rpc<{ id: string }>(page, "botSections/create", {
+      botId: bot.id,
+      name: `Edge Section ${index}`,
+    });
+    if (index === 1) sourceBotId = bot.id;
+    if (index === 8) destinationSectionId = section.id;
+  }
+  for (let index = 1; index <= 2; index += 1) {
+    await rpc(page, "bots/create", { name: `Edge Filler ${index}`, computerMode: "team" });
+  }
+  await page.reload();
+
+  const sidebar = page.locator("aside").first();
+  const list = sidebar.locator(".rk-scroll.scroll-fade-y").first();
+  await expect
+    .poll(() => list.evaluate((node) => node.scrollHeight > node.clientHeight))
+    .toBe(true);
+  await expect
+    .poll(() =>
+      list.evaluate((node, sectionId) => {
+        const destination = node.querySelector(`[data-sidebar-group="section:${sectionId}"]`);
+        if (!(destination instanceof HTMLElement)) return false;
+        const listRect = node.getBoundingClientRect();
+        const destRect = destination.getBoundingClientRect();
+        return destRect.top >= listRect.bottom;
+      }, destinationSectionId),
+    )
+    .toBe(true);
+
+  const source = sidebar.locator(`[data-roster-bot-id="${sourceBotId}"]`);
+  const listBox = await list.boundingBox();
+  const sourceBox = await source.boundingBox();
+  expect(listBox).toBeTruthy();
+  expect(sourceBox).toBeTruthy();
+
+  await page.mouse.move(sourceBox!.x + sourceBox!.width / 2, sourceBox!.y + sourceBox!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(listBox!.x + 48, listBox!.y + listBox!.height - 6, { steps: 16 });
+  await expect.poll(() => list.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+  await expect
+    .poll(() =>
+      list.evaluate((node, sectionId) => {
+        const header = node.querySelector(
+          `[data-sidebar-group="section:${sectionId}"] [role="group"]`,
+        );
+        if (!(header instanceof HTMLElement)) return false;
+        const listRect = node.getBoundingClientRect();
+        const headerRect = header.getBoundingClientRect();
+        return headerRect.top >= listRect.top + 56 && headerRect.bottom <= listRect.bottom - 56;
+      }, destinationSectionId),
+    )
+    .toBe(true);
+
+  // Move into the middle dead zone so scrolling stops before measuring the drop target.
+  await page.mouse.move(listBox!.x + 48, listBox!.y + listBox!.height / 2, { steps: 4 });
+
+  const destination = sidebar
+    .locator(`[data-sidebar-group="section:${destinationSectionId}"]`)
+    .first();
+  const destinationHeader = destination.locator('[role="group"]').first();
+  const headerBox = await destinationHeader.boundingBox();
+  expect(headerBox).toBeTruthy();
+  await page.mouse.move(headerBox!.x + headerBox!.width / 2, headerBox!.y + headerBox!.height / 2, {
+    steps: 8,
+  });
+  const moved = page.waitForResponse(
+    (response) => response.url().includes("/rpc/bots/update") && response.ok(),
+  );
+  await page.mouse.up();
+  await moved;
+  await expect(destination).toContainText("Edge Bot 1");
+  await expect(sidebar.locator(`[data-roster-bot-id="${sourceBotId}"]`)).toBeVisible();
+});
+
 test("chat composer controls are vertically centered", async ({ page }, testInfo) => {
   const stamp = Date.now();
-  await signup(page, `composer-layout-${stamp}@zeyluna.test`, "password12", "Composer Layout");
+  await signup(page, `composer-layout-${stamp}@rakazo.test`, "password12", "Composer Layout");
   await completeOnboarding(page);
 
   const bar = page.getByTestId("composer-bar");
@@ -296,7 +385,7 @@ test("chat composer controls are vertically centered", async ({ page }, testInfo
 
 test("group chats share every context-menu action", async ({ page }, testInfo) => {
   const stamp = Date.now();
-  await signup(page, `group-organize-${stamp}@zeyluna.test`, "password12", "Group Menu");
+  await signup(page, `group-organize-${stamp}@rakazo.test`, "password12", "Group Menu");
   await completeOnboarding(page);
   await page.goto("/app");
   await page.waitForURL(/\/app\/[^/]+$/);
@@ -404,7 +493,7 @@ test("group chats share every context-menu action", async ({ page }, testInfo) =
 
 test("a snoozed bot leaves the list until it is unsnoozed", async ({ page }, testInfo) => {
   const stamp = Date.now();
-  await signup(page, `bot-snooze-${stamp}@zeyluna.test`, "password12", "Test User");
+  await signup(page, `bot-snooze-${stamp}@rakazo.test`, "password12", "Test User");
   await completeOnboarding(page);
   await page.goto("/app");
   await page.waitForURL(/\/app\/[^/]+$/);

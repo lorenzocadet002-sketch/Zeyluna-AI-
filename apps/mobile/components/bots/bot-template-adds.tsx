@@ -1,15 +1,15 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
-import { ChatMarkdown, LinkFaviconsContext, RemoteImagesContext } from "@zeyluna/chat-ui/native";
-import type { BotTemplate } from "@zeyluna/contracts";
+import { ChatMarkdown, LinkFaviconsContext, RemoteImagesContext } from "@rakazo/chat-ui/native";
+import type { BotTemplate } from "@rakazo/contracts";
 import {
   botTemplateApps,
   botTemplateInstructionsText,
   botTemplateSkillText,
   formatCron,
-} from "@zeyluna/core";
-import { cronLabels } from "@zeyluna/i18n/cron";
+} from "@rakazo/core";
+import { cronLabels } from "@rakazo/i18n/cron";
+import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";

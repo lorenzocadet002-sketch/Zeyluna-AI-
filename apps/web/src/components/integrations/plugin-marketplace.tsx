@@ -1,18 +1,17 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
 import type {
   CapabilityInstall,
   McpServer,
   PluginMarketplaceEntry,
   PluginPart,
   PluginPreview,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   MCP_OAUTH_CLIENT_REQUIRED,
   mcpServerConnection,
   mcpServerNeedsSignIn,
   PluginPreviewSchema,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   activeOrganizationForSpace,
   canShareWithOrganization,
@@ -22,8 +21,9 @@ import {
   pluginInstallScope,
   pluginSite,
   selectPluginInstall,
-} from "@zeyluna/core";
-import { Button, Checkbox, Field, FieldLabel, SectionHeading, Spinner } from "@zeyluna/ui-web";
+} from "@rakazo/core";
+import { Button, Checkbox, Field, FieldLabel, SectionHeading, Spinner } from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ArrowUpRight,

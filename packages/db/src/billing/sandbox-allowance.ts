@@ -1,14 +1,15 @@
-import type { ByokTier, ComputerSize } from "@zeyluna/contracts";
+import type { ByokTier, ComputerBrowser, ComputerSize } from "@rakazo/contracts";
 import {
   BYOK_TIERS,
   ByokTierSchema,
+  ComputerBrowserSchema,
   ComputerSizeSchema,
   CREDITS_SANDBOX_ALLOWANCE_PERCENT,
   computerSizesUpTo,
   MEDIA_ALLOWANCE_CENTS,
   SPEECH_ALLOWANCE_PERCENT,
   TRIAL_SANDBOX_ALLOWANCE_CENTS,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import type { PrismaClient } from "../database/client.js";
 import { Prisma } from "../database/client.js";
 import { runAsSystem, runAsSystemInTransaction } from "../database/row-security.js";
@@ -322,7 +323,7 @@ export function chosenComputerSize(computer: {
 export async function planComputerStart(
   prisma: Pick<PrismaClient, "computer" | "user">,
   computerId: string,
-): Promise<{ size: ComputerSize; trial: boolean }> {
+): Promise<{ size: ComputerSize; trial: boolean; browser?: ComputerBrowser }> {
   const computer = await prisma.computer.findUnique({
     where: { id: computerId },
     select: {
@@ -331,6 +332,7 @@ export async function planComputerStart(
       space: {
         select: {
           computerSize: true,
+          computerBrowser: true,
           organization: { select: COMPUTER_SIZE_PLAN_SELECT },
         },
       },
@@ -349,7 +351,9 @@ export async function planComputerStart(
     spaceSize: computer.space.computerSize,
     ownerSize: owner?.computerSize,
   });
+  const browser = computer.space.computerBrowser;
   return {
+    ...(browser ? { browser: ComputerBrowserSchema.safeParse(browser).data } : {}),
     size: effectiveComputerSize(chosen, allowedComputerSizes(computer.space.organization)),
     trial: computer.space.organization?.billing?.status === "trialing",
   };

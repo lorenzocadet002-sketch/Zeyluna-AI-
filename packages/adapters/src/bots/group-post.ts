@@ -1,6 +1,6 @@
-import type { MessageBlock } from "@zeyluna/contracts";
-import { BOT_MESSAGE_MAX_LENGTH, BOT_MESSAGE_TOO_LONG } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+import type { MessageBlock } from "@rakazo/contracts";
+import { BOT_MESSAGE_MAX_LENGTH, BOT_MESSAGE_TOO_LONG } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import {
   appendEventInTransaction,
   assertRunCanWriteHistory,
@@ -10,7 +10,7 @@ import {
   lockSpaceGroup,
   THREAD_LOCK_TRANSACTION_OPTIONS,
   touchGroupUpdatedAt,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { runLeaseFor } from "../runs/assembly/run-messages.js";
 import type { ExecutorDeps } from "../runs/executor/executor-deps.js";
 
@@ -124,7 +124,7 @@ export async function postToGroup(
         threadId,
         botId: run.botId,
         type: "thread.message.created",
-        payload: { messageId: message.id, role: "bot", blocks },
+        payload: { messageId: message.id, seq: message.seq, role: "bot", blocks },
       });
       await touchGroupUpdatedAt(tx, group.id);
       return { messageId: message.id, threadId, eventSeq: event.seq };

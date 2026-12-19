@@ -3,11 +3,11 @@ import type {
   JobPublisher,
   SecretPutOptions,
   SecretStore,
-} from "@zeyluna/adapter-kit";
-import { dispatchBackgroundJob } from "@zeyluna/adapter-kit";
-import type { PrismaClient } from "@zeyluna/db";
-import { asSystem, createDb, runAsSystem, runAsTenant } from "@zeyluna/db";
-import { unwrapJobPayload } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { dispatchBackgroundJob } from "@rakazo/adapter-kit";
+import type { PrismaClient } from "@rakazo/db";
+import { asSystem, createDb, runAsSystem, runAsTenant } from "@rakazo/db";
+import { unwrapJobPayload } from "@rakazo/logging";
 import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBackgroundJobHandlers } from "../runs/wakeups/background-job-handlers.js";
@@ -89,7 +89,7 @@ describePostgres("secret persistence cleanup (PostgreSQL)", () => {
     } as unknown as Parameters<typeof createBackgroundJobHandlers>[0]);
     for (const id of [userId, otherUserId])
       await asSystem(owner.prisma).user.create({
-        data: { id, name: "Cleanup", email: `${id}@zeyluna.test`, emailVerified: true },
+        data: { id, name: "Cleanup", email: `${id}@rakazo.test`, emailVerified: true },
       });
   });
 
@@ -281,7 +281,7 @@ describePostgres("secret persistence cleanup (PostgreSQL)", () => {
     const holder = `secret-persistence-cascade-${suffix}`;
     const fixture = asSystem(owner.prisma);
     await fixture.user.create({
-      data: { id: holder, name: "Cascade", email: `${holder}@zeyluna.test`, emailVerified: true },
+      data: { id: holder, name: "Cascade", email: `${holder}@rakazo.test`, emailVerified: true },
     });
     await fixture.organization.create({
       data: { id: holder, name: "Cascade", slug: holder, createdAt: new Date() },

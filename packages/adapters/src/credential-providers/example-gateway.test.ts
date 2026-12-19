@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { ChildProcess } from "node:child_process";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -17,7 +16,7 @@ import {
 } from "./external-credentials.js";
 import { parseProviderCatalog } from "./external-login-use.js";
 
-// The example gateway in examples/credential-provider-gateway, answering Zeyluna AI's own client.
+// The example gateway in examples/credential-provider-gateway, answering Rakazo's own client.
 const example = fileURLToPath(
   new URL("../../../../examples/credential-provider-gateway/", import.meta.url),
 );

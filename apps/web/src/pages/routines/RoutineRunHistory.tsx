@@ -1,16 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import type { RoutineRun, RoutineRunCursor } from "@zeyluna/contracts";
+import type { RoutineRun, RoutineRunCursor } from "@rakazo/contracts";
 import {
   formatRoutineRunAt,
   mergeRoutineRunPages,
   normalizeRunError,
   routineHistoryPage,
   routineRunAt,
-} from "@zeyluna/core";
-import { routineRunLateLabel, runStatusLabel } from "@zeyluna/i18n/activity";
-import { translateRunError } from "@zeyluna/i18n/run-error";
-import { Button, Disclosure, SectionHeading, Spinner } from "@zeyluna/ui-web";
+} from "@rakazo/core";
+import { routineRunLateLabel, runStatusLabel } from "@rakazo/i18n/activity";
+import { translateRunError } from "@rakazo/i18n/run-error";
+import { Button, Disclosure, SectionHeading, Spinner } from "@rakazo/ui-web";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useSpaceQueries } from "../../lib/query/query";

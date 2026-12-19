@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { execFile, spawn } from "node:child_process";
 import type { Dirent } from "node:fs";
 import { createWriteStream } from "node:fs";
@@ -8,7 +7,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { bestEffort } from "@zeyluna/logging";
+import { bestEffort } from "@rakazo/logging";
 import { runProcess } from "../cli/process.js";
 import { startIosScreenshotBackend } from "./ios-screenshot-backend.js";
 import { loadIosScreenshotCatalog } from "./ios-screenshot-catalog.js";
@@ -32,7 +31,7 @@ interface SectionResult {
 const LOCAL_API_PORT = 3110;
 // Debug builds load JavaScript from this port unless told otherwise.
 const DEFAULT_METRO_PORT = 8081;
-const APP_ID = "com.zeyluna.app";
+const APP_ID = "com.rakazo.app";
 // The local API names this as the web origin, which computer screens load through, as in production.
 const SCREEN_RELAY_PORT = 5180;
 const LOCAL_PASSWORD = "ios-screenshot-password-1234";
@@ -105,23 +104,23 @@ async function main() {
       outDir,
       databaseUrl,
       env: {
-        ZEYLUNA_SCREENSHOT_EMAIL: email,
-        ZEYLUNA_SCREENSHOT_EMPTY_EMAIL: emptyEmail,
-        ZEYLUNA_SCREENSHOT_FREE_EMAIL: freeEmail,
-        ZEYLUNA_SCREENSHOT_PASSWORD: password,
-        ZEYLUNA_SCREENSHOT_BOT_ID: fixture.botId,
-        ZEYLUNA_SCREENSHOT_PEER_BOT_ID: fixture.peerBotId,
-        ZEYLUNA_SCREENSHOT_GROUP_ID: fixture.groupId,
-        ZEYLUNA_SCREENSHOT_ROUTINE_ID: fixture.routineId,
-        ZEYLUNA_SCREENSHOT_ARTIFACT_ID: fixture.artifactId,
-        ZEYLUNA_SCREENSHOT_MARKDOWN_ID: fixture.markdownId,
-        ZEYLUNA_SCREENSHOT_IMAGE_ID: fixture.imageId,
-        ZEYLUNA_SCREENSHOT_PDF_ID: fixture.pdfId,
-        ZEYLUNA_SCREENSHOT_ARCHIVE_ID: fixture.archiveId,
-        ZEYLUNA_SCREENSHOT_VIDEO_ID: fixture.videoId,
-        ZEYLUNA_SCREENSHOT_TEAM_SPACE_ID: fixture.teamSpaceId,
-        ZEYLUNA_SCREENSHOT_CONVERSATION_ID: fixture.conversationId,
-        ZEYLUNA_SCREENSHOT_CARDS_BOT_ID: fixture.cardsBotId,
+        RAKAZO_SCREENSHOT_EMAIL: email,
+        RAKAZO_SCREENSHOT_EMPTY_EMAIL: emptyEmail,
+        RAKAZO_SCREENSHOT_FREE_EMAIL: freeEmail,
+        RAKAZO_SCREENSHOT_PASSWORD: password,
+        RAKAZO_SCREENSHOT_BOT_ID: fixture.botId,
+        RAKAZO_SCREENSHOT_PEER_BOT_ID: fixture.peerBotId,
+        RAKAZO_SCREENSHOT_GROUP_ID: fixture.groupId,
+        RAKAZO_SCREENSHOT_ROUTINE_ID: fixture.routineId,
+        RAKAZO_SCREENSHOT_ARTIFACT_ID: fixture.artifactId,
+        RAKAZO_SCREENSHOT_MARKDOWN_ID: fixture.markdownId,
+        RAKAZO_SCREENSHOT_IMAGE_ID: fixture.imageId,
+        RAKAZO_SCREENSHOT_PDF_ID: fixture.pdfId,
+        RAKAZO_SCREENSHOT_ARCHIVE_ID: fixture.archiveId,
+        RAKAZO_SCREENSHOT_VIDEO_ID: fixture.videoId,
+        RAKAZO_SCREENSHOT_TEAM_SPACE_ID: fixture.teamSpaceId,
+        RAKAZO_SCREENSHOT_CONVERSATION_ID: fixture.conversationId,
+        RAKAZO_SCREENSHOT_CARDS_BOT_ID: fixture.cardsBotId,
       },
       botId: fixture.botId,
     });
@@ -257,7 +256,7 @@ async function simulatorUdid() {
   if (booted.length === 1 && booted[0]) return booted[0].udid;
   throw new Error(
     booted.length === 0
-      ? "Boot an iPhone simulator with the Zeyluna AI app installed, or set SIM_UDID."
+      ? "Boot an iPhone simulator with the Rakazo app installed, or set SIM_UDID."
       : `Several simulators are booted; set SIM_UDID to one of: ${booted.map((device) => `${device.name} ${device.udid}`).join(", ")}`,
   );
 }
@@ -271,7 +270,7 @@ function startMetro(apiUrl: string, outDir: string, port: number) {
     name: "Metro",
     args: [
       "--filter",
-      "@zeyluna/mobile",
+      "@rakazo/mobile",
       "exec",
       "expo",
       "start",
@@ -348,14 +347,14 @@ function restoreAppMetro(udid: string) {
 function startScreenRelay(apiUrl: string, outDir: string) {
   return startServer({
     name: "The screen relay",
-    args: ["--filter", "@zeyluna/web", "exec", "vite"],
+    args: ["--filter", "@rakazo/web", "exec", "vite"],
     port: SCREEN_RELAY_PORT,
     log: path.join(outDir, "screen-relay.log"),
     // These win over any values in the repository's .env.
     env: {
       API_PROXY_TARGET: apiUrl,
       WEB_PORT: String(SCREEN_RELAY_PORT),
-      ZEYLUNA_DEV_HOST: "127.0.0.1",
+      RAKAZO_DEV_HOST: "127.0.0.1",
       SCREEN_PROXY_SECRET: process.env.SCREEN_PROXY_SECRET ?? "",
       BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? "",
     },

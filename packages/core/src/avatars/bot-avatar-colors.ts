@@ -1,5 +1,5 @@
-import type { BotColorDef } from "@zeyluna/contracts";
-import { BOT_COLOR_LIST, botPaletteColor, parseBotAvatarValue } from "@zeyluna/contracts";
+import type { BotColorDef } from "@rakazo/contracts";
+import { BOT_COLOR_LIST, botPaletteColor, parseBotAvatarValue } from "@rakazo/contracts";
 
 /** Shared identity color for Avatar Studio reset/fallback (Executive Violet). */
 export const DEFAULT_BOT_AVATAR_COLOR = BOT_COLOR_LIST.find((color) => color.id === "violet")!.hex;
@@ -177,7 +177,7 @@ function relativeLuminance(hex: string): number {
   return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
 }
 
-function expandHex(hex: string): string {
+export function expandHex(hex: string): string {
   const c = hex.replace("#", "");
   if (c.length === 3) {
     const r = c[0] ?? "0";

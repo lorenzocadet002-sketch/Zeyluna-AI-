@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 // Vaultwarden / Bitwarden CLI runner, config validation, item mapping, and TOTP generation.
 // Keeps every account's BW_SESSION isolated in its own child environment and never puts secrets on argv.
 
@@ -504,7 +503,7 @@ export async function buildCatalog(
       await maybeSyncAccount(bwBin, configPath, account, syncIntervalMs);
       const raw = await runBw(bwBin, configPath, account, ["list", "items"]);
       const items = parseBwJson<BwItem[]>(raw, `${account.id}'s items`);
-      // An empty catalog makes Zeyluna AI drop the account's mirrored logins, so odd output must fail.
+      // An empty catalog makes Rakazo drop the account's mirrored logins, so odd output must fail.
       if (!Array.isArray(items))
         throw new Error(`bw returned unexpected output for ${account.id}.`);
       const listed: CatalogItem[] = [];

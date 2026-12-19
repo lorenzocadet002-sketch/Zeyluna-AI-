@@ -1,7 +1,7 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
+import { canShareWithOrganization } from "@rakazo/core";
 import { useQuery } from "@tanstack/react-query";
-import { canShareWithOrganization } from "@zeyluna/core";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Platform, StyleSheet, Text, TextInput } from "react-native";

@@ -1,6 +1,6 @@
-import type { ThinkingLevel } from "@zeyluna/contracts";
-import { botModelKey, botModelPick, botModelState } from "@zeyluna/core/bot-model";
-import { groupModelChoices } from "@zeyluna/core/model-providers";
+import type { ThinkingLevel } from "@rakazo/contracts";
+import { botModelKey, botModelPick, botModelState } from "@rakazo/core/bot-model";
+import { groupModelChoices } from "@rakazo/core/model-providers";
 import type { Sources } from "../../app.contract.d.ts";
 import { reply, rpc } from "../api/client.ts";
 

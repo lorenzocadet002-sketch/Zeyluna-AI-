@@ -1,13 +1,13 @@
-import type { RealtimeFanout, SandboxProvider } from "@zeyluna/adapter-kit";
+import type { RealtimeFanout, SandboxProvider } from "@rakazo/adapter-kit";
 import {
   sandboxDisplayedHourMicros,
   sandboxHourlyCostMicros,
   sandboxKindsWhere,
-} from "@zeyluna/adapters";
-import type { Actor, ComputerSize, ComputerSizeSetting, SettingsScope } from "@zeyluna/contracts";
-import { ComputerSizeSchema } from "@zeyluna/contracts";
-import { ClientError } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import type { Actor, ComputerSize, ComputerSizeSetting, SettingsScope } from "@rakazo/contracts";
+import { ComputerSizeSchema } from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import {
   allowedComputerSizes,
   COMPUTER_SIZE_PLAN_SELECT,
@@ -17,8 +17,8 @@ import {
   runAsSystem,
   sandboxAllowancePlan,
   sandboxRunHoursByComputer,
-} from "@zeyluna/db";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 
 const sizedKinds = () => sandboxKindsWhere((capabilities) => capabilities.sizedUsage === true);
 

@@ -1,6 +1,5 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { MeetingCalendarService } from "@zeyluna/adapters";
-import type { Actor, MeetingCalendarOAuthError } from "@zeyluna/contracts";
+import type { MeetingCalendarService } from "@rakazo/adapters";
+import type { Actor, MeetingCalendarOAuthError } from "@rakazo/contracts";
 import {
   DESKTOP_MEETING_CALENDAR_DENIED,
   DESKTOP_MEETING_CALENDAR_FAILED,
@@ -10,8 +9,8 @@ import {
   MEETING_CALENDAR_CALLBACK_PATH,
   MEETING_CALENDAR_RETURN_PARAM,
   MOBILE_MEETING_CALENDAR_CALLBACK_URL,
-} from "@zeyluna/contracts";
-import { ClientError } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
 import type { Hono } from "hono";
 import { clientErrorStatus } from "../../client-error-status.js";
 import { readBoundedBody } from "../../http/http-body.js";
@@ -71,6 +70,20 @@ export function meetingCalendarRoutes(ctx: RouterContext) {
         ({ context: { actor, sessionId }, input }) =>
           configured().authorization.complete(actor, input.state, input.code, sessionId),
       ),
+      autoJoin: authed.meetingCalendar.autoJoin.handler(async ({ context: { actor }, input }) => {
+        if (input.enabled) await repos.getBot(actor, input.botId);
+        await configured().setAutoJoin(actor, input.botId, input.enabled);
+      }),
+      connectAccount: authed.meetingCalendar.connectAccount.handler(
+        async ({ context: { actor }, input }) => {
+          await repos.getBot(actor, input.botId);
+          await configured().authorization.connectAccount(actor, {
+            serverUrl: input.serverUrl,
+            username: input.username,
+            password: input.password,
+          });
+        },
+      ),
       select: authed.meetingCalendar.select.handler(async ({ context: { actor }, input }) => {
         await repos.getBot(actor, input.botId);
         await configured().updateSelection(
@@ -111,7 +124,7 @@ export function mountMeetingCalendarHttp(
     const target = await service.authorization.launchDesktop(state);
     return target
       ? c.redirect(target, 303)
-      : c.text("Return to Zeyluna AI and start calendar sign-in again.", 400);
+      : c.text("Return to Rakazo and start calendar sign-in again.", 400);
   });
 
   app.get(MEETING_CALENDAR_CALLBACK_PATH, async (c) => {
@@ -152,10 +165,7 @@ export function mountMeetingCalendarHttp(
     if (!code || failure) return c.text("Calendar authorization did not complete.", 400);
     const actor = await sessionActor(c.req.raw);
     if (!actor)
-      return c.text(
-        "Open Zeyluna AI in this browser and sign in, then connect your calendar.",
-        401,
-      );
+      return c.text("Open Rakazo in this browser and sign in, then connect your calendar.", 401);
     try {
       const botId = await service.authorization.completeFromBrowser(actor.userId, state, code);
       return c.redirect(

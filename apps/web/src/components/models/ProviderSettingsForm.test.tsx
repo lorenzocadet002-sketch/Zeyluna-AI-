@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { ProviderSettingsField } from "@zeyluna/contracts";
+import type { ProviderSettingsField } from "@rakazo/contracts";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";

@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { SpaceBot } from "@zeyluna/contracts";
-import { displayName as safeDisplayName } from "@zeyluna/core";
+import type { SpaceBot } from "@rakazo/contracts";
+import { displayName as safeDisplayName } from "@rakazo/core";
 import { useNavigation, useRouter } from "expo-router";
 import { useSyncExternalStore } from "react";
 import { Pressable } from "react-native";
@@ -31,6 +31,7 @@ export type ChatTitle = {
 
 /** The route params a chat screen opens with. */
 export type ChatTitleParams = {
+  threadId?: string;
   botId?: string;
   groupId?: string;
   name?: string;

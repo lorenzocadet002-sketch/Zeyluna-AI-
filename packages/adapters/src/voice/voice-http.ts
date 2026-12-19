@@ -1,13 +1,13 @@
-import type { VoiceVerifyResult } from "@zeyluna/adapter-kit";
-import { VoiceAccountError } from "@zeyluna/adapter-kit";
-import type { VoiceAccountErrorCode } from "@zeyluna/contracts";
+import type { VoiceVerifyResult } from "@rakazo/adapter-kit";
+import { VoiceAccountError } from "@rakazo/adapter-kit";
+import type { VoiceAccountErrorCode } from "@rakazo/contracts";
 import {
   ClientError,
   cancelResponseBody,
   deadlineSignal,
   MAX_VOICE_AUDIO_BYTES,
   ResponseTooLargeError,
-} from "@zeyluna/core";
+} from "@rakazo/core";
 import { readBodyCapped } from "../web/web-ssrf.js";
 
 export const MAX_SPEAK_CHARS = 2000;

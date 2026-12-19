@@ -1,4 +1,4 @@
-import type { MeetingJoinRequest, MeetingProvider } from "@zeyluna/adapter-kit";
+import type { MeetingJoinRequest, MeetingProvider } from "@rakazo/adapter-kit";
 
 export class MeetingEmulator implements MeetingProvider {
   describe() {

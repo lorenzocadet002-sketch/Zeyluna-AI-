@@ -1,4 +1,4 @@
-type ServiceWorkerHost = Pick<Window, "addEventListener" | "navigator" | "zeylunaDesktop">;
+type ServiceWorkerHost = Pick<Window, "addEventListener" | "navigator" | "rakazoDesktop">;
 
 /**
  * Production browsers only. Dev must always reach Vite, and Electron serves the
@@ -10,7 +10,7 @@ export function registerServiceWorker(
 ): void {
   if (
     !production ||
-    target.zeylunaDesktop ||
+    target.rakazoDesktop ||
     typeof target.navigator?.serviceWorker?.register !== "function"
   ) {
     return;

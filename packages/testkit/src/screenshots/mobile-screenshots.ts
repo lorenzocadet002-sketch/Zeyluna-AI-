@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { execFile, execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
@@ -13,10 +12,10 @@ import {
   FakeComposioClient,
   PipedreamConnector,
   ThirdPartyConnectorEmulator,
-} from "@zeyluna/adapters";
-import { callRequestClientNonce } from "@zeyluna/core";
-import type { PrismaClient } from "@zeyluna/db";
-import { createThreadMessage } from "@zeyluna/db";
+} from "@rakazo/adapters";
+import { callRequestClientNonce } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
+import { createThreadMessage } from "@rakazo/db";
 import { disposableDatabaseEnv } from "../cli/postgres.js";
 import { runProcess } from "../cli/process.js";
 import { sessionCookieHeader } from "../index.js";
@@ -34,7 +33,7 @@ const HOST_API_URL = `http://127.0.0.1:${API_PORT}`;
 const DEVICE_CONTROL_URL = `http://127.0.0.1:${DEVICE_CONTROL_PORT}`;
 const EXPAND_NOTIFICATIONS_URL = `${DEVICE_CONTROL_URL}/expand-notifications`;
 /** Files the native-features flow picks through the system photo and document pickers. */
-const PICKER_FILES = { image: "zeyluna-fixture.png", pdf: "zeyluna-fixture.pdf" };
+const PICKER_FILES = { image: "rakazo-fixture.png", pdf: "rakazo-fixture.pdf" };
 const WEB_ORIGIN = "http://127.0.0.1:5180";
 /** Flows to run, in order. A flow with a window runs on the emulator resized to it. */
 const FLOWS: { name: string; window?: { size: string; density: string } }[] = [
@@ -63,7 +62,7 @@ async function main() {
   await mkdir(REPORT_DIR, { recursive: true });
   await mkdir(DATA_DIR, { recursive: true });
 
-  execFileSync("pnpm", ["--filter", "@zeyluna/db", "exec", "prisma", "migrate", "deploy"], {
+  execFileSync("pnpm", ["--filter", "@rakazo/db", "exec", "prisma", "migrate", "deploy"], {
     cwd: path.join(ROOT, "packages", "db"),
     env: process.env,
     stdio: "inherit",
@@ -79,7 +78,7 @@ async function main() {
     },
     { fetch: thirdParties.fetch, resolveHostname: thirdParties.resolveHostname },
   );
-  const { createApp } = await import("@zeyluna/api/app");
+  const { createApp } = await import("@rakazo/api/app");
   const handles = await createApp({
     databaseUrl: process.env.DATABASE_URL!,
     dataDir: DATA_DIR,
@@ -151,7 +150,7 @@ async function main() {
  * that clears app data during that teardown has its fresh launch killed with the old task.
  */
 async function settleApp() {
-  execFileSync("adb", ["shell", "am", "force-stop", "com.zeyluna.app"], { stdio: "inherit" });
+  execFileSync("adb", ["shell", "am", "force-stop", "com.rakazo.app"], { stdio: "inherit" });
   await new Promise((resolve) => setTimeout(resolve, 10_000));
 }
 
@@ -176,23 +175,23 @@ async function runFlow(flow: string, fixture: Awaited<ReturnType<typeof seedFixt
       "--output",
       path.join(REPORT_DIR, `${flow}.html`),
       "-e",
-      `ZEYLUNA_MOBILE_API_URL=http://10.0.2.2:${API_PORT}`,
+      `RAKAZO_MOBILE_API_URL=http://10.0.2.2:${API_PORT}`,
       "-e",
-      `ZEYLUNA_SCREENSHOT_EMAIL=${EMAIL}`,
+      `RAKAZO_SCREENSHOT_EMAIL=${EMAIL}`,
       "-e",
-      `ZEYLUNA_SCREENSHOT_PASSWORD=${PASSWORD}`,
+      `RAKAZO_SCREENSHOT_PASSWORD=${PASSWORD}`,
       "-e",
-      `ZEYLUNA_SCREENSHOT_BOT_ID=${fixture.botId}`,
+      `RAKAZO_SCREENSHOT_BOT_ID=${fixture.botId}`,
       "-e",
-      `ZEYLUNA_SCREENSHOT_GROUP_ID=${fixture.groupId}`,
+      `RAKAZO_SCREENSHOT_GROUP_ID=${fixture.groupId}`,
       "-e",
-      `ZEYLUNA_SCREENSHOT_ROUTINE_ID=${fixture.routineId}`,
+      `RAKAZO_SCREENSHOT_ROUTINE_ID=${fixture.routineId}`,
       "-e",
-      "ZEYLUNA_NOTIFICATION_VIDEO=notification-demo",
+      "RAKAZO_NOTIFICATION_VIDEO=notification-demo",
       "-e",
-      `ZEYLUNA_EXPAND_NOTIFICATIONS_URL=${EXPAND_NOTIFICATIONS_URL}`,
+      `RAKAZO_EXPAND_NOTIFICATIONS_URL=${EXPAND_NOTIFICATIONS_URL}`,
       "-e",
-      `ZEYLUNA_DEVICE_CONTROL_URL=${DEVICE_CONTROL_URL}`,
+      `RAKAZO_DEVICE_CONTROL_URL=${DEVICE_CONTROL_URL}`,
       path.join(FLOW_DIR, `${flow}.yaml`),
     ],
     process.env,
@@ -216,7 +215,7 @@ function startDeviceControlServer(
         "shell",
         "am start -a android.intent.action.SEND -t text/plain",
         "--es android.intent.extra.TEXT 'Shared from another app'",
-        "-n com.zeyluna.app/.MainActivity",
+        "-n com.rakazo.app/.MainActivity",
       ]),
     "/ring": () => ringFromResearcher(prisma, fixture),
     "/connect-voice": () =>
@@ -288,7 +287,7 @@ async function pushPickerFiles() {
     "base64",
   );
   await writeFile(path.join(dir, PICKER_FILES.image), png);
-  await writeFile(path.join(dir, PICKER_FILES.pdf), onePagePdf("Zeyluna AI fixture PDF"));
+  await writeFile(path.join(dir, PICKER_FILES.pdf), onePagePdf("Rakazo fixture PDF"));
   const targets = [
     [PICKER_FILES.image, "/sdcard/Pictures"],
     [PICKER_FILES.pdf, "/sdcard/Download"],

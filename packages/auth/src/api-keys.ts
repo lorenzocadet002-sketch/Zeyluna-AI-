@@ -1,10 +1,9 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { apiKey } from "@better-auth/api-key";
-import { API_KEY_NAME_LIMIT } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import { API_KEY_NAME_LIMIT } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import type { BetterAuthPlugin } from "better-auth";
 
-/** Marks a Zeyluna AI key in logs and secret scanners. */
+/** Marks a Rakazo key in logs and secret scanners. */
 export const API_KEY_PREFIX = "rkz_";
 /** Requests one key may make in a window; a key that runs out waits for the window to pass. */
 export const API_KEY_RATE_LIMIT = { timeWindow: 60_000, maxRequests: 60 } as const;

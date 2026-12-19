@@ -1,4 +1,4 @@
-import type { SignupAttribution as Attribution } from "@zeyluna/contracts";
+import type { SignupAttribution as Attribution } from "@rakazo/contracts";
 import {
   ANALYTICS_VISITOR_COOKIE,
   AnalyticsVisitorId,
@@ -6,7 +6,7 @@ import {
   PartnerClickId,
   SIGNUP_ATTRIBUTION_COOKIE,
   SignupAttribution,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import { getDomain } from "tldts";
 import { signupAttributionFromCookie } from "./signup-attribution.js";
 

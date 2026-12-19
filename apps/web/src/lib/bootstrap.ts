@@ -1,7 +1,7 @@
-import type { AppBootstrap, LabFeature, Me } from "@zeyluna/contracts";
-import { ATTACHMENT_MAX_BYTES, attachmentMaxBytes, parseLabs } from "@zeyluna/contracts";
-import { displayIdentityResult } from "@zeyluna/core";
-import { identityLabels } from "@zeyluna/i18n/identity-display";
+import type { AppBootstrap, LabFeature, Me } from "@rakazo/contracts";
+import { ATTACHMENT_MAX_BYTES, attachmentMaxBytes, parseLabs } from "@rakazo/contracts";
+import { displayIdentityResult } from "@rakazo/core";
+import { identityLabels } from "@rakazo/i18n/identity-display";
 import { initialBootstrapTarget } from "./bootstrap-target";
 import { markOnce } from "./platform/performance";
 import { rpc, selectedSpaceId } from "./query/rpc";
@@ -39,7 +39,7 @@ let primedBootstrap: {
 
 const initialTarget = initialBootstrapTarget(
   window.location.pathname,
-  Boolean(window.zeylunaDesktop),
+  Boolean(window.rakazoDesktop),
 );
 if (initialTarget) {
   const { botId, groupId } = initialTarget;
@@ -107,7 +107,7 @@ export function discardPrimedBootstrap(promise: Promise<AppBootstrap>): void {
 
 function requestBootstrap(botId?: string, spaceId?: string, groupId?: string) {
   markOnce("rk:renderer:bootstrap-request-start");
-  const input = { ...(botId ? { botId } : {}), ...(groupId ? { groupId } : {}) };
+  const input = { inbox: true, ...(botId ? { botId } : {}), ...(groupId ? { groupId } : {}) };
   const request = spaceId ? rpc.bootstrap(input, { context: { spaceId } }) : rpc.bootstrap(input);
   return request.then((bootstrap) => {
     markOnce("rk:renderer:bootstrap-response");

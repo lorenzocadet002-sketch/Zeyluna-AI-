@@ -1,8 +1,7 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { t } from "@lingui/core/macro";
-import { agentImportErrorReason } from "@zeyluna/contracts";
-import type { GrokBotExportErrorCode } from "@zeyluna/core";
-import { translateRunError } from "@zeyluna/i18n/run-error";
+import { agentImportErrorReason } from "@rakazo/contracts";
+import type { GrokBotExportErrorCode } from "@rakazo/core";
+import { translateRunError } from "@rakazo/i18n/run-error";
 
 function errorProvider(error: unknown): string {
   const data = error && typeof error === "object" && "data" in error ? error.data : undefined;
@@ -59,18 +58,16 @@ export function grokBotErrorText(code: GrokBotExportErrorCode): string {
     case "too_large":
       return t`This export is too large to import.`;
     case "newer_version":
-      return t`This export is newer than Zeyluna AI can read. Update Zeyluna AI and try again.`;
+      return t`This export is newer than Rakazo can read. Update Rakazo and try again.`;
   }
 }
 
-export function zeylunaExportErrorText(code: GrokBotExportErrorCode): string {
-  return code === "not_export"
-    ? t`That isn't a bot export from Zeyluna AI.`
-    : grokBotErrorText(code);
+export function rakazoExportErrorText(code: GrokBotExportErrorCode): string {
+  return code === "not_export" ? t`That isn't a bot export from Rakazo.` : grokBotErrorText(code);
 }
 
-/** A refused Zeyluna AI bot import, in words that fit its one block of instructions. */
-export function zeylunaImportErrorText(error: unknown): string | undefined {
+/** A refused Rakazo bot import, in words that fit its one block of instructions. */
+export function rakazoImportErrorText(error: unknown): string | undefined {
   return agentImportErrorReason(error) === "instructions_too_long"
     ? t`Its instructions are longer than a bot can have.`
     : agentImportErrorText(error);

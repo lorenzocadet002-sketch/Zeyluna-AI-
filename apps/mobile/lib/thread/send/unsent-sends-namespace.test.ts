@@ -1,4 +1,4 @@
-import { resolveComposerSendPlan } from "@zeyluna/core";
+import { resolveComposerSendPlan } from "@rakazo/core";
 import * as SecureStore from "expo-secure-store";
 import { expect, it, vi } from "vitest";
 import {

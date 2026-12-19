@@ -1,9 +1,9 @@
 import { ph, t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { ChatMarkdown } from "@zeyluna/chat-ui/native";
-import { artifactPreviewKind } from "@zeyluna/contracts";
-import { errorCode, errorStatus } from "@zeyluna/core";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+import { ChatMarkdown } from "@rakazo/chat-ui/native";
+import { artifactPreviewKind } from "@rakazo/contracts";
+import { errorCode, errorStatus } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import type { File } from "expo-file-system";
 import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";

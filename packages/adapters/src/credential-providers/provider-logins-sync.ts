@@ -1,14 +1,14 @@
 import { isDeepStrictEqual } from "node:util";
-import type { SecretStore } from "@zeyluna/adapter-kit";
-import type { ExternalLoginReference, ProviderCatalogItem } from "@zeyluna/contracts";
+import type { SecretStore } from "@rakazo/adapter-kit";
+import type { ExternalLoginReference, ProviderCatalogItem } from "@rakazo/contracts";
 import {
   BotSecretAuth,
   encodeExternalLoginReference,
   itemHttpsSites,
   parseExternalLoginReference,
-} from "@zeyluna/contracts";
-import { deadlineSignal, mapConcurrent, retry, withAbort } from "@zeyluna/core";
-import type { HeldLease, PrismaClient, ThreadEvents } from "@zeyluna/db";
+} from "@rakazo/contracts";
+import { deadlineSignal, mapConcurrent, retry, withAbort } from "@rakazo/core";
+import type { HeldLease, PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   assertLeaseHeld,
   LeaseHeldError,
@@ -16,8 +16,8 @@ import {
   settingsTarget,
   vaultChangesScope,
   withLease,
-} from "@zeyluna/db";
-import { bestEffort, getLogger, warnExpectedFailure } from "@zeyluna/logging";
+} from "@rakazo/db";
+import { bestEffort, getLogger, warnExpectedFailure } from "@rakazo/logging";
 import type { BotSecretScope } from "../secrets/vault/vault-access.js";
 import {
   lockVault,

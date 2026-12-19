@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import type { RoutineUpdateApproval } from "@zeyluna/contracts";
-import { routineApprovalRows } from "@zeyluna/i18n/routine-approval";
-import { fontWeight, typeScale } from "@zeyluna/ui-tokens";
+import type { RoutineUpdateApproval } from "@rakazo/contracts";
+import { routineApprovalRows } from "@rakazo/i18n/routine-approval";
+import { fontWeight, typeScale } from "@rakazo/ui-tokens";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useMobileTokens } from "../../lib/native/native";

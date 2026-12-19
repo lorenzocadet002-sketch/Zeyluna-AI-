@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 /**
  * The CLI keeps each bot's conversation in a session of its own, which this worker continues on
- * the next turn so the CLI's context and prompt cache carry over. Zeyluna AI's stored chat stays the
+ * the next turn so the CLI's context and prompt cache carry over. Rakazo's stored chat stays the
  * record: a session is only a cache of it, kept in this process's memory. A turn that finds none
  * (a restart, another worker) starts a new session from the chat history.
  */

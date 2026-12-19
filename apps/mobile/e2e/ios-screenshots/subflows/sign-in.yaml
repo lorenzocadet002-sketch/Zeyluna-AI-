@@ -1,21 +1,20 @@
-# Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
-appId: com.zeyluna.app
+appId: com.rakazo.app
 ---
 - runFlow: launch-app.yaml
 - runFlow:
     when:
-      visible: "Sign up for Zeyluna AI"
+      visible: "Sign up for Rakazo"
     commands:
       - tapOn: "Sign in"
 - extendedWaitUntil:
-    visible: "Sign in to Zeyluna AI"
+    visible: "Sign in to Rakazo"
     timeout: 15000
 - tapOn: "Email"
-- inputText: ${ZEYLUNA_ACTIVE_EMAIL}
+- inputText: ${RAKAZO_ACTIVE_EMAIL}
 - tapOn: "Password"
-- inputText: ${ZEYLUNA_SCREENSHOT_PASSWORD}
+- inputText: ${RAKAZO_SCREENSHOT_PASSWORD}
 # hideKeyboard fails on newer simulators; tapping the title dismisses the keyboard everywhere.
-- tapOn: "Sign in to Zeyluna AI"
+- tapOn: "Sign in to Rakazo"
 - tapOn: "Sign in"
 - tapOn:
     text: "Not Now"

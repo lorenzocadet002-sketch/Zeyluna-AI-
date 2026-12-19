@@ -1,4 +1,4 @@
-import type { MessageBlock } from "@zeyluna/contracts";
+import type { MessageBlock } from "@rakazo/contracts";
 
 // Served by the dev server, so product cards show real photos without reaching the web.
 // Cards load only https photos; the spec serves this host from the gallery's own files.
@@ -54,6 +54,7 @@ export const productCards: MessageBlock = {
       images: [productPhoto("thermos-1")],
       href: "https://campco.example.test/thermos",
       store: "Camp Co",
+      orderHref: "https://campco.example.test/orders/1042",
     },
     {
       title: "Ceramic lined tumbler 20 oz",

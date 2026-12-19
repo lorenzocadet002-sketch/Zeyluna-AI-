@@ -6,7 +6,7 @@ import type {
   RoutineEventWhere,
   RoutineWatch,
   RoutineWatchInput,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import {
   McpRoutineEventSchema,
   RESTOCK_VARIANT_MAX,
@@ -15,15 +15,16 @@ import {
   ROUTINE_WATCH_DEFAULT_MINUTES,
   RoutineWatchSchema,
   routineEventTriggers,
-} from "@zeyluna/contracts";
-import type { RoutineDraft } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import type { RoutineDraft } from "@rakazo/core";
 import {
   draftFromRoutine,
   emptyRoutineDraft,
   routineEventTriggered,
   routineNeedsOneShotArm,
-} from "@zeyluna/core";
-import { buildRoutineEventFilters } from "@zeyluna/core/routine-presets";
+  wallClock,
+} from "@rakazo/core";
+import { buildRoutineEventFilters } from "@rakazo/core/routine-presets";
 import { modelOptionKey } from "../models/model-catalog";
 
 /** Core's `ROUTINE_DEFAULT_NAME` and `ROUTINE_DEFAULT_PROMPT`, translated. */
@@ -31,13 +32,8 @@ export function routineDefaults(): { name: string; prompt: string } {
   return { name: t`Routine`, prompt: t`Check in.` };
 }
 
-function toDatetimeLocalValue(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function defaultArmRunAtLocal(): string {
-  return toDatetimeLocalValue(new Date(Date.now() + 60 * 60 * 1000));
+function defaultArmRunAtLocal(timezone: string): string {
+  return wallClock(new Date(Date.now() + 60 * 60 * 1000), timezone).slice(0, 16);
 }
 
 export { routineNeedsOneShotArm };
@@ -283,7 +279,9 @@ export function draftStateFromRoutine(routine: Routine): RoutineDraftState {
     eventContains: {},
     savedEventFilters: routine.eventFilters,
     eventWhere: {},
-    runAtLocal: routineNeedsOneShotArm(routine, routine.crons) ? defaultArmRunAtLocal() : "",
+    runAtLocal: routineNeedsOneShotArm(routine, routine.crons)
+      ? defaultArmRunAtLocal(routine.timezone)
+      : "",
     modelKey:
       routine.modelProvider && routine.modelId
         ? modelOptionKey(routine.modelProvider, routine.modelId)

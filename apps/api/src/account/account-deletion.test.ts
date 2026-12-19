@@ -1,7 +1,7 @@
-import type * as Adapters from "@zeyluna/adapters";
-import { destroyBot } from "@zeyluna/adapters";
-import { deferred } from "@zeyluna/core/test-async";
-import type * as Db from "@zeyluna/db";
+import type * as Adapters from "@rakazo/adapters";
+import { destroyBot } from "@rakazo/adapters";
+import { deferred } from "@rakazo/core/test-async";
+import type * as Db from "@rakazo/db";
 import {
   claimOrganizationForDeletion,
   claimSpacesLeavingWithAccount,
@@ -9,16 +9,16 @@ import {
   recordAuditEvent,
   releaseOrganizationDeletionClaim,
   setOrganizationDeletionLease,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteAccountContent, deleteOrganization } from "./account-deletion.js";
 
-vi.mock("@zeyluna/adapters", async (importOriginal) => ({
+vi.mock("@rakazo/adapters", async (importOriginal) => ({
   ...(await importOriginal<typeof Adapters>()),
   destroyBot: vi.fn(),
 }));
 
-vi.mock("@zeyluna/db", async (importOriginal) => ({
+vi.mock("@rakazo/db", async (importOriginal) => ({
   ...(await importOriginal<typeof Db>()),
   assertOrganizationOwner: vi.fn(async () => undefined),
   claimOrganizationForDeletion: vi.fn(),
@@ -190,6 +190,7 @@ describe("deleteAccountContent private rows", () => {
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma)),
     bot: model(),
     botDeletion: model(),
+    user: { updateMany: async () => ({ count: 1 }) },
     computer: model(),
     meetingCalendarConnection: { findFirst: vi.fn(async () => null) },
     page: model(),

@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { BrowserWindow } from "electron";
 import { dialog } from "electron";
 import { t } from "../i18n.js";
@@ -20,12 +19,22 @@ export function installRendererRecovery(win: BrowserWindow, isQuitting: () => bo
     prompting = true;
     try {
       // macOS hides closed windows; wait until one is shown again before asking.
-      if (!win.isVisible()) await new Promise<void>((resolve) => win.once("show", () => resolve()));
+      if (!win.isVisible()) {
+        await new Promise<void>((resolve) => {
+          const done = () => {
+            win.removeListener("show", done);
+            win.removeListener("closed", done);
+            resolve();
+          };
+          win.once("show", done);
+          win.once("closed", done);
+        });
+      }
       if (stopped()) return;
       // A native window-modal dialog works even with no living renderer.
       const { response } = await dialog.showMessageBox(win, {
         type: "error",
-        message: t("Zeyluna AI stopped unexpectedly."),
+        message: t("Rakazo stopped unexpectedly."),
         buttons: [t("Reload")],
         defaultId: 0,
         cancelId: 0,

@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { WorkspacePathError } from "./computer-support.js";
@@ -6,25 +5,25 @@ import { isAllowedDesktopPath, normalizeDesktopWorkspacePath } from "./desktop-s
 
 describe("desktop sandbox path rules", () => {
   it("compares Windows roots case-insensitively without accepting siblings or other drives", () => {
-    const roots = ["C:\\Users\\Owner\\Zeyluna AI\\bot"];
+    const roots = ["C:\\Users\\Owner\\Rakazo\\bot"];
 
     expect(
-      isAllowedDesktopPath("c:\\users\\owner\\zeyluna\\BOT\\notes.txt", roots, path.win32),
+      isAllowedDesktopPath("c:\\users\\owner\\rakazo\\BOT\\notes.txt", roots, path.win32),
     ).toBe(true);
     expect(
-      isAllowedDesktopPath("C:\\Users\\Owner\\Zeyluna AI\\bot-other\\notes.txt", roots, path.win32),
+      isAllowedDesktopPath("C:\\Users\\Owner\\Rakazo\\bot-other\\notes.txt", roots, path.win32),
     ).toBe(false);
     expect(isAllowedDesktopPath("D:\\notes.txt", roots, path.win32)).toBe(false);
   });
 
   it("handles explicitly allowed UNC roots without accepting sibling shares", () => {
-    const roots = ["\\\\server\\share\\zeyluna\\bot"];
+    const roots = ["\\\\server\\share\\rakazo\\bot"];
 
     expect(
-      isAllowedDesktopPath("\\\\SERVER\\share\\zeyluna\\BOT\\notes.txt", roots, path.win32),
+      isAllowedDesktopPath("\\\\SERVER\\share\\rakazo\\BOT\\notes.txt", roots, path.win32),
     ).toBe(true);
     expect(
-      isAllowedDesktopPath("\\\\server\\share-other\\zeyluna\\bot\\notes.txt", roots, path.win32),
+      isAllowedDesktopPath("\\\\server\\share-other\\rakazo\\bot\\notes.txt", roots, path.win32),
     ).toBe(false);
   });
 

@@ -38,7 +38,7 @@ const processes: string[] = JSON.parse(
 // The model catalog is built once per process from the model env vars, so files that stub them
 // stay isolated too. Database runs give every file its own database, so they never share.
 const mutatesSharedState =
-  /vi\.(mock|doMock|resetModules)\(|globalThis\.\w+ *=[^=]|(globalThis|global|window)\[[^\]]+\] *=[^=]|process\.env(\.\w+|\[[^\]]+\]) *=[^=]|delete process\.env|defineProperty\((globalThis|global|window|document|navigator|process)|process\.chdir|@vitest-environment|\.prototype\.\w+ *=[^=]|stubEnv\(\s*["'`](ZEYLUNA_LOCAL_|ZEYLUNA_OPENAI_COMPATIBLE|PI_)|@hono\/node-server/;
+  /vi\.(mock|doMock|resetModules)\(|globalThis\.\w+ *=[^=]|(globalThis|global|window)\[[^\]]+\] *=[^=]|process\.env(\.\w+|\[[^\]]+\]) *=[^=]|delete process\.env|defineProperty\((globalThis|global|window|document|navigator|process)|process\.chdir|@vitest-environment|\.prototype\.\w+ *=[^=]|stubEnv\(\s*["'`](RAKAZO_LOCAL_|RAKAZO_OPENAI_COMPATIBLE|PI_)|@hono\/node-server/;
 // Opt-in database, canary, live-E2E, and backup suites skip every test unless their env flag is
 // set. Excluding them up front avoids transforming and importing 250+ heavy suites during offline
 // unit runs.
@@ -68,6 +68,12 @@ export default defineConfig({
   plugins: [lingui({ configPath: path.join(root, "lingui.config.ts") })],
   resolve: {
     alias: [
+      {
+        // Importing Electron under Node can download its binary in every worker.
+        // Tests that exercise native APIs supply their own vi.mock("electron").
+        find: /^electron$/,
+        replacement: path.join(root, "apps/desktop/src/electron-test-stub.ts"),
+      },
       {
         // The published dist keeps JSX inside .js files, which vite cannot parse;
         // tests load the package's shipped TypeScript source instead.

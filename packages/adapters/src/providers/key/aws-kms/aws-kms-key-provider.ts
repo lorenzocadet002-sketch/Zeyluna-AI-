@@ -1,5 +1,5 @@
 import type * as KmsSdk from "@aws-sdk/client-kms";
-import type { KeyProvider, KeyWrapContext, WrappedDataKey } from "@zeyluna/adapter-kit";
+import type { KeyProvider, KeyWrapContext, WrappedDataKey } from "@rakazo/adapter-kit";
 
 export type AwsKmsKeyProviderConfig = {
   /** Key ARN, not an alias, which can be repointed without stored keys noticing. */
@@ -42,6 +42,7 @@ export function awsKmsConfigFromEnv(env: NodeJS.ProcessEnv = process.env): AwsKm
  * and every unwrap is recorded in CloudTrail.
  */
 export class AwsKmsKeyProvider implements KeyProvider {
+  readonly wrapTimeoutMs = KMS_CALL_DEADLINE_MS;
   private readonly masterKeyId: string;
   private readonly region: string;
   private kms?: Promise<{ sdk: typeof KmsSdk; client: KmsSdk.KMSClient }>;
@@ -154,8 +155,8 @@ export class AwsKmsKeyProvider implements KeyProvider {
 
 function encryptionContext(context: KeyWrapContext): Record<string, string> {
   return {
-    "zeyluna:purpose": "space-key/v1",
-    "zeyluna:space": context.spaceId,
-    "zeyluna:version": String(context.version),
+    "rakazo:purpose": "space-key/v1",
+    "rakazo:space": context.spaceId,
+    "rakazo:version": String(context.version),
   };
 }

@@ -7,9 +7,9 @@ import type {
   ProcessEvent,
   SandboxProvider,
   WorkspaceDirectoryRequest,
-} from "@zeyluna/adapter-kit";
-import { SandboxFileTooLargeError } from "@zeyluna/adapter-kit";
-import { boundedSandboxCommandTimeoutMs } from "@zeyluna/core/node/sandbox-command";
+} from "@rakazo/adapter-kit";
+import { SandboxFileTooLargeError } from "@rakazo/adapter-kit";
+import { boundedSandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
 import { describeDesktopSandbox } from "../../providers/computer/desktop/desktop-sandbox.js";
 import { shouldSkipPortableWorkspaceFile } from "../../storage/workspace-save-policy.js";
 import type {

@@ -1,7 +1,6 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { signInProviders } from "@zeyluna/contracts";
+import { signInProviders } from "@rakazo/contracts";
 import {
   authCapabilities,
   authFlow,
@@ -10,8 +9,8 @@ import {
   MAX_PASSWORD_LENGTH,
   PASSWORD_RULES,
   suggestEmailCorrection,
-} from "@zeyluna/core";
-import { fetchFresh } from "@zeyluna/core/query";
+} from "@rakazo/core";
+import { fetchFresh } from "@rakazo/core/query";
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import {
   useCallback,
@@ -390,15 +389,15 @@ export default function SignIn() {
                   {resetSent || codeStep
                     ? t`Check your email`
                     : chooser
-                      ? t`Welcome to Zeyluna AI`
+                      ? t`Welcome to Rakazo`
                       : presented && mode === "in"
                         ? t`Welcome back`
                         : presented && mode === "up"
                           ? t`Create your account`
                           : mode === "in"
-                            ? t`Sign in to Zeyluna AI`
+                            ? t`Sign in to Rakazo`
                             : mode === "up"
-                              ? t`Sign up for Zeyluna AI`
+                              ? t`Sign up for Rakazo`
                               : t`Reset your password`}
                 </Text>
                 {chooser ? (

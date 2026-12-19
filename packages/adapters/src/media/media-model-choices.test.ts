@@ -1,6 +1,6 @@
-import type * as Db from "@zeyluna/db";
-import type { ModelRoleTarget, PrismaClient } from "@zeyluna/db";
-import { updateModelRole } from "@zeyluna/db";
+import type * as Db from "@rakazo/db";
+import type { ModelRoleTarget, PrismaClient } from "@rakazo/db";
+import { updateModelRole } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
 import { clearOpenRouterMediaModelsForTest } from "../providers/media/openrouter/openrouter-media-models.js";
 import {
@@ -9,7 +9,7 @@ import {
   setMediaModel,
 } from "./media-model-choices.js";
 
-vi.mock("@zeyluna/db", async (importOriginal) => ({
+vi.mock("@rakazo/db", async (importOriginal) => ({
   ...(await importOriginal<typeof Db>()),
   updateModelRole: vi.fn(),
 }));
@@ -94,5 +94,82 @@ describe("media model choices", () => {
       vi.unstubAllGlobals();
       clearOpenRouterMediaModelsForTest();
     }
+  });
+
+  it("clears a media model so mediaModelsView shows no selected override", async () => {
+    const stored = new Map<
+      string,
+      Array<{
+        role: string;
+        position: number;
+        provider: string;
+        modelId: string;
+        credentialId: string | null;
+        thinkingLevel: null;
+      }>
+    >();
+    vi.mocked(updateModelRole).mockImplementationOnce(async (_db, _target, role, patch) => {
+      stored.set(
+        role,
+        patch.primary
+          ? [
+              {
+                role,
+                position: 0,
+                provider: patch.primary.provider,
+                modelId: patch.primary.modelId,
+                credentialId: patch.primary.credentialId ?? null,
+                thinkingLevel: null,
+              },
+            ]
+          : [],
+      );
+      return { primary: patch.primary ?? null, backups: [] };
+    });
+    const db = {
+      userModelCredential: {
+        findMany: vi.fn().mockResolvedValue([{ id: "key", label: "Work", provider: "openai" }]),
+      },
+      userModelRoleChoice: {
+        findMany: vi.fn(
+          async ({ where }: { where: { role: string } }) => stored.get(where.role) ?? [],
+        ),
+      },
+    } as unknown as PrismaClient;
+    await setMediaModel(db, target, "image", null);
+    const view = await mediaModelsView(db, target);
+    expect(view.image.selected).toBeNull();
+    expect(view.image.usesMainModel).toBeUndefined();
+  });
+
+  it("defaults image model to main model when the main model is on ChatGPT subscription", async () => {
+    const db = {
+      userModelCredential: {
+        findMany: vi.fn().mockResolvedValue([
+          { id: "openrouter", label: "OpenRouter", provider: "openrouter" },
+          { id: "codex", label: "ChatGPT subscription", provider: "openai-codex" },
+        ]),
+      },
+      userModelRoleChoice: {
+        findMany: vi.fn(async ({ where }: { where: { role: string } }) =>
+          where.role === "main"
+            ? [
+                {
+                  role: "main",
+                  position: 0,
+                  provider: "openai-codex",
+                  credentialId: "codex",
+                  modelId: "gpt-6.3-astra",
+                  thinkingLevel: null,
+                },
+              ]
+            : [],
+        ),
+      },
+    } as unknown as PrismaClient;
+    const view = await mediaModelsView(db, target);
+    expect(view.image.selected).toBeNull();
+    expect(view.image.usesMainModel).toBe(true);
+    expect(view.image.options.some((o) => o.provider === "openai-codex")).toBe(true);
   });
 });

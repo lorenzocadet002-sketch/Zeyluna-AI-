@@ -1,16 +1,15 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { t } from "@lingui/core/macro";
-import { bestEffort } from "@zeyluna/logging/best-effort";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import * as SecureStore from "expo-secure-store";
 import { Alert } from "react-native";
 import { currentApiBase } from "../api/api";
 import { usesCustomApiBase } from "../api/endpoint";
 import { openExternalUrl } from "../platform/open-url";
 
-const ASKED_KEY = "zeyluna.self-hosted-support-asked";
+const ASKED_KEY = "rakazo.self-hosted-support-asked";
 // Redirects on the website, so the payment pages can change without an app release.
-const SUPPORTER_URL = "https://zeyluna.com/supporter";
-const PRIORITY_SUPPORT_URL = "https://zeyluna.com/priority-support";
+const SUPPORTER_URL = "https://rakazo.com/supporter";
+const PRIORITY_SUPPORT_URL = "https://rakazo.com/priority-support";
 
 let asked = false;
 
@@ -20,8 +19,8 @@ export function selfHosted(): boolean {
 
 export function showSelfHostedSupport(): void {
   Alert.alert(
-    t`Support Zeyluna AI`,
-    t`Zeyluna AI is free to self-host. If you'd like to support it, subscribers can email support@zeyluna.com for help.`,
+    t`Support Rakazo`,
+    t`Rakazo is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help.`,
     [
       { text: t`Support for $25 / month`, onPress: () => void openExternalUrl(SUPPORTER_URL) },
       {

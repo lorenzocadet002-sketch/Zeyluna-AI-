@@ -1,10 +1,10 @@
-import type { RealtimeFanout } from "@zeyluna/adapter-kit";
-import { DATABASE_KEEPALIVE } from "@zeyluna/db";
-import { bestEffort } from "@zeyluna/logging";
+import type { RealtimeFanout } from "@rakazo/adapter-kit";
+import { DATABASE_KEEPALIVE } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import type { Notification } from "pg";
 import { Client } from "pg";
 
-const POSTGRES_CHANNEL = "zeyluna_events";
+const POSTGRES_CHANNEL = "rakazo_events";
 const MAX_NOTIFY_PAYLOAD_BYTES = 7_900;
 
 type Subscriber = (payload: string) => void;
@@ -30,6 +30,7 @@ export interface PostgresRealtimeOptions {
 }
 
 export class PostgresRealtimeFanout implements RealtimeFanout {
+  private readonly connectionListeners = new Set<(connected: boolean) => void>();
   private readonly subscribers = new Map<string, Set<Subscriber>>();
   private readonly clientFactory: () => RealtimeListenerClient;
   private readonly reconnectBaseMs: number;
@@ -48,7 +49,7 @@ export class PostgresRealtimeFanout implements RealtimeFanout {
       (() =>
         new Client({
           connectionString: options.connectionString,
-          application_name: "zeyluna-realtime",
+          application_name: "rakazo-realtime",
           connectionTimeoutMillis: 5_000,
           // An idle listener never writes, so without probes a failover leaves it deaf.
           ...DATABASE_KEEPALIVE,
@@ -92,9 +93,18 @@ export class PostgresRealtimeFanout implements RealtimeFanout {
     };
   }
 
+  /** Reports current and subsequent listener availability for transient events. */
+  watchConnection(listener: (connected: boolean) => void) {
+    this.connectionListeners.add(listener);
+    listener(Boolean(this.client));
+    return () => this.connectionListeners.delete(listener);
+  }
+
   async close(): Promise<void> {
     if (this.closed) return;
     this.closed = true;
+    for (const listener of this.connectionListeners) listener(false);
+    this.connectionListeners.clear();
     this.subscribers.clear();
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     this.reconnectTimer = undefined;
@@ -134,6 +144,7 @@ export class PostgresRealtimeFanout implements RealtimeFanout {
       this.connectingClient = undefined;
       this.client = candidate;
       this.reconnectAttempt = 0;
+      for (const listener of this.connectionListeners) listener(true);
       this.notifySubscribersToCatchUp();
     } catch (error) {
       if (this.connectingClient === candidate) this.connectingClient = undefined;
@@ -173,8 +184,10 @@ export class PostgresRealtimeFanout implements RealtimeFanout {
 
   private handleDisconnect(candidate: RealtimeListenerClient): void {
     if (candidate === this.connectingClient) this.connectingClient = undefined;
-    else if (candidate === this.client) this.client = undefined;
-    else return;
+    else if (candidate === this.client) {
+      this.client = undefined;
+      for (const listener of this.connectionListeners) listener(false);
+    } else return;
     void this.disposeClient(candidate);
     this.scheduleReconnect();
   }

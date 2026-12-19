@@ -38,7 +38,7 @@ describe("signed-out responses", () => {
 
 describe("unavailable space", () => {
   function browser(selected: string, spaces: string[] | null) {
-    const items = new Map([["zeyluna:space-id", selected]]);
+    const items = new Map([["rakazo:space-id", selected]]);
     const reload = vi.fn();
     vi.stubGlobal("window", {
       localStorage: {
@@ -51,7 +51,7 @@ describe("unavailable space", () => {
     const fetch = vi.fn(async (_request: Request, init?: RequestInit) => {
       if (!spaces)
         return Response.json({ json: { code: "UNAUTHORIZED", status: 401 } }, { status: 401 });
-      expect(new Headers(init?.headers).has("x-zeyluna-space-id")).toBe(false);
+      expect(new Headers(init?.headers).has("x-rakazo-space-id")).toBe(false);
       return Response.json({
         json: {
           activeOrganizationId: "personal",
@@ -93,32 +93,41 @@ describe("unavailable space", () => {
 
   it("drops a space the user is no longer in and reloads", async () => {
     const { items, reload } = browser("space-gone", ["home"]);
-    items.set("zeyluna:org-spaces", JSON.stringify({ work: "work-home" }));
+    items.set("rakazo:org-spaces", JSON.stringify({ work: "work-home" }));
     await leaveUnavailableSpace("space-gone");
-    expect(items.has("zeyluna:space-id")).toBe(false);
-    expect(items.get("zeyluna:org-spaces")).toBe(JSON.stringify({ work: "work-home" }));
+    expect(items.has("rakazo:space-id")).toBe(false);
+    expect(items.get("rakazo:org-spaces")).toBe(JSON.stringify({ work: "work-home" }));
     expect(reload).toHaveBeenCalledOnce();
   });
 
-  it("recovers from a 401 on the shell's space-bound client", async () => {
-    const { items, reload } = browser("space-gone", ["home"]);
-    const fetch = vi.mocked(globalThis.fetch);
-    const list = fetch.getMockImplementation()!;
-    fetch.mockImplementation(async (request, init) =>
-      new Headers(init?.headers).get("x-zeyluna-space-id") === "space-gone"
-        ? Response.json({ json: { code: "UNAUTHORIZED", status: 401 } }, { status: 401 })
-        : list(request, init),
-    );
-    await expect(createSpaceRpc("space-gone").me()).rejects.toMatchObject({ status: 401 });
-    await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
-    expect(items.has("zeyluna:space-id")).toBe(false);
-  });
+  it.each(["selected", "implicit"])(
+    "recovers from a 401 on the shell's %s roster",
+    async (mode) => {
+      const { items, reload } = browser("space-gone", ["home"]);
+      if (mode === "implicit") items.delete("rakazo:space-id");
+      const fetch = vi.mocked(globalThis.fetch);
+      const list = fetch.getMockImplementation()!;
+      fetch.mockImplementation(async (request, init) =>
+        new Headers(init?.headers).get("x-rakazo-space-id") === "space-gone"
+          ? Response.json({ json: { code: "UNAUTHORIZED", status: 401 } }, { status: 401 })
+          : list(request, init),
+      );
+      await expect(
+        createSpaceRpc(mode === "implicit" ? null : "space-gone").spaces.list(
+          {},
+          { context: { spaceId: "space-gone" } },
+        ),
+      ).rejects.toMatchObject({ status: 401 });
+      await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
+      expect(items.has("rakazo:space-id")).toBe(false);
+    },
+  );
 
   it("keeps a space the user still has, and keeps it when signed out", async () => {
     for (const spaces of [["home", "space-a"], null]) {
       const { items, reload } = browser("space-a", spaces);
       await leaveUnavailableSpace("space-a");
-      expect(items.get("zeyluna:space-id")).toBe("space-a");
+      expect(items.get("rakazo:space-id")).toBe("space-a");
       expect(reload).not.toHaveBeenCalled();
     }
   });
@@ -126,14 +135,14 @@ describe("unavailable space", () => {
   it("keeps a space in an organization the user is only a member of", async () => {
     const { items, reload } = browser("team-home", ["home"]);
     await leaveUnavailableSpace("team-home");
-    expect(items.get("zeyluna:space-id")).toBe("team-home");
+    expect(items.get("rakazo:space-id")).toBe("team-home");
     expect(reload).not.toHaveBeenCalled();
   });
 
   it("keeps a space that belongs to another of the user's organizations", async () => {
     const { items, reload } = browser("work-home", ["home"]);
     await leaveUnavailableSpace("work-home");
-    expect(items.get("zeyluna:space-id")).toBe("work-home");
+    expect(items.get("rakazo:space-id")).toBe("work-home");
     expect(reload).not.toHaveBeenCalled();
   });
 });
@@ -177,7 +186,7 @@ describe("space selection storage", () => {
 
   it("treats an already-persisted selection as success when writes fail", () => {
     const localStorage = {
-      getItem: (key: string) => (key === "zeyluna:space-id" ? "space-support" : null),
+      getItem: (key: string) => (key === "rakazo:space-id" ? "space-support" : null),
       setItem: () => {
         throw new Error("quota exceeded");
       },
@@ -197,7 +206,7 @@ describe("space selection storage", () => {
     vi.stubGlobal("localStorage", localStorage);
 
     expect(selectSpace("space-support")).toBe(true);
-    expect(setItem).toHaveBeenCalledWith("zeyluna:space-id", "space-support");
+    expect(setItem).toHaveBeenCalledWith("rakazo:space-id", "space-support");
   });
 });
 
@@ -233,7 +242,7 @@ describe("shell RPC space isolation", () => {
         Response.json({ json: {} }),
       );
       vi.stubGlobal("fetch", fetch);
-      const shellRpc = createSpaceRpc(selectedSpaceId());
+      const shellRpc = createSpaceRpc(selectedSpaceId(), "original-owner");
       await shellRpc.me();
       selected = "space-b";
       // For example, an upload continues after reading a file or awaiting another RPC.
@@ -246,9 +255,14 @@ describe("shell RPC space isolation", () => {
       await rpc.me();
       const headers = fetch.mock.calls.map((call) => {
         const init = call[1];
-        return new Headers(init.headers).get("x-zeyluna-space-id");
+        return new Headers(init.headers).get("x-rakazo-space-id");
       });
       expect(headers).toEqual([originalSpace, originalSpace, "space-b"]);
+      expect(
+        fetch.mock.calls.map(([, init]) =>
+          new Headers(init.headers).get("x-rakazo-expected-user-id"),
+        ),
+      ).toEqual(["original-owner", "original-owner", null]);
     },
   );
 
@@ -268,7 +282,7 @@ describe("shell RPC space isolation", () => {
       await shellRpc.me(undefined, { context: { spaceId: null } });
       await shellRpc.me();
       const headers = fetch.mock.calls.map((call) =>
-        new Headers(call[1].headers).get("x-zeyluna-space-id"),
+        new Headers(call[1].headers).get("x-rakazo-space-id"),
       );
       expect(headers).toEqual(["space-b", null, "space-a"]);
     },
@@ -278,7 +292,7 @@ describe("shell RPC space isolation", () => {
 describe("space-bound clients", () => {
   function stubSelection(selected: string) {
     const localStorage = {
-      getItem: (key: string) => (key === "zeyluna:space-id" ? selected : null),
+      getItem: (key: string) => (key === "rakazo:space-id" ? selected : null),
       setItem: vi.fn(),
       removeItem: vi.fn(),
     };
@@ -291,7 +305,7 @@ describe("space-bound clients", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (request: Request, init?: RequestInit) => {
-        sent.push(new Headers(init?.headers ?? request.headers).get("x-zeyluna-space-id"));
+        sent.push(new Headers(init?.headers ?? request.headers).get("x-rakazo-space-id"));
         return Response.json({ json: null });
       }),
     );

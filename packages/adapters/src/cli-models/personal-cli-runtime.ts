@@ -1,5 +1,4 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
-import type { AgentRuntime } from "@zeyluna/adapter-kit";
+import type { AgentRuntime } from "@rakazo/adapter-kit";
 import {
   CLAUDE_CODE_PROVIDER_ID,
   registerClaudeCodeProvider,
@@ -17,7 +16,7 @@ type PersonalCliRoute = (
 
 /**
  * How each signed-in CLI runs a deployment model: one that only answers as the model inside
- * Zeyluna AI's own loop, or an agent CLI that runs the bot's loop itself over the Agent Client Protocol.
+ * Rakazo's own loop, or an agent CLI that runs the bot's loop itself over the Agent Client Protocol.
  */
 const routes: Record<string, PersonalCliRoute> = {
   [CLAUDE_CODE_PROVIDER_ID]: (modelId, accessCheck) => {

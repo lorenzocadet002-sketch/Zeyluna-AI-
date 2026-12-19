@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import type { Sources, Store } from "../../app.contract.d.ts";
 import { KEPT, Refusal, reply, rpc, serverBase } from "../api/client.ts";
 
@@ -69,7 +68,7 @@ export const calendarSignInSources: Pick<
         state !== pending.state ||
         ["state", "code", "error"].some((key) => params.getAll(key).length > 1)
       ) {
-        throw new Refusal("Start calendar sign-in again in Zeyluna AI.");
+        throw new Refusal("Start calendar sign-in again in Rakazo.");
       }
       store.forget(KEPT.calendarSignIn);
       ({ botId, space } = pending);

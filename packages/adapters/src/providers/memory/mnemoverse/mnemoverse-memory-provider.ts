@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { createHash } from "node:crypto";
 import type {
   AdapterContext,
@@ -10,8 +9,8 @@ import type {
   SemanticMemoryResponse,
   SemanticMemoryResult,
   SemanticMemorySaveRequest,
-} from "@zeyluna/adapter-kit";
-import { getLogger } from "@zeyluna/logging";
+} from "@rakazo/adapter-kit";
+import { getLogger } from "@rakazo/logging";
 import type { MnemoverseConnectionConfig } from "./mnemoverse-client.js";
 import {
   boundedLimit,
@@ -66,11 +65,11 @@ function domainName(prefix: string, id: string): string {
 }
 
 function isolatedDomain(botId: string): string {
-  return domainName("zeyluna:bot:", botId);
+  return domainName("rakazo:bot:", botId);
 }
 
 function sharedDomain(spaceId: string): string {
-  return domainName("zeyluna:space:", spaceId);
+  return domainName("rakazo:space:", spaceId);
 }
 
 /** Where a save goes: the Space's own domain when shared, the bot's otherwise. */
@@ -155,7 +154,7 @@ export class MnemoverseMemoryProvider implements SemanticMemoryProvider {
     request: SemanticMemorySaveRequest,
     context: AdapterContext,
   ): Promise<SemanticMemoryResponse> {
-    // Compaction summaries stay in Zeyluna AI; Mnemoverse holds durable facts only.
+    // Compaction summaries stay in Rakazo; Mnemoverse holds durable facts only.
     if (request.source.kind === "history") return { ok: true, value: undefined };
     return writeMnemoverse(
       this.connection,

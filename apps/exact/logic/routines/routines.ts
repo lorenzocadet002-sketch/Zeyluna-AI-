@@ -1,6 +1,6 @@
-import type { Routine, RoutineWatch, RpcInput, ThinkingLevel } from "@zeyluna/contracts";
-import { parseModelOptionKey } from "@zeyluna/core/model-providers";
-import type { CronPresetInput, CronUnit } from "@zeyluna/core/routine-presets";
+import type { Routine, RoutineWatch, RpcInput, ThinkingLevel } from "@rakazo/contracts";
+import { parseModelOptionKey } from "@rakazo/core/model-providers";
+import type { CronPresetInput, CronUnit } from "@rakazo/core/routine-presets";
 import {
   CRON_FREQ_LABELS,
   CRON_FREQS,
@@ -25,7 +25,7 @@ import {
   routineWatchNarrowable,
   wallClock,
   zonedDateTime,
-} from "@zeyluna/core/routine-presets";
+} from "@rakazo/core/routine-presets";
 import type { Result, Sources } from "../../app.contract.d.ts";
 import { Refusal, reply, rpc } from "../api/client.ts";
 import { openedRoutines, routineEdit, routineRow } from "./routine-edit.ts";

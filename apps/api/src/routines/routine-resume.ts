@@ -1,14 +1,14 @@
-import type { JobPublisher } from "@zeyluna/adapter-kit";
-import { routineWakeupJob } from "@zeyluna/adapter-kit";
-import { firstWatchCheck } from "@zeyluna/adapters";
-import type { Actor } from "@zeyluna/contracts";
-import { isOneShotRoutineCrons, nextCronDateAcross } from "@zeyluna/core";
-import type { PrismaClient, ThreadEvents } from "@zeyluna/db";
+import type { JobPublisher } from "@rakazo/adapter-kit";
+import { routineWakeupJob } from "@rakazo/adapter-kit";
+import { firstWatchCheck } from "@rakazo/adapters";
+import type { Actor } from "@rakazo/contracts";
+import { isOneShotRoutineCrons, nextCronDateAcross } from "@rakazo/core";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   assertCanChangeLockedBot,
   restoreBotUnderComputerQuota,
   withTransactionRetry,
-} from "@zeyluna/db";
+} from "@rakazo/db";
 
 interface ResumeDeps {
   prisma: PrismaClient;

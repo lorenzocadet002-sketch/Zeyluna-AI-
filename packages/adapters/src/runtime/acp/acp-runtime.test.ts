@@ -1,4 +1,3 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,8 +8,8 @@ import type {
   AgentRuntime,
   AgentRuntimeEvent,
   ConnectorTool,
-} from "@zeyluna/adapter-kit";
-import { ConnectionSetupError } from "@zeyluna/contracts";
+} from "@rakazo/adapter-kit";
+import { ConnectionSetupError } from "@rakazo/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   approvalPausedToolResult,
@@ -121,7 +120,7 @@ function promptText(index = -1) {
 const allowed = async () => undefined;
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "zeyluna-acp-test-"));
+  dir = mkdtempSync(join(tmpdir(), "rakazo-acp-test-"));
   recordFile = join(dir, "record.jsonl");
 });
 
@@ -131,7 +130,7 @@ afterEach(() => {
 });
 
 describe("acpAgentRuntime", () => {
-  it("runs a Zeyluna AI tool the agent calls and streams its reply", async () => {
+  it("runs a Rakazo tool the agent calls and streams its reply", async () => {
     const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
     const input = request({ prompt: "What is the weather?" });
 
@@ -170,9 +169,9 @@ describe("acpAgentRuntime", () => {
     expect(recorded().find((event) => event.type === "unauthenticated")?.status).toBe(401);
   });
 
-  it("gives the agent Zeyluna AI's instructions and only the allowlisted environment", async () => {
+  it("gives the agent Rakazo's instructions and only the allowlisted environment", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "sk-fake-openrouter-key");
-    vi.stubEnv("DATABASE_URL", "postgres://user:fake-password@db.example.invalid/zeyluna");
+    vi.stubEnv("DATABASE_URL", "postgres://user:fake-password@db.example.invalid/rakazo");
     const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
 
     await collect(runtime, request());
@@ -181,7 +180,7 @@ describe("acpAgentRuntime", () => {
       argv: string[];
       env: Record<string, string>;
     };
-    expect(start.argv.slice(1)).toEqual(["You are Pip.", "zeyluna"]);
+    expect(start.argv.slice(1)).toEqual(["You are Pip.", "rakazo"]);
     expect(start.env.PATH).toBe(process.env.PATH);
     expect(start.env.OPENROUTER_API_KEY).toBeUndefined();
     expect(start.env.DATABASE_URL).toBeUndefined();
@@ -218,6 +217,67 @@ describe("acpAgentRuntime", () => {
 
     expect(error?.message).toContain('no model "fake/missing"');
     expect(requests("session/prompt")).toHaveLength(0);
+    expect(requests("session/delete")).toHaveLength(1);
+  });
+
+  it("keeps a resumed chat when model selection fails before the prompt", async () => {
+    const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
+    const threadId = `thread-${randomUUID()}`;
+    await collect(runtime, request({ threadId }));
+    const { error } = await collect(
+      runtime,
+      request({ threadId, model: { provider: "fake-agent", id: "fake/missing" } }),
+    );
+    expect(error?.message).toContain('no model "fake/missing"');
+
+    await collect(runtime, request({ threadId }));
+    expect(requests("session/delete")).toHaveLength(0);
+    expect(requests("session/resume")).toHaveLength(2);
+    expect(requests("session/new")).toHaveLength(1);
+  });
+
+  it("rebuilds the chat after cancellation before the first session update", async () => {
+    const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
+    const input = request({ prompt: "unheard" });
+    const stopped = collect(runtime, input);
+    await vi.waitFor(() => expect(requests("session/prompt")).toHaveLength(1));
+    await runtime.abort(input.runId);
+    expect((await stopped).error).toBeUndefined();
+
+    await collect(runtime, request({ threadId: input.threadId }));
+    expect(requests("session/delete")).toHaveLength(1);
+    expect(requests("session/new")).toHaveLength(2);
+    expect(requests("session/resume")).toHaveLength(0);
+  });
+
+  it("continues the chat after cancellation once the CLI acknowledged the prompt", async () => {
+    const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
+    const executeTool = vi.fn(async () => ({ ok: true }));
+    const input = request({ prompt: "note", executeTool });
+    const stopped = collect(runtime, input);
+    await vi.waitFor(() => expect(executeTool).toHaveBeenCalled());
+    await runtime.abort(input.runId);
+    expect((await stopped).error).toBeUndefined();
+
+    await collect(runtime, request({ threadId: input.threadId }));
+    expect(requests("session/delete")).toHaveLength(0);
+    expect(requests("session/resume")).toHaveLength(1);
+  });
+
+  it("drops a failed session without switching models after streaming begins", async () => {
+    const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
+    const input = request({
+      prompt: "partial",
+      fallbackModels: [{ provider: "openrouter", id: "some/backup" }],
+      resolveFallbackModel: async (provider, id) => ({ provider, id }),
+    });
+    const { events, error } = await collect(runtime, input);
+    expect(events).toContainEqual({ type: "thinking", active: true });
+    expect(error?.message).toContain("Stream interrupted");
+
+    await collect(runtime, request({ threadId: input.threadId }));
+    expect(requests("session/delete")).toHaveLength(1);
+    expect(requests("session/new")).toHaveLength(2);
   });
 
   it("starts a new session with the chat so far, and continues it with only what is new", async () => {
@@ -469,7 +529,7 @@ describe("acpAgentRuntime", () => {
       request({ threadId, prompt: "Send a note", executeTool }),
     );
     const pausedArgs = executeTool.mock.calls[0]?.[1];
-    // The prompt Zeyluna AI builds for a run resumed after the person approved the request.
+    // The prompt Rakazo builds for a run resumed after the person approved the request.
     const continuation = buildApprovalContinuation(
       [{ kind: "send_note", request: pausedArgs }],
       (args) => JSON.stringify(args),
@@ -513,7 +573,7 @@ describe("acpAgentRuntime", () => {
     expect(error?.message).toContain("tried to use its own tools (bash)");
   });
 
-  it("approves permission requests for Zeyluna AI's own MCP tools", async () => {
+  it("approves permission requests for Rakazo's own MCP tools", async () => {
     const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
 
     const { text, error } = await collect(runtime, request({ prompt: "own-permission" }));
@@ -647,7 +707,7 @@ describe("acpAgentRuntime", () => {
     await collect(runtime, request({ threadId }));
     await collect(runtime, request({ threadId, prompt: "again" }));
 
-    const meta = { fake: { instructions: "You are Pip.", toolServer: "zeyluna" } };
+    const meta = { fake: { instructions: "You are Pip.", toolServer: "rakazo" } };
     expect(requests("session/new")[0]?.params).toMatchObject({ _meta: meta });
     expect(requests("session/resume")[0]?.params).toMatchObject({ _meta: meta });
   });
@@ -681,13 +741,9 @@ describe("acpAgentRuntime", () => {
   });
 
   it("says when the agent CLI is not installed", async () => {
-    const runtime = acpAgentRuntime(
-      fallback,
-      descriptor({ command: "zeyluna-no-such-agent-cli" }),
-      {
-        accessCheck: allowed,
-      },
-    );
+    const runtime = acpAgentRuntime(fallback, descriptor({ command: "rakazo-no-such-agent-cli" }), {
+      accessCheck: allowed,
+    });
 
     const { error } = await collect(runtime, request());
 
@@ -1021,7 +1077,7 @@ describe("probeAcpAgent", () => {
     await expect(
       probeAcpAgent(
         descriptor({
-          command: "zeyluna-definitely-not-installed-cli-binary",
+          command: "rakazo-definitely-not-installed-cli-binary",
           notInstalled: "Install Fake CLI first.",
         }),
       ),
@@ -1038,5 +1094,69 @@ describe("probeAcpAgent", () => {
 
     expect(err).toBeInstanceOf(ConnectionSetupError);
     expect((err as Error).message).toContain("Run `fake-cli login` first.");
+  });
+
+  it("collects per-model thought_level options when the CLI advertises them", async () => {
+    const result = await probeAcpAgent(
+      descriptor({
+        sessionMeta: () => ({ fake: { thinkingLevels: true } }),
+      }),
+    );
+
+    expect(result).toEqual({
+      models: [
+        {
+          id: "fake/default",
+          label: "Default",
+          thinkingLevels: ["low", "medium", "high", "xhigh"],
+        },
+        { id: "fake/large", label: "Large", thinkingLevels: ["low", "medium", "high"] },
+        { id: "fake/plain", label: "Plain", thinkingLevels: [] },
+      ],
+      defaultModelId: "fake/default",
+    });
+  });
+
+  it("applies the requested or clamped thought_level option on a turn", async () => {
+    const runtime = acpAgentRuntime(
+      fallback,
+      descriptor({
+        sessionMeta: () => ({ fake: { thinkingLevels: true } }),
+      }),
+      { accessCheck: allowed },
+    );
+
+    // fake/large offers low/medium/high and defaults to high; requesting max clamps to high (no-op).
+    await collect(
+      runtime,
+      request({
+        model: {
+          provider: "fake-agent",
+          id: "fake/large",
+          thinkingLevel: "max",
+        },
+      }),
+    );
+
+    expect(requests("session/set_config_option").map((entry) => entry.params)).toEqual([
+      expect.objectContaining({ configId: "model", value: "fake/large" }),
+    ]);
+
+    // Switching to low sends thought_level after selecting the model.
+    await collect(
+      runtime,
+      request({
+        runId: "run-low",
+        model: {
+          provider: "fake-agent",
+          id: "fake/large",
+          thinkingLevel: "low",
+        },
+      }),
+    );
+    expect(requests("session/set_config_option").at(-1)?.params).toMatchObject({
+      configId: "thought_level",
+      value: "low",
+    });
   });
 });

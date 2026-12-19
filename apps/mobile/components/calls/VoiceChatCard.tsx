@@ -1,7 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import type { VoiceChatGroup } from "@zeyluna/core";
-import { speechFromBlocks, voiceChatDuration, voiceChatSummary } from "@zeyluna/core";
-import { typeScale } from "@zeyluna/ui-tokens";
+import type { CallClock } from "@rakazo/chat-ui/hooks";
+import { useVoiceChatDuration } from "@rakazo/chat-ui/hooks";
+import type { VoiceChatGroup } from "@rakazo/core";
+import { speechFromBlocks, voiceChatSummary } from "@rakazo/core";
+import { typeScale } from "@rakazo/ui-tokens";
 import { Fragment, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { MobileMessage } from "../../lib/api/mobile-types";
@@ -16,11 +18,13 @@ function clock(seconds: number): string {
 /** One call's exchange, collapsed to a card; expanding it shows the transcript. */
 export function VoiceChatCard({
   group,
+  callClock,
   selectedIds = null,
   onToggleSelection,
   onStartSelection,
 }: {
   group: VoiceChatGroup<MobileMessage>;
+  callClock: CallClock;
   /** The messages chosen to copy together; null while not choosing. */
   selectedIds?: ReadonlySet<string> | null;
   onToggleSelection?: (message: MobileMessage) => void;
@@ -35,7 +39,7 @@ export function VoiceChatCard({
   );
   const summary = voiceChatSummary(group);
   const title = t`Voice chat`;
-  const duration = clock(voiceChatDuration(group));
+  const duration = clock(useVoiceChatDuration(group, callClock));
   return (
     <View style={[styles.card, { backgroundColor: native.fill }]}>
       <Pressable

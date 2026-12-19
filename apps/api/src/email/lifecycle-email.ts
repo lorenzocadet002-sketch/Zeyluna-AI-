@@ -1,8 +1,8 @@
-import type { JobPublisher, TransactionalEmail } from "@zeyluna/adapter-kit";
-import { lifecycleEmailJob } from "@zeyluna/adapter-kit";
-import { agentImportEmail, emailLocale, modelCreditEmail } from "@zeyluna/auth";
-import type { LifecycleEmailKind } from "@zeyluna/contracts";
-import type { PrismaClient } from "@zeyluna/db";
+import type { JobPublisher, TransactionalEmail } from "@rakazo/adapter-kit";
+import { lifecycleEmailJob } from "@rakazo/adapter-kit";
+import { agentImportEmail, emailLocale, modelCreditEmail } from "@rakazo/auth";
+import type { LifecycleEmailKind } from "@rakazo/contracts";
+import type { PrismaClient } from "@rakazo/db";
 import { unsubscribeUrl } from "./marketing-email.js";
 
 /** How long after a plan starts the model-credit mail is due. */

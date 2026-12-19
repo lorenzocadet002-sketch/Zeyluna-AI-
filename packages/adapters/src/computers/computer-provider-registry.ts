@@ -1,10 +1,10 @@
-import type { ComputerProviderDescriptor, ComputerProviderField } from "@zeyluna/contracts";
+import type { ComputerProviderDescriptor, ComputerProviderField } from "@rakazo/contracts";
 import {
   ipVersion,
   isCloudMetadataHost,
   isInternalHostname,
   isNonPublicAddress,
-} from "@zeyluna/contracts";
+} from "@rakazo/contracts";
 import type {
   ComputerProviderDefinition,
   SandboxProviderOptions,

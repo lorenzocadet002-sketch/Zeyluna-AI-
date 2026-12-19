@@ -1,15 +1,14 @@
-/* Modified by Zeyluna AI contributors in 2026. Extended and adapted for Zeyluna AI, based on an original component. Original copyright and licence notices are retained; see LICENSE, NOTICE and THIRD-PARTY-NOTICES.md. */
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useTimeout } from "@zeyluna/chat-ui/hooks";
-import type { AgentImportMemoryDestination, AgentImportPlan, Bot, Group } from "@zeyluna/contracts";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
+import type { AgentImportMemoryDestination, AgentImportPlan, Bot, Group } from "@rakazo/contracts";
 import {
   BOT_DESCRIPTION_MAX_LENGTH,
   BOT_INSTRUCTIONS_MAX_LENGTH,
   BOT_NAME_MAX_LENGTH,
   GROK_BOT_EXPORT_PATH,
-} from "@zeyluna/contracts";
-import type { GrokBot, GrokBotGroup, ResolvedGrokBotGroup } from "@zeyluna/core";
+} from "@rakazo/contracts";
+import type { GrokBot, GrokBotGroup, ResolvedGrokBotGroup } from "@rakazo/core";
 import {
   AGENT_IMPORT_NOT_FOUND,
   agentImportSelection,
@@ -21,7 +20,8 @@ import {
   newClientId,
   parseGrokBotBundle,
   resolveGrokBotGroups,
-} from "@zeyluna/core";
+} from "@rakazo/core";
+import { importSkipMessage } from "@rakazo/i18n/import-need";
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
@@ -61,7 +61,7 @@ type BotRow = {
  * reply), review bots, explicit groups, and optional workspace files, then import into this space.
  */
 export default function AgentImportScreen() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const router = useRouter();
   const sideInsets = useSideInsets();
   const tokens = useMobileTokens();
@@ -586,11 +586,7 @@ export default function AgentImportScreen() {
                 <SettingsRow
                   key={`${index}:${entry.path}`}
                   title={entry.path}
-                  detail={
-                    entry.reason === "contains_key"
-                      ? t`Looks like it contains a key`
-                      : t`Not supported in Zeyluna AI`
-                  }
+                  detail={i18n._(importSkipMessage(entry, plan.source))}
                 />
               ))}
             </SettingsGroup>

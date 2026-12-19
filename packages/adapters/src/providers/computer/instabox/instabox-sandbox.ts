@@ -1,9 +1,9 @@
 import { setTimeout as delay } from "node:timers/promises";
-import type { UnreferencedMachine, UnreferencedMachineRecords } from "@zeyluna/adapter-kit";
-import { SandboxRateLimitError, SandboxSizeUnavailableError } from "@zeyluna/adapter-kit";
-import type { ComputerSize } from "@zeyluna/contracts";
-import { COMPUTER_SIZE_SPECS, ComputerSizeSchema } from "@zeyluna/contracts";
-import { withAbort } from "@zeyluna/core";
+import type { UnreferencedMachine, UnreferencedMachineRecords } from "@rakazo/adapter-kit";
+import { SandboxRateLimitError, SandboxSizeUnavailableError } from "@rakazo/adapter-kit";
+import type { ComputerSize } from "@rakazo/contracts";
+import { COMPUTER_SIZE_SPECS, ComputerSizeSchema } from "@rakazo/contracts";
+import { withAbort } from "@rakazo/core";
 import type {
   CommandResult,
   CommandStartOpts,
@@ -156,7 +156,11 @@ export function instaboxSdk(
   machines?: UnreferencedMachineRecords,
 ): RemoteDesktopSdk {
   let loaded: Promise<InstaboxApi> | undefined;
-  const api = () => (loaded ??= load());
+  const api = () =>
+    (loaded ??= load().catch((error: unknown) => {
+      loaded = undefined;
+      throw error;
+    }));
   const reach = async (id: string, resume: boolean) => {
     try {
       return await (await api()).connect(id, resume);

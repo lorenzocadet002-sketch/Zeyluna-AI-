@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { ipVersion } from "@zeyluna/contracts";
+import { ipVersion } from "@rakazo/contracts";
 import type { Dispatcher } from "undici";
 import { Agent, EnvHttpProxyAgent, Pool } from "undici";
 import type { ResolvedAddress, ResolveHostname } from "./network-address.js";
@@ -34,9 +34,12 @@ function nodeFetchUsesEnvProxy(): boolean {
 
 /** Sends where Node's own fetch would, with the per-address connect wait above. */
 export function createNodeFetchDispatcher(
-  responseTimeouts?: Pick<Agent.Options, "headersTimeout" | "bodyTimeout">,
+  responseTimeouts?: Pick<Agent.Options, "headersTimeout" | "bodyTimeout" | "allowH2">,
 ): Dispatcher {
   const options = {
+    // undici 8 enables HTTP/2 by default (`allowH2: true`); long-lived pooled SSE model streams
+    // fail with ERR_HTTP2_INVALID_SESSION when an upstream gateway closes an idle H2 session.
+    allowH2: false,
     ...responseTimeouts,
     connect: { autoSelectFamilyAttemptTimeout: ADDRESS_ATTEMPT_TIMEOUT_MS },
   };
@@ -49,7 +52,7 @@ export function captureProxySettings() {
     httpProxy: env.http_proxy ?? env.HTTP_PROXY ?? "",
     httpsProxy: env.https_proxy ?? env.HTTPS_PROXY ?? "",
     noProxy: env.no_proxy ?? env.NO_PROXY ?? "",
-    connectByHostname: env.ZEYLUNA_PROXY_CONNECT_BY_HOSTNAME_HOSTS ?? "",
+    connectByHostname: env.RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS ?? "",
   };
 }
 
@@ -65,7 +68,7 @@ type PooledProxyOptions = {
  * requests are tunneled with CONNECT to the checked IP, so the proxy never resolves the hostname
  * itself and DNS rebinding cannot reach past it.
  *
- * `ZEYLUNA_PROXY_CONNECT_BY_HOSTNAME_HOSTS` lists hosts a proxy classifies by name. A listed host
+ * `RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS` lists hosts a proxy classifies by name. A listed host
  * is tunneled by hostname only for HTTPS with normal certificate verification, after the same
  * public-address check, and never when the host matches NO_PROXY. Everything else stays pinned
  * to the checked IP. Unset, the list is empty and every tunnel target is the checked IP.
@@ -74,7 +77,7 @@ export function createCheckedProxyDispatcher(
   resolve: ResolveHostname,
   validate: (addresses: ResolvedAddress[], hostname: string) => void,
   connectTimeout?: number,
-  responseTimeouts?: Pick<Agent.Options, "headersTimeout" | "bodyTimeout">,
+  responseTimeouts?: Pick<Agent.Options, "headersTimeout" | "bodyTimeout" | "allowH2">,
   pooled?: PooledProxyOptions,
 ): Dispatcher {
   const {
